@@ -190,7 +190,7 @@ hseq += 10
 add(PI + 'ROW_ID', 'ROWID (primary key)', 'Hidden (Value Protected = Yes)', '-', 'No', '-', '-', '-', '-', '-',
     '%d / hidden' % hseq, '-', '', '-', 'Form region primary key, type ROWID (Forms key mode ROWID); = P0_PAGE_PK', 'No (server value)')
 CONTROL = [
-    ('P_LETTER_NBR', 'Yes', '-', ':PARAMETER.LETTER_NBR (PARAMETERS ENTRY; SUPPORT_ENTRY letter)'),
+    ('P_LETTER_NBR', 'No', '-', ':PARAMETER.LETTER_NBR (PARAMETERS ENTRY; SUPPORT_ENTRY letter) - not protected: a FOS DA returns it (protected + changed on the client = session state protection violation at SAVE)'),
     ('P_PRSNL_IMPR', 'Yes', 'Static: 0', ':PARAMETER.PRSNL_IMPR (PARAMETERS ENTRY)'),
     ('MODULE_ID', 'Yes', '-', 'f345 Page Functions: P<page>_MODULE_ID'),
     ('HIJRI_DATE_FORMAT', 'Yes', '-', 'FORMS_APX.HIJRI_DATE_FORMAT (format mask of the Hijri items)'),

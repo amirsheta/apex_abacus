@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SUPPORT_ENTRY   (matches support_entry_spec.sql - f345 standard)
--- Source form : Support_Entry.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002 (page 9001)
+-- Source form : Support_Entry.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003 (page 9001)
 -- Author      : Claude Code   Created: 2026-11-24
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK, item values passed as parameters
 --        named after their binds (P_<ITEM>, no I_ / IO_ / O_), qualified with the member name inside SQL;
@@ -130,7 +130,10 @@ AS
                              p_page        => c_page_id,
                              p_clear_cache => TO_CHAR(c_page_id),
                              p_items       => 'P9001_P_MODE,P9001_P_CURR_PORT_CD',
-                             p_values      => TO_CHAR(P_MODE) || ',' || TO_CHAR(P_CURR_PORT_CD));
+                             p_values      => TO_CHAR(P_MODE) || ',' || TO_CHAR(P_CURR_PORT_CD),
+                             -- the caller opens the URL with apex.navigation.redirect: the dialog must be tied to the
+                             -- page document, so that "Dialog Closed" reaches the caller's DA (version 003)
+                             p_triggering_element => 'apex.jQuery(document)');
     END OPEN_DIALOG;
 
     -- Source: SUPPORT_ENTRY.WHEN-NEW-FORM-INSTANCE

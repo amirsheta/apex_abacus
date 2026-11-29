@@ -523,9 +523,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2310_IMPR_NBR'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(231009000030)
@@ -533,9 +534,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2310_LTR_NBR,P2310_LTR_DATE,P2310_SUPP_SRCE_CD,P2310_START_DT,P2310_END_DT'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(231009000040)
@@ -553,9 +555,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>50
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2310_LTR_NBR,P2310_LTR_DATE,P2310_SUPP_SRCE_CD,P2310_START_DT,P2310_END_DT'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(231009000060)
@@ -563,9 +566,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>60
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2310_IMPR_NBR'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(231008000020)

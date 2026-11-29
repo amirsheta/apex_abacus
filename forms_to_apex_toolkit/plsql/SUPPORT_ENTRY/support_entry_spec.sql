@@ -6,7 +6,7 @@
 --               one modal dialog page 9001 SUPPORT_ENTRY (SC subsystem; page number: user decision 2026-11-24)
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 002
+-- Version     : 003
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK RP (control block: items in navigation
 --               order, then the buttons) -> PROGRAM UNITS (none in the form)
@@ -38,17 +38,21 @@
 --               2026-11-24 Claude Code 002 Step 03: OPEN_DIALOG (page 9001 is shared by several callers; f345
 --                          SCREEN ENTRY RESET would clear P0_PAGE_PK and the URL items when it opens, because
 --                          9001 is not <caller> / <caller>01). Previous version: rollback/SUPPORT_ENTRY/step03_v001/
+--               2026-11-26 Claude Code 003 OPEN_DIALOG: the URL passes p_triggering_element => 'apex.jQuery(document)'.
+--                          The caller opens it with apex.navigation.redirect, so the default 'this' is not the page
+--                          document and "Dialog Closed" never reached the caller's DA on document: after AGREE the
+--                          function (IMPR1110 F1 ...) did not run (user report). Previous version: rollback/SUPPORT_ENTRY/v002/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SUPPORT_ENTRY AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SUPPORT_ENTRY';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '24-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '26-11-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

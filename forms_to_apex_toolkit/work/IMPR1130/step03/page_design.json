@@ -1011,7 +1011,7 @@
   {
    "name": "P1130_P_LETTER_NBR",
    "column": "-",
-   "type": "Hidden (Value Protected = Yes)",
+   "type": "Hidden (Value Protected = No)",
    "label": "-",
    "required": "No",
    "mask": "-",

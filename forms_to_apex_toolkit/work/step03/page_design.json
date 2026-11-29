@@ -1245,7 +1245,7 @@
   {
    "name": "P1110_P_LETTER_NBR",
    "column": "-",
-   "type": "Hidden (Value Protected = Yes)",
+   "type": "Hidden (Value Protected = No)",
    "label": "-",
    "required": "No",
    "mask": "-",
@@ -2226,7 +2226,7 @@
   {
    "item": "P1110_MOBILE_URL",
    "point": "After Header",
-   "expression": "APEX_PAGE.GET_URL(p_page => 111002, p_clear_cache => '111002', p_items => 'P111002_IMPR_NBR', p_values => :P1110_IMPR_NBR)",
+   "expression": "APEX_PAGE.GET_URL(p_page => 111002, p_clear_cache => '111002', p_items => 'P111002_IMPR_NBR', p_values => :P1110_IMPR_NBR, p_triggering_element => 'apex.jQuery(document)')",
    "condition": ":P1110_IMPR_NBR is not null",
    "source": "CALL_FORM(LOV_UPDATE_IMPR_MOBILE)"
   },

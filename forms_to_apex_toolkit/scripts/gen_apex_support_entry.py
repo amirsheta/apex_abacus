@@ -187,7 +187,7 @@ def gen():
 -- Target      : Oracle APEX 21.2 (export version 2021.10.15), Oracle Database 12.1.0.2,
 --               reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c, docs/f345_reference_standard.md 3-9: FOS + native dynamic actions,
---               one-line calls into package SUPPORT_ENTRY (version 002) and FORMS_APX (004).
+--               one-line calls into package SUPPORT_ENTRY (version 003) and FORMS_APX (004).
 --               No JavaScript file, no AJAX callback process, no JavaScript action.
 -- Contents    : component export INTO the application installed from f345: page 9001 SUPPORT_ENTRY
 --               (shared modal dialog), page group SC, application item G_SUPPORT_ENTRY_CALLER,

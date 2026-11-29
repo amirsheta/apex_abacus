@@ -26,6 +26,13 @@ Generator counts: 2 pages, 4 regions, 76 items, 3 buttons, 15 validations, 21 pr
 (31 FOS, 4 JavaScript of 1–2 lines), 3 computations, 2 branches, search IG with 8 columns, 4 shared LOVs
 (10 column definitions); no application item, message, page group or authorization scheme is created.
 
+**Locked items on SAVE (2026-11-26, user decision):** the DAs `<ITEM> READ ONLY` no longer *Disable* the locked
+items (a disabled field is not submitted: SAVE failed with *Value Required* / `<ITEM> REQUIRED`). They *lock* them:
+one line of *Execute JavaScript Code* adds class `apex_disabled` (read-only look) and `tabindex="-1"`, and sets
+`pointer-events:none` on the field container; the unlock action removes them (`scripts/lock_items.py`). The item
+stays enabled, so its value is sent. Check: open a saved importer whose items are locked → they cannot be clicked
+or tabbed into; change an editable item, SAVE → saved, no required error, the locked values unchanged.
+
 ## 2. Prerequisites (in this order)
 
 1. **IMPR1110 export imported** (application 202530): page group `IMPR` (id 900001000010), application items
@@ -34,7 +41,7 @@ Generator counts: 2 pages, 4 regions, 76 items, 3 buttons, 15 validations, 21 pr
    `LOV_COUNTRIES`, `LOV_IMPR`, `LOV_COMM_RGSTRTN_TYPE`, `LOV_ALLOWED_EXPORT`, `LOV_EXPRESS_POST`, `LOV_CAR_AGENT_FLAG`.
    The generator checks they are in `apex/IMPR1110/f345_impr1110.sql`.
 2. **SUPPORT_ENTRY export imported** (page 9001, application item `G_SUPPORT_ENTRY_CALLER`) and package
-   `SUPPORT_ENTRY` 002 compiled (`OPEN_DIALOG`).
+   `SUPPORT_ENTRY` 003 compiled (`OPEN_DIALOG`).
 3. Packages compiled as `LIB_APX_USR` with synonyms / grants: `FORMS_APX` 004, `LOV_APX` (current version),
    **`IMPR1130` 001**. `LIB_APX_USR` needs the grants of the inventory §15 #12 (GNRL, IMPR, IMPR_CENTRAL,
    IMPR_UTILITIES, MCISERVICE, STR_DB, DB_JOURNAL, ACTIVITY_DB, HIJDATE_DB and the tables of the inventory §10.5).

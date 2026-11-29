@@ -78,7 +78,7 @@ export calls parameters that 012 no longer has, and this export calls signatures
   page 9001 set `G_LETTER_NBR` (AGREE); CANCEL clears it, so nothing changes.
 - Package 013: `PRE_UPDATE` passes `FORMS_APX.HIJRI_TEXT_TO_DATE(G_LETTER_DT)` to `DB_JOURNAL.JOURNALING_ON`
   (its parameter is a DATE; 9001 keeps the date as text in `HIJRI_DATE_FORMAT`). Only that line changed.
-- Install order: `FORMS_APX` 004 → `LOV_APX` 001 (`plsql_templates/lov_apx.sql`) → `IMPR1110` **013** → `SUPPORT_ENTRY` 002 (`plsql/SUPPORT_ENTRY/`) → this export
+- Install order: `FORMS_APX` 004 → `LOV_APX` 001 (`plsql_templates/lov_apx.sql`) → `IMPR1110` **013** → `SUPPORT_ENTRY` **003** (`plsql/SUPPORT_ENTRY/`) → this export
   → `apex/SUPPORT_ENTRY/f202530_support_entry_import.sql` (or the full `apex/f202530_full.sql`, which holds both).
   Without page 9001 and package `SUPPORT_ENTRY` the four functions fail (FOS shows PLS-00201 / page not found).
   Previous files: `rollback/IMPR1110/step04_v012/`.
@@ -129,6 +129,27 @@ beside it, as *Post Text* `<span class="cg-ic fa fa-…" aria-hidden="true"></sp
 (`scripts/item_icons.py`: _DT → calendar, PORT → building, CTRY → globe, CITY → map marker, EMAIL → @, TEL → phone,
 MOBILE → mobile, NAME → tag, _NBR / _CD → hashtag ...). Same markup as the real 21.2 export f202604; the f345
 theme styles `.cg-ic`. Display Only, Select List and Hidden items have none.
+
+**Function F1 / F2 / F3 / F5 then SAVE (2026-11-26, user report):** `P1110_P_LETTER_NBR` was a Hidden item with
+*Value Protected = Yes*, but the FOS of DA `EXEC_FUNS` returns the support letter number into it, so the SAVE after
+F1 (new Arabic name) failed with a session state protection violation. It is now *Value Protected = No* (same for
+`P1130_P_LETTER_NBR`); `readonly_text.check` refuses a protected Hidden item that a DA sets. Chain checked:
+F1 → dialog 9001 → AGREE → `EXEC_FUNS` sets `P1110_P_CODE = IMPR1110F1` → `READ_ONLY_FLAGS` returns
+`P1110_ARBC_IMPR_NAME_LOCKED = N` (change event) → DA `ARBC_IMPR_NAME READ ONLY` unlocks the name.
+Check: open a saved importer, F1, AGREE with a letter → the Arabic name can be edited; change it, SAVE → saved.
+Second fault (user check: after AGREE `P1110_P_CODE` was null, `P1110_ARBC_IMPR_NAME_LOCKED` = Y): the DA
+`SUPPORT_ENTRY DIALOG CLOSED` never fired, so `EXEC_FUNS` never ran. `APEX_PAGE.GET_URL` ties the dialog to its
+triggering element, default `this`; the page opens the URL with `apex.navigation.redirect`, where `this` is not the
+document, so APEX raised "Dialog Closed" outside the DA's triggering element `document`. Fixed by
+`p_triggering_element => 'apex.jQuery(document)'` in **`SUPPORT_ENTRY.OPEN_DIALOG` (package 003, compile it)** and in
+the computation of `P1110_MOBILE_URL` (dialog 111002, DA `LOV_UPDATE_IMPR_MOBILE DIALOG CLOSED`, same fault).
+
+**Locked items on SAVE (2026-11-26, user decision):** the DAs `<ITEM> READ ONLY` no longer *Disable* the locked
+items (a disabled field is not submitted: SAVE failed with *Value Required* / `<ITEM> REQUIRED`). They *lock* them:
+one line of *Execute JavaScript Code* adds class `apex_disabled` (read-only look) and `tabindex="-1"`, and sets
+`pointer-events:none` on the field container; the unlock action removes them (`scripts/lock_items.py`). The item
+stays enabled, so its value is sent. Check: open a saved importer whose items are locked → they cannot be clicked
+or tabbed into; change an editable item, SAVE → saved, no required error, the locked values unchanged.
 
 ## 3. Placeholders
 

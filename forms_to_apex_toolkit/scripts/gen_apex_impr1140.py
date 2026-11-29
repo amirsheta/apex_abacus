@@ -27,8 +27,10 @@ import number_only      # Number Field items: CSS class number_only + one page-l
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons      # Post Text icon next to every entry item, from the item name (f202604 convention)
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
+import lock_items      # lock / unlock items with class apex_disabled + tabindex, never Disable / Enable
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import search_page      # a search page <page>01 reads no data when the dialog opens (user request 2026-11-26)
+import readonly_text   # database items: readonly Text Field, never Display Only (sent on submit)
 import lov_apx         # shared LOVs: function body returning SQL, code in LOV_APX (CLAUDE.md 4d)
 REF = os.path.join(ROOT, 'apex', 'Reference', 'f345.sql')
 IMPR1110_EXPORT = os.path.join(ROOT, 'apex', 'IMPR1110', 'f345_impr1110.sql')
@@ -148,6 +150,11 @@ def page_item(page, plug_key, seq, it, form_region=False):
     if k != 'NATIVE_HIDDEN':
         p += [('p_field_template', fid('LABEL_REQ' if it.get('req') else 'LABEL_OPT')),
               ('p_item_template_options', q(ITEM_OPTS))]
+    if it.get('tag'):
+        # HTML readonly: the value is set by a FOS action and must be submitted; a Display Only item with
+        # Send On Page Submit = Yes is checksum-protected and a client-side change raises a session state
+        # protection violation (fix 2026-11-26, P1140_L_SI_ARBC_IMPR_NAME)
+        p.append(('p_tag_attributes', q(it['tag'])))
     p.append(('p_is_persistent', q('N')))
     if it.get('protect'):
         p.append(('p_protection_level', q(it['protect'])))
@@ -160,8 +167,9 @@ def page_item(page, plug_key, seq, it, form_region=False):
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
     elif k == 'NATIVE_DISPLAY_ONLY':
-        # p_attribute_01 = Send On Page Submit (N: server value, FOS / processes set it - as IMPR1110)
-        p += [('p_attribute_01', q('N')), ('p_attribute_02', q('VALUE')), ('p_attribute_04', q('N')), ('p_attribute_05', q('PLAIN'))]
+        # p_attribute_01 = Send On Page Submit: Y only for values the server sets (RULE_ISN); a sent Display Only item
+        # is checksum-protected, so an item a FOS action changes on the client is a readonly Text Field instead
+        p += [('p_attribute_01', q('Y' if it.get('send') else 'N')), ('p_attribute_02', q('VALUE')), ('p_attribute_04', q('N')), ('p_attribute_05', q('PLAIN'))]
     elif k == 'NATIVE_HIDDEN':
         p += [('p_attribute_01', q(it.get('value_protected', 'Y')))]
     p.append(('p_item_comment', q(it.get('comment'))))
@@ -359,7 +367,7 @@ STORED = ':ROW_ID IS NOT NULL'     # Update Allowed = false: the column is enter
 MASTER_ITEMS = [
     dict(name='P1140_ROW_ID', kind='NATIVE_HIDDEN', column='ROWID', data_type='ROWID', pk=True,
          comment='Source: IMPR1140.IMPR_RULES key mode ROWID (Form region primary key, = P0_PAGE_PK)'),
-    dict(name='P1140_RULE_ISN', kind='NATIVE_DISPLAY_ONLY', label='مسلسل الاستثناء', column='RULE_ISN', data_type='NUMBER', span=2,
+    dict(name='P1140_RULE_ISN', kind='NATIVE_DISPLAY_ONLY', send=True, label='مسلسل الاستثناء', column='RULE_ISN', data_type='NUMBER', span=2,
          comment='Source: IMPR1140.IMPR_RULES.RULE_ISN (display only; PRE-INSERT MAX + 1)'),
     dict(name='P1140_RULE_TYPE', kind='NATIVE_SELECT_LIST', label='نوع الاستثناء', column='RULE_TYPE', data_type='NUMBER',
          lov='LOV_RULE_TYPE', lov_null='NO', default='1', newline=False, span=10,
@@ -375,11 +383,11 @@ MASTER_ITEMS = [
          comment='Source: IMPR1140.IMPR_RULES.HQ_IMPR_NBR (KEY-LISTVAL / B_IMP -> SINGLE_IMP_LOV: LOV_IMPORT_HQ_NBR or LOV_IMPORT_HQ_N12)'),
     dict(name='P1140_L_SI_ARBC_IMPR_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR1140.IMPR_RULES.L_SI_ARBC_IMPR_NAME (non-database; POST-QUERY / HQ_IMPR_NBR WHEN-VALIDATE-ITEM)'),
-    dict(name='P1140_BUS_ID_TYPE_CD', kind='NATIVE_DISPLAY_ONLY', label='نوع الرقم الاستدلالى', column='BUS_ID_TYPE_CD', data_type='NUMBER',
+    dict(name='P1140_BUS_ID_TYPE_CD', kind='NATIVE_TEXT_FIELD', tag='readonly tabindex="-1"', maxlen=4, label='نوع الرقم الاستدلالى', column='BUS_ID_TYPE_CD', data_type='NUMBER',
          req=True, span=2, comment='Source: IMPR1140.IMPR_RULES.BUS_ID_TYPE_CD (Required; set by HQ_IMPR_NBR WHEN-VALIDATE-ITEM, saved)'),
     dict(name='P1140_BUS_ID_TYPE_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=4,
          comment='Source: IMPR1140.IMPR_RULES.BUS_ID_TYPE_NAME (non-database; POST-QUERY CGFK$QRY_IMPR_RULES_IR_BIT_FK)'),
-    dict(name='P1140_BUS_ID', kind='NATIVE_DISPLAY_ONLY', label='الرقم الاستدلالى', column='BUS_ID', data_type='VARCHAR2', newline=False,
+    dict(name='P1140_BUS_ID', kind='NATIVE_TEXT_FIELD', tag='readonly tabindex="-1"', maxlen=15, label='الرقم الاستدلالى', column='BUS_ID', data_type='VARCHAR2', newline=False,
          span=3, comment='Source: IMPR1140.IMPR_RULES.BUS_ID (set by HQ_IMPR_NBR WHEN-VALIDATE-ITEM, saved)'),
     dict(name='P1140_BUS_ID_BRNCH', kind='NATIVE_TEXT_FIELD', label='الفرع', column='BUS_ID_BRNCH', data_type='VARCHAR2', maxlen=10,
          newline=False, span=3,
@@ -829,7 +837,7 @@ end;
 set verify on feedback on define on
 prompt  ...done
 ''')
-    text = search_page.fix(client_condition.fix(items_to_submit.fix('\n'.join(out))))   # Items to Submit = every page item read (user rule 2026-11-25)
+    text = search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix(lock_items.fix('\n'.join(out))))))   # Items to Submit = every page item read (user rule 2026-11-25)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -851,7 +859,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = lock_items.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(p, encoding='utf-8', errors='replace').read() for p in OTHER_EXPORTS)

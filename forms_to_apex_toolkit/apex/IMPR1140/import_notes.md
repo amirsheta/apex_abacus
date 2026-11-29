@@ -77,7 +77,7 @@ Regenerate: `python3 -I scripts/gen_apex_impr1140.py --workspace-id=23232323 --a
 
 ## 7. Notes, deviations and open items
 
-- Display Only items `BUS_ID_TYPE_CD` / `BUS_ID` are saved by `Process form` from session state (FOS returns them; *Send On Page Submit* = No, as IMPR1110). Check after import that an insert stores them; if not, set *Send On Page Submit* = Yes.
+- Fix 2026-11-26 (two steps): "يجب إدخال نوع الرقم الاستدلالى" on save although the type was shown, then, after sending the Display Only items, "انتهاك لحماية جلسة العمل … P1140_L_SI_ARBC_IMPR_NAME": a Display Only item with Send On Page Submit = Yes is checksum-protected, and the FOS action of `HQ_IMPR_NBR WHEN-VALIDATE-ITEM` changes it in the browser. Now `BUS_ID_TYPE_CD` and `BUS_ID` are Text Fields with the HTML attribute `readonly` (submitted, not protected, not typeable); `L_SI_ARBC_IMPR_NAME` / `BUS_ID_TYPE_NAME` are Display Only, not sent; `RULE_ISN` is Display Only, sent (set by the server only). Re-import `f202530_impr1140_import.sql` (or the full application). Test: CREATE, choose an importer number, save → saved with business id type and business id; open it again and SAVE.
 - `HQ_IMPR_NBR VALIDATION` also runs on SAVE of an unchanged rule (page spec §16 #2).
 - New texts to agree: ports insert with all ports, tariff delete, rule with tariff rows (extraction report §4).
 - The non-blocking message "الوحدة الدولية غير معرفة" is not shown (inventory §15 #7).

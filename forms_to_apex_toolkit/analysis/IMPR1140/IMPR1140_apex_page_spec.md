@@ -83,25 +83,28 @@ IG settings (standard §8): `p_add_row_if_empty false`, `p_submit_checked_rows f
 | 20 | قواعد التعامل مع المستوردين | `IMPR_RULES_SEARCH` | IG read only | Standard, `#DEFAULT#:t-Region--noPadding`, `cg-card cg-grid`; lazy loading, no total row count, toolbar `ACTIONS_MENU:RESET` (as IMPR1120) | SQL below |
 
 ```sql
--- one search text over every shown column; every row while the search text is empty (user request 2026-11-26).
--- The PRE-QUERY BUS_ID_TYPE_NAME criterion is part of the text search. No ORDER BY (as IMPR1120).
-SELECT TRANSLATE(ROWIDTOCHAR(r.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space
+-- one search text over every shown column; no rows until a search is made (Forms opens in Enter-Query);
+-- the PRE-QUERY BUS_ID_TYPE_NAME criterion is part of the text search (join, no concatenated SQL).
+-- No ORDER BY (as IMPR1120, user request 2026-11-23); the grid columns can be sorted.
+SELECT TRANSLATE(ROWIDTOCHAR(r.ROWID), '+/', '-_') AS row_id,
        r.rule_isn, r.rule_type, rt.rv_meaning AS rule_type_name,
-       DECODE(r.all_brnch_flag, 1, 'جميع الجمارك', 0, 'جمرك محدد') AS all_brnch_flag_name,
+       r.all_brnch_flag, DECODE(r.all_brnch_flag, 1, 'جميع الجمارك', 0, 'جمرك محدد') AS all_brnch_flag_name,
        r.hq_impr_nbr,
        CASE WHEN r.rule_type = 12
             THEN (SELECT MAX(i.arbc_impr_name) FROM importers i
                    WHERE i.port_cd = :P_CURR_PORT_CD AND i.hq_impr_nbr = r.hq_impr_nbr)
             ELSE (SELECT MAX(s.arbc_impr_name) FROM single_importers s WHERE s.hq_impr_nbr = r.hq_impr_nbr)
        END AS l_si_arbc_impr_name,
-       r.bus_id_type_cd, b.bus_id_type_name, r.bus_id, r.bus_id_brnch, rs.rv_meaning AS rec_status_name
+       r.bus_id_type_cd, b.bus_id_type_name, r.bus_id, r.bus_id_brnch,
+       r.rec_status, rs.rv_meaning AS rec_status_name
   FROM impr_rules r, bus_id_types b, cg_ref_codes rt, cg_ref_codes rs
- WHERE b.bus_id_type_cd (+) = r.bus_id_type_cd
+ WHERE :P114001_SEARCH IS NOT NULL
+   AND b.bus_id_type_cd (+) = r.bus_id_type_cd
    AND rt.rv_domain (+) = 'RULE_TYPE'  AND rt.rv_low_value (+) = TO_CHAR(r.rule_type)
    AND rs.rv_domain (+) = 'REC_STATUS' AND rs.rv_low_value (+) = TO_CHAR(r.rec_status)
-   AND (:P114001_SEARCH IS NULL OR INSTR(UPPER(r.rule_isn || '|' || r.rule_type || '|' || rt.rv_meaning || '|' || r.hq_impr_nbr || '|' ||
+   AND INSTR(UPPER(r.rule_isn || '|' || r.rule_type || '|' || rt.rv_meaning || '|' || r.hq_impr_nbr || '|' ||
                    b.bus_id_type_name || '|' || r.bus_id || '|' || r.bus_id_brnch || '|' || rs.rv_meaning),
-             UPPER(TRIM(:P114001_SEARCH))) > 0)
+             UPPER(TRIM(:P114001_SEARCH))) > 0
 ```
 
 ## 4. Items
@@ -117,12 +120,12 @@ SELECT TRANSLATE(ROWIDTOCHAR(r.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '
 | `P1140_HQ_IMPR_NBR` | HQ_IMPR_NBR | Popup LOV | رقم المستورد الموحد | No | — | `LOV_SINGLE_IMPORTERS`, Items to Submit `P1140_RULE_TYPE` | 11 | — | HQ_IMPR_NBR (+ button B_IMP) |
 | `P1140_L_SI_ARBC_IMPR_NAME` | — | Display Only | — (same line) | — | — | — | — | filled by `POST-QUERY` / FOS | L_SI_ARBC_IMPR_NAME |
 | `P1140_REC_STATUS` | REC_STATUS | Select List | حـالة السجل | No | 1 | `LOV_REC_STATUS` | — | — | REC_STATUS |
-| `P1140_BUS_ID_TYPE_CD` | BUS_ID_TYPE_CD | Display Only | نوع الرقم الاستدلالى | **Yes** (Forms Required) | — | — | — | filled by FOS; saved | BUS_ID_TYPE_CD |
+| `P1140_BUS_ID_TYPE_CD` | BUS_ID_TYPE_CD | Text Field, `readonly` | نوع الرقم الاستدلالى | **Yes** (Forms Required) | — | — | — | filled by FOS; saved | BUS_ID_TYPE_CD |
 | `P1140_BUS_ID_TYPE_NAME` | — | Display Only | — (same line) | — | — | — | — | filled by `POST-QUERY` / FOS | BUS_ID_TYPE_NAME |
-| `P1140_BUS_ID` | BUS_ID | Display Only | الرقم الاستدلالى | No | — | — | — | filled by FOS; saved | BUS_ID |
+| `P1140_BUS_ID` | BUS_ID | Text Field, `readonly` | الرقم الاستدلالى | No | — | — | — | filled by FOS; saved | BUS_ID |
 | `P1140_BUS_ID_BRNCH` | BUS_ID_BRNCH | Text Field | الفرع | No | — | — | 10 | enabled only while `ALL_BRNCH_FLAG` ≠ 1 (DA); cleared by `ALL_BRNCH_FLAG WHEN-VALIDATE-ITEM` | BUS_ID_BRNCH |
 
-Item `D` (non-database, hidden in PRE-FORM) and button `B_IMP` (LOV button) are not created. Display Only items that are saved (`BUS_ID_TYPE_CD`, `BUS_ID`) keep *Send On Page Submit* = No: the FOS action returns them into session state and `Process form` writes the session values (as IMPR1110). Label templates Required - Above / Optional - Above with `t-Form-fieldContainer--stretchInputs`; icons from `scripts/item_icons.py`.
+Item `D` (non-database, hidden in PRE-FORM) and button `B_IMP` (LOV button) are not created. `RULE_ISN` is Display Only with *Send On Page Submit* = Yes (only the server sets it). `BUS_ID_TYPE_CD` and `BUS_ID` are **Text Fields with the HTML attribute `readonly`** (fix 2026-11-26): the FOS action of `HQ_IMPR_NBR WHEN-VALIDATE-ITEM` sets them on the screen and the save needs them. A Display Only item with Send On Page Submit = No is not submitted (the `BUS_ID_TYPE_CD REQUIRED` validation failed), and with Yes it is checksum-protected (a client-side change raised a session state protection violation). `L_SI_ARBC_IMPR_NAME` / `BUS_ID_TYPE_NAME` are shown only: Display Only, Send On Page Submit = No. Label templates Required - Above / Optional - Above with `t-Form-fieldContainer--stretchInputs`; icons from `scripts/item_icons.py`.
 
 ### 4.2 Page 1140 – other items
 

@@ -12,7 +12,7 @@
 | Full application | `apex/f202530_full.sql`, rebuilt with IMPR1110 + IMPR1120 + SUPPORT_ENTRY (`scripts/build_full_app.py --app-id=202530 --shift-ids=460632461717563830 …`); only additions compared with the previous build |
 | Generator | `scripts/gen_apex_support_entry.py` (deterministic ids `9001<kind><seq>`; re-run after a design change) |
 | Design | `analysis/SUPPORT_ENTRY/SUPPORT_ENTRY_apex_page_spec.md` (rev 1 + step-04 corrections) |
-| Package | `LIB_APX_USR.SUPPORT_ENTRY` **002** (`plsql/SUPPORT_ENTRY/`) – NOT COMPILED yet |
+| Package | `LIB_APX_USR.SUPPORT_ENTRY` **003** (`plsql/SUPPORT_ENTRY/`) – NOT COMPILED yet |
 | Status | NOT IMPORTED |
 
 ## 1. Contents
@@ -77,7 +77,7 @@ import-ready copy with
    (an application item that already exists would make the import fail).
 2. `FORMS_APX` **004** compiled (`CHECK_ERROR`, `REQUIRED_VALIDATION`, `HIJRI_DATE_FORMAT`, `HIJRI_DATE_ERROR`,
    `GET_GLOBAL` / `SET_GLOBAL`) and the Application Setting `HIJRI_DATE_FORMAT` (from the IMPR1110 export).
-3. Package `LIB_APX_USR.SUPPORT_ENTRY` **002** compiled: `@plsql/SUPPORT_ENTRY/support_entry_spec.sql`, then
+3. Package `LIB_APX_USR.SUPPORT_ENTRY` **003** compiled: `@plsql/SUPPORT_ENTRY/support_entry_spec.sql`, then
    `@plsql/SUPPORT_ENTRY/support_entry_body.sql` (the spec file also creates the public synonym and the 4 EXECUTE grants).
 4. Grants (DBA):
    ```sql

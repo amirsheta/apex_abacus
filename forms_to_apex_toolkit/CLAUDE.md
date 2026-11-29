@@ -244,6 +244,18 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    f345 login page), because the search text keeps its session state and page 0 opens the dialog without clearing
    the cache. Every generator with a search page runs `scripts/search_page.py` (`fix` before writing, `check` in the
    self-check).
+3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
+   saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
+   items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container
+   (unlock removes them); the item stays enabled and is submitted. `scripts/lock_items.py` (`fix` turns every
+   NATIVE_DISABLE / NATIVE_ENABLE item action into lock / unlock, `check` refuses them) in every generator that
+   locks items (1110, 1130, 1140, 2170, 2310). No "enable before submit" DA.
+3b. **Database items are never Display Only (user request 2026-11-26).** A Display Only item is not submitted, so
+   its column is saved as NULL. Every item whose source is a table column and that the user must not edit is a
+   **Text Field with `p_tag_attributes => 'readonly tabindex="-1"'`** (sent on submit, not typeable; f345 styles
+   `input[readonly]`). Not APEX *Read Only = Always* (its posted value is ignored). Only an item that shows an LOV
+   meaning stays Display Only, with Send On Page Submit = Yes, and no DA may set it. `scripts/readonly_text.py`
+   (`fix` before writing, `check` in the self-check) in every generator.
 4. **One readable package per form.** No adapter packages and no all-items record copied through
    session state: each member takes only the items it uses (IN / IN OUT parameters named by §4). Fixed section order
    (version → helpers → form level → each block: query, record, items in navigation order, DML,

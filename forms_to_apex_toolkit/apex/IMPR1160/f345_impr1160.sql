@@ -283,16 +283,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0642\0645 \0627\0644\0645\0646\0641\0630')
 ,p_source=>'PORT_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.PORT_CD (CGSO$CHAR_ARB_DO, Required, never enterable; WHEN-NEW-FORM-INSTANCE := P_CURR_PORT_CD; LOV CGFK$IMPR_CAR_EXCEPTION_PORT_C / button PORT_CD2 dropped)'
 );
 wwv_flow_api.create_page_item(
@@ -322,16 +325,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0645\0633\0644\0633\0644 \0627\0644\0625\0633\062A\062B\0646\0627\0621')
 ,p_source=>'IMPR_CAR_EXPTN_ISN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.EXCPT_ISN (column IMPR_CAR_EXPTN_ISN, CGSO$NUMBER_ARB_WT_DO; PRE-INSERT sequence)'
 );
 wwv_flow_api.create_page_item(
@@ -622,16 +628,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'YYYY/MM/DD HH24:MI:SS'
 ,p_source=>'ENTRY_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160 - IMPR_CAR_EXCEPTION.ENTRY_DT (CGSO$DATETIME, not displayed; PRE-INSERT SYSDATE)'
 );
 wwv_flow_api.create_page_item(
@@ -644,16 +653,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1160_HIJRI_DATE_FORMAT.'
 ,p_source=>'EXPTN_START_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar-check-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160 - IMPR_CAR_EXCEPTION.EXPTN_START_DT (Hijri, not displayed; WHEN-NEW-FORM-INSTANCE current Hijri date)'
 );
 wwv_flow_api.create_page_item(
@@ -666,16 +678,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1160_HIJRI_DATE_FORMAT.'
 ,p_source=>'EXPTN_END_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar-times-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160 - IMPR_CAR_EXCEPTION.EXPTN_END_DT (Hijri, not displayed, never set by the form)'
 );
 wwv_flow_api.create_page_item(

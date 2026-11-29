@@ -120,12 +120,12 @@ SELECT TRANSLATE(ROWIDTOCHAR(r.ROWID), '+/', '-_') AS row_id,
 | `P1140_HQ_IMPR_NBR` | HQ_IMPR_NBR | Popup LOV | رقم المستورد الموحد | No | — | `LOV_SINGLE_IMPORTERS`, Items to Submit `P1140_RULE_TYPE` | 11 | — | HQ_IMPR_NBR (+ button B_IMP) |
 | `P1140_L_SI_ARBC_IMPR_NAME` | — | Display Only | — (same line) | — | — | — | — | filled by `POST-QUERY` / FOS | L_SI_ARBC_IMPR_NAME |
 | `P1140_REC_STATUS` | REC_STATUS | Select List | حـالة السجل | No | 1 | `LOV_REC_STATUS` | — | — | REC_STATUS |
-| `P1140_BUS_ID_TYPE_CD` | BUS_ID_TYPE_CD | Display Only | نوع الرقم الاستدلالى | **Yes** (Forms Required) | — | — | — | filled by FOS; saved | BUS_ID_TYPE_CD |
+| `P1140_BUS_ID_TYPE_CD` | BUS_ID_TYPE_CD | Text Field, `readonly` | نوع الرقم الاستدلالى | **Yes** (Forms Required) | — | — | — | filled by FOS; saved | BUS_ID_TYPE_CD |
 | `P1140_BUS_ID_TYPE_NAME` | — | Display Only | — (same line) | — | — | — | — | filled by `POST-QUERY` / FOS | BUS_ID_TYPE_NAME |
-| `P1140_BUS_ID` | BUS_ID | Display Only | الرقم الاستدلالى | No | — | — | — | filled by FOS; saved | BUS_ID |
+| `P1140_BUS_ID` | BUS_ID | Text Field, `readonly` | الرقم الاستدلالى | No | — | — | — | filled by FOS; saved | BUS_ID |
 | `P1140_BUS_ID_BRNCH` | BUS_ID_BRNCH | Text Field | الفرع | No | — | — | 10 | enabled only while `ALL_BRNCH_FLAG` ≠ 1 (DA); cleared by `ALL_BRNCH_FLAG WHEN-VALIDATE-ITEM` | BUS_ID_BRNCH |
 
-Item `D` (non-database, hidden in PRE-FORM) and button `B_IMP` (LOV button) are not created. Display Only items that are saved (`BUS_ID_TYPE_CD`, `BUS_ID`) keep *Send On Page Submit* = No: the FOS action returns them into session state and `Process form` writes the session values (as IMPR1110). Label templates Required - Above / Optional - Above with `t-Form-fieldContainer--stretchInputs`; icons from `scripts/item_icons.py`.
+Item `D` (non-database, hidden in PRE-FORM) and button `B_IMP` (LOV button) are not created. `RULE_ISN` is Display Only with *Send On Page Submit* = Yes (only the server sets it). `BUS_ID_TYPE_CD` and `BUS_ID` are **Text Fields with the HTML attribute `readonly`** (fix 2026-11-26): the FOS action of `HQ_IMPR_NBR WHEN-VALIDATE-ITEM` sets them on the screen and the save needs them. A Display Only item with Send On Page Submit = No is not submitted (the `BUS_ID_TYPE_CD REQUIRED` validation failed), and with Yes it is checksum-protected (a client-side change raised a session state protection violation). `L_SI_ARBC_IMPR_NAME` / `BUS_ID_TYPE_NAME` are shown only: Display Only, Send On Page Submit = No. Label templates Required - Above / Optional - Above with `t-Form-fieldContainer--stretchInputs`; icons from `scripts/item_icons.py`.
 
 ### 4.2 Page 1140 – other items
 

@@ -94280,16 +94280,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0631\0642\0645 \0627\0644\0645\0648\062D\062F \0628\0627\0644\0645\0635\0644\062D\0629')
 ,p_source=>'HQ_IMPR_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.HQ_IMPR_NBR (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -94813,16 +94816,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1110_HIJRI_DATE_FORMAT.'
 ,p_source=>'BUS_ID_ISSUE_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>unistr('Source: IMPR1110.IMPORTERS.BUS_ID_ISSUE_DT (CGSO$HDATE_ARB_DO) - Hijri DATE, mask MI-MM-YYYY as in Forms (placeholder "\064A\0648\0645-\0634\0647\0631-\0633\0646\0629")')
 );
 wwv_flow_api.create_page_item(
@@ -95351,16 +95357,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'BUS_ID_STATUS'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.BUS_ID_STATUS (CGSO$COMBO_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -95441,16 +95450,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'IMPR_NAME_STD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.IMPR_NAME_STD (CGSO$CHAR_MD)'
 );
 wwv_flow_api.create_page_item(
@@ -95463,16 +95475,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'YYYY/MM/DD HH24:MI:SS'
 ,p_source=>'LST_TRAN_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.LST_TRAN_DT (CGSO$DATE)'
 );
 wwv_flow_api.create_page_item(
@@ -95484,16 +95499,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'IMPD_STMT_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.IMPD_STMT_NBR (CGSO$NUMBER)'
 );
 wwv_flow_api.create_page_item(
@@ -95505,16 +95523,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'IMPR_DATA_SRCE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.IMPR_DATA_SRCE (CGSO$NUMBER)'
 );
 wwv_flow_api.create_page_item(
@@ -95544,16 +95565,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'EMAIL'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-at" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.EMAIL (CGSO$EMAIL)'
 );
 wwv_flow_api.create_page_item(
@@ -95565,16 +95589,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'MOBILE_NO'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-mobile" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.MOBILE_NO (CGSO$NUMBER)'
 );
 wwv_flow_api.create_page_item(
@@ -95586,16 +95613,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'ID_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.ID_NBR (CGSO$CHAR)'
 );
 wwv_flow_api.create_page_item(
@@ -95608,16 +95638,19 @@ wwv_flow_api.create_page_item(
 ,p_item_default=>'100'
 ,p_source=>'CTRY_CD_OF_ID'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.CTRY_CD_OF_ID (CGSO$NUMBER)'
 );
 wwv_flow_api.create_page_item(
@@ -95629,16 +95662,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'EXPD_STMT_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.EXPD_STMT_NBR (CGSO$NUMBER)'
 );
 wwv_flow_api.create_page_item(
@@ -95650,16 +95686,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'WVR_ENTRY_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.WVR_ENTRY_NBR (CGSO$NUMBER)'
 );
 wwv_flow_api.create_page_item(
@@ -95671,16 +95710,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_source=>'CUSTOMS_ENTERED'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.CUSTOMS_ENTERED (CGSO$NUMBER) - Forms LOV CGDV$IMPORTERS_CUSTOMS_ENTERED not needed (item hidden)'
 );
 wwv_flow_api.create_page_item(
@@ -95693,16 +95735,19 @@ wwv_flow_api.create_page_item(
 ,p_item_default=>'1'
 ,p_source=>'CREATION_FLAG'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.CREATION_FLAG (CGSO$NUMBER) - Forms LOV CGDV$IMPORTERS_CREATION_FLAG not needed (item hidden)'
 );
 wwv_flow_api.create_page_item(
@@ -95737,7 +95782,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
+,p_attribute_01=>'N'
 ,p_item_comment=>'Source: IMPR1110 - :PARAMETER.LETTER_NBR (PARAMETERS ENTRY, EXEC_FUNS)'
 );
 wwv_flow_api.create_page_item(
@@ -96093,7 +96138,7 @@ wwv_flow_api.create_page_computation(
 ,p_computation_point=>'AFTER_HEADER'
 ,p_computation_type=>'EXPRESSION'
 ,p_computation_language=>'PLSQL'
-,p_computation=>'CASE WHEN :P1110_IMPR_NBR is not null THEN APEX_PAGE.GET_URL(p_page => 111002, p_clear_cache => ''111002'', p_items => ''P111002_IMPR_NBR'', p_values => :P1110_IMPR_NBR) END'
+,p_computation=>'CASE WHEN :P1110_IMPR_NBR is not null THEN APEX_PAGE.GET_URL(p_page => 111002, p_clear_cache => ''111002'', p_items => ''P111002_IMPR_NBR'', p_values => :P1110_IMPR_NBR, p_triggering_element => ''apex.jQuery(document)'') END'
 ,p_computation_comment=>'Source: CALL_FORM(LOV_UPDATE_IMPR_MOBILE) / spec 9'
 );
 wwv_flow_api.create_page_validation(
@@ -97701,9 +97746,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_IMPR_TYPE_CD'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564260)
@@ -97711,9 +97757,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_IMPR_TYPE_CD'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564170)
@@ -97735,9 +97782,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_BUS_ID_EXPRD_DT'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564280)
@@ -97745,9 +97793,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_BUS_ID_EXPRD_DT'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564180)
@@ -97769,9 +97818,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_COMM_RGSTRTN_TYPE'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564300)
@@ -97779,9 +97829,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_COMM_RGSTRTN_TYPE'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564190)
@@ -97803,9 +97854,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_CITY_CODE_OF_ID'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564320)
@@ -97813,9 +97865,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_CITY_CODE_OF_ID'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564200)
@@ -97837,9 +97890,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_BUS_ID'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564340)
@@ -97847,9 +97901,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_BUS_ID'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564210)
@@ -97871,9 +97926,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_BRNH_CITY_CD'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564360)
@@ -97881,9 +97937,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_BRNH_CITY_CD'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564220)
@@ -97905,9 +97962,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_BUS_ID_BRNCH'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564380)
@@ -97915,9 +97973,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_BUS_ID_BRNCH'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564230)
@@ -97939,9 +97998,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_CTRY_CD'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564400)
@@ -97949,9 +98009,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_CTRY_CD'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564240)
@@ -97973,9 +98034,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_ARBC_IMPR_NAME'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564420)
@@ -97983,9 +98045,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_ARBC_IMPR_NAME'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564250)
@@ -98007,9 +98070,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_IMPR_POB_NBR,P1110_IMPR_ZIP_CD,P1110_IMPR_FAX_NBR,P1110_IMPR_TELEX_NBR'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564440)
@@ -98017,9 +98081,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_IMPR_POB_NBR,P1110_IMPR_ZIP_CD,P1110_IMPR_FAX_NBR,P1110_IMPR_TELEX_NBR'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564260)
@@ -98041,9 +98106,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_IMPR_TEL_NBR'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564460)
@@ -98051,9 +98117,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_IMPR_TEL_NBR'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564270)
@@ -98075,9 +98142,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_ACTIVITY'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564480)
@@ -98085,9 +98153,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_ACTIVITY'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564280)
@@ -98109,9 +98178,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_B_ID_NBR'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564500)
@@ -98119,9 +98189,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_B_ID_NBR'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564290)
@@ -98143,9 +98214,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_CAR_AGENT_FLAG'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726564520)
@@ -98153,9 +98225,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1110_CAR_AGENT_FLAG'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632572725564300)
@@ -100106,16 +100179,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0631\0642\0645 \0627\0644\0645\0648\062D\062F \0628\0627\0644\0645\0635\0644\062D\0629')
 ,p_source=>'HQ_IMPR_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.HQ_IMPR_NBR; sent: POST-INSERT mobile lookup'
 );
 wwv_flow_api.create_page_item(
@@ -100153,16 +100229,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0645\0632 \0627\0644\0646\0634\0627\0637 \0627\0644\062A\062C\0627\0631\0649')
 ,p_source=>'IMPR_TYPE_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.IMPR_TYPE_CD'
 );
 wwv_flow_api.create_page_item(
@@ -100192,16 +100271,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\062C\0646\0633\064A\0647')
 ,p_source=>'CTRY_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.CTRY_CD'
 );
 wwv_flow_api.create_page_item(
@@ -100231,16 +100313,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0645\0635\062F\0631 \0627\0644\0631\0642\0645 \0627\0644\0625\0633\062A\062F\0644\0627\0644\064A')
 ,p_source=>'CITY_CODE_OF_ID'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.CITY_CODE_OF_ID'
 );
 wwv_flow_api.create_page_item(
@@ -100278,7 +100363,7 @@ wwv_flow_api.create_page_item(
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'N'
+,p_attribute_01=>'Y'
 ,p_attribute_02=>'LOV'
 ,p_attribute_04=>'N'
 ,p_attribute_05=>'PLAIN'
@@ -100294,16 +100379,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0631\0642\0645 \0627\0644\0627\0633\062A\062F\0644\0627\0644\0649')
 ,p_source=>'BUS_ID'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.BUS_ID; sent: POST-INSERT notification'
 );
 wwv_flow_api.create_page_item(
@@ -100316,16 +100404,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0646\0648\0639\0647')
 ,p_source=>'BUS_ID_TYPE_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>1
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.BUS_ID_TYPE_CD'
 );
 wwv_flow_api.create_page_item(
@@ -100355,16 +100446,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0641\0631\0639')
 ,p_source=>'BUS_ID_BRNCH'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.BUS_ID_BRNCH'
 );
 wwv_flow_api.create_page_item(
@@ -100377,16 +100471,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0627\0633\0645 \0627\0644\0639\0631\0628\0649')
 ,p_source=>'ARBC_IMPR_NAME'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>6
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.ARBC_IMPR_NAME'
 );
 wwv_flow_api.create_page_item(
@@ -100399,16 +100496,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0627\0633\0645 \0627\0644\0623\062C\0646\0628\064A')
 ,p_source=>'ENG_IMPR_NAME'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>6
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.ENG_IMPR_NAME'
 );
 wwv_flow_api.create_page_item(
@@ -100421,16 +100521,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0648\0643\064A\0644 \0627\0644\0645\0641\0648\0636')
 ,p_source=>'IMPR_CNTCT_NAME'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>6
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.IMPR_CNTCT_NAME'
 );
 wwv_flow_api.create_page_item(
@@ -102844,16 +102947,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0645\0633\0644\0633\0644')
 ,p_source=>'PRTL_NAT_ISN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1116.IMPR_PRTL_NAT.PRTL_NAT_ISN (Update Allowed = No); sent: key of the PRE-UPDATE activity log'
 );
 wwv_flow_api.create_page_item(
@@ -102944,7 +103050,7 @@ wwv_flow_api.create_page_item(
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'N'
+,p_attribute_01=>'Y'
 ,p_attribute_02=>'LOV'
 ,p_attribute_04=>'N'
 ,p_attribute_05=>'PLAIN'
@@ -102960,16 +103066,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0642\0645 \0627\0644\0633\062C\0644')
 ,p_source=>'BUS_ID_NEW'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1116.IMPR_PRTL_NAT.BUS_ID_NEW (Update Allowed = No)'
 );
 wwv_flow_api.create_page_item(
@@ -102982,16 +103091,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0627\0633\0645')
 ,p_source=>'GAZT_NAME'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1116.IMPR_PRTL_NAT.GAZT_NAME (Update Allowed = No)'
 );
 wwv_flow_api.create_page_item(
@@ -104103,16 +104215,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0646\0648\0639\0647')
 ,p_source=>'BUS_ID_TYPE_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>1
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1125.HQ_IMPRS.BUS_ID_TYPE_CD'
 );
 wwv_flow_api.create_page_item(
@@ -104142,16 +104257,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0631\0642\0645 \0627\0644\0627\0633\062A\062F\0644\0627\0644\064A \0627\0644\0641\0631\0639\064A')
 ,p_source=>'BUS_ID_BRNCH'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1125.HQ_IMPRS.BUS_ID_BRNCH'
 );
 wwv_flow_api.create_page_item(
@@ -105852,16 +105970,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0631\0642\0645 \0627\0644\0645\0648\062D\062F \0628\0627\0644\0645\0635\0644\062D\0629')
 ,p_source=>'HQ_IMPR_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.HQ_IMPR_NBR (CGSO$CHAR_ARB_DO) - set by PRE-INSERT (CREATE_UNI_IMPR_NEBRAS) / PRE-UPDATE'
 );
 wwv_flow_api.create_page_item(
@@ -106753,16 +106874,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'BUS_ID_STATUS'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.BUS_ID_STATUS (CGSO$COMBO_DO) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106774,16 +106898,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'IMPR_NAME_STD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.IMPR_NAME_STD (CGSO$CHAR_MD) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106796,16 +106923,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'YYYY/MM/DD HH24:MI:SS'
 ,p_source=>'LST_TRAN_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.LST_TRAN_DT (CGSO$DATE) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106817,16 +106947,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'IMPD_STMT_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.IMPD_STMT_NBR (CGSO$NUMBER) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106838,16 +106971,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'IMPR_DATA_SRCE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.IMPR_DATA_SRCE (CGSO$NUMBER) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106860,16 +106996,19 @@ wwv_flow_api.create_page_item(
 ,p_item_default=>'100'
 ,p_source=>'CTRY_CD_OF_ID'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.CTRY_CD_OF_ID (CGSO$NUMBER) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106881,16 +107020,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'ID_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.ID_NBR (CGSO$CHAR) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106902,16 +107044,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'EXPD_STMT_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.EXPD_STMT_NBR (CGSO$NUMBER) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106923,16 +107068,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'WVR_ENTRY_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.WVR_ENTRY_NBR (CGSO$NUMBER) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106944,16 +107092,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'ACTIVITY'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-sticky-note-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.ACTIVITY (CGSO$CHAR) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106965,16 +107116,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'BANK_IBAN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-credit-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.BANK_IBAN (CGSO$CHAR) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -106986,16 +107140,19 @@ wwv_flow_api.create_page_item(
 ,p_item_source_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_source=>'CUSTOMS_ENTERED'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.CUSTOMS_ENTERED (CGSO$NUMBER) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -107008,16 +107165,19 @@ wwv_flow_api.create_page_item(
 ,p_item_default=>'1'
 ,p_source=>'CREATION_FLAG'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.CREATION_FLAG (CGSO$NUMBER) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -107030,16 +107190,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'YYYY/MM/DD HH24:MI:SS'
 ,p_source=>'BIRTH_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.BIRTH_DT (CGSO$DATE) - non-displayed item'
 );
 wwv_flow_api.create_page_item(
@@ -107081,7 +107244,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(460632574718563850)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
+,p_attribute_01=>'N'
 ,p_item_comment=>'Source: IMPR1130 - :PARAMETER.LETTER_NBR (PARAMETERS ENTRY; SUPPORT_ENTRY letter)'
 );
 wwv_flow_api.create_page_item(
@@ -108372,9 +108535,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_COMM_RGSTRTN_TYPE'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726564130)
@@ -108382,9 +108546,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_COMM_RGSTRTN_TYPE'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632574725564040)
@@ -108406,9 +108571,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_CTRY_CD'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726564150)
@@ -108416,9 +108582,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_CTRY_CD'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632574725564050)
@@ -108440,9 +108607,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_ADD_CTRY_CD'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726564170)
@@ -108450,9 +108618,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_ADD_CTRY_CD'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632574725564060)
@@ -108474,9 +108643,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_CITY_CODE_OF_ID'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726564190)
@@ -108484,9 +108654,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_CITY_CODE_OF_ID'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632574725564070)
@@ -108508,9 +108679,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_BUS_ID'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726564210)
@@ -108518,9 +108690,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_BUS_ID'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632574725564080)
@@ -108542,9 +108715,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_BUS_ID_BRNCH'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726564230)
@@ -108552,9 +108726,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_BUS_ID_BRNCH'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632574725564090)
@@ -108576,9 +108751,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_BUS_ID_EXPRD_DT'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726564250)
@@ -108586,9 +108762,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_BUS_ID_EXPRD_DT'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632574725564100)
@@ -108610,9 +108787,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_IMPR_POB_NBR,P1130_IMPR_ZIP_CD,P1130_IMPR_FAX_NBR,P1130_IMPR_TELEX_NBR'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726564270)
@@ -108620,9 +108798,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1130_IMPR_POB_NBR,P1130_IMPR_ZIP_CD,P1130_IMPR_FAX_NBR,P1130_IMPR_TELEX_NBR'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632574725564110)
@@ -110313,16 +110492,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0645\0633\0644\0633\0644 \0627\0644\0627\0633\062A\062B\0646\0627\0621')
 ,p_source=>'RULE_ISN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1140.IMPR_RULES.RULE_ISN (display only; PRE-INSERT MAX + 1)'
 );
 wwv_flow_api.create_page_item(
@@ -110449,16 +110631,20 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0631\0642\0645 \0627\0644\0627\0633\062A\062F\0644\0627\0644\0649')
 ,p_source=>'BUS_ID_TYPE_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
+,p_cMaxlength=>4
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_tag_attributes=>'readonly tabindex="-1"'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1140.IMPR_RULES.BUS_ID_TYPE_CD (Required; set by HQ_IMPR_NBR WHEN-VALIDATE-ITEM, saved)'
 );
 wwv_flow_api.create_page_item(
@@ -110488,16 +110674,20 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0631\0642\0645 \0627\0644\0627\0633\062A\062F\0644\0627\0644\0649')
 ,p_source=>'BUS_ID'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
+,p_cMaxlength=>15
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_tag_attributes=>'readonly tabindex="-1"'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1140.IMPR_RULES.BUS_ID (set by HQ_IMPR_NBR WHEN-VALIDATE-ITEM, saved)'
 );
 wwv_flow_api.create_page_item(
@@ -110940,9 +111130,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1140_BUS_ID_BRNCH'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632575726563870)
@@ -110950,9 +111141,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>30
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P1140_BUS_ID_BRNCH'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632575725563860)
@@ -112194,16 +112386,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0645\0632 \0627\0644\0646\0634\0627\0637 \0627\0644\062A\062C\0627\0631\0649')
 ,p_source=>'IMPR_TYPE_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.IMPR_TYPE_CD'
 );
 wwv_flow_api.create_page_item(
@@ -112233,16 +112428,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0640\0631\0642\0645 \0627\0644\0640\0640\0641\0640\0640\0631\0639\064A')
 ,p_source=>'BUS_ID_BRNCH'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.BUS_ID_BRNCH'
 );
 wwv_flow_api.create_page_item(
@@ -112255,16 +112453,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0631\0642\0645 \0627\0644\0645\0648\062D\062F \0628\0627\0644\0645\0635\0644\062D\0629')
 ,p_source=>'HQ_IMPR_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.HQ_IMPR_NBR'
 );
 wwv_flow_api.create_page_item(
@@ -112278,16 +112479,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1150_HIJRI_DATE_FORMAT.'
 ,p_source=>'BUS_ID_EXPRD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar-times-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.BUS_ID_EXPRD_DT (CGSO$HDATE_ARB_DO; WHEN-VALIDATE-ITEM unreachable: not enterable)'
 );
 wwv_flow_api.create_page_item(
@@ -112300,16 +112504,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0631\0642\0645 \0627\0644\0625\0633\062A\062F\0644\0627\0644\064A')
 ,p_source=>'BUS_ID_TYPE_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.BUS_ID_TYPE_CD'
 );
 wwv_flow_api.create_page_item(
@@ -112339,16 +112546,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\062C\0646\0633\064A\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0647')
 ,p_source=>'CTRY_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.CTRY_CD'
 );
 wwv_flow_api.create_page_item(
@@ -112378,16 +112588,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\0645\0633\062A\0648\0631\062F')
 ,p_source=>'ARBC_IMPR_NAME'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>12
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.ARBC_IMPR_NAME'
 );
 wwv_flow_api.create_page_item(
@@ -112400,16 +112613,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0639\0646\0648\0627\0646')
 ,p_source=>'IMPR_ADDRESS'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>12
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-home" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.IMPR_ADDRESS'
 );
 wwv_flow_api.create_page_item(
@@ -112422,16 +112638,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\062F\0648\0644\0629 \0627\0644\0623\0642\0627\0645\0647')
 ,p_source=>'ADD_CTRY_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.ADD_CTRY_CD'
 );
 wwv_flow_api.create_page_item(
@@ -112461,16 +112680,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0645\062F\064A\0646\0647')
 ,p_source=>'CITY_CODE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.CITY_CODE'
 );
 wwv_flow_api.create_page_item(
@@ -112500,16 +112722,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\062A\0644\064A\0641\0648\0646')
 ,p_source=>'IMPR_TEL_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-phone" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.IMPR_TEL_NBR'
 );
 wwv_flow_api.create_page_item(
@@ -112522,16 +112747,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0642\0645 \0627\0644\062C\0648\0627\0644')
 ,p_source=>'MOBILE_NO'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-mobile" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.MOBILE_NO'
 );
 wwv_flow_api.create_page_item(
@@ -112544,16 +112772,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0646\0634\0627\0637 \0627\0644\0645\0633\062A\0648\0631\062F')
 ,p_source=>'ACTIVITY'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>12
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-sticky-note-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.ACTIVITY (CGSO$CHAR_ARB_MLINE; make_field_entrable FALSE / TRUE in EXEC_FUNS: never enterable)'
 );
 wwv_flow_api.create_page_item(
@@ -113817,16 +114048,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0642\0645 \0627\0644\0645\0646\0641\0630')
 ,p_source=>'PORT_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.PORT_CD (CGSO$CHAR_ARB_DO, Required, never enterable; WHEN-NEW-FORM-INSTANCE := P_CURR_PORT_CD; LOV CGFK$IMPR_CAR_EXCEPTION_PORT_C / button PORT_CD2 dropped)'
 );
 wwv_flow_api.create_page_item(
@@ -113856,16 +114090,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0645\0633\0644\0633\0644 \0627\0644\0625\0633\062A\062B\0646\0627\0621')
 ,p_source=>'IMPR_CAR_EXPTN_ISN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.EXCPT_ISN (column IMPR_CAR_EXPTN_ISN, CGSO$NUMBER_ARB_WT_DO; PRE-INSERT sequence)'
 );
 wwv_flow_api.create_page_item(
@@ -114156,16 +114393,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'YYYY/MM/DD HH24:MI:SS'
 ,p_source=>'ENTRY_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160 - IMPR_CAR_EXCEPTION.ENTRY_DT (CGSO$DATETIME, not displayed; PRE-INSERT SYSDATE)'
 );
 wwv_flow_api.create_page_item(
@@ -114178,16 +114418,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1160_HIJRI_DATE_FORMAT.'
 ,p_source=>'EXPTN_START_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar-check-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160 - IMPR_CAR_EXCEPTION.EXPTN_START_DT (Hijri, not displayed; WHEN-NEW-FORM-INSTANCE current Hijri date)'
 );
 wwv_flow_api.create_page_item(
@@ -114200,16 +114443,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1160_HIJRI_DATE_FORMAT.'
 ,p_source=>'EXPTN_END_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar-times-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160 - IMPR_CAR_EXCEPTION.EXPTN_END_DT (Hijri, not displayed, never set by the form)'
 );
 wwv_flow_api.create_page_item(
@@ -115769,16 +116015,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0633\062C\0644 \0627\0644\062A\062C\0627\0631\0649 \0627\0644\0631\0626\064A\0633\0649')
 ,p_source=>'MAIN_CR_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.MAIN_CR_NBR'
 );
 wwv_flow_api.create_page_item(
@@ -115791,16 +116040,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\062D\0627\0644\0629 \0627\0644\0633\062C\0644 \0627\0644\062A\062C\0627\0631\0649')
 ,p_source=>'CR_STATUS'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_STATUS'
 );
 wwv_flow_api.create_page_item(
@@ -115831,16 +116083,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1170_HIJRI_DATE_FORMAT.'
 ,p_source=>'CR_ISSUE_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_ISSUE_DATE (CGSO$HDATE_ARB_DO Hijri MI-MM-YYYY; WHEN-VALIDATE-ITEM unreachable)'
 );
 wwv_flow_api.create_page_item(
@@ -115853,16 +116108,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\0645\062F\064A\0646\0629')
 ,p_source=>'CR_CITY_AR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_CITY_AR'
 );
 wwv_flow_api.create_page_item(
@@ -115875,16 +116133,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0623\0633 \0627\0644\0645\0627\0644')
 ,p_source=>'CR_CAPITAL'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_CAPITAL'
 );
 wwv_flow_api.create_page_item(
@@ -115897,16 +116158,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0627\0633\0645 \0627\0644\062A\062C\0627\0631\0649')
 ,p_source=>'CR_NAME_AR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_NAME_AR'
 );
 wwv_flow_api.create_page_item(
@@ -115919,16 +116183,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0646\0634\0623\0629')
 ,p_source=>'LEGAL_TYPE_A'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.LEGAL_TYPE_A'
 );
 wwv_flow_api.create_page_item(
@@ -115941,16 +116208,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0646\0634\0623\0629EN')
 ,p_source=>'LEGAL_TYPE_E'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.LEGAL_TYPE_E'
 );
 wwv_flow_api.create_page_item(
@@ -115963,16 +116233,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\062A\0644\064A\0641\0648\0646')
 ,p_source=>'CR_PHONE_NO'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-phone" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_PHONE_NO'
 );
 wwv_flow_api.create_page_item(
@@ -115985,16 +116258,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0641\0627\0643\0633')
 ,p_source=>'CR_FAX_NO'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-fax" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_FAX_NO'
 );
 wwv_flow_api.create_page_item(
@@ -116007,16 +116283,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0639\0646\0648\0627\0646')
 ,p_source=>'CR_ADDRESS'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-home" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_ADDRESS'
 );
 wwv_flow_api.create_page_item(
@@ -116029,16 +116308,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0627\0644\0646\0634\0627\0637 \0627\0644\062A\062C\0627\0631\0649')
 ,p_source=>'CR_ACTIVITIES'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170.MCI_DATA.CR_ACTIVITIES'
 );
 wwv_flow_api.create_page_item(
@@ -116051,16 +116333,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1170_HIJRI_DATE_FORMAT.'
 ,p_source=>'CR_EXPIRY_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1170 - MCI_DATA.CR_EXPIRY_DATE (Hijri, Visible = false; WHEN-VALIDATE-ITEM unreachable)'
 );
 wwv_flow_api.create_page_item(
@@ -117250,16 +117535,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0645\0632 \0627\0644\062C\0645\0631\0643')
 ,p_source=>'PORT_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.PORT_CD (CGSO$CHAR_ARB Required, Insert / Update Allowed = false; WHEN-CREATE-RECORD := P_CURR_PORT_CD; LOV CGFK$AGNTS_PORT_CD / KEY-LISTVAL LOV_SD_PORTS / button PORT_CD2 unreachable)'
 );
 wwv_flow_api.create_page_item(
@@ -117508,16 +117796,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1210_HIJRI_DATE_FORMAT.'
 ,p_source=>'ATHRZTN_CRET_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.ATHRZTN_CRET_DT (CGSO$HDATE_ARB_DO Hijri MI-MM-RRRR, never enterable; PRE-INSERT current Hijri date; WHEN-VALIDATE-ITEM HIJDATE.VALID_HIJ_DATE dropped)'
 );
 wwv_flow_api.create_page_item(
@@ -117576,16 +117867,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1210_HIJRI_DATE_FORMAT.'
 ,p_source=>'ATHRZTN_CNCLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.ATHRZTN_CNCLD_DT (CGSO$HDATE_ARB_DO Hijri, never enterable; EXEC_FUNS CD1_STOPIMPRAUTH; WHEN-VALIDATE-ITEM dropped)'
 );
 wwv_flow_api.create_page_item(
@@ -121765,9 +122059,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2170_P_PORT_CD,P2170_IMPR_NBR'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632678726563860)
@@ -121775,9 +122070,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2170_HQ_IMPR_NBR'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632678726563870)
@@ -121795,9 +122091,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>50
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2170_P_PORT_CD,P2170_IMPR_NBR'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632678726563890)
@@ -121805,9 +122102,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>60
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2170_HQ_IMPR_NBR'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632678725563850)
@@ -124508,9 +124806,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2310_IMPR_NBR'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632692726563860)
@@ -124518,9 +124817,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2310_LTR_NBR,P2310_LTR_DATE,P2310_SUPP_SRCE_CD,P2310_START_DT,P2310_END_DT'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632692726563870)
@@ -124538,9 +124838,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>50
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_DISABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2310_LTR_NBR,P2310_LTR_DATE,P2310_SUPP_SRCE_CD,P2310_START_DT,P2310_END_DT'
+,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632692726563890)
@@ -124548,9 +124849,10 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>60
 ,p_execute_on_page_init=>'Y'
-,p_action=>'NATIVE_ENABLE'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2310_IMPR_NBR'
+,p_attribute_01=>'$(this.affectedElements).removeClass("apex_disabled").removeAttr("tabindex").closest(".t-Form-fieldContainer").css("pointer-events", "");'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(460632692725563850)

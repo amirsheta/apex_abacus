@@ -474,16 +474,19 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0631\0645\0632 \0627\0644\062C\0645\0631\0643')
 ,p_source=>'PORT_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.PORT_CD (CGSO$CHAR_ARB Required, Insert / Update Allowed = false; WHEN-CREATE-RECORD := P_CURR_PORT_CD; LOV CGFK$AGNTS_PORT_CD / KEY-LISTVAL LOV_SD_PORTS / button PORT_CD2 unreachable)'
 );
 wwv_flow_api.create_page_item(
@@ -732,16 +735,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1210_HIJRI_DATE_FORMAT.'
 ,p_source=>'ATHRZTN_CRET_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.ATHRZTN_CRET_DT (CGSO$HDATE_ARB_DO Hijri MI-MM-RRRR, never enterable; PRE-INSERT current Hijri date; WHEN-VALIDATE-ITEM HIJDATE.VALID_HIJ_DATE dropped)'
 );
 wwv_flow_api.create_page_item(
@@ -800,16 +806,19 @@ wwv_flow_api.create_page_item(
 ,p_format_mask=>'&P1210_HIJRI_DATE_FORMAT.'
 ,p_source=>'ATHRZTN_CNCLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.ATHRZTN_CNCLD_DT (CGSO$HDATE_ARB_DO Hijri, never enterable; EXEC_FUNS CD1_STOPIMPRAUTH; WHEN-VALIDATE-ITEM dropped)'
 );
 wwv_flow_api.create_page_item(

@@ -4,8 +4,8 @@
 | Forms object | APEX 21.2 equivalent |
 |---|---|
 | Form module (.fmb) | Page(s) in an application |
-| Menu module (.mmb) | Navigation Menu list + Authorization Schemes |
-| PL/SQL library (.pll) | Database package `pkg_lib_<name>` |
+| Menu module (.mmb) | Navigation Menu list; roles → application privileges (no Authorization Schemes) |
+| PL/SQL library (.pll) | Database package `LIB_<name>` |
 | Object library (.olb) / Property class | Theme, Template Options, Shared Components |
 | Data block – single record | Form region (NATIVE_FORM) + Form Initialization / Automatic Row Processing |
 | Data block – multi record editable | Interactive Grid (editable) |
@@ -88,17 +88,17 @@
 | `:SYSTEM.MESSAGE_LEVEL` | Not applicable |
 | `:SYSTEM.LAST_QUERY` | Region SQL / `apex_region` APIs |
 | `USER` (in Forms) | `:APP_USER` |
-| `:PARAMETER.<name>` | Page item `P<page>_<NAME>` set via URL/branch (with checksum) |
-| `:GLOBAL.<name>` | Application Item `AI_<NAME>` |
+| `:PARAMETER.<name>` | Page item `P<page>_P_<NAME>`; a caller passes it in application item `P_<NAME>` (process `PARAMETERS ENTRY`). Menu parameters reuse the f345 items (`P_CURR_PORT_CD`, `SSO_APP_USER` …) |
+| `:GLOBAL.<name>` | Application Item `G_<NAME>` (f345) |
 
 ## 5. Record Group → APEX Collection
 ```sql
 -- Forms: rg := CREATE_GROUP_FROM_QUERY('RG_PRICES','SELECT ...'); POPULATE_GROUP(rg);
 apex_collection.create_collection_from_query_b(
-    p_collection_name => 'COL_RG_PRICES',
+    p_collection_name => 'COLLECTION_RG_PRICES',
     p_query           => 'SELECT product_id, price FROM prices WHERE active = ''Y''');
 -- Forms: GET_GROUP_NUMBER_CELL('RG_PRICES.PRICE', i)
-SELECT TO_NUMBER(c002) FROM apex_collections WHERE collection_name = 'COL_RG_PRICES' AND seq_id = :i;
+SELECT TO_NUMBER(c002) FROM apex_collections WHERE collection_name = 'COLLECTION_RG_PRICES' AND seq_id = :i;
 -- (create_collection_from_query_b stores query columns in c001..c050 as text)
 -- ADD_GROUP_ROW / SET_GROUP_CHAR_CELL -> apex_collection.add_member / update_member_attribute
 -- DELETE_GROUP -> apex_collection.delete_collection
@@ -108,7 +108,7 @@ Collections are per APEX session; for multi-user shared data use a real table.
 ## 6. Global variables → Application Items
 | Forms | APEX |
 |---|---|
-| `:GLOBAL.company_id := 10;` | Shared Components → Application Items → `AI_COMPANY_ID` (Session State Protection: Restricted); set in Application Process "After Authentication" or `apex_util.set_session_state('AI_COMPANY_ID', 10)` |
-| `x := :GLOBAL.company_id;` | `:AI_COMPANY_ID` in SQL/PLSQL; `v('AI_COMPANY_ID')` in packages |
-| `ERASE('GLOBAL.x')` | `apex_util.set_session_state('AI_X', NULL)` |
+| `:GLOBAL.company_id := 10;` | Shared Components → Application Items → `G_COMPANY_ID` (Session State Protection: Restricted); set in the f345 Application Process "After Auth" or `FORMS_APX.set_global('COMPANY_ID', 10)` |
+| `x := :GLOBAL.company_id;` | `:G_COMPANY_ID` in SQL/PLSQL; `FORMS_APX.get_global('COMPANY_ID')` in packages |
+| `ERASE('GLOBAL.x')` | `FORMS_APX.erase_global('X')` (application item `G_X`) |
 | `DEFAULT_VALUE('x','GLOBAL.y')` | Application computation (On New Instance) |

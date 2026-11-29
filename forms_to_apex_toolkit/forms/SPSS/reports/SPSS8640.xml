@@ -1,0 +1,2086 @@
+<?xml version="1.0" encoding="WINDOWS-1256" ?>
+<report name="SPSS8640" DTDVersion="9.0.2.0.10"
+ beforeReportTrigger="beforereport" unitOfMeasurement="point">
+  <xmlSettings xmlTag="SPSS8640" xmlPrologType="text">
+  <![CDATA[<?xml version="1.0" encoding="&Encoding"?>]]>
+  </xmlSettings>
+  <comment>
+  <![CDATA[TAG_REPOSID:1070705]]>
+  </comment>
+  <reportHtmlEscapes>
+    <beforeReportHtmlEscape>
+    <![CDATA[<html>
+<body bgcolor="#ffffff">
+]]>
+    </beforeReportHtmlEscape>
+    <beforePageHtmlEscape>
+    <![CDATA[#NULL#]]>
+    </beforePageHtmlEscape>
+    <afterPageHtmlEscape>
+    <![CDATA[<hr size=5 noshade>
+]]>
+    </afterPageHtmlEscape>
+    <beforeFormHtmlEscape>
+    <![CDATA[<html>
+<body bgcolor="#ffffff">
+<form method=post action="_action_">
+<input name="hidden_run_parameters" type=hidden value="_hidden_">
+<center>
+<p><table border=0 cellspacing=0 cellpadding=0>
+<tr>
+<td><input type=submit></td>
+<td width=15>
+<td><input type=reset></td>
+</tr>
+</table>
+<p><hr><p>
+]]>
+    </beforeFormHtmlEscape>
+    <pageNavigationHtmlEscape>
+    <![CDATA[<HTML>
+<TITLE>Oracle HTML Navigator</TITLE>
+<HEAD>
+<SCRIPT LANGUAGE = "JavaScript">
+
+var jump_index = 1			// Jump to this page
+var num_pages = &TotalPages			// Total number of pages
+var basefilename = "&file_name"		// Base file name
+var fileext = "&file_ext"		//File extension
+
+/* jumps to "new_page" */
+function new_page(form, new_page)
+{
+	form.reqpage.value = new_page;
+	parent.frames[0].location = basefilename + "_" + new_page + "."+fileext;
+}
+
+/* go back one page */
+function back(form)
+{
+	/* if we are not in first page */
+	if (jump_index > 1)
+	{
+		jump_index--;
+		new_page(form, jump_index);
+	}
+}
+
+/* go forward one page */
+function forward(form)
+{
+	/* if we are not in last page */
+	if (jump_index < num_pages)
+	{
+		jump_index++;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to first page */
+function first(form)
+{
+	if(jump_index != 1)
+	{
+		jump_index = 1;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to last page */
+function last(form)
+{
+	if(jump_index != num_pages)
+	{
+		jump_index = num_pages;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to the user specified page number */
+function pagenum(form)
+{
+	/* sanity check */
+	if (form.reqpage.value < 1)
+	{
+		form.reqpage.value = 1;
+	}
+	if (form.reqpage.value > num_pages)
+	{
+		form.reqpage.value = num_pages;
+	}
+	jump_index = form.reqpage.value;
+	new_page(form, jump_index);
+}
+</SCRIPT>
+</HEAD>
+
+<BODY>
+<FORM NAME="ThisForm" onSubmit="pagenum(this); return false;">
+<center><table><tr>
+<td> <INPUT TYPE="button"  VALUE="<< " onClick="first(this.form)">
+<td> <INPUT TYPE="button"  VALUE=" < " onClick="back(this.form)">
+<td> <INPUT TYPE="button"  VALUE="Page:" onClick="pagenum(this.form)">
+<td> <INPUT NAME="reqpage" VALUE="1" SIZE=2>
+<td> <INPUT TYPE="button"  VALUE=" > " onClick="forward(this.form)">
+<td> <INPUT TYPE="button"  VALUE=" >>" onClick="last(this.form)">
+</table></center>
+</FORM></BODY>
+</HTML>
+]]>
+    </pageNavigationHtmlEscape>
+  </reportHtmlEscapes>
+  <data>
+    <userParameter name="CG$STARTUP_MODE" datatype="character" precision="10"
+     label="Cg Startup Mode" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_JOB_ID" datatype="number" precision="10"
+     label="P Job Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_MODULE_ID" datatype="number" precision="10"
+     label="P Module Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_MODULE_NAME" datatype="character" width="200"
+     precision="10" initialValue="طباعة تصريح تحميل مسافنة"
+     label="P Module Name" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_PORT_TYPE" datatype="character" precision="10"
+     label="P Port Type" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_USER_ID" datatype="character" precision="10"
+     label="P User Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_USER_NAME" datatype="character" width="200"
+     precision="10" label="P User Name" defaultWidth="0" defaultHeight="0"
+     display="no" templateSection="main"/>
+    <userParameter name="P_USER_TYPE" datatype="character" precision="10"
+     label="P User Type" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_WS_ID" datatype="character" precision="10"
+     label="P Ws Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_APPLICATION_NAME" datatype="character"
+     precision="10" label="P Application Name" defaultWidth="0"
+     defaultHeight="0" display="no" templateSection="main"/>
+    <userParameter name="P_CURRENT_ITEM" datatype="character" precision="10"
+     label="P Current Item" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_DEPT_ID" datatype="number" precision="10"
+     label="P Dept Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_GROUP_CD" datatype="number" precision="10"
+     label="P Group Cd" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="START_DT" datatype="date" precision="10"
+     label="Start Dt" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="END_DT" datatype="date" precision="10" label="End Dt"
+     defaultWidth="0" defaultHeight="0" display="no" templateSection="main"/>
+    <userParameter name="P_CURR_PORT_CD" datatype="number" precision="10"
+     initialValue="10" label="P Curr Port Cd" defaultWidth="0"
+     defaultHeight="0" templateSection="main"/>
+    <userParameter name="V_ORDER" datatype="character" width="500"
+     precision="10" label="V Order" defaultWidth="0" defaultHeight="0"
+     display="no" templateSection="main"/>
+    <userParameter name="P_REPORT_NO" datatype="character" precision="10"
+     initialValue="18-25" label="P Report No" defaultWidth="0"
+     defaultHeight="0" display="no" templateSection="main"/>
+    <userParameter name="P_VYG_NBR" datatype="character" width="40"
+     label="P Vyg Nbr" defaultWidth="0" defaultHeight="0" display="no"/>
+    <userParameter name="P_ARRVL_DT" datatype="date" width="40"
+     inputMask="MI-MM-YYYY" label="P Arrvl Dt" defaultWidth="0"
+     defaultHeight="0" display="no"/>
+    <userParameter name="P_PERMIT_NBR" datatype="character" width="40"
+     initialValue="2427" label="P Permit Nbr" defaultWidth="0"
+     defaultHeight="0"/>
+    <userParameter name="P_PERMIT_DT" datatype="date" width="40"
+     initialValue="05-08-1424" inputMask="MI-MM-YYYY" label="P Permit Dt"
+     defaultWidth="0" defaultHeight="0"/>
+    <systemParameter name="DESFORMAT" initialValue="html"/>
+    <dataSource name="CG$Q_LOAD_PERMITS">
+      <select>
+      <![CDATA[SELECT /* CG$BASES T0 T3 */
+T0.PERMIT_NBR PERMIT_NBR1,
+T0.PERMIT_DT PERMIT_DT1,
+T0.CTRY_CD  CTRY_CD, 
+T0.PORT_TYPE_CD PORT_TYPE_CD,
+T0.PORT_CD PORT_CD1,
+T0.MFST_TYPE MFST_TYPE1,
+T0.SHPG_AGNT_NBR SHPG_AGNT_NBR,
+T0.MFST_NBR MFST_NBR1,
+T0.MFST_DT MFST_DT1,
+T0.FRGN_PORT_CD FRGN_PORT_CD, 
+ 
+T2.PORT_CD L_SHP_PORT_CD1,
+T2.SHIP_CD L_SHP_SHIP_CD1,
+T2.VSSL_ARBC_NAME L_SHP_VSSL_ARBC_NAME1,
+T1.MFST_NBR L_VM_MFST_NBR,
+T1.PORT_CD L_VM_PORT_CD,
+T1.SHIP_CD L_VM_SHIP_CD,
+T1.MFST_DT L_VM_MFST_DT,
+T1.MFST_TYPE L_VM_MFST_TYPE,
+T1.ARRVL_DT L_VM_ARRVL_DT,
+T1.VYG_NBR L_VM_VYG_NBR,
+T7.PORT_CD L_SHP_PORT_CD,
+T7.SHIP_CD L_SHP_SHIP_CD,
+T7.VSSL_ARBC_NAME L_SHP_VSSL_ARBC_NAME,
+T3.PORT_CD PORT_CD,
+T3.PERMIT_NBR PERMIT_NBR,
+T3.PERMIT_DT PERMIT_DT,
+T3.PRCSD_ITEM_SEQ PRCSD_ITEM_SEQ,
+T3.MFST_TYPE MFST_TYPE,
+T3.MFST_NBR MFST_NBR,
+T3.MFST_DT MFST_DT,
+T3.BL_SEQ BL_SEQ,
+T3.ITEM_SEQ ITEM_SEQ,
+T5.PORT_CD VB_PORT_CD,
+T5.MFST_TYPE VB_MFST_TYPE,
+T5.MFST_NBR VB_MFST_NBR,
+T4.PORT_CD VBI_PORT_CD,
+T5.MFST_DT VB_MFST_DT,
+T4.MFST_TYPE VBI_MFST_TYPE,
+T4.MFST_NBR VBI_MFST_NBR,
+T4.MFST_DT VBI_MFST_DT,
+T4.BL_SEQ VBI_BL_SEQ,
+T4.ITEM_SEQ ITEM_SEQ2,
+T6.PORT_CD VM_PORT_CD,
+T6.MFST_TYPE VM_MFST_TYPE,
+T4.GDS_TYPE_CD VBI_GDS_TYPE_CD,
+T5.BL_SEQ BL_SEQ2,
+T4.CNTNR_SEQ VBI_CNTNR_SEQ,
+T6.MFST_NBR MFST_NBR2,
+T5.BL_NBR BL_NBR,
+T6.MFST_DT MFST_DT2,
+T6.VYG_NBR VYG_NBR,
+T6.ARRVL_DT ARRVL_DT,
+T6.SHIP_CD VM_SHIP_CD
+FROM
+SHIPS T2,
+VSSL_MFSTS T1,
+LOAD_PERMITS T0,
+SHIPS T7,
+VSSL_MFSTS T6,
+VSSL_BLS T5,
+VSSL_BL_ITEMS T4,
+TRANSHP_ITEMS T3
+WHERE
+
+( T0.PERMIT_NBR =  :P_PERMIT_NBR ) AND 
+( T0.PERMIT_DT =  :P_PERMIT_DT ) AND
+(T0.PORT_CD = :P_CURR_PORT_CD) AND
+T0.PORT_CD = T1.PORT_CD AND
+T0.MFST_TYPE = T1.MFST_TYPE AND
+T0.MFST_NBR = T1.MFST_NBR AND
+T0.MFST_DT = T1.MFST_DT AND
+T1.PORT_CD = T2.PORT_CD AND
+T1.SHIP_CD = T2.SHIP_CD AND
+T0.PORT_CD = T3.PORT_CD AND
+T0.PERMIT_NBR = T3.PERMIT_NBR AND
+T0.PERMIT_DT = T3.PERMIT_DT AND
+T3.PORT_CD = T4.PORT_CD AND
+T3.MFST_TYPE = T4.MFST_TYPE AND
+T3.MFST_NBR = T4.MFST_NBR AND
+T3.MFST_DT = T4.MFST_DT AND
+T3.BL_SEQ = T4.BL_SEQ AND
+T3.ITEM_SEQ = T4.ITEM_SEQ AND
+T0.PORT_CD = T3.PORT_CD AND
+T0.PERMIT_NBR = T3.PERMIT_NBR AND
+T0.PERMIT_DT = T3.PERMIT_DT AND
+T4.PORT_CD = T5.PORT_CD AND
+T4.MFST_TYPE = T5.MFST_TYPE AND
+T4.MFST_NBR = T5.MFST_NBR AND
+T4.MFST_DT = T5.MFST_DT AND
+T4.BL_SEQ = T5.BL_SEQ AND
+T0.PORT_CD = T3.PORT_CD AND
+T0.PERMIT_NBR = T3.PERMIT_NBR AND
+T0.PERMIT_DT = T3.PERMIT_DT AND
+T5.PORT_CD = T6.PORT_CD AND
+T5.MFST_TYPE = T6.MFST_TYPE AND
+T5.MFST_NBR = T6.MFST_NBR AND
+T5.MFST_DT = T6.MFST_DT AND
+T0.PORT_CD = T3.PORT_CD AND
+T0.PERMIT_NBR = T3.PERMIT_NBR AND
+T0.PERMIT_DT = T3.PERMIT_DT AND
+T6.PORT_CD = T7.PORT_CD AND
+T6.SHIP_CD = T7.SHIP_CD AND
+T0.PORT_CD = T3.PORT_CD AND
+T0.PERMIT_NBR = T3.PERMIT_NBR AND
+T0.PERMIT_DT = T3.PERMIT_DT
+AND (T2.PORT_CD = :P_CURR_PORT_CD OR :P_CURR_PORT_CD IS NULL)]]>
+      </select>
+      <comment>
+      <![CDATA[TAG_REPOSID:1103962
+TAG_REPOSID:1070706
+
+]]>
+      </comment>
+      <displayInfo x="243.75586" y="6.75000" width="72.00000"
+       height="14.39648"/>
+      <group name="CG$G_LOAD_PERMITS">
+        <displayInfo x="9.63281" y="34.50586" width="158.22949"
+         height="314.01563"/>
+        <formula name="CF_CG$G_LOAD_PERMITS"
+         source="cf_cg$g_load_permitsformula" datatype="number" width="1"
+         defaultWidth="20000" defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Cg G Load Permits" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <summary name="CS_CG$G_TRNSHPMT_ITEMS" source="CF_CG$G_TRNSHPMT_ITEMS"
+         function="count" width="38" precision="1" reset="CG$G_LOAD_PERMITS"
+         defaultWidth="30000" defaultHeight="10000" columnFlags="8"
+         defaultLabel="Cs Cg G Trnshpmt Items">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </summary>
+        <dataItem name="CTRY_CD" oracleDatatype="number" columnOrder="95"
+         width="22" defaultWidth="50000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="Ctry Cd" breakOrder="none">
+          <dataDescriptor expression="T0.CTRY_CD"
+           descriptiveExpression="CTRY_CD" order="3" oracleDatatype="number"
+           width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PORT_TYPE_CD" datatype="vchar2" columnOrder="96"
+         width="1" defaultWidth="10000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="Port Type Cd" breakOrder="none">
+          <dataDescriptor expression="T0.PORT_TYPE_CD"
+           descriptiveExpression="PORT_TYPE_CD" order="4" width="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="V_OTHER_UNITS" source="v_other_unitsformula"
+         datatype="number" width="20" precision="10" defaultWidth="120000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="V Other Units"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="V_NNAME" source="v_nnameformula" datatype="character"
+         width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="V Nname"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="SHPG_AGNT_NBR" oracleDatatype="number"
+         columnOrder="86" width="22" defaultWidth="60000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Shpg Agnt Nbr"
+         breakOrder="none">
+          <dataDescriptor expression="T0.SHPG_AGNT_NBR"
+           descriptiveExpression="SHPG_AGNT_NBR" order="7"
+           oracleDatatype="number" width="22" precision="4"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="V_F_PORT_CD" source="v_f_port_cdformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="V F Port Cd"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <summary name="V_SUMM_VEHICLS" source="V_VEHICLS" function="sum"
+         width="20" precision="10" reset="CG$G_LOAD_PERMITS" compute="report"
+         defaultWidth="120000" defaultHeight="10000" columnFlags="8"
+         defaultLabel="V Summ Vehicls">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </summary>
+        <summary name="V_SUM_COUNT" source="V_COUNT" function="sum" width="20"
+         precision="10" reset="CG$G_LOAD_PERMITS" compute="report"
+         defaultWidth="120000" defaultHeight="10000" columnFlags="8"
+         defaultLabel="V Sum Count">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </summary>
+        <dataItem name="PERMIT_NBR1" oracleDatatype="number" columnOrder="11"
+         width="22" defaultWidth="10000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="رقم تصريح التحميل :">
+          <dataDescriptor expression="T0.PERMIT_NBR"
+           descriptiveExpression="PERMIT_NBR1" order="1"
+           oracleDatatype="number" width="22" precision="8"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PERMIT_DT1" datatype="date" oracleDatatype="date"
+         columnOrder="12" width="9" defaultWidth="10000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="تاريخ التصريح :">
+          <dataDescriptor expression="T0.PERMIT_DT"
+           descriptiveExpression="PERMIT_DT1" order="2" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_DT1" datatype="date" oracleDatatype="date"
+         columnOrder="26" width="9" defaultWidth="110000"
+         defaultHeight="10000" columnFlags="0"
+         defaultLabel="تاريخ المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T0.MFST_DT"
+           descriptiveExpression="MFST_DT1" order="9" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_SHP_PORT_CD1" oracleDatatype="number"
+         columnOrder="13" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="جمرك التسجيل :"
+         breakOrder="none">
+          <dataDescriptor expression="T2.PORT_CD"
+           descriptiveExpression="L_SHP_PORT_CD1" order="11"
+           oracleDatatype="number" width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_SHP_SHIP_CD1" oracleDatatype="number"
+         columnOrder="14" width="22" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="رمز الباخرة :"
+         breakOrder="none">
+          <dataDescriptor expression="T2.SHIP_CD"
+           descriptiveExpression="L_SHP_SHIP_CD1" order="12"
+           oracleDatatype="number" width="22" precision="10"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_SHP_VSSL_ARBC_NAME1" datatype="vchar2"
+         columnOrder="15" width="100" defaultWidth="10000"
+         defaultHeight="10000" columnFlags="0" defaultLabel=" الباخرة صادر :"
+         breakOrder="none">
+          <dataDescriptor expression="T2.VSSL_ARBC_NAME"
+           descriptiveExpression="L_SHP_VSSL_ARBC_NAME1" order="13"
+           width="100"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_VM_MFST_NBR" oracleDatatype="number"
+         columnOrder="16" width="22" defaultWidth="60000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="رقم المانفيست :"
+         breakOrder="none">
+          <dataDescriptor expression="T1.MFST_NBR"
+           descriptiveExpression="L_VM_MFST_NBR" order="14"
+           oracleDatatype="number" width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_VM_PORT_CD" oracleDatatype="number" columnOrder="17"
+         width="22" defaultWidth="30000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رمز المنفذ :" breakOrder="none">
+          <dataDescriptor expression="T1.PORT_CD"
+           descriptiveExpression="L_VM_PORT_CD" order="15"
+           oracleDatatype="number" width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_VM_SHIP_CD" oracleDatatype="number" columnOrder="18"
+         width="22" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="رقم تسجيل الباخرة :" breakOrder="none">
+          <dataDescriptor expression="T1.SHIP_CD"
+           descriptiveExpression="L_VM_SHIP_CD" order="16"
+           oracleDatatype="number" width="22" precision="10"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_VM_MFST_DT" datatype="date" oracleDatatype="date"
+         columnOrder="19" width="9" defaultWidth="110000"
+         defaultHeight="10000" columnFlags="0"
+         defaultLabel="تاريخ المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T1.MFST_DT"
+           descriptiveExpression="L_VM_MFST_DT" order="17"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_VM_MFST_TYPE" oracleDatatype="number"
+         columnOrder="20" width="22" defaultWidth="10000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="نوع المانفيست :"
+         breakOrder="none">
+          <dataDescriptor expression="T1.MFST_TYPE"
+           descriptiveExpression="L_VM_MFST_TYPE" order="18"
+           oracleDatatype="number" width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_VM_ARRVL_DT" datatype="date" oracleDatatype="date"
+         columnOrder="21" width="9" defaultWidth="10000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="تاريخ الوصول للميناء :"
+         breakOrder="none">
+          <dataDescriptor expression="T1.ARRVL_DT"
+           descriptiveExpression="L_VM_ARRVL_DT" order="19"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_VM_VYG_NBR" datatype="vchar2" columnOrder="22"
+         width="15" defaultWidth="10000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رقم الرحلة :" breakOrder="none">
+          <dataDescriptor expression="T1.VYG_NBR"
+           descriptiveExpression="L_VM_VYG_NBR" order="20" width="15"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PORT_CD1" oracleDatatype="number" columnOrder="23"
+         width="22" defaultWidth="30000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="جمرك التسجيل :" breakOrder="none">
+          <dataDescriptor expression="T0.PORT_CD"
+           descriptiveExpression="PORT_CD1" order="5" oracleDatatype="number"
+           width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_TYPE1" oracleDatatype="number" columnOrder="24"
+         width="22" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="نوع المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T0.MFST_TYPE"
+           descriptiveExpression="MFST_TYPE1" order="6"
+           oracleDatatype="number" width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_NBR1" oracleDatatype="number" columnOrder="25"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رقم المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T0.MFST_NBR"
+           descriptiveExpression="MFST_NBR1" order="8" oracleDatatype="number"
+           width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+      </group>
+      <group name="G_L_SHP_VSSL_ARBC_NAME">
+        <displayInfo x="199.65234" y="105.75000" width="159.60059"
+         height="117.14063"/>
+        <dataItem name="ARRVL_DT" datatype="date" oracleDatatype="date"
+         columnOrder="58" width="9" defaultWidth="10000" defaultHeight="10000"
+         columnFlags="33" defaultLabel="تاريخ الوصول للميناء وارد :">
+          <dataDescriptor expression="T6.ARRVL_DT"
+           descriptiveExpression="ARRVL_DT" order="52" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <summary name="V_SEQ" source="ITEM_SEQ" function="count" width="20"
+         precision="10" reset="CG$G_LOAD_PERMITS" compute="report"
+         defaultWidth="0" defaultHeight="0" columnFlags="8">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </summary>
+        <dataItem name="VYG_NBR" datatype="vchar2" columnOrder="57" width="15"
+         defaultWidth="10000" defaultHeight="10000" columnFlags="33"
+         defaultLabel="رقم الرحلة وارد :">
+          <dataDescriptor expression="T6.VYG_NBR"
+           descriptiveExpression="VYG_NBR" order="51" width="15"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="V_VEHICLS" source="v_vehiclsformula" datatype="number"
+         width="20" precision="10" defaultWidth="0" defaultHeight="0"
+         columnFlags="16" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="V_COUNT" source="v_countformula" datatype="number"
+         width="20" precision="10" defaultWidth="0" defaultHeight="0"
+         columnFlags="16" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="L_SHP_VSSL_ARBC_NAME" datatype="vchar2"
+         columnOrder="29" width="100" defaultWidth="10000"
+         defaultHeight="10000" columnFlags="33" defaultLabel="الباخرة  وارد :">
+          <dataDescriptor expression="T7.VSSL_ARBC_NAME"
+           descriptiveExpression="L_SHP_VSSL_ARBC_NAME" order="23" width="100"
+          />
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_SHP_PORT_CD" oracleDatatype="number"
+         columnOrder="27" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="جمرك التسجيل :"
+         breakOrder="none">
+          <dataDescriptor expression="T7.PORT_CD"
+           descriptiveExpression="L_SHP_PORT_CD" order="21"
+           oracleDatatype="number" width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VM_SHIP_CD" oracleDatatype="number" columnOrder="59"
+         width="22" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="رقم تسجيل الباخرة :" breakOrder="none">
+          <dataDescriptor expression="T6.SHIP_CD"
+           descriptiveExpression="VM_SHIP_CD" order="53"
+           oracleDatatype="number" width="22" precision="10"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="L_SHP_SHIP_CD" oracleDatatype="number"
+         columnOrder="28" width="22" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="رمز الباخرة :"
+         breakOrder="none">
+          <dataDescriptor expression="T7.SHIP_CD"
+           descriptiveExpression="L_SHP_SHIP_CD" order="22"
+           oracleDatatype="number" width="22" precision="10"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PORT_CD" oracleDatatype="number" columnOrder="30"
+         width="22" defaultWidth="30000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="جمرك التسجيل :">
+          <dataDescriptor expression="T3.PORT_CD"
+           descriptiveExpression="PORT_CD" order="24" oracleDatatype="number"
+           width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_TYPE" oracleDatatype="number" columnOrder="34"
+         width="22" defaultWidth="10000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Mfst Type :">
+          <dataDescriptor expression="T3.MFST_TYPE"
+           descriptiveExpression="MFST_TYPE" order="28"
+           oracleDatatype="number" width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_NBR" oracleDatatype="number" columnOrder="35"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="رقم المانفيست :">
+          <dataDescriptor expression="T3.MFST_NBR"
+           descriptiveExpression="MFST_NBR" order="29" oracleDatatype="number"
+           width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_DT" datatype="date" oracleDatatype="date"
+         columnOrder="36" width="9" defaultWidth="110000"
+         defaultHeight="10000" columnFlags="1"
+         defaultLabel="تاريخ المانفيست :">
+          <dataDescriptor expression="T3.MFST_DT"
+           descriptiveExpression="MFST_DT" order="30" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+      </group>
+      <group name="CG$G_TRNSHPMT_ITEMS">
+        <displayInfo x="202.77246" y="240.61816" width="152.95605"
+         height="104.83594"/>
+        <dataItem name="FRGN_PORT_CD" datatype="vchar2" columnOrder="97"
+         width="3" defaultWidth="30000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Frgn Port Cd">
+          <dataDescriptor expression="T0.FRGN_PORT_CD"
+           descriptiveExpression="FRGN_PORT_CD" order="10" width="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="CF_CG$G_TRNSHPMT_ITEMS"
+         source="cf_cg$g_trnshpmt_itemsformul" datatype="number" width="1"
+         defaultWidth="0" defaultHeight="0" columnFlags="48" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="PERMIT_NBR" oracleDatatype="number" columnOrder="31"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رقم تصريح التحميل :" breakOrder="none">
+          <dataDescriptor expression="T3.PERMIT_NBR"
+           descriptiveExpression="PERMIT_NBR" order="25"
+           oracleDatatype="number" width="22" precision="8"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PERMIT_DT" datatype="date" oracleDatatype="date"
+         columnOrder="32" width="9" defaultWidth="110000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="تاريخ التصريح :"
+         breakOrder="none">
+          <dataDescriptor expression="T3.PERMIT_DT"
+           descriptiveExpression="PERMIT_DT" order="26" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PRCSD_ITEM_SEQ" oracleDatatype="number"
+         columnOrder="33" width="22" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="مسلسل  للصنف :"
+         breakOrder="none">
+          <dataDescriptor expression="T3.PRCSD_ITEM_SEQ"
+           descriptiveExpression="PRCSD_ITEM_SEQ" order="27"
+           oracleDatatype="number" width="22" precision="10"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="BL_SEQ" oracleDatatype="number" columnOrder="37"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="مسلسل البوليصة :" breakOrder="none">
+          <dataDescriptor expression="T3.BL_SEQ"
+           descriptiveExpression="BL_SEQ" order="31" oracleDatatype="number"
+           width="22" scale="3" precision="8"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="ITEM_SEQ" oracleDatatype="number" columnOrder="38"
+         width="22" defaultWidth="40000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="المسلسل بالبوليصة :" breakOrder="none">
+          <dataDescriptor expression="T3.ITEM_SEQ"
+           descriptiveExpression="ITEM_SEQ" order="32" oracleDatatype="number"
+           width="22" precision="4"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VB_PORT_CD" oracleDatatype="number" columnOrder="39"
+         width="22" defaultWidth="30000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رمز المنفذ :" breakOrder="none">
+          <dataDescriptor expression="T5.PORT_CD"
+           descriptiveExpression="VB_PORT_CD" order="33"
+           oracleDatatype="number" width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VB_MFST_TYPE" oracleDatatype="number" columnOrder="40"
+         width="22" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="نوع المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T5.MFST_TYPE"
+           descriptiveExpression="VB_MFST_TYPE" order="34"
+           oracleDatatype="number" width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VB_MFST_NBR" oracleDatatype="number" columnOrder="41"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رقم المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T5.MFST_NBR"
+           descriptiveExpression="VB_MFST_NBR" order="35"
+           oracleDatatype="number" width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VBI_PORT_CD" oracleDatatype="number" columnOrder="42"
+         width="22" defaultWidth="30000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رمز المنفذ :" breakOrder="none">
+          <dataDescriptor expression="T4.PORT_CD"
+           descriptiveExpression="VBI_PORT_CD" order="36"
+           oracleDatatype="number" width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VB_MFST_DT" datatype="date" oracleDatatype="date"
+         columnOrder="43" width="9" defaultWidth="110000"
+         defaultHeight="10000" columnFlags="0"
+         defaultLabel="تاريخ المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T5.MFST_DT"
+           descriptiveExpression="VB_MFST_DT" order="37" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VBI_MFST_TYPE" oracleDatatype="number"
+         columnOrder="44" width="22" defaultWidth="10000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Mfst Type :"
+         breakOrder="none">
+          <dataDescriptor expression="T4.MFST_TYPE"
+           descriptiveExpression="VBI_MFST_TYPE" order="38"
+           oracleDatatype="number" width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VBI_MFST_NBR" oracleDatatype="number" columnOrder="45"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رقم المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T4.MFST_NBR"
+           descriptiveExpression="VBI_MFST_NBR" order="39"
+           oracleDatatype="number" width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VBI_MFST_DT" datatype="date" oracleDatatype="date"
+         columnOrder="46" width="9" defaultWidth="110000"
+         defaultHeight="10000" columnFlags="0"
+         defaultLabel="تاريخ المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T4.MFST_DT"
+           descriptiveExpression="VBI_MFST_DT" order="40"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VBI_BL_SEQ" oracleDatatype="number" columnOrder="47"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="مسلسل البوليصة :" breakOrder="none">
+          <dataDescriptor expression="T4.BL_SEQ"
+           descriptiveExpression="VBI_BL_SEQ" order="41"
+           oracleDatatype="number" width="22" scale="3" precision="8"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="ITEM_SEQ2" oracleDatatype="number" columnOrder="48"
+         width="22" defaultWidth="40000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="المسلسل بالبوليصة :" breakOrder="none">
+          <dataDescriptor expression="T4.ITEM_SEQ"
+           descriptiveExpression="ITEM_SEQ2" order="42"
+           oracleDatatype="number" width="22" precision="4"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VM_PORT_CD" oracleDatatype="number" columnOrder="49"
+         width="22" defaultWidth="30000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رمز المنفذ :" breakOrder="none">
+          <dataDescriptor expression="T6.PORT_CD"
+           descriptiveExpression="VM_PORT_CD" order="43"
+           oracleDatatype="number" width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VM_MFST_TYPE" oracleDatatype="number" columnOrder="50"
+         width="22" defaultWidth="10000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="نوع المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T6.MFST_TYPE"
+           descriptiveExpression="VM_MFST_TYPE" order="44"
+           oracleDatatype="number" width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VBI_GDS_TYPE_CD" oracleDatatype="number"
+         columnOrder="51" width="22" defaultWidth="20000"
+         defaultHeight="10000" columnFlags="0"
+         defaultLabel="رمز نوع البضاعة :" breakOrder="none">
+          <dataDescriptor expression="T4.GDS_TYPE_CD"
+           descriptiveExpression="VBI_GDS_TYPE_CD" order="45"
+           oracleDatatype="number" width="22" precision="2"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="BL_SEQ2" oracleDatatype="number" columnOrder="52"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="مسلسل البوليصة :" breakOrder="none">
+          <dataDescriptor expression="T5.BL_SEQ"
+           descriptiveExpression="BL_SEQ2" order="46" oracleDatatype="number"
+           width="22" scale="3" precision="8"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VBI_CNTNR_SEQ" oracleDatatype="number"
+         columnOrder="53" width="22" defaultWidth="40000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="مسلسل الحاوية :"
+         breakOrder="none">
+          <dataDescriptor expression="T4.CNTNR_SEQ"
+           descriptiveExpression="VBI_CNTNR_SEQ" order="47"
+           oracleDatatype="number" width="22" precision="4"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_NBR2" oracleDatatype="number" columnOrder="54"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="رقم المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T6.MFST_NBR"
+           descriptiveExpression="MFST_NBR2" order="48"
+           oracleDatatype="number" width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="BL_NBR" datatype="vchar2" columnOrder="55" width="25"
+         defaultWidth="250000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="الرقم الأصلي للبوليصة :" breakOrder="none">
+          <dataDescriptor expression="T5.BL_NBR"
+           descriptiveExpression="BL_NBR" order="49" width="25"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_DT2" datatype="date" oracleDatatype="date"
+         columnOrder="56" width="9" defaultWidth="110000"
+         defaultHeight="10000" columnFlags="0"
+         defaultLabel="تاريخ المانفيست :" breakOrder="none">
+          <dataDescriptor expression="T6.MFST_DT"
+           descriptiveExpression="MFST_DT2" order="50" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+      </group>
+    </dataSource>
+    <summary name="CS_CG$G_LOAD_PERMITS" source="CF_CG$G_LOAD_PERMITS"
+     function="count" width="38" precision="1" reset="report"
+     defaultWidth="10" defaultHeight="0" columnFlags="40"
+     defaultLabel="CS_CG$G_LOAD_PERMITS">
+      <displayInfo x="0.00000" y="0.00000" width="57.59473" height="14.39648"
+      />
+    </summary>
+  </data>
+  <layout direction="rightToLeft">
+  <section name="header" width="612.00000" height="792.00000"
+   orientation="portrait">
+    <body width="540.00000" height="648.00000">
+      <location x="36.00000" y="72.00000"/>
+    </body>
+  </section>
+  <section name="trailer" width="612.00000" height="792.00000">
+    <body width="540.00000" height="648.00000">
+      <location x="36.00000" y="72.00000"/>
+    </body>
+  </section>
+  <section name="main" width="792.00000" height="792.00000" widthInChar="66"
+   orientation="portrait">
+    <body width="540.00000" height="620.25293">
+      <location x="22.50000" y="144.74707"/>
+      <frame name="M_CG$G_LOAD_PERMITS_GRPFR">
+        <geometryInfo x="0.00000" y="0.00000" width="540.00000"
+         height="495.00000"/>
+        <generalLayout verticalElasticity="variable"/>
+        <advancedLayout formatTrigger="m_cg$g_load_permits_grpfrfor"/>
+        <visualSettings fillForegroundColor="red" fillBackgroundColor="red"
+         linePattern="wavy" lineForegroundColor="blue"
+         lineBackgroundColor="blue" hideLeftBorder="yes" hideRightBorder="yes"
+         hideTopBorder="yes" hideBottomBorder="yes"/>
+        <repeatingFrame name="R_CG$G_LOAD_PERMITS" source="CG$G_LOAD_PERMITS"
+         printDirection="down" maxRecordsPerPage="1" minWidowRecords="1"
+         columnMode="no">
+          <geometryInfo x="0.00000" y="0.00000" width="540.00000"
+           height="468.00000"/>
+          <generalLayout verticalElasticity="variable"/>
+          <visualSettings fillForegroundColor="white" linePattern="wave45"
+           lineForegroundColor="red" lineBackgroundColor="blue"
+           hideLeftBorder="yes" hideRightBorder="yes" hideTopBorder="yes"
+           hideBottomBorder="yes"/>
+          <field name="F_L_SHAG_AGNT_ARBC_NAME1" source="V_NNAME"
+           minWidowLines="1" spacing="0" alignment="start">
+            <font face="Arial" size="14"/>
+            <geometryInfo x="234.00000" y="2.89160" width="171.00000"
+             height="18.00000"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings fillForegroundColor="white"/>
+          </field>
+          <text name="B_20" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="166.50000" y="4.50000" width="67.50000"
+             height="15.00293"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <textSegment>
+              <font face="Arial" size="14"/>
+              <string>
+              <![CDATA[وكيل الشحن :]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_4" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="22.50000" y="31.50000" width="216.00000"
+             height="17.25293"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ المكرم مدير الأمن الجمركي (شعبة المسافنة)]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_22" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="22.50000" y="49.50000" width="90.00000"
+             height="17.25293"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ المكرم مدير العمليات]]>
+              </string>
+            </textSegment>
+          </text>
+          <field name="F_PORT_NAME" source="DESNAME" minWidowLines="1"
+           spacing="0" alignment="start">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="112.50000" y="49.50000" width="301.50000"
+             height="18.00000"/>
+            <generalLayout verticalElasticity="expand"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"
+             formatTrigger="f_port_nameformattrigger"/>
+            <visualSettings fillForegroundColor="white"
+             lineForegroundColor="white"/>
+          </field>
+          <text name="B_5" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="22.50000" y="85.50000" width="189.00000"
+             height="17.25293"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[  الـمـوضـوع : مــســافـنــة مـتـجــه الـى مـيـنــاء :]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_14" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="22.50000" y="109.60840" width="81.00000"
+             height="18.00000"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ عــدد الـحاويـات : (]]>
+              </string>
+            </textSegment>
+          </text>
+          <field name="F_PERMIT_NBR4" source="V_SUM_COUNT" minWidowLines="1"
+           spacing="0" alignment="center">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="103.50000" y="109.60840" width="22.50000"
+             height="18.00000"/>
+            <generalLayout verticalElasticity="expand"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings lineForegroundColor="white"/>
+          </field>
+          <text name="B_8" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="22.50000" y="132.10840" width="180.00000"
+             height="18.00000"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ الـمـكـــرم مـــديــــر الــعــمـلــيـــات بــمـيـنـــاء                             ]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_13" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="126.00000" y="109.60840" width="49.50000"
+             height="14.24707"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ ) حـاويــة  , ]]>
+              </string>
+            </textSegment>
+          </text>
+          <field name="F_PERMIT_NBR3" source="V_OTHER_UNITS" minWidowLines="1"
+           spacing="0" alignment="center">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="382.50000" y="108.00000" width="22.50000"
+             height="18.00000"/>
+            <generalLayout verticalElasticity="expand"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings lineForegroundColor="white"/>
+          </field>
+          <field name="F_L_SHAG_AGNT_ARBC_NAME2" source="V_F_PORT_CD"
+           minWidowLines="1" spacing="0" alignment="start">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="216.00000" y="85.50000" width="153.00000"
+             height="18.00000"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings fillForegroundColor="white"/>
+          </field>
+          <field name="F_PERMIT_NBR2" source="V_SUMM_VEHICLS"
+           minWidowLines="1" spacing="0" alignment="center">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="252.00000" y="109.60840" width="22.50000"
+             height="18.00000"/>
+            <generalLayout verticalElasticity="expand"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings lineForegroundColor="white"/>
+          </field>
+          <field name="V_PORT_NAME1_SEC1_SEC1" source="DESNAME"
+           minWidowLines="1" spacing="0" alignment="start"
+           templateSection="main">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="202.50000" y="132.10840" width="153.00000"
+             height="18.00000"/>
+            <advancedLayout formatTrigger="v_port_name1_sec1_sec1formattr"/>
+            <visualSettings fillBackgroundColor="r25g50b50"
+             lineForegroundColor="r25g50b50"/>
+          </field>
+          <text name="B_7" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="36.00000" y="154.60840" width="238.50000"
+             height="14.24707"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ الـســلام عـلـيـكــم ورحـمـــة اللـه وبــركــاتــه وبـعـــد ,,,]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_6" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="18.00000" y="177.10840" width="504.00000"
+             height="22.50000"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[   نفيدكم أنه قـد تم الانتهاء من الإجراءات الجمركية الـمـطـلــوبـة عـلى الـحـاويـات الــواردة مـسـافـنـة عـلى الـبـواخـر الـتـالـية :- ]]>
+              </string>
+            </textSegment>
+          </text>
+          <frame name="M_CG$G_TRNSHPMT_ITEMS_GRPFR">
+            <geometryInfo x="22.50000" y="202.50000" width="490.50000"
+             height="36.00000"/>
+            <generalLayout verticalElasticity="variable"/>
+            <advancedLayout formatTrigger="m_cg$g_trnshpmt_items_grpfrf"/>
+            <visualSettings lineForegroundColor="blue"/>
+            <repeatingFrame name="R_CG$G_TRNSHPMT_ITEMS"
+             source="G_L_SHP_VSSL_ARBC_NAME" printDirection="down"
+             minWidowRecords="1" columnMode="no">
+              <geometryInfo x="22.50000" y="220.50000" width="490.50000"
+               height="18.00000"/>
+              <generalLayout verticalElasticity="expand"/>
+              <visualSettings fillForegroundColor="darkgray"
+               lineForegroundColor="blue"/>
+              <field name="F_L_SHP_VSSL_ARBC_NAME"
+               source="L_SHP_VSSL_ARBC_NAME" minWidowLines="1" spacing="0"
+               alignment="center">
+                <font face="Arial" size="11"/>
+                <geometryInfo x="63.00000" y="220.50000" width="144.00000"
+                 height="18.00000"/>
+                <generalLayout verticalElasticity="expand"/>
+                <visualSettings fillPattern="transparent" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+              </field>
+              <field name="F_VYG_NBR" source="VYG_NBR" minWidowLines="1"
+               spacing="0" alignment="center">
+                <font face="Arial" size="11"/>
+                <geometryInfo x="207.00000" y="220.50000" width="72.00000"
+                 height="18.00000"/>
+                <generalLayout verticalElasticity="expand"/>
+                <visualSettings fillPattern="transparent" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+              </field>
+              <field name="F_ARRVL_DT" source="ARRVL_DT" minWidowLines="1"
+               formatMask="MI-MM-YYYY" spacing="0" alignment="center">
+                <font face="Arial" size="11"/>
+                <geometryInfo x="279.00000" y="220.50000" width="99.00000"
+                 height="18.00000"/>
+                <generalLayout verticalElasticity="expand"/>
+                <visualSettings fillPattern="transparent" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+              </field>
+              <field name="F_V_COUNT" source="V_SEQ" minWidowLines="1"
+               spacing="0" alignment="center">
+                <font face="Arial" size="11"/>
+                <geometryInfo x="22.50000" y="220.50000" width="40.50000"
+                 height="18.00000"/>
+                <generalLayout verticalElasticity="expand"/>
+                <visualSettings fillPattern="transparent" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+              </field>
+              <field name="F_STRG_FEES1" source="V_COUNT" minWidowLines="1"
+               spacing="0" alignment="center">
+                <font face="Arial" size="11"/>
+                <geometryInfo x="378.00000" y="220.50000" width="67.50000"
+                 height="18.00000"/>
+                <generalLayout verticalElasticity="expand"/>
+                <visualSettings fillPattern="transparent" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+              </field>
+              <field name="F_VEHICLS" source="V_VEHICLS" minWidowLines="1"
+               spacing="0" alignment="center">
+                <font face="Arial" size="11"/>
+                <geometryInfo x="445.50000" y="220.50000" width="67.50000"
+                 height="18.00000"/>
+                <generalLayout verticalElasticity="expand"/>
+                <visualSettings fillPattern="transparent" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+              </field>
+            </repeatingFrame>
+            <frame name="M_CG$G_TRNSHPMT_ITEMS_HDR">
+              <geometryInfo x="22.50000" y="202.50000" width="490.50000"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="allPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillForegroundColor="darkblue"
+               lineForegroundColor="blue"/>
+              <text name="B_L_SHP_VSSL_ARBC_NAME" minWidowLines="1">
+                <textSettings justify="center" spacing="0"/>
+                <geometryInfo x="63.00000" y="202.50000" width="144.00879"
+                 height="18.00000"/>
+                <visualSettings fillPattern="transparent"
+                 fillBackgroundColor="gray32" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+                <textSegment>
+                  <font face="SST Arabic Medium" size="9" textColor="white"/>
+                  <string>
+                  <![CDATA[اسم الباخرة ]]>
+                  </string>
+                </textSegment>
+              </text>
+              <text name="B_VYG_NBR" minWidowLines="1">
+                <textSettings justify="center" spacing="0"/>
+                <geometryInfo x="207.00879" y="202.50000" width="71.99121"
+                 height="18.00000"/>
+                <visualSettings fillPattern="transparent"
+                 fillBackgroundColor="gray32" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+                <textSegment>
+                  <font face="SST Arabic Medium" size="9" textColor="white"/>
+                  <string>
+                  <![CDATA[رقم الرحلة  ]]>
+                  </string>
+                </textSegment>
+              </text>
+              <text name="B_ARRVL_DT" minWidowLines="1">
+                <textSettings justify="center" spacing="0"/>
+                <geometryInfo x="279.00000" y="202.50000" width="99.00000"
+                 height="18.00000"/>
+                <visualSettings fillPattern="transparent"
+                 fillBackgroundColor="gray32" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+                <textSegment>
+                  <font face="SST Arabic Medium" size="9" textColor="white"/>
+                  <string>
+                  <![CDATA[تاريخ الوصول  ]]>
+                  </string>
+                </textSegment>
+              </text>
+              <text name="B_VYG_NBR1" minWidowLines="1">
+                <textSettings justify="center" spacing="0"/>
+                <geometryInfo x="22.50000" y="202.50000" width="40.50000"
+                 height="18.00000"/>
+                <visualSettings fillPattern="transparent"
+                 fillBackgroundColor="gray32" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+                <textSegment>
+                  <font face="SST Arabic Medium" size="9" textColor="white"/>
+                  <string>
+                  <![CDATA[المسلسل]]>
+                  </string>
+                </textSegment>
+              </text>
+              <text name="B_STRG_END_DT1" minWidowLines="1">
+                <textSettings justify="center" spacing="0"/>
+                <geometryInfo x="378.00000" y="202.50000" width="67.50000"
+                 height="18.00000"/>
+                <visualSettings fillPattern="transparent"
+                 fillBackgroundColor="gray32" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+                <textSegment>
+                  <font face="SST Arabic Medium" size="9" textColor="white"/>
+                  <string>
+                  <![CDATA[عدد الحاويات]]>
+                  </string>
+                </textSegment>
+              </text>
+              <text name="B_STRG_END_DT2" minWidowLines="1">
+                <textSettings justify="center" spacing="0"/>
+                <geometryInfo x="445.50000" y="202.50000" width="67.50000"
+                 height="18.00000"/>
+                <visualSettings fillPattern="transparent"
+                 fillBackgroundColor="gray32" linePattern="solid"
+                 lineForegroundColor="gray48"/>
+                <textSegment>
+                  <font face="SST Arabic Medium" size="9" textColor="white"/>
+                  <string>
+                  <![CDATA[عددالسيارات]]>
+                  </string>
+                </textSegment>
+              </text>
+            </frame>
+          </frame>
+          <field name="F_L_SHP_VSSL_ARBC_NAME1" source="L_SHP_VSSL_ARBC_NAME1"
+           minWidowLines="1" spacing="0" alignment="start">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="297.00000" y="256.50000" width="94.50000"
+             height="18.00000"/>
+            <generalLayout verticalElasticity="expand"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings fillPattern="solid" fillForegroundColor="white"
+             lineForegroundColor="white"/>
+          </field>
+          <field name="F_L_SHAG_AGNT_ARBC_NAME3" source="V_NNAME"
+           minWidowLines="1" spacing="0" alignment="start">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="387.00000" y="349.39160" width="144.00000"
+             height="18.00000"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings fillForegroundColor="white"/>
+          </field>
+          <text name="B_23" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="323.25293" y="349.09277" width="54.74707"
+             height="18.00000"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[وكيل الشحن :]]>
+              </string>
+            </textSegment>
+          </text>
+          <field name="F_L_VM_VYG_NBR" source="L_VM_VYG_NBR" minWidowLines="1"
+           spacing="0" alignment="start">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="450.00000" y="256.50000" width="63.00000"
+             height="18.00000"/>
+            <generalLayout verticalElasticity="expand"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings fillPattern="solid" fillForegroundColor="white"
+             lineForegroundColor="white"/>
+          </field>
+          <text name="B_L_VM_VYG_NBR" minWidowLines="1">
+            <textSettings justify="center" spacing="0"/>
+            <geometryInfo x="396.00000" y="256.50000" width="49.50000"
+             height="18.00000"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings fillForegroundColor="white"
+             lineForegroundColor="white"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[رحلة رقم :]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_1" minWidowLines="1">
+            <textSettings justify="flush" spacing="0"/>
+            <geometryInfo x="22.50000" y="256.50000" width="265.50000"
+             height="14.24707"/>
+            <visualSettings lineForegroundColor="blue"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ ولا مـانـع مـن شـحـنـهـا الـى وجـهـتـهـا الـرئـيـسـيـة عـلـى الـبـاخـرة :]]>
+              </string>
+            </textSegment>
+          </text>
+          <field name="F_L_VM_ARRVL_DT" source="L_VM_ARRVL_DT"
+           minWidowLines="1" formatMask="MI-MM-YYYY" spacing="0"
+           alignment="start">
+            <font face="Arial" size="0"/>
+            <geometryInfo x="117.00000" y="279.00000" width="94.50000"
+             height="18.00000"/>
+            <generalLayout verticalElasticity="expand"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings lineForegroundColor="blue"/>
+          </field>
+          <text name="B_21" minWidowLines="1">
+            <textSettings justify="center" spacing="0"/>
+            <geometryInfo x="174.75293" y="324.00000" width="122.24707"
+             height="15.00293"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ وتـقـبـلـــوا تـحـيـاتـنــــــــا ,,, ]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_2" minWidowLines="1">
+            <textSettings justify="flush" spacing="0"/>
+            <geometryInfo x="22.50000" y="279.00000" width="90.00000"
+             height="14.24707"/>
+            <visualSettings lineForegroundColor="blue"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ الـواصـلـة بـتـاريـــخ :]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_12" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="166.49121" y="109.60840" width="85.50879"
+             height="14.24707"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[   عــدد الـمـركـبـات (]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_11" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="274.50000" y="109.60840" width="58.50000"
+             height="14.24707"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[  ) مـركـبـة   , ]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_10" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="324.00000" y="109.60840" width="58.50000"
+             height="14.24707"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[   الــوحــدات ( ]]>
+              </string>
+            </textSegment>
+          </text>
+          <text name="B_9" minWidowLines="1">
+            <textSettings spacing="0"/>
+            <geometryInfo x="405.00000" y="109.60840" width="103.50000"
+             height="18.00000"/>
+            <textSegment>
+              <font face="Arial" size="0"/>
+              <string>
+              <![CDATA[ ) وحــــدة ]]>
+              </string>
+            </textSegment>
+          </text>
+        </repeatingFrame>
+      </frame>
+    </body>
+    <margin>
+      <field name="F$PageNum_SEC1_SEC1_SEC1_SEC2" source="PageNumber"
+       minWidowLines="1" spacing="0" alignment="end" templateSection="main">
+        <font face="SST Arabic" size="8"/>
+        <geometryInfo x="493.08398" y="773.56934" width="27.00000"
+         height="13.50000"/>
+        <generalLayout horizontalElasticity="variable"/>
+        <visualSettings fillBackgroundColor="gray8"/>
+        <pageNumbering header="yes" main="yes" trailer="yes" startAt="1"
+         incrementBy="1" resetAt="report"/>
+      </field>
+      <field name="F_1_SEC1_SEC1_SEC1_SEC2" source="TotalPages"
+       minWidowLines="1" spacing="0" alignment="start" templateSection="main">
+        <font face="SST Arabic" size="8"/>
+        <geometryInfo x="525.50684" y="773.56934" width="26.07715"
+         height="13.50000"/>
+        <generalLayout horizontalElasticity="variable"/>
+        <visualSettings fillBackgroundColor="gray8"/>
+        <pageNumbering header="yes" main="yes" trailer="yes" startAt="1"
+         incrementBy="1" resetAt="report"/>
+      </field>
+      <field name="F_DATE4_SEC1_SEC1_SEC2" source="CurrentDate"
+       minWidowLines="1" formatMask="MI-MM-YYYY" spacing="0" alignment="start"
+       templateSection="main">
+        <font face="SST Arabic Medium" size="9"/>
+        <geometryInfo x="345.76172" y="119.25879" width="54.00000"
+         height="15.35449"/>
+        <generalLayout horizontalElasticity="variable"/>
+        <advancedLayout formatTrigger="f_date4_sec1_sec1_sec2formattr"/>
+      </field>
+      <text name="B_3_SEC1_SEC1_SEC2" minWidowLines="1" templateSection="main"
+        >
+        <textSettings justify="center" spacing="0"/>
+        <geometryInfo x="395.26172" y="119.25879" width="18.00000"
+         height="13.51758"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9"/>
+          <string>
+          <![CDATA[هـ]]>
+          </string>
+        </textSegment>
+      </text>
+      <text name="B_2_SEC1_SEC1_SEC2" minWidowLines="1" templateSection="main"
+        >
+        <textSettings justify="center" spacing="0"/>
+        <geometryInfo x="466.51465" y="119.25879" width="18.74707"
+         height="13.51758"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9"/>
+          <string>
+          <![CDATA[م]]>
+          </string>
+        </textSegment>
+      </text>
+      <field name="F_1_SEC2_SEC1_SEC2_SEC2" source="CurrentDate"
+       minWidowLines="1" formatMask="DD-MM-YYYY" spacing="0"
+       alignment="center" templateSection="main">
+        <font face="SST Arabic Medium" size="9"/>
+        <geometryInfo x="413.26172" y="119.25879" width="58.50000"
+         height="15.35449"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <field name="F_1_SEC2_SEC1_SEC1_SEC2" source="P_REPORT_NO"
+       minWidowLines="1" formatMask="DD-MM-YYYY" spacing="0" alignment="start"
+       templateSection="main">
+        <font face="SST Arabic Medium" size="9"/>
+        <geometryInfo x="85.50879" y="119.23242" width="36.00000"
+         height="16.47949"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <line name="B_3_SEC2" arrow="none" templateSection="main">
+        <geometryInfo x="409.52637" y="121.48242" width="3.73535"
+         height="11.29395"/>
+        <visualSettings linePattern="solid"/>
+        <points>
+          <point x="409.52637" y="121.48242"/>
+          <point x="413.26172" y="132.77637"/>
+        </points>
+      </line>
+      <line name="B_2_SEC2" arrow="none" templateSection="main">
+        <geometryInfo x="521.25293" y="776.25000" width="3.37500"
+         height="9.00000"/>
+        <visualSettings linePattern="solid"/>
+        <points>
+          <point x="521.25293" y="776.25000"/>
+          <point x="524.62793" y="785.25000"/>
+        </points>
+      </line>
+      <line name="B_1_SEC2" arrow="none" templateSection="main">
+        <geometryInfo x="13.50000" y="769.50000" width="553.50000"
+         height="0.00000"/>
+        <visualSettings linePattern="solid"/>
+        <points>
+          <point x="13.50000" y="769.50000"/>
+          <point x="567.00000" y="769.50000"/>
+        </points>
+      </line>
+      <field name="F_1_SEC2" source="P_MODULE_NAME" minWidowLines="1"
+       spacing="0" alignment="start" templateSection="main">
+        <font face="SST Arabic Medium" size="14" bold="yes"/>
+        <geometryInfo x="27.29004" y="77.97656" width="234.00000"
+         height="24.00293"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <field name="V_PORT_NAME_SEC1" source="DESNAME" minWidowLines="1"
+       spacing="0" alignment="start" templateSection="main">
+        <font face="SST Arabic Medium" size="8" bold="yes"/>
+        <geometryInfo x="27.32520" y="59.74805" width="171.00000"
+         height="18.00000"/>
+        <advancedLayout formatTrigger="v_port_name_sec1formattrigger"/>
+        <visualSettings fillBackgroundColor="r25g50b50"
+         lineForegroundColor="r25g50b50"/>
+      </field>
+      <field name="F_PERMIT_NBR5" source="P_PERMIT_NBR" minWidowLines="1"
+       spacing="0" alignment="start">
+        <font face="SST Arabic Medium" size="9"/>
+        <geometryInfo x="439.48828" y="28.01074" width="63.00000"
+         height="18.00000"/>
+        <generalLayout verticalElasticity="expand"/>
+        <advancedLayout printObjectOnPage="allPage"
+         basePrintingOn="enclosingObject"/>
+        <visualSettings lineForegroundColor="white"/>
+      </field>
+      <field name="F_PERMIT_DT2" source="P_PERMIT_DT" minWidowLines="1"
+       formatMask="MI-MM-YYYY" spacing="0" alignment="start">
+        <font face="SST Arabic Medium" size="9"/>
+        <geometryInfo x="439.48828" y="6.38965" width="67.50000"
+         height="18.00000"/>
+        <generalLayout verticalElasticity="expand"/>
+        <advancedLayout printObjectOnPage="allPage"
+         basePrintingOn="enclosingObject"/>
+        <visualSettings lineForegroundColor="blue"/>
+      </field>
+      <text name="B_25" minWidowLines="1">
+        <textSettings spacing="0"/>
+        <geometryInfo x="387.29004" y="28.01074" width="60.75000"
+         height="15.00293"/>
+        <advancedLayout printObjectOnPage="firstPage"
+         basePrintingOn="enclosingObject"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9"/>
+          <string>
+          <![CDATA[رقم التصريح :]]>
+          </string>
+        </textSegment>
+      </text>
+      <text name="B_24" minWidowLines="1">
+        <textSettings spacing="0"/>
+        <geometryInfo x="387.29004" y="6.38965" width="68.24707"
+         height="15.00293"/>
+        <advancedLayout printObjectOnPage="allPage"
+         basePrintingOn="enclosingObject"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9"/>
+          <string>
+          <![CDATA[تاريخ التصريح :]]>
+          </string>
+        </textSegment>
+      </text>
+      <linkFile name="B_3" minWidowLines="1"
+       sourceFileName="D:\PROD\lib\Customs_New_logo_ Horizontal.jpg"
+       sourceFileFormat="image">
+        <geometryInfo x="28.61719" y="6.40723" width="215.43750"
+         height="56.61035"/>
+        <points>
+          <point x="28.61719" y="6.40723"/>
+          <point x="215.43750" y="56.61035"/>
+        </points>
+        <textSettings spacing="0"/>
+        <font face="Arial" size="0"/>
+      </linkFile>
+      <rectangle name="B_16">
+        <geometryInfo x="27.30762" y="108.78223" width="21.74414"
+         height="2.66309"/>
+        <visualSettings fillPattern="transparent" fillBackgroundColor="gray32"
+         lineForegroundColor="r0g75b75"/>
+        <points>
+          <point x="27.30762" y="108.78223"/>
+          <point x="21.74414" y="2.66309"/>
+        </points>
+      </rectangle>
+      <rectangle name="B_15">
+        <geometryInfo x="27.32520" y="136.43262" width="517.48242"
+         height="2.60156"/>
+        <visualSettings fillPattern="transparent" fillBackgroundColor="gray32"
+         lineForegroundColor="r0g75b75"/>
+        <points>
+          <point x="27.32520" y="136.43262"/>
+          <point x="517.48242" y="2.60156"/>
+        </points>
+      </rectangle>
+      <text name="B_3_SEC2_SEC1" minWidowLines="1" templateSection="main">
+        <textSettings spacing="0"/>
+        <geometryInfo x="306.14941" y="119.26758" width="38.99707"
+         height="17.24414"/>
+        <visualSettings fillBackgroundColor="gray64"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9" bold="yes"
+           textColor="gray32"/>
+          <string>
+          <![CDATA[التاريــخ:]]>
+          </string>
+        </textSegment>
+      </text>
+      <text name="B_2_SEC1_SEC1" minWidowLines="1" templateSection="main">
+        <textSettings spacing="0"/>
+        <geometryInfo x="27.30762" y="119.26758" width="64.50293"
+         height="17.24414"/>
+        <visualSettings fillBackgroundColor="gray64"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9" bold="yes"
+           textColor="gray32"/>
+          <string>
+          <![CDATA[رقم التقرير:]]>
+          </string>
+        </textSegment>
+      </text>
+      <text name="B_1_SEC1" minWidowLines="1" templateSection="main">
+        <textSettings justify="center" spacing="0"/>
+        <geometryInfo x="25.17188" y="772.08398" width="267.75000"
+         height="14.99414"/>
+        <visualSettings lineForegroundColor="gray96"/>
+        <textSegment>
+          <font face="SST Arabic" size="8"/>
+          <string>
+          <![CDATA[المملكة العربية السعودية | الهيئة العامة للجمارك | ص.ب 3483 الرياض 11197 ]]>
+          </string>
+        </textSegment>
+      </text>
+    </margin>
+  </section>
+  </layout>
+  <parameterForm width="288.00000" height="288.00000">
+  <text name="PB_3" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="107.87695" y="11.50488" width="74.23242"
+     height="15.98730"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="12" bold="yes"/>
+      <string>
+      <![CDATA[معاملات التقرير]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_4" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="102.62988" y="35.49902" width="84.72656"
+     height="12.99023"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="10" bold="yes"/>
+      <string>
+      <![CDATA[أدخل قيم المعاملات]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_CURR_PORT_CD1" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="59.49316" width="63.72949" height="10.74902"
+    />
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Curr Port Cd]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_PERMIT_NBR" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="83.48730" width="56.23242" height="10.74902"
+    />
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Permit Nbr]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_PERMIT_DT" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="107.48145" width="50.97656"
+     height="10.74902"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Permit Dt]]>
+      </string>
+    </textSegment>
+  </text>
+  <field name="PF_P_CURR_PORT_CD1" source="P_CURR_PORT_CD" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="56.46973" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_P_PERMIT_NBR" source="P_PERMIT_NBR" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="80.46387" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_P_PERMIT_DT" source="P_PERMIT_DT" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="104.45801" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  </parameterForm>
+  <programUnits>
+    <function name="beforereport">
+      <textSource>
+      <![CDATA[function BeforeReport return boolean is
+begin
+
+
+  --                                                          CG$DF0001.WN..PRINT_TRANSHIPMENT_LOAD_PERMIT
+
+
+SRW.DO_SQL('alter session set NLS_DATE_FORMAT=''YYYY/MM/DD HH24:MI:SS''');
+  --                                                          CG$DF0001.WN..PRINT_TRANSHIPMENT_LOAD_PERMIT
+
+return(TRUE);
+end;]]>
+      </textSource>
+    </function>
+    <function name="cf_cg$g_load_permitsformula" returnType="number">
+      <textSource>
+      <![CDATA[function CF_CG$G_LOAD_PERMITSFormula return Number is
+-- TEMPLATE DERIVED CODE
+begin
+  return(1);
+end;]]>
+      </textSource>
+    </function>
+    <function name="m_cg$g_load_permits_grpfrfor">
+      <textSource>
+      <![CDATA[function M_CG$G_LOAD_PERMITS_GRPFRFor return boolean is
+-- TEMPLATE DERIVED CODE
+begin
+  return ( CG$SuppressFrame(:CS_CG$G_LOAD_PERMITS) );
+end;]]>
+      </textSource>
+    </function>
+    <function name="cf_cg$g_trnshpmt_itemsformul" returnType="number">
+      <textSource>
+      <![CDATA[function CF_CG$G_TRNSHPMT_ITEMSFormul return Number is
+-- TEMPLATE DERIVED CODE
+begin
+  return(1);
+end;]]>
+      </textSource>
+    </function>
+    <function name="m_cg$g_trnshpmt_items_grpfrf">
+      <textSource>
+      <![CDATA[function M_CG$G_TRNSHPMT_ITEMS_GRPFRF return boolean is
+-- TEMPLATE DERIVED CODE
+begin
+  return ( CG$SuppressFrame(:CS_CG$G_TRNSHPMT_ITEMS) );
+end;]]>
+      </textSource>
+    </function>
+    <function name="cg$suppressframe">
+      <textSource>
+      <![CDATA[function CG$SuppressFrame (num_recs in Number) return boolean is
+-- TEMPLATE DERIVED CODE
+begin
+  return(num_recs > 0);
+end;]]>
+      </textSource>
+    </function>
+    <function name="get_port_name" templateSection="main">
+      <textSource>
+      <![CDATA[FUNCTION GET_PORT_NAME RETURN char IS
+	V_PORT_NAME		VARCHAR2(100);
+BEGIN
+	TOOL_ENV.GETVAR('PORT_NAME',V_PORT_NAME);
+	RETURN V_PORT_NAME;
+END;
+]]>
+      </textSource>
+    </function>
+    <function name="f_date4_sec1_sec1_sec2formattr">
+      <textSource>
+      <![CDATA[function F_DATE4_SEC1_SEC1_SEC2FormatTr return boolean is
+	
+begin
+  
+	srw.set_field_date(0, HIJDATE.CUR_HIJ_DATE);
+ return (TRUE);
+end;]]>
+      </textSource>
+    </function>
+    <function name="v_countformula" returnType="number">
+      <textSource>
+      <![CDATA[function V_COUNTFormula return Number is
+CNTNR_COUNT NUMBER ;
+
+begin
+  SELECT COUNT(DISTINCT (CNTNR_SEQ) )
+	 INTO CNTNR_COUNT
+	 FROM VSSL_BL_ITEMS VBI
+	WHERE PORT_CD		=	:PORT_CD
+	AND	MFST_NBR	=	:MFST_NBR
+	AND	MFST_TYPE	=	:MFST_TYPE
+	AND	MFST_DT		=	:MFST_DT
+	--AND	BL_SEQ		=	:BL_SEQ
+	AND 	CNTNR_SEQ	IS NOT NULL
+	AND EXISTS (SELECT ITEM_SEQ FROM TRANSHP_ITEMS
+		WHERE PORT_CD	=	:PORT_CD
+		AND	PERMIT_NBR=	:PERMIT_NBR
+		AND	PERMIT_DT	=	:PERMIT_DT
+		AND	MFST_NBR	=	:MFST_NBR
+		AND	MFST_TYPE	=	:MFST_TYPE
+		AND	MFST_DT		=	:MFST_DT
+		AND	BL_SEQ		=	VBI.BL_SEQ
+		AND ITEM_SEQ 	=	VBI.ITEM_SEQ	);
+		RETURN(CNTNR_COUNT);
+
+RETURN(CNTNR_COUNT);
+RETURN(0);
+		
+
+
+
+end;]]>
+      </textSource>
+    </function>
+    <function name="v_nnameformula" returnType="character">
+      <textSource>
+      <![CDATA[function V_NNAMEFormula return Char is
+V_NAME VARCHAR2(200);
+begin
+  SELECT AGNT_ARBC_NAME 
+  INTO   V_NAME
+  FROM   SHPG_AGNTS
+  WHERE  SHPG_AGNT_NBR = :SHPG_AGNT_NBR ;
+
+  RETURN (V_NAME);
+EXCEPTION
+	WHEN NO_DATA_FOUND THEN
+	RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+    <function name="v_vehiclsformula" returnType="number">
+      <textSource>
+      <![CDATA[function V_VEHICLSFormula return Number is
+ROW_VEHICLS NUMBER ;
+begin
+/* SELECT  NVL(SUM(ACTL_QTY),0)
+INTO ROW_VEHICLS
+FROM VSSL_BL_ITEMS VBI, SEA_GOODS_TYPES SGT
+WHERE VBI.GDS_TYPE_CD = SGT.GDS_TYPE_CD
+AND 	SGT.MARK_REQ = 1
+AND 	EXISTS ( SELECT NULL
+		FROM TRANSHP_ITEMS TI
+		WHERE 	PORT_CD		=	:PORT_CD
+		AND	PERMIT_NBR	  =	:PERMIT_NBR
+		AND	PERMIT_DT	    =	:PERMIT_DT
+		AND	PORT_CD	     	=	TI.PORT_CD
+		AND	VBI.MFST_NBR	=	TI.MFST_NBR
+		AND	VBI.MFST_TYPE	=	TI.MFST_TYPE
+		AND	VBI.MFST_DT	  =	TI.MFST_DT
+		AND	VBI.BL_SEQ  	=	TI.BL_SEQ
+		AND	VBI.ITEM_SEQ	=	TI.ITEM_SEQ	);
+		RETURN (ROW_VEHICLS);*/
+		SELECT NVL(SUM(actl_qty), 0)
+	  INTO ROW_VEHICLS
+    FROM vssl_bl_items vbi, sea_goods_types sgt,transhp_items ti
+    WHERE vbi.gds_type_cd = sgt.gds_type_cd
+      			   AND sgt.mark_req = 1
+      			   AND TI.port_cd = :port_cd
+                        AND TI.permit_nbr = :permit_nbr
+                        AND TI.permit_dt = :permit_dt
+                        AND	TI.MFST_NBR	=	:MFST_NBR
+												AND	TI.MFST_TYPE	=	:MFST_TYPE
+												AND	TI.MFST_DT		=	:MFST_DT
+                        AND vbi.mfst_nbr = ti.mfst_nbr
+                        AND vbi.mfst_type = ti.mfst_type
+                        AND vbi.mfst_dt = ti.mfst_dt
+                        AND vbi.bl_seq = ti.bl_seq
+                        AND vbi.item_seq = ti.item_seq ;
+	   RETURN(ROW_VEHICLS);
+EXCEPTION WHEN NO_DATA_FOUND THEN
+	RETURN (NULL);
+end;]]>
+      </textSource>
+    </function>
+    <function name="v_other_unitsformula" returnType="number">
+      <textSource>
+      <![CDATA[function V_OTHER_UNITSFormula return Number is
+ROW_OTHER_UNITS NUMBER ;
+begin
+/*SELECT  NVL(SUM(VBI.ACTL_QTY),0)
+INTO ROW_OTHER_UNITS
+FROM VSSL_BL_ITEMS VBI, SEA_GOODS_TYPES SGT
+WHERE 	CNTNR_SEQ IS NULL
+AND 	EXISTS (SELECT NULL
+		FROM TRANSHP_ITEMS TI
+		WHERE 	PORT_CD		=	:PORT_CD
+		AND	PERMIT_NBR	=	:PERMIT_NBR
+		AND	PERMIT_DT	=	:PERMIT_DT
+		AND	PORT_CD		=	TI.PORT_CD
+		AND	VBI.MFST_NBR	=	TI.MFST_NBR
+		AND	VBI.MFST_TYPE	=	TI.MFST_TYPE
+		AND	VBI.MFST_DT	=	TI.MFST_DT
+		AND	VBI.BL_SEQ	=	TI.BL_SEQ
+		AND	VBI.ITEM_SEQ	=	TI.ITEM_SEQ)
+AND 	VBI.GDS_TYPE_CD = SGT.GDS_TYPE_CD
+AND 	SGT.MARK_REQ <> 1;  
+RETURN(ROW_OTHER_UNITS);*/
+
+	SELECT NVL(SUM(actl_qty), 0)
+	INTO ROW_OTHER_UNITS
+    FROM vssl_bl_items vbi, sea_goods_types sgt,transhp_items ti
+    WHERE vbi.gds_type_cd = sgt.gds_type_cd
+      			   AND sgt.mark_req <> 1
+      			   AND TI.port_cd = :port_cd
+                        AND TI.permit_nbr = :permit_nbr
+                        AND TI.permit_dt = :permit_dt
+                        AND vbi.mfst_nbr = ti.mfst_nbr
+                        AND vbi.mfst_type = ti.mfst_type
+                        AND vbi.mfst_dt = ti.mfst_dt
+                        AND vbi.bl_seq = ti.bl_seq
+                        AND vbi.item_seq = ti.item_seq 
+                        AND VBI.CNTNR_SEQ IS NULL;
+	
+RETURN(ROW_OTHER_UNITS);
+EXCEPTION
+	WHEN NO_DATA_FOUND THEN
+	RETURN(ROW_OTHER_UNITS);
+end;]]>
+      </textSource>
+    </function>
+    <function name="v_f_port_cdformula" returnType="character">
+      <textSource>
+      <![CDATA[function V_F_PORT_CDFormula return Char is
+V_F_PORT_CD VARCHAR2(200);
+begin
+  SELECT PORT_ARBC_NAME
+  INTO   V_F_PORT_CD
+  FROM   FORIEGN_PORTS
+  WHERE  CTRY_CD      = :CTRY_CD
+  AND    PORT_CD      = :FRGN_PORT_CD 
+  AND    PORT_TYPE_CD = :PORT_TYPE_CD ;
+  
+  RETURN (V_F_PORT_CD);
+EXCEPTION
+	WHEN NO_DATA_FOUND THEN
+	RETURN(NULL);
+--	WHEN OTHERS THEN
+--		RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+    <function name="v_port_name1_sec1_sec1formattr">
+      <textSource>
+      <![CDATA[function V_PORT_NAME1_SEC1_SEC1FormatTr return boolean is
+V_NAME VARCHAR2(100);
+begin
+	IF :P_CURR_PORT_CD = 99 THEN
+	RETURN(TRUE);
+	ELSE
+		
+  SELECT PORT_NAME
+  INTO   V_NAME
+  FROM   SD_PORTS
+  WHERE  PORT_CD = :P_CURR_PORT_CD ;
+  SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ END IF;
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+--RETURN(NULL);
+	RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+
+
+END;]]>
+      </textSource>
+    </function>
+    <function name="v_port_name_sec1formattrigger">
+      <textSource>
+      <![CDATA[/*function V_PORT_NAME_SEC2FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+begin
+SELECT PORT_NAME
+INTO   V_NAME
+FROM   SD_PORTS
+ WHERE  PORT_CD = :P_CURR_PORT_CD ;
+ SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ 
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+RETURN(NULL);
+RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;
+*/
+-----------------------------
+function V_PORT_NAME_SEC1FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+BEGIN
+	IF :P_CURR_PORT_CD = 99 THEN
+	RETURN(TRUE);
+	ELSE
+		
+  SELECT PORT_NAME
+  INTO   V_NAME
+  FROM   SD_PORTS
+  WHERE  PORT_CD = :P_CURR_PORT_CD ;
+  SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ END IF;
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+--RETURN(NULL);
+	RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;]]>
+      </textSource>
+    </function>
+    <function name="f_port_nameformattrigger">
+      <textSource>
+      <![CDATA[function F_PORT_NAMEFormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+BEGIN
+	IF :P_CURR_PORT_CD = 99 THEN
+	RETURN(TRUE);
+	ELSE
+		
+  SELECT PORT_NAME
+  INTO   V_NAME
+  FROM   SD_PORTS
+  WHERE  PORT_CD = :P_CURR_PORT_CD ;
+  SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ END IF;
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+--RETURN(NULL);
+	RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;]]>
+      </textSource>
+    </function>
+  </programUnits>
+  <attachedLibrary name="d2kwutil"/>
+  <attachedLibrary name="rep_lib"/>
+  <webSource>
+  <![CDATA[<%@ taglib uri="/WEB-INF/lib/reports_tld.jar" prefix="rw" %> 
+<%@ page language="java" import="java.io.*" errorPage="/rwerror.jsp" session="false" %>
+<%@ page contentType="text/html;charset=ISO-8859-1" %>
+<!--
+<rw:report id="report"> 
+<rw:objects id="objects">
+</rw:objects>
+-->
+
+<html>
+
+<head>
+<meta name="GENERATOR" content="Oracle 11gR1 Reports Developer"/>
+<title> Your Title </title>
+
+<rw:style id="yourStyle">
+   <!-- Report Wizard inserts style link clause here -->
+</rw:style>
+
+</head>
+
+
+<body>
+
+<rw:dataArea id="yourDataArea">
+   <!-- Report Wizard inserts the default jsp here -->
+</rw:dataArea>
+
+
+
+</body>
+</html>
+
+<!--
+</rw:report> 
+-->
+]]>
+  </webSource>
+  <reportPrivate defaultReportType="masterDetail" versionFlags2="0"
+   charPromptMustSplit="92" minFieldResizeRate="20" minFontPoints="8"
+   templateName="M:\REP_TEMP\R_TMP_PR.TDF"/>
+  <reportWebSettings>
+  <![CDATA[#NULL#]]>
+  </reportWebSettings>
+</report>

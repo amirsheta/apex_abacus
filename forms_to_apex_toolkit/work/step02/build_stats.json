@@ -1,0 +1,11 @@
+{
+ "logic_members": 91,
+ "ui_calls_replaced": 125,
+ "entries": 74,
+ "rules": 27,
+ "helpers": 7,
+ "renamed_parameters": 159,
+ "qualified_in_sql": 4,
+ "spec_lines": 1278,
+ "body_lines": 9081
+}

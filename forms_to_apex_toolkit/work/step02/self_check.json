@@ -1,0 +1,48 @@
+{
+ "spec_members": 103,
+ "body_implementations": 191,
+ "forward_declarations": 82,
+ "findings": {},
+ "members_over_80_lines": [
+  [
+   "IMPORTERS_NEW_RECORD_INSTANCE",
+   149,
+   149
+  ],
+  [
+   "IMPORTERS_POST_QUERY",
+   252,
+   252
+  ],
+  [
+   "IMPORTERS_PRE_INSERT",
+   157,
+   157
+  ],
+  [
+   "IMPORTERS_PRE_UPDATE",
+   105,
+   105
+  ],
+  [
+   "IMPR_TYPE_CD_VALIDATE_ITEM",
+   152,
+   152
+  ],
+  [
+   "BUS_ID_WHEN_VALIDATE_ITEM",
+   167,
+   167
+  ],
+  [
+   "BUS_ID_BRNCH_VALIDATE_ITEM",
+   102,
+   102
+  ],
+  [
+   "GET_CR_DATA",
+   116,
+   116
+  ]
+ ]
+}

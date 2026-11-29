@@ -1,0 +1,219 @@
+# SPSS application – conversion plan (application 203530)
+
+| Item | Value |
+|---|---|
+| Forms application | SPSS – `forms/SPSS/` (149 `_fmb.xml`, 119 report definitions in `forms/SPSS/reports/`) |
+| APEX application | **203530** – a new copy of f345, separate from 202530 (IMPR). Separate because the page ids are the form numbers and SPSS2110 / 2120 / 2130 / 2140 / 2150 / 2210 / 2220 would clash with the IMPR pages of the same number |
+| Workspace / schema | 23232323 / `CUSTOMS` (as 202530) |
+| ID shift | **921264923435127660** (2 × the 202530 shift). Checked 2026-11-29: no id of `apex/f203530_full.sql` is used in app 345 (f345.sql) or in `apex/f202530_full.sql` |
+| Alias | `SPSS` (user request 2026-11-29; application name stays the f345 name *Moayeen React*) |
+| Full application file | `apex/f203530_full.sql` – f345 + shared page 9001 `SUPPORT_ENTRY` (opened by SPSS2110, SPSS2120, SPSS5400) + the converted SPSS forms. REVIEW BEFORE IMPORT |
+| Status | 2026-11-29: application shell built, not imported. Converted: **SPSS1100** (pages 1100, 110001; creates page group `SPSS` id 8110000000010 and LOVs `LOV_REC_STATUS`, `LOV_SHIP_TYPE`, `LOV_COUNTRIES`) |
+| Author | Claude Code |
+
+## 1. Install the application
+
+App Builder → Import → `apex/f203530_full.sql`, application id 203530 kept as in the file (the ids are already shifted,
+header offset 0 – the way 202530 was installed on 2026-11-18). Nothing has to be added by hand afterwards: the page 0
+DA `NUMBER ONLY`, the region `FUNCS` and the report toolbar are already merged in by `build_full_app.py`.
+
+Database objects are shared with 202530 and need nothing new for the shell: `FORMS_APX`, `LOV_APX`, `SUPPORT_ENTRY`
+packages (owner `LIB_APX_USR`).
+
+## 2. Rebuild after each converted form
+
+```
+python3 -I scripts/build_full_app.py --app-id=203530 --alias=SPSS --shift-ids=921264923435127660 \
+    apex/SUPPORT_ENTRY/f345_support_entry.sql apex/SPSS<nnnn>/f345_spss<nnnn>.sql [...]
+```
+
+A component-only import into the installed 203530: `gen_apex_spss<nnnn>.py --workspace-id=23232323 --app-id=203530
+--id-offset=921264923435127660 --schema=CUSTOMS`. Registry rows (`registry/SPSS<nnnn>_registry.sql`) use
+`app_id = 203530`, `forms_app = 'SPSS'`, subsystem / page group `SPSS`.
+
+## 3. Rules for every SPSS form (unchanged from IMPR)
+
+- `CLAUDE.md` and `docs/f345_reference_standard.md` apply as for IMPR; one form per session (§6.3).
+- Page id = form number (`SPSS1200` → page 1200, search page 120001); page 9001 is the shared SUPPORT_ENTRY dialog,
+  9999 the f345 login. No SPSS form number clashes with them.
+- Data-entry form → follow `scripts/gen_apex_spss1100.py` (cloned from IMPR1210); a form that opens SUPPORT_ENTRY follows IMPR1110 for that call.
+- Shared components of 203530: page group `SPSS` (id 8110000000010) and the LOVs of SPSS1100 are reused by id / name; ids of the
+  shared components of form SPSSnnnn use the base `8nnnn` (SPSS1100: 81100).
+- Report form (RDF launcher) → `<FORM>_ARD` package and the IMPR2110 report-page pattern (page 0 PRINT / CLEAR / BACK).
+- Three files are lower case (`spss8170_fmb.xml`, `spss8190_fmb.xml`, `spss8193_fmb.xml`); form name stays upper case.
+- `SPSS8314` and `SPSS8417` have no `.xml` report definition in `forms/SPSS/reports/` – check before converting
+  (CLAUDE.md §6.7).
+
+## 4. Inventory (automatic scan, 2026-11-29)
+
+"Data blocks" = base-table blocks other than the OLB blocks TITLE / EDI_MSG / LSIDE. "SE" = opens SUPPORT_ENTRY (CALL_FORM / OPEN_FORM; corrected 2026-11-29 – about 50 other forms only have the toolbar template's `CLOSE_FORM('SUPPORT_ENTRY')`, which needs nothing).
+"RDF" = a report definition of the same name exists. The title is the FormModule Title as in the XML (many report
+forms carry the generator's default title, not their own).
+
+### 4.1 Data-entry forms (55)
+
+| Form | XML KB | Data blocks | Triggers | Program units | SE | Title |
+|---|---:|---:|---:|---:|:-:|---|
+| SPSS1100 | 203 | 1 | 234 | 27 |  | SPSS1100 |
+| SPSS1200 | 125 | 1 | 130 | 14 |  | MAINTAIN GOODS TYPES. |
+| SPSS1300 | 125 | 1 | 130 | 14 |  | MAINTAIN CONTAINERS TYPES. |
+| SPSS1400 | 125 | 1 | 131 | 14 |  | MAINTAIN BILL OF LADING ACTIONS CODES. |
+| SPSS1600 | 214 | 2 | 168 | 36 |  | SPSS1600 |
+| SPSS1700 | 175 | 1 | 225 | 24 |  | SPSS1700 |
+| SPSS1800 | 124 | 1 | 131 | 15 |  | SPSS1800 |
+| SPSS1900 | 171 | 1 | 226 | 22 |  | CR1989 |
+| SPSS2110 | 758 | 5 | 386 | 92 | Y | SPSS2110 |
+| SPSS2120 | 1568 | 3 | 526 | 160 | Y | SPSS2120_QA |
+| SPSS2130 | 315 | 3 | 258 | 38 |  | SPSS2130 |
+| SPSS2140 | 165 | 1 | 218 | 21 |  | SPSS2140 |
+| SPSS2150 | 303 | 2 | 246 | 34 |  | SPSS2150_PROD |
+| SPSS2151 | 223 | 1 | 217 | 23 |  | SPSS2151 |
+| SPSS2160 | 267 | 1 | 249 | 27 |  | SPSS2160 |
+| SPSS2210 | 722 | 5 | 386 | 81 |  | SPSS2210 |
+| SPSS2220 | 285 | 3 | 252 | 32 |  | SPSS2220 |
+| SPSS2400 | 322 | 2 | 266 | 38 |  | SPSS2400_IN_PORTS |
+| SPSS2410 | 273 | 1 | 243 | 29 |  | SPSS2410 |
+| SPSS3120 | 374 | 2 | 279 | 43 |  | MOD_3632845 |
+| SPSS3130 | 329 | 4 | 260 | 38 |  | SPSS3130 |
+| SPSS3140 | 313 | 2 | 262 | 31 |  | SPSS3140 |
+| SPSS3141 | 270 | 1 | 228 | 27 |  | SPSS3141 |
+| SPSS3142 | 270 | 1 | 228 | 27 |  | SPSS3142_CNTRL |
+| SPSS4120 | 429 | 3 | 307 | 54 |  | SPSS4120 |
+| SPSS4121 | 191 | 2 | 226 | 28 |  | SPSS4121 |
+| SPSS4130 | 371 | 3 | 294 | 50 |  | SPSS4130 |
+| SPSS4140 | 575 | 3 | 329 | 65 |  | SPSS4140 |
+| SPSS4200 | 404 | 3 | 297 | 54 |  | SPSS4200 |
+| SPSS4300 | 591 | 4 | 333 | 72 |  | SPSS4300_PROD |
+| SPSS5100 | 897 | 2 | 412 | 84 |  | SPSS5100 |
+| SPSS5101 | 226 | 3 | 244 | 23 |  | SPSS5101_PROD |
+| SPSS5102 | 199 | 2 | 246 | 23 |  | SPSS5102 |
+| SPSS5400 | 365 | 1 | 275 | 37 | Y | SPSS5400 |
+| SPSS6050 | 176 | 1 | 225 | 22 |  | MOD_3086368 |
+| SPSS6100 | 453 | 4 | 302 | 58 |  | SPSS6100_PROD |
+| SPSS6200 | 443 | 5 | 303 | 51 |  | SPSS6200 |
+| SPSS6300 | 239 | 1 | 234 | 36 |  | DISPLAY VSSL MANFIST STATUS |
+| SPSS6400 | 224 | 1 | 232 | 34 |  | SPSS6400 |
+| SPSS6510 | 248 | 2 | 261 | 31 |  | MOD_2920375 |
+| SPSS6520 | 220 | 2 | 251 | 27 |  | SPSS6520 |
+| SPSS7200 | 804 | 4 | 384 | 66 |  | SPSS7200_UNDERDEV |
+| SPSS7501 | 850 | 7 | 327 | 88 |  | SPSS7501_PROD |
+| SPSS7502 | 495 | 6 | 306 | 50 |  | SPSS7502 |
+| SPSS7503 | 144 | 1 | 210 | 19 |  | SPSS7503_INPORTS |
+| SPSS7504 | 856 | 7 | 349 | 97 |  | SPSS7504 |
+| SPSS7505 | 473 | 6 | 308 | 42 |  | SPSS7505_PROD |
+| SPSS7506 | 147 | 1 | 211 | 20 |  | SPSS7506 |
+| SPSS7507 | 179 | 1 | 224 | 19 |  | SPSS7507 |
+| SPSS7508 | 132 | 1 | 207 | 19 |  | SPSS_REASON |
+| SPSS7610 | 409 | 12 | 289 | 28 |  | SPSS7610 |
+| SPSS8200 | 279 | 2 | 196 | 32 |  | SPSS8200 |
+| SPSS8720 | 322 | 4 | 266 | 28 |  | SPSS8720 |
+| SPSS8725 | 182 | 2 | 227 | 22 |  | SPSS8725 |
+| SPSS8730 | 324 | 4 | 266 | 33 |  | SPSS8730 |
+
+### 4.2 Report forms (94)
+
+| Form | XML KB | Triggers | Program units | SE | RDF |
+|---|---:|---:|---:|:-:|:-:|
+| SPSS8110 | 88 | 26 | 6 |  | Y |
+| SPSS8115 | 68 | 30 | 6 |  | Y |
+| SPSS8116 | 68 | 30 | 6 |  | Y |
+| SPSS8120 | 79 | 27 | 6 |  | Y |
+| SPSS8130 | 66 | 26 | 5 |  | Y |
+| SPSS8140 | 98 | 36 | 5 |  | Y |
+| SPSS8150 | 68 | 24 | 4 |  | Y |
+| SPSS8160 | 66 | 22 | 3 |  | Y |
+| SPSS8170 | 88 | 30 | 5 |  | Y |
+| SPSS8180 | 71 | 25 | 4 |  | Y |
+| SPSS8190 | 75 | 32 | 4 |  | Y |
+| SPSS8191 | 71 | 31 | 5 |  | Y |
+| SPSS8192 | 88 | 34 | 5 |  | Y |
+| SPSS8193 | 72 | 28 | 5 |  | Y |
+| SPSS8194 | 59 | 23 | 3 |  | Y |
+| SPSS8195 | 64 | 33 | 3 |  | Y |
+| SPSS8196 | 99 | 36 | 5 |  | Y |
+| SPSS8198 | 54 | 19 | 3 |  | Y |
+| SPSS8220 | 127 | 33 | 3 |  | Y |
+| SPSS8230 | 104 | 32 | 3 |  | Y |
+| SPSS8240 | 75 | 30 | 3 |  | Y |
+| SPSS8250 | 76 | 27 | 3 |  | Y |
+| SPSS8260 | 77 | 30 | 3 |  | Y |
+| SPSS8270 | 62 | 25 | 3 |  | Y |
+| SPSS8304 | 69 | 26 | 5 |  | Y |
+| SPSS8305 | 64 | 26 | 4 |  | Y |
+| SPSS8306 | 52 | 23 | 4 |  | Y |
+| SPSS8307 | 52 | 23 | 4 |  | Y |
+| SPSS8308 | 52 | 23 | 4 |  | Y |
+| SPSS8309 | 60 | 21 | 4 |  | Y |
+| SPSS8311 | 88 | 39 | 5 |  | Y |
+| SPSS8312 | 88 | 39 | 5 |  | Y |
+| SPSS8313 | 90 | 40 | 5 |  | Y |
+| SPSS8314 | 88 | 39 | 5 |  | **no** |
+| SPSS8411 | 75 | 25 | 3 |  | Y |
+| SPSS8412 | 86 | 25 | 3 |  | Y |
+| SPSS8413 | 71 | 27 | 4 |  | Y |
+| SPSS8414 | 68 | 28 | 4 |  | Y |
+| SPSS8415 | 103 | 36 | 3 |  | Y |
+| SPSS8416 | 103 | 31 | 3 |  | Y |
+| SPSS8417 | 92 | 29 | 3 |  | **no** |
+| SPSS8421 | 75 | 22 | 3 |  | Y |
+| SPSS8422 | 81 | 25 | 3 |  | Y |
+| SPSS8423 | 76 | 21 | 3 |  | Y |
+| SPSS8424 | 87 | 35 | 4 |  | Y |
+| SPSS8425 | 70 | 27 | 4 |  | Y |
+| SPSS8426 | 69 | 27 | 4 |  | Y |
+| SPSS8427 | 89 | 27 | 3 |  | Y |
+| SPSS8501 | 83 | 27 | 3 |  | Y |
+| SPSS8610 | 61 | 25 | 3 |  | Y |
+| SPSS8620 | 79 | 31 | 4 |  | Y |
+| SPSS8650 | 61 | 25 | 3 |  | Y |
+| SPSS8660 | 58 | 25 | 3 |  | Y |
+| SPSS8670 | 80 | 31 | 3 |  | Y |
+| SPSS8690 | 76 | 28 | 3 |  | Y |
+| SPSS8700 | 746 | 407 | 52 |  | **no** |
+| SPSS8721 | 213 | 230 | 25 |  | **no** |
+| SPSS8722 | 225 | 232 | 25 |  | **no** |
+| SPSS8726 | 53 | 25 | 4 |  | Y |
+| SPSS8801 | 105 | 34 | 5 |  | Y |
+| SPSS8802 | 57 | 25 | 4 |  | Y |
+| SPSS8803 | 61 | 26 | 4 |  | Y |
+| SPSS8804 | 57 | 25 | 4 |  | Y |
+| SPSS8805 | 59 | 25 | 6 |  | Y |
+| SPSS8806 | 61 | 26 | 4 |  | Y |
+| SPSS8808 | 55 | 25 | 3 |  | Y |
+| SPSS8809 | 52 | 25 | 4 |  | Y |
+| SPSS8811 | 136 | 41 | 5 |  | Y |
+| SPSS8812 | 58 | 25 | 4 |  | Y |
+| SPSS8813 | 58 | 25 | 4 |  | Y |
+| SPSS8814 | 52 | 25 | 4 |  | Y |
+| SPSS8951 | 86 | 36 | 4 |  | Y |
+| SPSS8952 | 67 | 35 | 4 |  | Y |
+| SPSS8953 | 70 | 32 | 3 |  | Y |
+| SPSS8954 | 68 | 28 | 4 |  | Y |
+| SPSS8955 | 63 | 28 | 4 |  | Y |
+| SPSS8957 | 79 | 33 | 6 |  | Y |
+| SPSS8958 | 93 | 39 | 5 |  | Y |
+| SPSS8959 | 65 | 20 | 4 |  | Y |
+| SPSS8960 | 58 | 27 | 3 |  | Y |
+| SPSS8963 | 59 | 28 | 3 |  | Y |
+| SPSS8965 | 73 | 30 | 6 |  | Y |
+| SPSS8966 | 67 | 30 | 7 |  | Y |
+| SPSS8967 | 67 | 27 | 7 |  | Y |
+| SPSS8968 | 57 | 21 | 4 |  | Y |
+| SPSS9201 | 89 | 46 | 5 |  | Y |
+| SPSS9202 | 62 | 25 | 5 |  | Y |
+| SPSS9203 | 101 | 51 | 5 |  | Y |
+| SPSS9204 | 115 | 58 | 5 |  | Y |
+| SPSS9205 | 113 | 56 | 7 |  | Y |
+| SPSS9206 | 55 | 31 | 3 |  | Y |
+| SPSS9207 | 55 | 31 | 3 |  | Y |
+| SPSS9209 | 55 | 31 | 3 |  | Y |
+| SPSS9210 | 55 | 31 | 3 |  | Y |
+
+## 5. Suggested order
+
+1. Small single-block entry forms first, to settle the SPSS patterns: SPSS1200, SPSS1300, SPSS1400, SPSS1800
+   (≈125 KB, one block, no SUPPORT_ENTRY – the four look generated from one template).
+2. The other one-block entry forms, then the multi-block ones; SPSS2120 (1.5 MB, 160 program units), SPSS5100,
+   SPSS7501 / 7504, SPSS7200 (`_UNDERDEV` title – ask whether it is in production) last.
+3. Report forms in batches of the same shape (88xx, 89xx, 92xx) once the first one has a generator.
+

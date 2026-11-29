@@ -1,0 +1,14 @@
+[
+ "DA client-side condition JAVASCRIPT_EXPRESSION this.browserEvent.which === 13 (Enter key; not in f345)",
+ "NATIVE_CLEAR action with p_affected_elements (page 130001 CLEAR; not in f345)",
+ "NATIVE_FORM region p_edit_operations => i:u:d (as IMPR1140)",
+ "Number Field p_attribute_01 / p_attribute_02 = Minimum / Maximum Value (MIN_TARE_WGT; the real 21.2 export f202604 sets only p_attribute_03)",
+ "Process form - DELETE: a second NATIVE_FORM_DML process on request DELETE (as IMPR1140, f345 standard 6)",
+ "ROWID primary key of the Form region: p_include_rowid_column, item source ROWID / p_source_data_type ROWID (as IMPR1110 / IMPR1140)",
+ "Read Only condition :P0_PAGE_PK IS NOT NULL on the primary-key column CNTNR_TYPE_CD (p_read_only_when_type EXPRESSION)",
+ "button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)",
+ "p_item_default with a static value on the Select List TYPE_STATUS (1)",
+ "p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)",
+ "search IG 130001: p_lazy_loading true, p_show_total_row_count false, toolbar ACTIONS_MENU:RESET (search field removed)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

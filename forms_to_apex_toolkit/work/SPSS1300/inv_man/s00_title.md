@@ -1,0 +1,8 @@
+# SPSS1300 – Inventory & Migration Risk Assessment
+
+- **Form:** SPSS1300 (module `SPSS1300`, title "MAINTAIN CONTAINERS TYPES.", window title `Cntnr Types`, APEX title "صيانة أنواع الحاويات"): maintenance of the container types used in sea shipments – reference table `CNTNR_TYPES` (code, description, minimum tare weight, active status). The clerk adds a container type, changes its description / minimum tare weight / status and deletes a type that no shipped container (`VSSL_CNTNRS`) or storage container (`BA_STRG_CNTNRS`) uses.
+- **Source:** `forms/SPSS/SPSS1300_fmb.xml` (frmf2xml output)
+- **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345 – `analysis/SPSS/SPSS_application_plan.md`), CLAUDE.md §4b, §4c
+- **Produced:** 2026-11-29 (step 01): mechanical sections by `work/gen_inv.py`; manual analysis in sections 1, 13–15 (sources in `work/SPSS1300/inv_man/`). Frame and generated code compared with SPSS1200 (identical OLB frame and Designer code; only the block, its four items, the delete checks and one list differ).
+- **Sources used besides the form XML:** the SPSS1100 / SPSS1200 analyses (shared frame findings, LOV `LOV_REC_STATUS`); a scan of `forms/SPSS/*_fmb.xml` for `CNTNR_TYPES` (named in 38 other SPSS forms, e.g. SPSS2120, SPSS2130, SPSS2151, SPSS2210, SPSS3120, SPSS5100, SPSS7200, SPSS8150 – none calls SPSS1300).
+- **Scope rule:** anything not available is marked **MISSING SOURCE** and is not guessed: the CG library `Des$Form_errors` / `CGTE$*`; the DDL of `CNTNR_TYPES`, `VSSL_CNTNRS`, `BA_STRG_CNTNRS` (column types taken from the Forms items).

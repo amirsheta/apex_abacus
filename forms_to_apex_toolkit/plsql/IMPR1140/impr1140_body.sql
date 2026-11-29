@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: IMPR1140   (matches impr1140_spec.sql - f345 standard)
--- Source form : IMPR1140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : IMPR1140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-11-24   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK,
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -10,6 +10,8 @@
 -- -> VERSION -> f345 HELPERS -> BLOCK IMPR_RULES -> BLOCK IMPR_RULE_PORTS -> BLOCK IMPR_RULE_TARIFF
 -- -> PROGRAM UNITS -> UI LOGIC FOR APEX DYNAMIC ACTIONS (comments only).
 -- Status: NOT COMPILED. External DB package without source: LIB_USR.SMS_MESSAGE (call copied unchanged).
+-- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/IMPR1140/messages_v001/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -236,7 +238,7 @@ AS
                 CGFK$QRY_IMPR_RULES_IR_BIT_FK(P_BUS_ID_TYPE_NAME, P_BUS_ID_TYPE_CD);
             EXCEPTION
                 WHEN NO_DATA_FOUND THEN
-                    FORMS_APX.MESSAGE(FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'Bus Id Type Name'));
+                    FORMS_APX.MESSAGE(FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'Bus Id Type Name'));
             END;
         END IF;
     END POST_QUERY;
@@ -458,7 +460,7 @@ AS
         RETURN NULL;
     EXCEPTION
         WHEN NO_DATA_FOUND THEN
-            RETURN FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'رمز الجمرك');
+            RETURN FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'رمز الجمرك');
     END PORT_CD_VALIDATION;
 
     -- Source: IMPR_RULE_PORTS.PORT_CD.WHEN-VALIDATE-ITEM (derived PORT_NAME)
@@ -805,7 +807,7 @@ AS
            AND ROWNUM = 1;
         IF v_count > 0 THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(
-                REPLACE(REPLACE('Cannot delete <p1> while dependent <p2> exists',
+                REPLACE(REPLACE('لا يمكن حذف  <p1> طالما أن التابع <p2> موجود',
                                 '<p1>', 'استثناءات المستوردين'), '<p2>', 'جمارك الاستثناء'));
         END IF;
     END CGRI$CHK_IMPR_RULES;

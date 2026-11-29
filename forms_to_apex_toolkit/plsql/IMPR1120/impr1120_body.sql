@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: IMPR1120   (matches impr1120_spec.sql - f345 standard)
--- Source form : IMPR1120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 009
+-- Source form : IMPR1120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 010
 -- Author      : Claude Code     Created: 2026-11-23   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK,
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -11,6 +11,8 @@
 -- -> UI LOGIC FOR APEX DYNAMIC ACTIONS (comments only).
 -- Status: NOT COMPILED. External DB packages without source: STR_DB, GNRL, SMS_MESSAGE,
 --         LIB_APX_USR.APEX_NOTIFICATIONS (calls copied unchanged from the Forms code).
+-- Change      : 29-11-2026 Claude Code 010 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/IMPR1120/messages_v009/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -297,8 +299,8 @@ AS
             END;
         ELSE
             -- Des$Form_errors.MSGGETTEXT(78, '<p1> must be entered', ...): English default of the
-            -- Designer message (CIC_AMSG.pld); TODO: use the Arabic text of message 78 if it differs.
-            FORMS_APX.FORM_TRIGGER_FAILURE(REPLACE('<p1> must be entered', '<p1>', 'رمز النشاط التجارى'));
+            -- Designer message 78 = library CIC_AMSG Des$Message.mess_list ('%s يجب إدخاله'; scripts/cic_amsg.py).
+            FORMS_APX.FORM_TRIGGER_FAILURE(REPLACE('<p1> يجب إدخاله', '<p1>', 'رمز النشاط التجارى'));
         END IF;
 
         IF P_CTRY_CD IS NOT NULL THEN

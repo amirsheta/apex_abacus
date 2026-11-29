@@ -144,11 +144,11 @@ JavaScript: none on page 1160; page 116001 only the f345 `this.browserEvent.whic
 
 | Text Message / text | Where | Source |
 |---|---|---|
-| `ICE_PK` = "Row exists already with same رقم المنفذ,مسلسل الإستثناء" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001) |
-| `ICE_SD_FK` = "This رقم المنفذ does not exist" | APEX error handler (constraint) | IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291) |
-| `ICE_SDP_FK` = "This رقم المنفذ does not exist" | APEX error handler (constraint) | IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291) |
-| `ICE_IMP_FK` = "This رقم المستورد does not exist" | APEX error handler (constraint) | IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291) |
-| `ICE_DCLTN_FK` = "This رقم المنفذ does not exist" | APEX error handler (constraint) | IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291; label as in Forms) |
+| `ICE_PK` = "يوجد سجل بنفس القيمه رقم المنفذ,مسلسل الإستثناء" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001) |
+| `ICE_SD_FK` = "هذا رقم المنفذ غير موجود" | APEX error handler (constraint) | IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291) |
+| `ICE_SDP_FK` = "هذا رقم المنفذ غير موجود" | APEX error handler (constraint) | IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291) |
+| `ICE_IMP_FK` = "هذا رقم المستورد غير موجود" | APEX error handler (constraint) | IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291) |
+| `ICE_DCLTN_FK` = "هذا رقم المنفذ غير موجود" | APEX error handler (constraint) | IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291; label as in Forms) |
 | "هذا المستورد موقوف " | `IMPR_NBR_VALIDATION`, `IMPR_NBR_KEY_NEXT_ITEM` | IMPR_NBR KEY-NEXT-ITEM |
 | "رقم البيان او  تاريخه الذى تم ادخاله غير معرف فى انظمة البيان " | `DCLTN_NBR_POST_CHANGE`, `PRE_INSERT` | POST-CHANGE / PRE-INSERT |
 | "لقد تم استثناء هذا البيان من قبل " | `PRE_INSERT` | PRE-INSERT |

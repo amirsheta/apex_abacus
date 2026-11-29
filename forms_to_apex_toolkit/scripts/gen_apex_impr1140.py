@@ -32,12 +32,14 @@ import client_condition  # an item in an item-type client-side condition has a d
 import search_page      # a search page <page>01 reads no data when the dialog opens (user request 2026-11-26)
 import readonly_text   # database items: readonly Text Field, never Display Only (sent on submit)
 import lov_apx         # shared LOVs: function body returning SQL, code in LOV_APX (CLAUDE.md 4d)
+import cic_amsg         # Des$Form_errors.MSGGETTEXT texts of the library CIC_AMSG (user review 2026-11-29)
 REF = os.path.join(ROOT, 'apex', 'Reference', 'f345.sql')
 IMPR1110_EXPORT = os.path.join(ROOT, 'apex', 'IMPR1110', 'f345_impr1110.sql')
 PKG = os.path.join(ROOT, 'plsql', 'IMPR1140', 'impr1140_spec.sql')
 OUT = os.path.join(ROOT, 'apex', 'IMPR1140', 'f345_impr1140.sql')
 OTHER_EXPORTS = [p for p in glob.glob(os.path.join(ROOT, 'apex', '*', 'f345_*.sql'))
                  if os.path.basename(os.path.dirname(p)) not in ('IMPR1140', 'Reference')]
+OTHER_EXPORTS = [p for p in OTHER_EXPORTS if not os.path.basename(os.path.dirname(p)).startswith('SPSS')]   # SPSS = application 203530
 DATE, STAMP = '2026-11-24', '20261124000000'
 FORM = 'IMPR1140'
 PG, PG_SEARCH = 1140, 114001
@@ -478,11 +480,11 @@ NEW_LOVS = [  # spec 6: (name, LOV_APX call, columns for a Popup LOV, source)
      'record group CGFK$IMPR_RULE_TARIFF_HRMNZD_C (LOV form LOV_TRF_ITEMS)')]
 STATIC_LOVS = [('LOV_ALL_BRNCH_FLAG', [('جميع الجمارك', '1'), ('جمرك محدد', '0')], 'pop list IMPR_RULES.ALL_BRNCH_FLAG')]
 MESSAGES = [  # spec 11: constraint texts of the ON-ERROR triggers
-    ('IR_BIT_FK', 'This Bus Id Type Name does not exist', 'IMPR_RULES.ON-ERROR'),
-    ('IRP_IR2_FK', 'Cannot delete استثناءات المستوردين while dependent جمارك الاستثناء exists', 'IMPR_RULES.ON-ERROR (40510)'),
-    ('IRP_SDP_FK', 'This رمز الجمرك does not exist', 'IMPR_RULE_PORTS.ON-ERROR'),
-    ('IRT_IR_FK', 'This رقم مسلسل الإستثناء does not exist', 'IMPR_RULE_TARIFF.ON-ERROR'),
-    ('IRT_HT_FK', 'This رمز بند التعريفة does not exist', 'IMPR_RULE_TARIFF.ON-ERROR')]
+    ('IR_BIT_FK', cic_amsg.msg_get_text(13, 'This <p1> does not exist', 'Bus Id Type Name'), 'IMPR_RULES.ON-ERROR'),
+    ('IRP_IR2_FK', cic_amsg.msg_get_text(5, 'Cannot delete <p1> while dependent <p2> exists', 'استثناءات المستوردين', 'جمارك الاستثناء'), 'IMPR_RULES.ON-ERROR (40510)'),
+    ('IRP_SDP_FK', cic_amsg.msg_get_text(13, 'This <p1> does not exist', 'رمز الجمرك'), 'IMPR_RULE_PORTS.ON-ERROR'),
+    ('IRT_IR_FK', cic_amsg.msg_get_text(13, 'This <p1> does not exist', 'رقم مسلسل الإستثناء'), 'IMPR_RULE_TARIFF.ON-ERROR'),
+    ('IRT_HT_FK', cic_amsg.msg_get_text(13, 'This <p1> does not exist', 'رمز بند التعريفة'), 'IMPR_RULE_TARIFF.ON-ERROR')]
 
 PORTS_SAVE = ('IMPR1140.IMPR_RULE_PORTS_SAVE_ROW(APEX$ROW_STATUS => :APEX$ROW_STATUS, ROW_ID => :ROW_ID, '
               'RULE_ISN => NVL(:RULE_ISN, :P1140_RULE_ISN), PORT_CD => :PORT_CD, REC_STATUS => :REC_STATUS, '
@@ -505,7 +507,7 @@ def gen():
 --               reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: editable Form region (ROWID),
 --               two editable Interactive Grids in a Tabs Container with PL/SQL row DML, FOS + native dynamic
---               actions, one-line calls into package IMPR1140 (version 001). No JavaScript, no AJAX callback.
+--               actions, one-line calls into package IMPR1140 (version 002). No JavaScript, no AJAX callback.
 -- Contents    : component export INTO the application installed from f345 AND already holding the
 --               IMPR1110 export (page group IMPR and LOV_SD_PORTS are reused):
 --               pages 1140 (main) and 114001 (search) + 5 LOVs + 5 Text Messages.
@@ -859,7 +861,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = lock_items.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = lock_items.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(p, encoding='utf-8', errors='replace').read() for p in OTHER_EXPORTS)

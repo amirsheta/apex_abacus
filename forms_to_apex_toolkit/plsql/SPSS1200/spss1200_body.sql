@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS1200   (matches spss1200_spec.sql - f345 standard)
--- Source form : SPSS1200.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS1200.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -9,6 +9,8 @@
 -- Layout (docs/f345_reference_standard.md §10): PRIVATE HELPERS -> f345 HELPERS -> BLOCK SEA_GOODS_TYPES
 -- -> VERSION -> UI LOGIC FOR APEX DYNAMIC ACTIONS (comments only).
 -- Status: NOT COMPILED.
+-- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/SPSS1200/messages_v001/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -16,9 +18,9 @@ CREATE OR REPLACE PACKAGE BODY LIB_APX_USR.SPSS1200
 AS
     -- PU CGRI$CHK_SEA_GOODS_TYPES: Des$Form_errors.MSGGETTEXT(5, 'Cannot delete <p1> while dependent <p2> exists', ...)
     c_msg_bl_items_exist  CONSTANT VARCHAR2(200) :=
-        'Cannot delete أنواع البضاعة while dependent أصناف بوليصة شحن exists';      -- VSSL_BL_ITEMS (VBI_SGT_FK)
+        'لا يمكن حذف  أنواع البضاعة طالما أن التابع أصناف بوليصة شحن موجود';      -- VSSL_BL_ITEMS (VBI_SGT_FK)
     c_msg_storage_exist   CONSTANT VARCHAR2(200) :=
-        'Cannot delete SEA_GOODS_TYPES while dependent BA_STRG_REQ_ITEMS exists';   -- BA_STRG_REQ_ITEMS (SRI_SGT_FK)
+        'لا يمكن حذف  SEA_GOODS_TYPES طالما أن التابع BA_STRG_REQ_ITEMS موجود';   -- BA_STRG_REQ_ITEMS (SRI_SGT_FK)
 
     -- =========================================================================
     -- PRIVATE HELPERS

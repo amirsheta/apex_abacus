@@ -1,0 +1,8 @@
+# SPSS1400 – Inventory & Migration Risk Assessment
+
+- **Form:** SPSS1400 (module `SPSS1400`, title "MAINTAIN BILL OF LADING ACTIONS CODES.", window title `Sea Bl Actn Types`, APEX title "صيانة رموز إجراءات بوالص الشحن"): maintenance of the action codes used on sea bills of lading – reference table `SEA_BL_ACTN_TYPES` (code, description, remarks, record status). The clerk adds an action code, changes its description / remarks / status and deletes a code that no bill of lading action (`SEA_BL_ACTNS`) uses.
+- **Source:** `forms/SPSS/SPSS1400_fmb.xml` (frmf2xml output)
+- **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345 – `analysis/SPSS/SPSS_application_plan.md`), CLAUDE.md §4b, §4c
+- **Produced:** 2026-11-29 (step 01): mechanical sections by `work/gen_inv.py`; manual analysis in sections 1, 13–15 (sources in `work/SPSS1400/inv_man/`). Frame and generated code compared with SPSS1300 (identical OLB frame and Designer code; only the block, its four items, the single delete check and the constraint names differ).
+- **Sources used besides the form XML:** the SPSS1100 – SPSS1300 analyses (shared frame findings, LOV `LOV_REC_STATUS`); a scan of `forms/SPSS/*_fmb.xml` for `SEA_BL_ACTN_TYPES` (read by SPSS6100 and SPSS6200: `SELECT ACTN_DESC ... WHERE ACTN_CD = :SEA_BL_ACTNS.ACTN_CD AND RECORD_STA = 1` – none calls SPSS1400).
+- **Scope rule:** anything not available is marked **MISSING SOURCE** and is not guessed: the CG library `Des$Form_errors` / `CGTE$*`; the DDL of `SEA_BL_ACTN_TYPES`, `SEA_BL_ACTNS` (column types taken from the Forms items).

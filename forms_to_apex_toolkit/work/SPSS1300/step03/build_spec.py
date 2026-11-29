@@ -150,8 +150,8 @@ CLEAR WHEN-BUTTON-PRESSED, Hide).
 |---|---|---|''')
 for name, text, s in g.MESSAGES:
     w('| `%s` = "%s" | APEX error handler (constraint) | %s |' % (name, text, s))
-w('''| "Cannot delete أنواع الحاويات while dependent حاوية شحن exists" | `PRE_DELETE` | CGRI$CHK_CNTNR_TYPES (VSSL_CNTNRS) |
-| "Cannot delete CNTNR_TYPES while dependent BA_STRG_CNTNRS exists" | `PRE_DELETE` | CGRI$CHK_CNTNR_TYPES (BA_STRG_CNTNRS) |
+w('''| "لا يمكن حذف  أنواع الحاويات طالما أن التابع حاوية شحن موجود" | `PRE_DELETE` | CGRI$CHK_CNTNR_TYPES (VSSL_CNTNRS) |
+| "لا يمكن حذف  CNTNR_TYPES طالما أن التابع BA_STRG_CNTNRS موجود" | `PRE_DELETE` | CGRI$CHK_CNTNR_TYPES (BA_STRG_CNTNRS) |
 | "هل أنت متأكد من عملية الحذف" | page 0 DELETE Confirm (f345) | FORM.KEY-DELREC |
 
 ## 12. Branches and navigation

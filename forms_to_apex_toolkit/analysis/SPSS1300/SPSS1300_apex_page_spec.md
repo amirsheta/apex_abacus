@@ -137,11 +137,11 @@ CLEAR WHEN-BUTTON-PRESSED, Hide).
 
 | Text Message / text | Where | Source |
 |---|---|---|
-| `CNTT_PK` = "Row exists already with same الرمز" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6) |
-| `VC_CT_FK` = "Cannot delete أنواع الحاويات while dependent حاوية شحن exists" | APEX error handler (constraint) | CNTNR_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
-| `BSC_CT_FK` = "Cannot delete CNTNR_TYPES while dependent BA_STRG_CNTNRS exists" | APEX error handler (constraint) | CNTNR_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
-| "Cannot delete أنواع الحاويات while dependent حاوية شحن exists" | `PRE_DELETE` | CGRI$CHK_CNTNR_TYPES (VSSL_CNTNRS) |
-| "Cannot delete CNTNR_TYPES while dependent BA_STRG_CNTNRS exists" | `PRE_DELETE` | CGRI$CHK_CNTNR_TYPES (BA_STRG_CNTNRS) |
+| `CNTT_PK` = "يوجد سجل بنفس القيمه الرمز" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6) |
+| `VC_CT_FK` = "لا يمكن حذف  أنواع الحاويات طالما أن التابع حاوية شحن موجود" | APEX error handler (constraint) | CNTNR_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
+| `BSC_CT_FK` = "لا يمكن حذف  CNTNR_TYPES طالما أن التابع BA_STRG_CNTNRS موجود" | APEX error handler (constraint) | CNTNR_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
+| "لا يمكن حذف  أنواع الحاويات طالما أن التابع حاوية شحن موجود" | `PRE_DELETE` | CGRI$CHK_CNTNR_TYPES (VSSL_CNTNRS) |
+| "لا يمكن حذف  CNTNR_TYPES طالما أن التابع BA_STRG_CNTNRS موجود" | `PRE_DELETE` | CGRI$CHK_CNTNR_TYPES (BA_STRG_CNTNRS) |
 | "هل أنت متأكد من عملية الحذف" | page 0 DELETE Confirm (f345) | FORM.KEY-DELREC |
 
 ## 12. Branches and navigation

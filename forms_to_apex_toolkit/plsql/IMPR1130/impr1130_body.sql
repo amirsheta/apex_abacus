@@ -7,6 +7,8 @@
 --               generated work/IMPR1130/step02/delete_check.sql (edit the source, then rebuild).
 -- Forms code  : the original trigger text is quoted in analysis/IMPR1130/IMPR1130_inventory.md section 6 / 9;
 --               every member names its source. Members marked "= IMPR1110" follow the IMPR1110 package 013.
+-- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/IMPR1130/messages_v001/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -53,11 +55,12 @@ AS
     END strip_constraint;
 
     -- Des$Form_errors.MSGGETTEXT(5, 'Cannot delete <p1> while dependent <p2> exists', p1, p2)
-    -- (FORMS_APX.CG_MESSAGE replaces <p1>; <p2> is replaced here). TODO: verify the Arabic text of message 5.
+    -- (FORMS_APX.CG_MESSAGE replaces <p1>; <p2> is replaced here). Arabic text of message 5 = library CIC_AMSG
+    -- Des$Message.mess_list('5') (scripts/cic_amsg.py; verified 2026-11-29).
     FUNCTION delete_message (p1 IN VARCHAR2, p2 IN VARCHAR2) RETURN VARCHAR2
     IS
     BEGIN
-        RETURN REPLACE(FORMS_APX.CG_MESSAGE('Cannot delete <p1> while dependent <p2> exists', p1), '<p2>', p2);
+        RETURN REPLACE(FORMS_APX.CG_MESSAGE('لا يمكن حذف  <p1> طالما أن التابع <p2> موجود', p1), '<p2>', p2);
     END delete_message;
 
     -- Source: PU CGRI$CHK_IMPORTERS (Designer referential check, called by IMPORTERS.KEY-DELREC with
@@ -390,11 +393,11 @@ AS
             IF constraint_name IN ('IMP_PK', 'IMP_BUSID_UK', 'ITIDT_PK', 'IT_PK', 'BIT_PK') THEN
                 RETURN 'هذا السجل مدخل سابقاً - أعد ادخال البيانات';
             ELSIF constraint_name = 'SDP_PK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('Row exists already with same <p1>', 'رمز الجمرك');
+                RETURN FORMS_APX.CG_MESSAGE('يوجد سجل بنفس القيمه <p1>', 'رمز الجمرك');
             ELSIF constraint_name = 'CT_PK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('Row exists already with same <p1>', 'City Cd,رمز الدولة');
+                RETURN FORMS_APX.CG_MESSAGE('يوجد سجل بنفس القيمه <p1>', 'City Cd,رمز الدولة');
             ELSIF constraint_name = 'CTRY_PK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('Row exists already with same <p1>', 'رمز الدولة');
+                RETURN FORMS_APX.CG_MESSAGE('يوجد سجل بنفس القيمه <p1>', 'رمز الدولة');
             END IF;
             RETURN p_sqlerrm;
         ELSIF server_err = 2290 THEN
@@ -403,13 +406,13 @@ AS
         -- FK - parent key not found
         IF server_err = 2291 THEN
             IF constraint_name = 'IMP_SDP_FK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'رمز الجمــــــــــــــرك');
+                RETURN FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'رمز الجمــــــــــــــرك');
             ELSIF constraint_name = 'IMP_NATIONALITY_FK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'NATIONALITY');
+                RETURN FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'NATIONALITY');
             ELSIF constraint_name = 'IMP_ITIDT_FK' THEN
                 RETURN 'رمز النشاط التجاري غير صحيح - أعد إدخال البيانات';
             ELSIF constraint_name = 'IMP_IMP_FK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'IMPR_NBR_PARENT,PORT_CD');
+                RETURN FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'IMPR_NBR_PARENT,PORT_CD');
             ELSIF constraint_name = 'IMP_CTRY_FK' THEN
                 RETURN 'رمز الدولة غير صحيح - أعد ادخال البيانات';
             ELSIF constraint_name = 'IMP_BUS_ID_CITY_FK' THEN
@@ -716,7 +719,7 @@ AS
         END IF;
     EXCEPTION
         WHEN NO_DATA_FOUND THEN
-            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'رمز الجمــــــــــــــرك'));
+            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'رمز الجمــــــــــــــرك'));
     END port_cd_logic;
 
     -- Source: IMPORTERS.IMPR_TYPE_CD.WHEN-VALIDATE-ITEM (converted from IMPR1130; differs from IMPR1110)
@@ -1511,7 +1514,7 @@ AS
                  WHERE l_sdp.port_cd = POST_QUERY.P_PORT_CD;
             EXCEPTION
                 WHEN NO_DATA_FOUND THEN
-                    FORMS_APX.MESSAGE(FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'رمز الجمــــــــــــــرك'));
+                    FORMS_APX.MESSAGE(FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'رمز الجمــــــــــــــرك'));
             END;
         END IF;
         IF P_IMPR_TYPE_CD IS NOT NULL OR P_BUS_ID_TYPE_CD IS NOT NULL THEN
@@ -1529,7 +1532,7 @@ AS
                     FORMS_APX.MESSAGE('رمز النشاط التجاري غير صحيح - أعد إدخال البيانات');
             END;
         ELSE
-            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('<p1> must be entered', 'رمز النشاط التجارى'));
+            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('<p1> يجب إدخاله', 'رمز النشاط التجارى'));
         END IF;
         IF P_CTRY_CD IS NOT NULL THEN
             BEGIN
@@ -1571,7 +1574,7 @@ AS
                     FORMS_APX.MESSAGE('خطأ في رمز مدينة عنوان المستورد');
             END;
         ELSE
-            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('<p1> must be entered',
+            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('<p1> يجب إدخاله',
                                                                 'دولــــــــة الإقامـــــة,المدينـــــــــــــــــــــة'));
         END IF;
         -- CGFK$RESET_BLOCK_WHERE_CLAUSE: not needed (the search page has its own SQL)

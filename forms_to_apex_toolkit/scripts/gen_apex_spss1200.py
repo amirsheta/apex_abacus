@@ -39,6 +39,7 @@ import client_condition  # an item in an item-type client-side condition has a d
 import search_page      # a search page <page>01 shows every row on opening (user request 2026-11-26)
 import readonly_text   # database items: readonly Text Field, never Display Only (sent on submit)
 import lov_apx          # shared LOVs: function body returning SQL, code in LOV_APX (CLAUDE.md 4d)
+import cic_amsg         # Des$Form_errors.MSGGETTEXT texts of the library CIC_AMSG (user review 2026-11-29)
 import forms_apx_helpers
 import parameter_names
 
@@ -98,10 +99,10 @@ LOVS = [   # name, LOV_APX call, list columns (None = Select List), source - new
 ]
 REUSED_LOVS = ('LOV_REC_STATUS',)   # created by the SPSS1100 export of application 203530
 MESSAGES = [  # SEA_GOODS_TYPES.ON-ERROR / CGTE$CHECK_CONSTRAINT_VIO texts
-    ('GT_PK', 'Row exists already with same الرمز', 'CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6)'),
-    ('VBI_SGT_FK', 'Cannot delete أنواع البضاعة while dependent أصناف بوليصة شحن exists',
+    ('GT_PK', cic_amsg.msg_get_text(6, 'Row exists already with same <p1>', 'الرمز'), 'CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6)'),
+    ('VBI_SGT_FK', cic_amsg.msg_get_text(5, 'Cannot delete <p1> while dependent <p2> exists', 'أنواع البضاعة', 'أصناف بوليصة شحن'),
      'SEA_GOODS_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5)'),
-    ('SRI_SGT_FK', 'Cannot delete SEA_GOODS_TYPES while dependent BA_STRG_REQ_ITEMS exists',
+    ('SRI_SGT_FK', cic_amsg.msg_get_text(5, 'Cannot delete <p1> while dependent <p2> exists', 'SEA_GOODS_TYPES', 'BA_STRG_REQ_ITEMS'),
      'SEA_GOODS_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5)')]
 SAVE = ":REQUEST IN ('CREATE', 'SAVE')"
 CREATE = ":REQUEST = 'CREATE'"
@@ -440,7 +441,7 @@ def gen():
 --               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: editable native Form region on
 --               SEA_GOODS_TYPES (key ROWID, i:u:d; GDS_TYPE_CD read only on a queried record), shared LOVs on
---               LOV_APX, one-line calls into package SPSS1200 (version 001) and FORMS_APX (004). No dynamic
+--               LOV_APX, one-line calls into package SPSS1200 (version 002) and FORMS_APX (004). No dynamic
 --               action, no JavaScript file, no AJAX callback process.
 -- Contents    : component export INTO application 203530: LOV LOV_CHASSIH_REQ_STA, 3 Text Messages, pages 1200
 --               (main) and 120001 (search). Needs the SPSS1100 export first: page group SPSS (id 8110000000010)
@@ -673,7 +674,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())

@@ -61,3 +61,7 @@ parsing schema `CUSTOMS` (`SELECT, INSERT, UPDATE, DELETE` on `SEA_GOODS_TYPES`,
 Through `scripts/gen_apex_spss1200.py`: `parameter_names.py` (no unqualified parameter in SQL, no private function in SQL),
 `forms_apx_helpers.py` (no helper copy, no unknown FORMS_APX call), every identifier ≤ 30 bytes, no `I_ / IO_ / O_`
 parameter, every member the page calls is in the spec; no COMMIT / ROLLBACK. Not compiled (CLAUDE.md §6.10).
+
+## Message texts (2026-11-29, package version 002)
+
+Every `Des$Form_errors.MSGGETTEXT(n, <English default>, p1, p2)` text now uses the library CIC_AMSG (`Des$Message.mess_list`, Arabic), which is what the form really shows: the English default is used by MsgGetText only when n = 0. 2 text(s) in the package and 3 Text Messages changed (for example 13 → "هذا <p1> غير موجود", 6 → "يوجد سجل بنفس القيمه <p1>", 78 → "<p1> يجب إدخاله", 5 → "لا يمكن حذف  <p1> طالما أن التابع <p2> موجود"). Library logic and check: `scripts/cic_amsg.py`. Previous version: `rollback/SPSS1200/messages_v001/`. No logic change.

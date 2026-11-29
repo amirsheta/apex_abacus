@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Package     : IMPR1130  (form IMPR1130.fmb "إضافة وتعديل بيانات مستورد", module IMPR1110_PROD_CENTRL)
 -- Owner       : LIB_APX_USR (public synonym IMPR1130; EXECUTE granted to LIB_USR, SECURITY_DEFAULT, SECURITY_PROD, CUSTOMS)
--- Version     : 001 (24-11-2026: step 02 - first version)
+-- Version     : 002 (24-11-2026: step 02 - first version)
 -- Author      : Claude Code
 -- Status      : NOT COMPILED.
 -- Source      : forms/IMPR/IMPR1130_fmb.xml; analysis analysis/IMPR1130/IMPR1130_inventory.md and
@@ -20,17 +20,19 @@
 --               by the validation "<ITEM> VALIDATION" and by the DA "<ITEM> WHEN-VALIDATE-ITEM" through
 --               FORMS_APX.CHECK_ERROR. <ITEM>_WHEN_VALIDATE_ITEM (or <ITEM>_VALIDATE_ITEM when the full name is
 --               longer than 30 bytes) runs the whole trigger with its side effects (FOS, Items to Return).
+-- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/IMPR1130/messages_v001/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1130 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1130';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '24-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '29-11-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

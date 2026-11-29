@@ -62,11 +62,11 @@ All of `work/SPSS1200/step04/uncertain.json`. The ones that matter most:
 
 1. Open page 1200: new record, MARK_REQ = غير مطلوب (0), GDS_TYPE_STAT = فعال (1).
 2. Enter a new code (up to 3 digits) and a description → CREATE → saved, the code becomes read only.
-3. CREATE with an existing code → "Row exists already with same الرمز" (Text Message `GT_PK`).
+3. CREATE with an existing code → "يوجد سجل بنفس القيمه الرمز" (Text Message `GT_PK`).
 4. Change the description / flag / status → SAVE → saved.
 5. SEARCH → every goods type on opening; search by code / description → open.
 6. Page 0 DELETE on an unused type → confirmation → deleted, page on a new record. A type used by a bill of lading item →
-   "Cannot delete أنواع البضاعة while dependent أصناف بوليصة شحن exists"; by a storage request item → "Cannot delete
+   "لا يمكن حذف  أنواع البضاعة طالما أن التابع أصناف بوليصة شحن موجود"; by a storage request item → "Cannot delete
    SEA_GOODS_TYPES while dependent BA_STRG_REQ_ITEMS exists".
 7. Empty description → Value Required message.
 

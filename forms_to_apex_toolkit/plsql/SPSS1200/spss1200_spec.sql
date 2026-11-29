@@ -6,7 +6,7 @@
 --               main page 1200 (SPSS1200), search page 120001 (SPSS1200_SEARCH)
 -- Author      : Claude Code
 -- Created     : 2026-11-29
--- Version     : 001
+-- Version     : 002
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> BLOCK SEA_GOODS_TYPES (one record per page, Form region: DML)
 --               (docs/f345_reference_standard.md §10). The form has no query / record / item triggers with
@@ -21,13 +21,15 @@
 -- Owner       : LIB_APX_USR; public synonym SPSS1200 + EXECUTE grants at the end of this file.
 -- Status      : NOT COMPILED. Needs SELECT on SEA_GOODS_TYPES, VSSL_BL_ITEMS, BA_STRG_REQ_ITEMS.
 -- History     : 2026-11-29 Claude Code 001 Initial migration (step 02)
+-- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/SPSS1200/messages_v001/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS1200 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

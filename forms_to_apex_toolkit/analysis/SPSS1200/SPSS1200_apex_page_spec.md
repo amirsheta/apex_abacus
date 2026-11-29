@@ -139,11 +139,11 @@ CLEAR WHEN-BUTTON-PRESSED, Hide).
 
 | Text Message / text | Where | Source |
 |---|---|---|
-| `GT_PK` = "Row exists already with same الرمز" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6) |
-| `VBI_SGT_FK` = "Cannot delete أنواع البضاعة while dependent أصناف بوليصة شحن exists" | APEX error handler (constraint) | SEA_GOODS_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
-| `SRI_SGT_FK` = "Cannot delete SEA_GOODS_TYPES while dependent BA_STRG_REQ_ITEMS exists" | APEX error handler (constraint) | SEA_GOODS_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
-| "Cannot delete أنواع البضاعة while dependent أصناف بوليصة شحن exists" | `PRE_DELETE` | CGRI$CHK_SEA_GOODS_TYPES (VSSL_BL_ITEMS) |
-| "Cannot delete SEA_GOODS_TYPES while dependent BA_STRG_REQ_ITEMS exists" | `PRE_DELETE` | CGRI$CHK_SEA_GOODS_TYPES (BA_STRG_REQ_ITEMS) |
+| `GT_PK` = "يوجد سجل بنفس القيمه الرمز" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6) |
+| `VBI_SGT_FK` = "لا يمكن حذف  أنواع البضاعة طالما أن التابع أصناف بوليصة شحن موجود" | APEX error handler (constraint) | SEA_GOODS_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
+| `SRI_SGT_FK` = "لا يمكن حذف  SEA_GOODS_TYPES طالما أن التابع BA_STRG_REQ_ITEMS موجود" | APEX error handler (constraint) | SEA_GOODS_TYPES.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
+| "لا يمكن حذف  أنواع البضاعة طالما أن التابع أصناف بوليصة شحن موجود" | `PRE_DELETE` | CGRI$CHK_SEA_GOODS_TYPES (VSSL_BL_ITEMS) |
+| "لا يمكن حذف  SEA_GOODS_TYPES طالما أن التابع BA_STRG_REQ_ITEMS موجود" | `PRE_DELETE` | CGRI$CHK_SEA_GOODS_TYPES (BA_STRG_REQ_ITEMS) |
 | "هل أنت متأكد من عملية الحذف" | page 0 DELETE Confirm (f345) | FORM.KEY-DELREC |
 
 ## 12. Branches and navigation

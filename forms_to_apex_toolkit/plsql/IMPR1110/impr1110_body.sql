@@ -1,9 +1,11 @@
 -- =============================================================================
--- Package body: IMPR1110 (version 012, 24-11-2026) - see the spec header. NOT COMPILED.
+-- Package body: IMPR1110 (version 014, 29-11-2026) - see the spec header. NOT COMPILED.
 -- Layout      : 1 private types and declarations, 2 forward declarations, 3 private helpers and the
 --               converted Forms logic (record based, Forms order, Forms UI calls kept as "-- APEX-DA:" comments),
 --               4 read-only / required rules, 5 f345 helpers, 6 APEX entry points (spec order), 7 version.
 -- Generated   : by work/step02/build_package.py from rollback/IMPR1110/step02_rev1/ (do not edit by hand)
+-- Change      : 29-11-2026 Claude Code 014 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/IMPR1110/messages_v013/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -1474,7 +1476,7 @@ AS
                  WHERE l_sdp.port_cd = p_rec.port_cd;
             EXCEPTION
                 WHEN NO_DATA_FOUND THEN
-                    FORMS_APX.MESSAGE(FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'رمز الجمــــــــــــــرك'));
+                    FORMS_APX.MESSAGE(FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'رمز الجمــــــــــــــرك'));
             END;
         END IF;
         IF p_rec.impr_type_cd IS NOT NULL AND p_rec.bus_id_type_cd IS NOT NULL THEN
@@ -1492,7 +1494,7 @@ AS
                     FORMS_APX.MESSAGE('رمز النشاط التجاري غير صحيح - أعد إدخال البيانات');
             END;
         ELSE
-            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('<p1> must be entered', 'رمز النشاط التجارى'));
+            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('<p1> يجب إدخاله', 'رمز النشاط التجارى'));
         END IF;
         IF p_rec.ctry_cd IS NOT NULL THEN
             BEGIN
@@ -1532,7 +1534,7 @@ AS
                     FORMS_APX.MESSAGE('خطأ في رمز مدينة عنوان المستورد');
             END;
         ELSE
-            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('<p1> must be entered', 'دولــــــــة الإقامـــــة,المدينـة'));
+            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('<p1> يجب إدخاله', 'دولــــــــة الإقامـــــة,المدينـة'));
         END IF;
 
         IF NVL(gnrl.get_customs_setting(p_ctx.curr_port_cd, 'CR-6730', 9), 0) = 1 THEN
@@ -2469,11 +2471,11 @@ AS
             IF constraint_name IN ('IMP_PK', 'IMP_BUSID_UK', 'ITIDT_PK', 'IT_PK', 'BIT_PK') THEN
                 RETURN 'هذا السجل مدخل سابقاً - أعد ادخال البيانات';
             ELSIF constraint_name = 'SDP_PK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('Row exists already with same <p1>', 'رمز الجمرك');
+                RETURN FORMS_APX.CG_MESSAGE('يوجد سجل بنفس القيمه <p1>', 'رمز الجمرك');
             ELSIF constraint_name = 'CT_PK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('Row exists already with same <p1>', 'City Cd,رمز الدولة');
+                RETURN FORMS_APX.CG_MESSAGE('يوجد سجل بنفس القيمه <p1>', 'City Cd,رمز الدولة');
             ELSIF constraint_name = 'CTRY_PK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('Row exists already with same <p1>', 'رمز الدولة');
+                RETURN FORMS_APX.CG_MESSAGE('يوجد سجل بنفس القيمه <p1>', 'رمز الدولة');
             END IF;
             RETURN p_sqlerrm;
         ELSIF server_err = 2290 THEN
@@ -2482,13 +2484,13 @@ AS
         -- FK - parent key not found
         IF server_err = 2291 THEN
             IF constraint_name = 'IMP_SDP_FK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'رمز الجمــــــــــــــرك');
+                RETURN FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'رمز الجمــــــــــــــرك');
             ELSIF constraint_name = 'IMP_NATIONALITY_FK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'NATIONALITY');
+                RETURN FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'NATIONALITY');
             ELSIF constraint_name = 'IMP_ITIDT_FK' THEN
                 RETURN 'رمز النشاط التجاري غير صحيح - أعد إدخال البيانات';
             ELSIF constraint_name = 'IMP_IMP_FK' THEN
-                RETURN FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'IMPR_NBR_PARENT,PORT_CD');
+                RETURN FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'IMPR_NBR_PARENT,PORT_CD');
             ELSIF constraint_name = 'IMP_CTRY_FK' THEN
                 RETURN 'رمز الدولة غير صحيح - أعد ادخال البيانات';
             ELSIF constraint_name = 'IMP_BUS_ID_CITY_FK' THEN
@@ -2539,7 +2541,7 @@ AS
         END IF;
     EXCEPTION
         WHEN NO_DATA_FOUND THEN
-            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('This <p1> does not exist', 'رمز الجمــــــــــــــرك'));
+            FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('هذا <p1> غير موجود', 'رمز الجمــــــــــــــرك'));
     END PORT_CD_WHEN_VALIDATE_ITEM;
 
     -- Source: IMPORTERS.HQ_IMPR_NBR.POST-CHANGE (same body: BUS_ID, BUS_ID_BRNCH, IMPR_EXPR_TYPE)

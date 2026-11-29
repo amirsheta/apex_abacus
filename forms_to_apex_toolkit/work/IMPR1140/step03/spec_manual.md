@@ -275,11 +275,11 @@ Text Messages (constraint texts of the three ON-ERROR triggers, used by `APP_ERR
 
 | Name | Text | Source |
 |---|---|---|
-| `IR_BIT_FK` | This Bus Id Type Name does not exist | IMPR_RULES.ON-ERROR |
-| `IRP_IR2_FK` | Cannot delete استثناءات المستوردين while dependent جمارك الاستثناء exists | IMPR_RULES.ON-ERROR (40510; the child-side text "This Rule Isn does not exist" cannot occur: details are added to a saved rule only) |
-| `IRP_SDP_FK` | This رمز الجمرك does not exist | IMPR_RULE_PORTS.ON-ERROR |
-| `IRT_IR_FK` | This رقم مسلسل الإستثناء does not exist | IMPR_RULE_TARIFF.ON-ERROR |
-| `IRT_HT_FK` | This رمز بند التعريفة does not exist | IMPR_RULE_TARIFF.ON-ERROR |
+| `IR_BIT_FK` | هذا Bus Id Type Name غير موجود | IMPR_RULES.ON-ERROR |
+| `IRP_IR2_FK` | لا يمكن حذف  استثناءات المستوردين طالما أن التابع جمارك الاستثناء موجود | IMPR_RULES.ON-ERROR (40510; the child-side text "هذا Rule Isn غير موجود" cannot occur: details are added to a saved rule only) |
+| `IRP_SDP_FK` | هذا رمز الجمرك غير موجود | IMPR_RULE_PORTS.ON-ERROR |
+| `IRT_IR_FK` | هذا رقم مسلسل الإستثناء غير موجود | IMPR_RULE_TARIFF.ON-ERROR |
+| `IRT_HT_FK` | هذا رمز بند التعريفة غير موجود | IMPR_RULE_TARIFF.ON-ERROR |
 
 The FRM-40508 / 40509 / 40510 texts ("ليس لديك صلاحية الادخال / التعديل / الحذف") are Forms insert / update / delete errors without a DB equivalent: dropped.
 

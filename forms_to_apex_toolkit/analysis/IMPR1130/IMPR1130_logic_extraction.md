@@ -164,3 +164,7 @@ PRE-FORM (NLS ALTER SESSION, help path), KEY-HELP, 38 Designer KEY-LISTVAL check
 4. `python3 -I work/IMPR1130/step02/classify.py` – classification of the 178 units; every converted target must be a
    member of the spec.
 5. First version of the package: no previous version to keep under `rollback/` (CLAUDE.md §6.2 applies from 002 on).
+
+## Message texts (2026-11-29, package version 002)
+
+Every `Des$Form_errors.MSGGETTEXT(n, <English default>, p1, p2)` text now uses the library CIC_AMSG (`Des$Message.mess_list`, Arabic), which is what the form really shows: the English default is used by MsgGetText only when n = 0. 11 text(s) in the package changed (for example 13 → "هذا <p1> غير موجود", 6 → "يوجد سجل بنفس القيمه <p1>", 78 → "<p1> يجب إدخاله", 5 → "لا يمكن حذف  <p1> طالما أن التابع <p2> موجود"). Library logic and check: `scripts/cic_amsg.py`. Previous version: `rollback/IMPR1130/messages_v001/`. No logic change.

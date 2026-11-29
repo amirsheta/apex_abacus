@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS1300   (matches spss1300_spec.sql - f345 standard)
--- Source form : SPSS1300.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS1300.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -9,6 +9,8 @@
 -- Layout (docs/f345_reference_standard.md §10): PRIVATE HELPERS -> f345 HELPERS -> BLOCK CNTNR_TYPES
 -- -> VERSION -> UI LOGIC FOR APEX DYNAMIC ACTIONS (comments only).
 -- Status: NOT COMPILED.
+-- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/SPSS1300/messages_v001/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -16,9 +18,9 @@ CREATE OR REPLACE PACKAGE BODY LIB_APX_USR.SPSS1300
 AS
     -- PU CGRI$CHK_CNTNR_TYPES: Des$Form_errors.MSGGETTEXT(5, 'Cannot delete <p1> while dependent <p2> exists', ...)
     c_msg_containers_exist  CONSTANT VARCHAR2(200) :=
-        'Cannot delete أنواع الحاويات while dependent حاوية شحن exists';      -- VSSL_CNTNRS (VC_CT_FK)
+        'لا يمكن حذف  أنواع الحاويات طالما أن التابع حاوية شحن موجود';      -- VSSL_CNTNRS (VC_CT_FK)
     c_msg_storage_exist   CONSTANT VARCHAR2(200) :=
-        'Cannot delete CNTNR_TYPES while dependent BA_STRG_CNTNRS exists';   -- BA_STRG_CNTNRS (BSC_CT_FK)
+        'لا يمكن حذف  CNTNR_TYPES طالما أن التابع BA_STRG_CNTNRS موجود';   -- BA_STRG_CNTNRS (BSC_CT_FK)
 
     -- =========================================================================
     -- PRIVATE HELPERS

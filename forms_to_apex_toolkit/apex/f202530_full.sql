@@ -109649,7 +109649,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633375720563840)
 ,p_name=>'IR_BIT_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>'This Bus Id Type Name does not exist'
+,p_message_text=>unistr('\0647\0630\0627 Bus Id Type Name \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -109661,7 +109661,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633375720563850)
 ,p_name=>'IRP_IR2_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('Cannot delete \0627\0633\062A\062B\0646\0627\0621\0627\062A \0627\0644\0645\0633\062A\0648\0631\062F\064A\0646 while dependent \062C\0645\0627\0631\0643 \0627\0644\0627\0633\062A\062B\0646\0627\0621 exists')
+,p_message_text=>unistr('\0644\0627 \064A\0645\0643\0646 \062D\0630\0641  \0627\0633\062A\062B\0646\0627\0621\0627\062A \0627\0644\0645\0633\062A\0648\0631\062F\064A\0646 \0637\0627\0644\0645\0627 \0623\0646 \0627\0644\062A\0627\0628\0639 \062C\0645\0627\0631\0643 \0627\0644\0627\0633\062A\062B\0646\0627\0621 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -109673,7 +109673,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633375720563860)
 ,p_name=>'IRP_SDP_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0645\0632 \0627\0644\062C\0645\0631\0643 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0645\0632 \0627\0644\062C\0645\0631\0643 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -109685,7 +109685,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633375720563870)
 ,p_name=>'IRT_IR_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0642\0645 \0645\0633\0644\0633\0644 \0627\0644\0625\0633\062A\062B\0646\0627\0621 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0642\0645 \0645\0633\0644\0633\0644 \0627\0644\0625\0633\062A\062B\0646\0627\0621 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -109697,7 +109697,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633375720563880)
 ,p_name=>'IRT_HT_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0645\0632 \0628\0646\062F \0627\0644\062A\0639\0631\064A\0641\0629 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0645\0632 \0628\0646\062F \0627\0644\062A\0639\0631\064A\0641\0629 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -113925,7 +113925,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633377720563840)
 ,p_name=>'ICE_PK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('Row exists already with same \0631\0642\0645 \0627\0644\0645\0646\0641\0630,\0645\0633\0644\0633\0644 \0627\0644\0625\0633\062A\062B\0646\0627\0621')
+,p_message_text=>unistr('\064A\0648\062C\062F \0633\062C\0644 \0628\0646\0641\0633 \0627\0644\0642\064A\0645\0647 \0631\0642\0645 \0627\0644\0645\0646\0641\0630,\0645\0633\0644\0633\0644 \0627\0644\0625\0633\062A\062B\0646\0627\0621')
 );
 end;
 /
@@ -113937,7 +113937,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633377720563850)
 ,p_name=>'ICE_SD_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0642\0645 \0627\0644\0645\0646\0641\0630 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0642\0645 \0627\0644\0645\0646\0641\0630 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -113949,7 +113949,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633377720563860)
 ,p_name=>'ICE_SDP_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0642\0645 \0627\0644\0645\0646\0641\0630 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0642\0645 \0627\0644\0645\0646\0641\0630 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -113961,7 +113961,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633377720563870)
 ,p_name=>'ICE_IMP_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0642\0645 \0627\0644\0645\0633\062A\0648\0631\062F does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0642\0645 \0627\0644\0645\0633\062A\0648\0631\062F \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -113973,7 +113973,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(460633377720563880)
 ,p_name=>'ICE_DCLTN_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0642\0645 \0627\0644\0645\0646\0641\0630 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0642\0645 \0627\0644\0645\0646\0641\0630 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /

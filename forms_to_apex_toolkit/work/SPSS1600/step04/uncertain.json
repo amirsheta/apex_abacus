@@ -1,0 +1,23 @@
+[
+ "DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P1600_BLDG_EXISTS = Y; not in f345 / f202604)",
+ "DA client-side condition JAVASCRIPT_EXPRESSION this.browserEvent.which === 13 (Enter key; not in f345)",
+ "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
+ "IG column default from a page item: p_default_type => ITEM + p_default_expression (as IMPR1140)",
+ "IG column read-only condition for each row (p_readonly_condition*, :ROW_ID IS NOT NULL; as IMPR1140)",
+ "IG popup LOV column on a shared LOV: p_lov_type => SHARED + p_lov_id (f345 shows only SQL_QUERY; IMPR1120 / IMPR1140 use it)",
+ "IG region display condition ITEM_IS_NOT_NULL P0_PAGE_PK (as the IMPR1140 tabs region)",
+ "IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as IMPR1140)",
+ "NATIVE_CLEAR action with p_affected_elements (page 160001 CLEAR; not in f345)",
+ "NATIVE_FORM region p_edit_operations => i:u:d (as IMPR1140)",
+ "NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as IMPR1120 / IMPR1140); the code returns ROW_ID / WHSE_NBR of a new row",
+ "NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)",
+ "Process form - DELETE: a second NATIVE_FORM_DML process on request DELETE (as IMPR1140, f345 standard 6)",
+ "ROWID primary key of the Form region: p_include_rowid_column, item source ROWID / p_source_data_type ROWID (as IMPR1110 / IMPR1140)",
+ "button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)",
+ "create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)",
+ "hidden item P1600_BLDG_EXISTS (no region source column, value not protected, default N) set by a FOS action",
+ "p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)",
+ "search IG 160001: p_lazy_loading true, p_show_total_row_count false, toolbar ACTIONS_MENU:RESET (search field removed)",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

@@ -150,8 +150,8 @@ CLEAR WHEN-BUTTON-PRESSED, Hide).
 |---|---|---|''')
 for name, text, s in g.MESSAGES:
     w('| `%s` = "%s" | APEX error handler (constraint) | %s |' % (name, text, s))
-w('''| "Cannot delete أنواع البضاعة while dependent أصناف بوليصة شحن exists" | `PRE_DELETE` | CGRI$CHK_SEA_GOODS_TYPES (VSSL_BL_ITEMS) |
-| "Cannot delete SEA_GOODS_TYPES while dependent BA_STRG_REQ_ITEMS exists" | `PRE_DELETE` | CGRI$CHK_SEA_GOODS_TYPES (BA_STRG_REQ_ITEMS) |
+w('''| "لا يمكن حذف  أنواع البضاعة طالما أن التابع أصناف بوليصة شحن موجود" | `PRE_DELETE` | CGRI$CHK_SEA_GOODS_TYPES (VSSL_BL_ITEMS) |
+| "لا يمكن حذف  SEA_GOODS_TYPES طالما أن التابع BA_STRG_REQ_ITEMS موجود" | `PRE_DELETE` | CGRI$CHK_SEA_GOODS_TYPES (BA_STRG_REQ_ITEMS) |
 | "هل أنت متأكد من عملية الحذف" | page 0 DELETE Confirm (f345) | FORM.KEY-DELREC |
 
 ## 12. Branches and navigation

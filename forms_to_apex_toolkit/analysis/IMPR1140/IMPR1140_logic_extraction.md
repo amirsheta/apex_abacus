@@ -183,13 +183,13 @@ No `-20xxx` codes are raised directly: errors go through `FORMS_APX.FORM_TRIGGER
 | هذا النوع غير مستخدم | RULE_TYPE WLC / WVI | `RULE_TYPE_VALIDATION` |
 | رقم المستورد المدخل غير صحيح، أدخل الرقم الصحيح أو استخدم القائمة المرفقة | HQ_IMPR_NBR WVI | `HQ_IMPR_NBR_VALIDATION` |
 | رقم المستورد المدخل غير صحيح (message, no failure) | IMPR_RULES.POST-QUERY | `POST_QUERY` |
-| This Bus Id Type Name does not exist (message) | POST-QUERY CGFK | `POST_QUERY` |
+| هذا Bus Id Type Name غير موجود (message) | POST-QUERY CGFK | `POST_QUERY` |
 | message 1-270 (text from the message table, MISSING SOURCE) | KEY-DELREC | `KEY_DELREC` |
-| Cannot delete استثناءات المستوردين while dependent جمارك الاستثناء exists | CGRI$CHK_IMPR_RULES | `CGRI$CHK_IMPR_RULES` |
+| لا يمكن حذف  استثناءات المستوردين طالما أن التابع جمارك الاستثناء موجود | CGRI$CHK_IMPR_RULES | `CGRI$CHK_IMPR_RULES` |
 | لا يمكن حذف الاستثناء لوجود بنود تعريفة مستثناة (**new**, to agree) | relation CGFK$IRT_IR_FK (Non-Isolated) | `KEY_DELREC` |
 | ` لا يوجد صلاحيات كافية للمستخدم<user>لإنشاء هذا النوع من الاستثناءات ` | PRE-INSERT / PRE-UPDATE | `check_rule_type_role` |
 | ACTIVITY_DB `V_MSG_TXT` | DML triggers | `add_activity` |
-| This رمز الجمرك does not exist | PORT_CD WVI | `PORT_CD_VALIDATION` |
+| هذا رمز الجمرك غير موجود | PORT_CD WVI | `PORT_CD_VALIDATION` |
 | لا يمكن إضافة جمارك للاستثناء المطبق على جميع الجمارك (**new**, to agree) | block INSERT_ALLOWED | `IMPR_RULE_PORTS_PRE_INSERT` |
 | رمز بند التعرفة غير موجود | HRMNZD_CODE WVI | `HRMNZD_CODE_VALIDATION` |
 | هذا البند تم ادخاله من قبل لنفس المستورد | HRMNZD_CODE WVI | `HRMNZD_CODE_VALIDATION` |
@@ -251,3 +251,7 @@ No new application item.
 | Spec and body members (30) | consistent |
 | Owner `LIB_APX_USR`, version block, `PKG_VERSION`, synonym + 4 grants | present |
 | Every inventory trigger in §1 | yes (form 34, frame blocks, IMPR_RULES 23, IMPR_RULE_PORTS 12, IMPR_RULE_TARIFF 14, program units 39) |
+
+## Message texts (2026-11-29, package version 002)
+
+Every `Des$Form_errors.MSGGETTEXT(n, <English default>, p1, p2)` text now uses the library CIC_AMSG (`Des$Message.mess_list`, Arabic), which is what the form really shows: the English default is used by MsgGetText only when n = 0. 3 text(s) in the package and 5 Text Messages changed (for example 13 → "هذا <p1> غير موجود", 6 → "يوجد سجل بنفس القيمه <p1>", 78 → "<p1> يجب إدخاله", 5 → "لا يمكن حذف  <p1> طالما أن التابع <p2> موجود"). Library logic and check: `scripts/cic_amsg.py`. Previous version: `rollback/IMPR1140/messages_v001/`. No logic change.

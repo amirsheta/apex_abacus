@@ -7,7 +7,7 @@
 --               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: editable native Form region on
 --               SEA_GOODS_TYPES (key ROWID, i:u:d; GDS_TYPE_CD read only on a queried record), shared LOVs on
---               LOV_APX, one-line calls into package SPSS1200 (version 001) and FORMS_APX (004). No dynamic
+--               LOV_APX, one-line calls into package SPSS1200 (version 002) and FORMS_APX (004). No dynamic
 --               action, no JavaScript file, no AJAX callback process.
 -- Contents    : component export INTO application 203530: LOV LOV_CHASSIH_REQ_STA, 3 Text Messages, pages 1200
 --               (main) and 120001 (search). Needs the SPSS1100 export first: page group SPSS (id 8110000000010)
@@ -56,7 +56,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(8120003000010)
 ,p_name=>'GT_PK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('Row exists already with same \0627\0644\0631\0645\0632')
+,p_message_text=>unistr('\064A\0648\062C\062F \0633\062C\0644 \0628\0646\0641\0633 \0627\0644\0642\064A\0645\0647 \0627\0644\0631\0645\0632')
 );
 end;
 /
@@ -68,7 +68,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(8120003000020)
 ,p_name=>'VBI_SGT_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('Cannot delete \0623\0646\0648\0627\0639 \0627\0644\0628\0636\0627\0639\0629 while dependent \0623\0635\0646\0627\0641 \0628\0648\0644\064A\0635\0629 \0634\062D\0646 exists')
+,p_message_text=>unistr('\0644\0627 \064A\0645\0643\0646 \062D\0630\0641  \0623\0646\0648\0627\0639 \0627\0644\0628\0636\0627\0639\0629 \0637\0627\0644\0645\0627 \0623\0646 \0627\0644\062A\0627\0628\0639 \0623\0635\0646\0627\0641 \0628\0648\0644\064A\0635\0629 \0634\062D\0646 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -80,7 +80,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(8120003000030)
 ,p_name=>'SRI_SGT_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>'Cannot delete SEA_GOODS_TYPES while dependent BA_STRG_REQ_ITEMS exists'
+,p_message_text=>unistr('\0644\0627 \064A\0645\0643\0646 \062D\0630\0641  SEA_GOODS_TYPES \0637\0627\0644\0645\0627 \0623\0646 \0627\0644\062A\0627\0628\0639 BA_STRG_REQ_ITEMS \0645\0648\062C\0648\062F')
 );
 end;
 /

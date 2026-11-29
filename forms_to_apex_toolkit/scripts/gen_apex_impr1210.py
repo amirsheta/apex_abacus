@@ -44,6 +44,7 @@ PKG = os.path.join(ROOT, 'plsql', 'IMPR1210', 'impr1210_spec.sql')
 OUT = os.path.join(ROOT, 'apex', 'IMPR1210', 'f345_impr1210.sql')
 OTHER_EXPORTS = sorted(f for f in glob.glob(os.path.join(ROOT, 'apex', '*', 'f345_*.sql'))
                        if os.sep + 'IMPR1210' + os.sep not in f and os.sep + 'Reference' + os.sep not in f)
+OTHER_EXPORTS = [p for p in OTHER_EXPORTS if not os.path.basename(os.path.dirname(p)).startswith('SPSS')]   # SPSS = application 203530
 DATE, STAMP = '2026-11-25', '20261125000000'
 FORM = 'IMPR1210'
 PG, PG_SEARCH = 1210, 121001

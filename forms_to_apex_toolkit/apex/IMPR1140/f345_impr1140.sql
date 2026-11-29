@@ -7,7 +7,7 @@
 --               reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: editable Form region (ROWID),
 --               two editable Interactive Grids in a Tabs Container with PL/SQL row DML, FOS + native dynamic
---               actions, one-line calls into package IMPR1140 (version 001). No JavaScript, no AJAX callback.
+--               actions, one-line calls into package IMPR1140 (version 002). No JavaScript, no AJAX callback.
 -- Contents    : component export INTO the application installed from f345 AND already holding the
 --               IMPR1110 export (page group IMPR and LOV_SD_PORTS are reused):
 --               pages 1140 (main) and 114001 (search) + 5 LOVs + 5 Text Messages.
@@ -182,7 +182,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(914003000010)
 ,p_name=>'IR_BIT_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>'This Bus Id Type Name does not exist'
+,p_message_text=>unistr('\0647\0630\0627 Bus Id Type Name \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -194,7 +194,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(914003000020)
 ,p_name=>'IRP_IR2_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('Cannot delete \0627\0633\062A\062B\0646\0627\0621\0627\062A \0627\0644\0645\0633\062A\0648\0631\062F\064A\0646 while dependent \062C\0645\0627\0631\0643 \0627\0644\0627\0633\062A\062B\0646\0627\0621 exists')
+,p_message_text=>unistr('\0644\0627 \064A\0645\0643\0646 \062D\0630\0641  \0627\0633\062A\062B\0646\0627\0621\0627\062A \0627\0644\0645\0633\062A\0648\0631\062F\064A\0646 \0637\0627\0644\0645\0627 \0623\0646 \0627\0644\062A\0627\0628\0639 \062C\0645\0627\0631\0643 \0627\0644\0627\0633\062A\062B\0646\0627\0621 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -206,7 +206,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(914003000030)
 ,p_name=>'IRP_SDP_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0645\0632 \0627\0644\062C\0645\0631\0643 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0645\0632 \0627\0644\062C\0645\0631\0643 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -218,7 +218,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(914003000040)
 ,p_name=>'IRT_IR_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0642\0645 \0645\0633\0644\0633\0644 \0627\0644\0625\0633\062A\062B\0646\0627\0621 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0642\0645 \0645\0633\0644\0633\0644 \0627\0644\0625\0633\062A\062B\0646\0627\0621 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /
@@ -230,7 +230,7 @@ wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(914003000050)
 ,p_name=>'IRT_HT_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('This \0631\0645\0632 \0628\0646\062F \0627\0644\062A\0639\0631\064A\0641\0629 does not exist')
+,p_message_text=>unistr('\0647\0630\0627 \0631\0645\0632 \0628\0646\062F \0627\0644\062A\0639\0631\064A\0641\0629 \063A\064A\0631 \0645\0648\062C\0648\062F')
 );
 end;
 /

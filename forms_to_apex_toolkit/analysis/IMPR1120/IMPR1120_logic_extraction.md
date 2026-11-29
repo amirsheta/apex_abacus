@@ -300,3 +300,7 @@ Written by hand from the decoded trigger code in the inventory (which `scripts/g
 | `CHECK_ERROR`, `REQUIRED_VALIDATION` | present |
 | Every inventory trigger in §1 | yes (boilerplate groups listed with counts) |
 | Compilation on 12.1.0.2 | **not done**: no database in this session |
+
+## Message texts (2026-11-29, package version 010)
+
+Every `Des$Form_errors.MSGGETTEXT(n, <English default>, p1, p2)` text now uses the library CIC_AMSG (`Des$Message.mess_list`, Arabic), which is what the form really shows: the English default is used by MsgGetText only when n = 0. 1 text(s) in the package changed (for example 13 → "هذا <p1> غير موجود", 6 → "يوجد سجل بنفس القيمه <p1>", 78 → "<p1> يجب إدخاله", 5 → "لا يمكن حذف  <p1> طالما أن التابع <p2> موجود"). Library logic and check: `scripts/cic_amsg.py`. Previous version: `rollback/IMPR1120/messages_v009/`. No logic change.

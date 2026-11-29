@@ -27,7 +27,7 @@ SRC_SPEC = 'rollback/IMPR1110/step02_rev1/impr1110_spec.sql'
 SRC_BODY = 'rollback/IMPR1110/step02_rev1/impr1110_body.sql'
 OUT_SPEC = 'plsql/IMPR1110/impr1110_spec.sql'
 OUT_BODY = 'plsql/IMPR1110/impr1110_body.sql'
-DATE = '24-11-2026'
+DATE = '29-11-2026'
 PAGE = 'P1110_'
 
 spec_src = open(SRC_SPEC, encoding='utf-8').read()
@@ -411,7 +411,7 @@ def spec_decl(m):
 
 # ------------------------------------------------------------------ assemble the spec
 vb = re.search(r'(?s)(   V_PKG_VERSION .*?\|\| V_MODIFIED_BY;\n)', spec_src).group(1)
-vb = re.sub(r"'VERSION NO\. IS:' \|\| '\d+'", "'VERSION NO. IS:' || '013'", vb, count=1)
+vb = re.sub(r"'VERSION NO\. IS:' \|\| '\d+'", "'VERSION NO. IS:' || '014'", vb, count=1)
 vb = re.sub(r"V_LAST_MODIFY_DT    VARCHAR2 \(10\) := '[^']*'", "V_LAST_MODIFY_DT    VARCHAR2 (10) := '%s'" % DATE, vb)
 grants = spec_src[spec_src.index('\n-- -----------------------------------------------------------------------------\n-- Synonym and grants'):]
 def banner(t):
@@ -432,7 +432,7 @@ order += [s for s in sections if s not in order]
 spec = ['-- =============================================================================',
         '-- Package     : IMPR1110  (form IMPR1110.fmb "إضافة وتعديل بيانات مستورد")',
         '-- Owner       : LIB_APX_USR (public synonym IMPR1110; EXECUTE granted to LIB_USR, SECURITY_DEFAULT, SECURITY_PROD, CUSTOMS)',
-        '-- Version     : 013 (%s: 006 = step 02 revision 2 + step 03 changes (DATE items as text, ROWID page key);' % DATE,
+        '-- Version     : 014 (24-11-2026: 006 = step 02 revision 2 + step 03 changes (DATE items as text, ROWID page key);',
         '--               007 = parameter names by scripts/parameter_names.py; 008 = no doubled P_P_ (P_CODE => :P1110_P_CODE),',
         '--               APP_P_PRSNL_IMPR / APP_P_LETTER_NBR in PARAMETERS_ENTRY. No logic change. 007: rollback/IMPR1110/step04_v007/;',
         "--               009 = P0_PAGE_PK_CHECK restores the URL-safe ROWID of page 111001 ('-' / '_' -> '+' / '/'; a '+'",
@@ -474,7 +474,7 @@ spec_text = '\n'.join(spec)
 # ------------------------------------------------------------------ assemble the body
 logic_fwd = ['    ' + m['header'] + ';' for m, _ in logic_text]
 body = ['-- =============================================================================',
-        '-- Package body: IMPR1110 (version 012, %s) - see the spec header. NOT COMPILED.' % DATE,
+        '-- Package body: IMPR1110 (version 014, %s) - see the spec header. NOT COMPILED.' % DATE,
         '-- Layout      : 1 private types and declarations, 2 forward declarations, 3 private helpers and the',
         '--               converted Forms logic (record based, Forms order, Forms UI calls kept as "-- APEX-DA:" comments),',
         '--               4 read-only / required rules, 5 f345 helpers, 6 APEX entry points (spec order), 7 version.',
@@ -538,6 +538,20 @@ private_sql = parameter_names.private_functions_in_sql(spec_text, body_text)
 if private_sql:
     sys.exit('private functions called inside SQL (ORA-00904): %s' % private_sql[:5])
 json.dump(RENAMES, open('work/step02/parameter_renames.json', 'w'), indent=1, sort_keys=True)
+# version 014 (2026-11-29): Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (scripts/cic_amsg.py), not the English
+# Designer default (user review of all messages); the change note goes before the closing rule of both headers
+sys.path.insert(0, 'scripts')
+import cic_amsg
+CHANGE_NOTE = ('-- Change      : 29-11-2026 Claude Code 014 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG '
+               '(Des$Message.mess_list, Arabic),\n'
+               '--               not the English Designer default; previous version: rollback/IMPR1110/messages_v013/\n')
+def add_change_note(text):
+    rules = [m.start() for m in re.finditer(r'(?m)^-- =+\s*$', text)]
+    return text[:rules[1]] + CHANGE_NOTE + text[rules[1]:]
+body_text = add_change_note(cic_amsg.fix_code(body_text))
+spec_text = add_change_note(spec_text)
+if cic_amsg.check(body_text):
+    sys.exit('; '.join(cic_amsg.check(body_text)[:3]))
 open(OUT_SPEC, 'w', encoding='utf-8', newline='\n').write(spec_text)
 open(OUT_BODY, 'w', encoding='utf-8', newline='\n').write(body_text)
 

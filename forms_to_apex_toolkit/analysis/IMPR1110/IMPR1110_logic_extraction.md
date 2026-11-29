@@ -336,3 +336,7 @@ script run on revision 1 reports 758 findings in 11 groups.
 Not checked (needs a database): compilation, the `%TYPE` anchors, overload resolution between the public
 entry points and the private members with the same name (they differ by parameter types: scalars vs
 `T_RECORD` / `T_CONTEXT`), and behaviour.
+
+## Message texts (2026-11-29, package version 014)
+
+Every `Des$Form_errors.MSGGETTEXT(n, <English default>, p1, p2)` text now uses the library CIC_AMSG (`Des$Message.mess_list`, Arabic), which is what the form really shows: the English default is used by MsgGetText only when n = 0. 10 text(s) in the package changed (for example 13 → "هذا <p1> غير موجود", 6 → "يوجد سجل بنفس القيمه <p1>", 78 → "<p1> يجب إدخاله", 5 → "لا يمكن حذف  <p1> طالما أن التابع <p2> موجود"). Library logic and check: `scripts/cic_amsg.py`. Previous version: `rollback/IMPR1110/messages_v013/`. No logic change.

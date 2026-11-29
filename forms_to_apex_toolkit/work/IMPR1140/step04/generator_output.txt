@@ -1,0 +1,43 @@
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/IMPR1140/f345_impr1140.sql 2476 lines
+  create_page                      2
+  create_page_plug                 7
+  create_page_item                 14
+  create_page_button               2
+  create_page_validation           5
+  create_page_process              21
+  create_page_da_event             10
+  create_page_da_action            14
+  create_page_computation          0
+  create_page_branch               1
+  create_region_column             30
+  create_interactive_grid          3
+  create_ig_report_column          30
+  create_list_of_values            5
+  create_flow_item                 0
+  create_message                   5
+  create_security_scheme           0
+  create_page_group                0
+  NATIVE_JAVASCRIPT_CODE actions   2
+  FOS actions                      5
+placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
+uncertain parameters (import_notes.md):
+  - DA client-side condition JAVASCRIPT_EXPRESSION this.browserEvent.which === 13 (Enter key; not in f345)
+  - DA client-side condition p_triggering_condition_type => EQUALS + p_triggering_expression, with FALSE actions (page 1140 ALL_BRNCH_FLAG WHEN-VALIDATE-ITEM; not in f345)
+  - DA client-side condition p_triggering_condition_type => NOT_NULL (not in f345; IMPR1110 uses it)
+  - FOS Items to Return = IG columns (PORT_NAME, HT_ITEM_ARBC_DESC, INTL_UNIT, REMAINED_QTY; IMPR1120 returns SUSPN_RSN_TEXT)
+  - IG column default from a page item: p_default_type => ITEM + p_default_expression (f345 shows only STATIC)
+  - IG select list / popup LOV column on a shared LOV: p_lov_type => SHARED + p_lov_id (f345 shows only SQL_QUERY / p_lov_source; IMPR1120 uses it)
+  - NATIVE_ALERT with the text in p_attribute_01 (page 1140 EXEPTION_QTY; not in f345)
+  - NATIVE_CLEAR / NATIVE_ENABLE / NATIVE_DISABLE with p_affected_elements_type ITEM (IMPR1120 uses NATIVE_CLEAR)
+  - NATIVE_FORM region p_edit_operations => i:u:d (IMPR1110 uses i:u)
+  - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (f345 shows only TABLE / p_attribute_03; IMPR1120 uses it); the code returns ROW_ID / ITEM_SEQUENCE of a new row
+  - Process form - DELETE: a second NATIVE_FORM_DML process on request DELETE (f345 standard 6)
+  - ROWID primary key of the Form region: p_include_rowid_column, item source ROWID / p_source_data_type ROWID (as IMPR1110)
+  - Tabs Container region (template 11621923018393869712) with the two IGs as sub-regions (p_parent_plug_id); not in f345 pages
+  - button DA: p_triggering_button_id (page 114001 SEARCH; IMPR1110 uses it)
+  - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 uses it)
+  - p_item_default with a static value on Select List items (RULE_TYPE 1, ALL_BRNCH_FLAG 0, REC_STATUS 1; IMPR1110 uses p_item_default)
+  - search IG: p_lazy_loading true, p_show_total_row_count false, toolbar ACTIONS_MENU:RESET (as IMPR1120)
+  - shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)
+  - wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 use it) - p_message_language ar-sa
+problems: ['LOV LOV_REC_STATUS already created by another export']

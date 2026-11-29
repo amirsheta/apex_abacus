@@ -6,7 +6,7 @@
 --               main page 1140 (IMPR1140), search page 114001 (IMPR1140_SEARCH)
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 001
+-- Version     : 002
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK IMPR_RULES (master, Form region)
 --               -> BLOCK IMPR_RULE_PORTS (detail, Interactive Grid) -> BLOCK IMPR_RULE_TARIFF (detail,
@@ -31,17 +31,19 @@
 -- Status      : NOT COMPILED. Depends on DB package LIB_USR.SMS_MESSAGE (MISSING SOURCE, call copied
 --               unchanged from the Forms code) and on STR_DB through FORMS_APX.ARABIC_MESSAGE (message 1-270).
 -- History     : 2026-11-24 Claude Code 001 Initial migration (step 02)
+-- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/IMPR1140/messages_v001/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1140 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1140';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '24-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '29-11-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

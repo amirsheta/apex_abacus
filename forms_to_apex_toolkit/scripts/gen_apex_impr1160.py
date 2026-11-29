@@ -35,6 +35,7 @@ import client_condition  # an item in an item-type client-side condition has a d
 import search_page      # a search page <page>01 reads no data when the dialog opens (user request 2026-11-26)
 import readonly_text   # database items: readonly Text Field, never Display Only (sent on submit)
 import lov_apx          # shared LOVs: function body returning SQL, code in LOV_APX (CLAUDE.md 4d)
+import cic_amsg         # Des$Form_errors.MSGGETTEXT texts of the library CIC_AMSG (user review 2026-11-29)
 import forms_apx_helpers
 import parameter_names
 
@@ -43,6 +44,7 @@ PKG = os.path.join(ROOT, 'plsql', 'IMPR1160', 'impr1160_spec.sql')
 OUT = os.path.join(ROOT, 'apex', 'IMPR1160', 'f345_impr1160.sql')
 OTHER_EXPORTS = sorted(f for f in glob.glob(os.path.join(ROOT, 'apex', '*', 'f345_*.sql'))
                        if os.sep + 'IMPR1160' + os.sep not in f and os.sep + 'Reference' + os.sep not in f)
+OTHER_EXPORTS = [p for p in OTHER_EXPORTS if not os.path.basename(os.path.dirname(p)).startswith('SPSS')]   # SPSS = application 203530
 DATE, STAMP = '2026-11-25', '20261125000000'
 FORM = 'IMPR1160'
 PG, PG_SEARCH = 1160, 116001
@@ -133,11 +135,11 @@ LOVS = [   # name, LOV_APX call, Popup LOV columns, source
      'PU CALL_IMPR_DCLTN_LOV -> LOV form LOV_IMPR_DCLTN (declarations / statistical declarations of the importer)'),
 ]
 MESSAGES = [  # ON-ERROR / CGTE$CHECK_CONSTRAINT_VIO texts (Des$Form_errors.MSGGETTEXT defaults with the Arabic label)
-    ('ICE_PK', 'Row exists already with same رقم المنفذ,مسلسل الإستثناء', 'CGTE$CHECK_CONSTRAINT_VIO (ORA-00001)'),
-    ('ICE_SD_FK', 'This رقم المنفذ does not exist', 'IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291)'),
-    ('ICE_SDP_FK', 'This رقم المنفذ does not exist', 'IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291)'),
-    ('ICE_IMP_FK', 'This رقم المستورد does not exist', 'IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291)'),
-    ('ICE_DCLTN_FK', 'This رقم المنفذ does not exist', 'IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291; label as in Forms)')]
+    ('ICE_PK', cic_amsg.msg_get_text(6, 'Row exists already with same <p1>', 'رقم المنفذ,مسلسل الإستثناء'), 'CGTE$CHECK_CONSTRAINT_VIO (ORA-00001)'),
+    ('ICE_SD_FK', cic_amsg.msg_get_text(13, 'This <p1> does not exist', 'رقم المنفذ'), 'IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291)'),
+    ('ICE_SDP_FK', cic_amsg.msg_get_text(13, 'This <p1> does not exist', 'رقم المنفذ'), 'IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291)'),
+    ('ICE_IMP_FK', cic_amsg.msg_get_text(13, 'This <p1> does not exist', 'رقم المستورد'), 'IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291)'),
+    ('ICE_DCLTN_FK', cic_amsg.msg_get_text(13, 'This <p1> does not exist', 'رقم المنفذ'), 'IMPR_CAR_EXCEPTION.ON-ERROR (ORA-02291; label as in Forms)')]
 CREATE = ":REQUEST = 'CREATE'"
 VALIDATIONS = [   # name, item, code, condition (PL/SQL expression), source
     ('IMPR_NBR VALIDATION', 'IMPR_NBR',
@@ -523,7 +525,7 @@ def gen():
 --               reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: editable native Form region on
 --               IMPR_CAR_EXCEPTION (key ROWID, i:u:d; a queried record only lets STATUS change), Popup LOVs from
---               LOV_APX (004), FOS + native dynamic actions, one-line calls into package IMPR1160 (version 001) and
+--               LOV_APX (004), FOS + native dynamic actions, one-line calls into package IMPR1160 (version 002) and
 --               FORMS_APX (004). No JavaScript file, no AJAX callback process.
 -- Contents    : component export INTO the application installed from f345: pages 1160 (main) and
 --               116001 (search) + 3 shared LOVs + 5 Text Messages. Needs the IMPR1110 export (page group IMPR,
@@ -760,7 +762,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())

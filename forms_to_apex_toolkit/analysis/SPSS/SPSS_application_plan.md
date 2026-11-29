@@ -8,7 +8,7 @@
 | ID shift | **921264923435127660** (2 × the 202530 shift). Checked 2026-11-29: no id of `apex/f203530_full.sql` is used in app 345 (f345.sql) or in `apex/f202530_full.sql` |
 | Alias | `SPSS` (user request 2026-11-29; application name stays the f345 name *Moayeen React*) |
 | Full application file | `apex/f203530_full.sql` – f345 + shared page 9001 `SUPPORT_ENTRY` (opened by SPSS2110, SPSS2120, SPSS5400) + the converted SPSS forms. REVIEW BEFORE IMPORT |
-| Status | 2026-11-29: application shell built, not imported. Converted: **SPSS1100** (pages 1100, 110001; creates page group `SPSS` id 8110000000010 and LOVs `LOV_REC_STATUS`, `LOV_SHIP_TYPE`, `LOV_COUNTRIES`); **SPSS1200** (pages 1200, 120001; one record per page + search, user decision 2026-11-29 for multi-record code tables; creates LOV `LOV_CHASSIH_REQ_STA`, ids base 81200) |
+| Status | 2026-11-29: application shell built, not imported. Converted: **SPSS1100** (pages 1100, 110001; creates page group `SPSS` id 8110000000010 and LOVs `LOV_REC_STATUS`, `LOV_SHIP_TYPE`, `LOV_COUNTRIES`); **SPSS1200** (pages 1200, 120001; one record per page + search, user decision 2026-11-29 for multi-record code tables; creates LOV `LOV_CHASSIH_REQ_STA`, ids base 81200); **SPSS1300** (pages 1300, 130001; container types, same pattern, no new LOV, ids base 81300); **SPSS1400** (pages 1400, 140001; bill of lading action codes, same pattern, no new LOV, ids base 81400); **SPSS1600** (pages 1600, 160001; buildings Form region + editable warehouses grid, first SPSS master-detail, model `scripts/gen_apex_spss1600.py`; creates LOV `LOV_IMPR`, ids base 81600) |
 | Author | Claude Code |
 
 ## 1. Install the application
@@ -37,6 +37,7 @@ A component-only import into the installed 203530: `gen_apex_spss<nnnn>.py --wor
 - Page id = form number (`SPSS1200` → page 1200, search page 120001); page 9001 is the shared SUPPORT_ENTRY dialog,
   9999 the f345 login. No SPSS form number clashes with them.
 - Data-entry form → follow `scripts/gen_apex_spss1100.py` (cloned from IMPR1210); a form that opens SUPPORT_ENTRY follows IMPR1110 for that call.
+- Master-detail form (Form region + editable grid) → follow `scripts/gen_apex_spss1600.py` (SPSS1100 + IMPR1140 grid).
 - Shared components of 203530: page group `SPSS` (id 8110000000010) and the LOVs of SPSS1100 are reused by id / name; ids of the
   shared components of form SPSSnnnn use the base `8nnnn` (SPSS1100: 81100).
 - Report form (RDF launcher) → `<FORM>_ARD` package and the IMPR2110 report-page pattern (page 0 PRINT / CLEAR / BACK).

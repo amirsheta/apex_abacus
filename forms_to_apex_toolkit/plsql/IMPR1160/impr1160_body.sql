@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: IMPR1160   (matches impr1160_spec.sql - f345 standard)
--- Source form : IMPR1160.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : IMPR1160.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-11-25   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK,
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -10,6 +10,8 @@
 -- -> f345 HELPERS -> FORM LEVEL -> BLOCK IMPR_CAR_EXCEPTION -> PROGRAM UNITS -> VERSION
 -- -> UI LOGIC FOR APEX DYNAMIC ACTIONS (comments only).
 -- Status: NOT COMPILED. External DB package without source: GNRL (calls copied unchanged).
+-- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/IMPR1160/messages_v001/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -447,9 +449,9 @@ AS
                 GET_NEXT_IMPR_CAR_EXPTN_CNTRL(P_CURR_PORT_CD, P_EXCPT_ISN);
             EXCEPTION
                 WHEN NO_DATA_FOUND THEN
-                    FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('No row in table <p1>', 'SYS.DUAL'));
+                    FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('لا يوجد سجلات في الجدول <p1>', 'SYS.DUAL'));
                 WHEN TOO_MANY_ROWS THEN
-                    FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('More than one row in table <p1>', 'SYS.DUAL'));
+                    FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.CG_MESSAGE('يوجد أكثر من سجل في الجدول <p1>', 'SYS.DUAL'));
             END;
         END IF;
     END PRE_INSERT;

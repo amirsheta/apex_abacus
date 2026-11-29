@@ -6,7 +6,7 @@
 --               main page 1120 (IMPR1120), search page 112001 (IMPR1120_SEARCH)
 -- Author      : Claude Code
 -- Created     : 2026-11-23
--- Version     : 009
+-- Version     : 010
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK IMPORTERS (master, query only)
 --               -> BLOCK IMPR_SUSPN (detail, Interactive Grid) -> PROGRAM UNITS
@@ -68,17 +68,19 @@
 --                          date_format_message; calls are FORMS_APX.<NAME>, pages call FORMS_APX directly.
 --                          P0_PAGE_PK_CHECK uses FORMS_APX.ROWID_FROM_URL. No logic change.
 --                          Previous version: rollback/IMPR1120/step04_v008/
+-- Change      : 29-11-2026 Claude Code 010 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
+--               not the English Designer default; previous version: rollback/IMPR1120/messages_v009/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1120 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1120';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '23-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '29-11-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

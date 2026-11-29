@@ -1,0 +1,8 @@
+# SPSS1100 – Inventory & Migration Risk Assessment
+
+- **Form:** SPSS1100 (module `SPSS1100`, window title `Ships`, screen title "صيانة بيانات البواخر" from `SC_SYSTEM_OBJECTS`): maintenance of the ships (vessels / carriers) of the user's port – table `SHIPS`. The clerk registers a new ship (status, type, nationality, IMO number, Arabic and English names of the ship and of its owner), changes a ship that has no vessel manifest yet, and deletes a ship without manifests. Typing an existing ship code shows that ship.
+- **Source:** `forms/SPSS/SPSS1100_fmb.xml` (frmf2xml output)
+- **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345 – `analysis/SPSS/SPSS_application_plan.md`), CLAUDE.md §4b, §4c
+- **Produced:** 2026-11-29 (step 01): mechanical sections by `work/gen_inv.py`; manual analysis in sections 1, 13–15 (sources in `work/SPSS1100/inv_man/`). Frame compared with IMPR1210 (same OLB frame, same "type a key to query it" pattern).
+- **Sources used besides the form XML:** library text `forms/COMMON/libraries/CIC_LIB.pld` (ACTIVITY, STR.StrFormat, TMPLT.KEY_DELETE_RECORD, STR.DispArbMsg / DispAlert), LOV form `forms/COMMON/lov_forms/LOV_CTR_fmb.xml` (countries), the caller `forms/SPSS/SPSS2110_fmb.xml` (PU `OPEN_SHIPS_FRM`), the IMPR1210 inventory for the shared OLB frame findings.
+- **Scope rule:** anything not available is marked **MISSING SOURCE** and is not guessed: the libraries OFGTEL, SEC_LIB, OFGTAB, PICKLIST, POS, SCDLL, VCDLL; DB packages `GNRL` (`GET_SEQUENCE_VALUE`), `STR_DB` (`STRFORMAT`, `GETARBMSG` through FORMS_APX); the CG library `Des$Form_errors` / `CGTE$*`; the DDL of `SHIPS`, `VSSL_MFSTS`, `CTRY_GROUP_HEADERS` / `CTRY_GROUP_DETAILS` (column types taken from the Forms items).

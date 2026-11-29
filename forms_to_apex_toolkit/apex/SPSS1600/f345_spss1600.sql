@@ -222,8 +222,7 @@ wwv_flow_api.create_page_plug(
 ' WHERE bw.port_cd = :P1600_PORT_CD',
 '   AND bw.bldg_cd = :P1600_BLDG_CD',
 '   AND l_imp.impr_nbr (+) = bw.impr_nbr',
-'   AND l_imp.port_cd (+) = bw.port_cd',
-' ORDER BY bw.whse_cd'))
+'   AND l_imp.port_cd (+) = bw.port_cd'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P1600_PORT_CD,P1600_BLDG_CD'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -585,6 +584,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(160002000070)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(160003000110)
@@ -1235,8 +1237,7 @@ wwv_flow_api.create_page_plug(
 '          FROM ba_buildings bb, sd_ports l_sdp',
 '         WHERE l_sdp.port_cd (+) = bb.port_cd) x',
 ' WHERE (:P160001_SEARCH IS NULL OR INSTR(UPPER(x.port_cd || ''|'' || x.l_sdp_port_name || ''|'' || x.bldg_cd || ''|'' ||',
-'                   x.bldg_name || ''|'' || x.bldg_rmrks), UPPER(TRIM(:P160001_SEARCH))) > 0)',
-' ORDER BY x.bldg_cd'))
+'                   x.bldg_name || ''|'' || x.bldg_rmrks), UPPER(TRIM(:P160001_SEARCH))) > 0)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P160001_SEARCH'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -1478,6 +1479,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(16000102000020)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(16000103000060)

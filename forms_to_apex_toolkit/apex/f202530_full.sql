@@ -99690,8 +99690,7 @@ wwv_flow_api.create_page_plug(
 '  FROM impr_suspns s',
 ' WHERE s.port_cd  = :P1120_PORT_CD',
 '   AND s.impr_nbr = :P1120_IMPR_NBR',
-'   AND s.suspn_rlse_dt IS NULL',
-' ORDER BY s.suspn_seq'))
+'   AND s.suspn_rlse_dt IS NULL'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P1120_PORT_CD,P1120_IMPR_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -99760,11 +99759,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SUSPN_SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SUSPN_SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>50
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -100047,6 +100052,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632573719563880)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632573720563920)
@@ -103813,8 +103821,7 @@ wwv_flow_api.create_page_plug(
 '       s.suspn_side_cd',
 '  FROM impr_cntrl_suspns s',
 ' WHERE s.hq_impr_nbr = :P1125_HQ_IMPR_NBR',
-'   AND s.suspn_rlse_dt IS NULL',
-' ORDER BY s.suspn_seq'))
+'   AND s.suspn_rlse_dt IS NULL'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P1125_HQ_IMPR_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -103930,11 +103937,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SUSPN_SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SUSPN_SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>60
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -104118,6 +104131,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632574219563890)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632574220563930)
@@ -105311,8 +105327,7 @@ wwv_flow_api.create_page_plug(
 ' WHERE s.suspn_rlse_dt IS NOT NULL',
 '   AND s.hq_impr_nbr = :P112502_P_HQ_IMPR_NBR          -- form parameter P_HQ_IMPR_NBR of LOV_DELETE_IMP_SUSP',
 '   AND sd.rv_domain (+) = ''SUSPN SIDE CD''     AND sd.rv_low_value (+) = TO_CHAR(s.suspn_side_cd)',
-'   AND rs.rv_domain (+) = ''IMPR_SUSPN_RSN_CD'' AND rs.rv_low_value (+) = TO_CHAR(s.suspn_rsn_cd)',
-' ORDER BY s.suspn_seq'))
+'   AND rs.rv_domain (+) = ''IMPR_SUSPN_RSN_CD'' AND rs.rv_low_value (+) = TO_CHAR(s.suspn_rsn_cd)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P112502_P_HQ_IMPR_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -105487,11 +105502,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SUSPN_SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SUSPN_SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>70
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -105593,6 +105614,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460643711919563900)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_page_plug(
  p_id=>wwv_flow_api.id(460643711918563850)
@@ -110060,8 +110084,7 @@ wwv_flow_api.create_page_plug(
 '       t.rec_status, t.item_sequence',
 '  FROM impr_rule_tariff t, harmonized_tariff ht',
 ' WHERE t.rule_isn = :P1140_RULE_ISN',
-'   AND ht.hrmnzd_code (+) = t.hrmnzd_code',
-' ORDER BY t.item_sequence'))
+'   AND ht.hrmnzd_code (+) = t.hrmnzd_code'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P1140_RULE_ISN'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -110314,11 +110337,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'ITEM_SEQUENCE'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'ITEM_SEQUENCE'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>110
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>false
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -110457,6 +110486,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632575719564010)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_page_branch(
  p_id=>wwv_flow_api.id(460632575720564080)
@@ -117232,8 +117264,7 @@ unistr('       DECODE(a.athrztn_sta_cd, 1, ''\0633\0627\0631\064A'', 2, ''\063A\
 '   AND a.impr_nbr = :P1210_IMPR_NBR',
 '   AND i.port_cd (+) = a.port_cd',
 '   AND i.impr_nbr (+) = a.impr_nbr_agent_id',
-'   AND ae.rv_domain (+) = ''ALLOWED EXPORT'' AND ae.rv_low_value (+) = TO_CHAR(a.allow_export)',
-' ORDER BY a.impr_nbr, a.athrztn_seq_nbr'))
+'   AND ae.rv_domain (+) = ''ALLOWED EXPORT'' AND ae.rv_low_value (+) = TO_CHAR(a.allow_export)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P1210_PORT_CD,P1210_IMPR_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -117475,6 +117506,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632582719563860)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632582720563890)
@@ -119166,8 +119200,7 @@ unistr('       NVL(i.arbc_impr_name, ''\0647\0630\0627 \0627\0644\0645\0633\062A
 '       CONNECT BY REGEXP_SUBSTR(REGEXP_REPLACE(:P2110_LICE_NO, ''\s'', ''''), ''[^,]+'', 1, LEVEL) IS NOT NULL) l,',
 '       importers i',
 ' WHERE i.impr_nbr (+) = l.p_agr_nbr',
-'   AND i.port_cd (+) = NVL(:P2110_P_PORT_CD, :P_CURR_PORT_CD)',
-' ORDER BY l.seq'))
+'   AND i.port_cd (+) = NVL(:P2110_P_PORT_CD, :P_CURR_PORT_CD)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P2110_LICE_NO,P2110_P_PORT_CD'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -119181,11 +119214,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>10
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -119296,6 +119335,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632672719563840)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632672720563880)
@@ -119742,8 +119784,7 @@ unistr('       NVL(i.arbc_impr_name, ''\0647\0630\0627 \0627\0644\0645\0633\062A
 '       CONNECT BY REGEXP_SUBSTR(REGEXP_REPLACE(:P2120_LICE_NO, ''\s'', ''''), ''[^,]+'', 1, LEVEL) IS NOT NULL) l,',
 '       importers i',
 ' WHERE i.impr_nbr (+) = l.p_agr_nbr',
-'   AND i.port_cd (+) = NVL(:P2120_P_PORT_CD, :P_CURR_PORT_CD)',
-' ORDER BY l.seq'))
+'   AND i.port_cd (+) = NVL(:P2120_P_PORT_CD, :P_CURR_PORT_CD)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P2120_LICE_NO,P2120_P_PORT_CD'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -119757,11 +119798,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>10
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -119872,6 +119919,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632673719563840)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632673720563880)
@@ -120338,8 +120388,7 @@ unistr('       NVL(i.arbc_impr_name, ''\0647\0630\0627 \0627\0644\0645\0633\062A
 '       CONNECT BY REGEXP_SUBSTR(REGEXP_REPLACE(:P2130_LICE_NO, ''\s'', ''''), ''[^,]+'', 1, LEVEL) IS NOT NULL) l,',
 '       importers i',
 ' WHERE i.impr_nbr (+) = l.p_agr_nbr',
-'   AND i.port_cd (+) = NVL(:P2130_P_PORT_CD, :P_CURR_PORT_CD)',
-' ORDER BY l.seq'))
+'   AND i.port_cd (+) = NVL(:P2130_P_PORT_CD, :P_CURR_PORT_CD)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P2130_LICE_NO,P2130_P_PORT_CD'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -120353,11 +120402,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>10
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -120468,6 +120523,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632674719563840)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632674720563880)
@@ -122704,8 +122762,7 @@ unistr('       NVL(i.arbc_impr_name, ''\0647\0630\0627 \0627\0644\0645\0633\062A
 '       CONNECT BY REGEXP_SUBSTR(REGEXP_REPLACE(:P2210_LICE_NO, ''\s'', ''''), ''[^,]+'', 1, LEVEL) IS NOT NULL) l,',
 '       importers i',
 ' WHERE i.impr_nbr (+) = l.p_agr_nbr',
-'   AND i.port_cd (+) = NVL(:P2210_P_PORT_CD, :P_CURR_PORT_CD)',
-' ORDER BY l.seq'))
+'   AND i.port_cd (+) = NVL(:P2210_P_PORT_CD, :P_CURR_PORT_CD)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P2210_LICE_NO,P2210_P_PORT_CD'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -122719,11 +122776,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>10
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -122834,6 +122897,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632682719563840)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632682720563880)
@@ -123280,8 +123346,7 @@ unistr('       NVL(i.arbc_impr_name, ''\0647\0630\0627 \0627\0644\0645\0633\062A
 '       CONNECT BY REGEXP_SUBSTR(REGEXP_REPLACE(:P2220_LICE_NO, ''\s'', ''''), ''[^,]+'', 1, LEVEL) IS NOT NULL) l,',
 '       importers i',
 ' WHERE i.impr_nbr (+) = l.p_agr_nbr',
-'   AND i.port_cd (+) = NVL(:P2220_P_PORT_CD, :P_CURR_PORT_CD)',
-' ORDER BY l.seq'))
+'   AND i.port_cd (+) = NVL(:P2220_P_PORT_CD, :P_CURR_PORT_CD)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P2220_LICE_NO,P2220_P_PORT_CD'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -123295,11 +123360,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>10
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -123410,6 +123481,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632683719563840)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632683720563880)
@@ -123856,8 +123930,7 @@ unistr('       NVL(i.arbc_impr_name, ''\0647\0630\0627 \0627\0644\0645\0633\062A
 '       CONNECT BY REGEXP_SUBSTR(REGEXP_REPLACE(:P2230_LICE_NO, ''\s'', ''''), ''[^,]+'', 1, LEVEL) IS NOT NULL) l,',
 '       importers i',
 ' WHERE i.impr_nbr (+) = l.p_agr_nbr',
-'   AND i.port_cd (+) = NVL(:P2230_P_PORT_CD, :P_CURR_PORT_CD)',
-' ORDER BY l.seq'))
+'   AND i.port_cd (+) = NVL(:P2230_P_PORT_CD, :P_CURR_PORT_CD)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P2230_LICE_NO,P2230_P_PORT_CD'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -123871,11 +123944,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>10
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -123986,6 +124065,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(460632684719563840)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(460632684720563880)

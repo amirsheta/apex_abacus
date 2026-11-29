@@ -171,8 +171,7 @@ unistr('       DECODE(a.athrztn_sta_cd, 1, ''\0633\0627\0631\064A'', 2, ''\063A\
 '   AND a.impr_nbr = :P1210_IMPR_NBR',
 '   AND i.port_cd (+) = a.port_cd',
 '   AND i.impr_nbr (+) = a.impr_nbr_agent_id',
-'   AND ae.rv_domain (+) = ''ALLOWED EXPORT'' AND ae.rv_low_value (+) = TO_CHAR(a.allow_export)',
-' ORDER BY a.impr_nbr, a.athrztn_seq_nbr'))
+'   AND ae.rv_domain (+) = ''ALLOWED EXPORT'' AND ae.rv_low_value (+) = TO_CHAR(a.allow_export)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P1210_PORT_CD,P1210_IMPR_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -414,6 +413,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(121002000030)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(121003000060)

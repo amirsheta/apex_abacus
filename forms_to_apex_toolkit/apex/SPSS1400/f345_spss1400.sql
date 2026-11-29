@@ -457,8 +457,7 @@ wwv_flow_api.create_page_plug(
 '          FROM sea_bl_actn_types sbact, cg_ref_codes st',
 '         WHERE st.rv_domain (+) = ''REC_STATUS'' AND st.rv_low_value (+) = TO_CHAR(sbact.record_sta)) x',
 ' WHERE (:P140001_SEARCH IS NULL OR INSTR(UPPER(x.actn_cd || ''|'' || x.actn_desc || ''|'' || x.actn_rmrks || ''|'' ||',
-'                   x.record_sta_name), UPPER(TRIM(:P140001_SEARCH))) > 0)',
-' ORDER BY x.actn_cd'))
+'                   x.record_sta_name), UPPER(TRIM(:P140001_SEARCH))) > 0)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P140001_SEARCH'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -646,6 +645,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(14000102000020)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(14000103000060)

@@ -244,6 +244,12 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    f345 login page), because the search text keeps its session state and page 0 opens the dialog without clearing
    the cache. Every generator with a search page runs `scripts/search_page.py` (`fix` before writing, `check` in the
    self-check).
+3c. **No ORDER BY in an Interactive Grid query (user request 2026-11-30).** APEX: "ORDER BY clause is not supported,
+   use column sorting instead". The block ORDER BY becomes the column sorting of the grid's PRIMARY report
+   (`create_ig_report_column` `p_sort_order` / `p_sort_direction` / `p_sort_nulls`, as f345 exports it). Each term
+   must be a grid column; a Hidden-type key column is made Display Only, sortable, hidden in the report; a computed
+   key (a date shown as text) gets its own column (SPSS1900 `START_DATE_ORDER`). Every generator runs
+   `scripts/ig_sort.py` (`fix` before writing, `check` in the self-check).
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

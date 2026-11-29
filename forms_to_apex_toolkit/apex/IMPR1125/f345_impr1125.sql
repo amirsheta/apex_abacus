@@ -102,8 +102,7 @@ wwv_flow_api.create_page_plug(
 '       s.suspn_side_cd',
 '  FROM impr_cntrl_suspns s',
 ' WHERE s.hq_impr_nbr = :P1125_HQ_IMPR_NBR',
-'   AND s.suspn_rlse_dt IS NULL',
-' ORDER BY s.suspn_seq'))
+'   AND s.suspn_rlse_dt IS NULL'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P1125_HQ_IMPR_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -219,11 +218,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SUSPN_SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SUSPN_SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>60
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -407,6 +412,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(112502000060)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(112503000100)
@@ -1600,8 +1608,7 @@ wwv_flow_api.create_page_plug(
 ' WHERE s.suspn_rlse_dt IS NOT NULL',
 '   AND s.hq_impr_nbr = :P112502_P_HQ_IMPR_NBR          -- form parameter P_HQ_IMPR_NBR of LOV_DELETE_IMP_SUSP',
 '   AND sd.rv_domain (+) = ''SUSPN SIDE CD''     AND sd.rv_low_value (+) = TO_CHAR(s.suspn_side_cd)',
-'   AND rs.rv_domain (+) = ''IMPR_SUSPN_RSN_CD'' AND rs.rv_low_value (+) = TO_CHAR(s.suspn_rsn_cd)',
-' ORDER BY s.suspn_seq'))
+'   AND rs.rv_domain (+) = ''IMPR_SUSPN_RSN_CD'' AND rs.rv_low_value (+) = TO_CHAR(s.suspn_rsn_cd)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P112502_P_HQ_IMPR_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -1776,11 +1783,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SUSPN_SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SUSPN_SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>70
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -1882,6 +1895,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(11250202000070)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_page_plug(
  p_id=>wwv_flow_api.id(11250201000020)

@@ -1,0 +1,8 @@
+# SPSS1700 – Inventory & Migration Risk Assessment
+
+- **Form:** SPSS1700 (module `SPSS1700`, window title `Oil Buyers`): maintenance of the oil buyers of the user's port – table `OIL_BUYERS`. The clerk registers a new buyer (Aramco buyer number, Arabic and English names, nationality, remarks), changes and deletes a buyer that no sea bill of lading uses. Typing an existing buyer number shows that buyer.
+- **Source:** `forms/SPSS/SPSS1700_fmb.xml` (frmf2xml output)
+- **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345 – `analysis/SPSS/SPSS_application_plan.md`), CLAUDE.md §4b, §4c
+- **Produced:** 2026-11-29 (step 01): mechanical sections by `work/gen_inv.py`; manual analysis in sections 1, 13–15 (sources in `work/SPSS1700/inv_man/`). Frame compared with SPSS1100 (same OLB frame, same "type a key to query it" pattern).
+- **Sources used besides the form XML:** library text `forms/COMMON/libraries/CIC_LIB.pld` (ACTIVITY, TMPLT.KEY_DELETE_RECORD, STR.DispArbMsg), `forms/COMMON/libraries/CIC_AMSG.pld` (MSGGETTEXT texts), OLB `forms/COMMON/olb/CIC_OLB_OLB.xml` (property classes: CGSO$NUMBER_MD Required, CGSO$CHAR_ARB 200 characters), LOV form `forms/COMMON/lov_forms/LOV_CTR_fmb.xml` (countries), the SPSS1100 inventory for the shared OLB frame findings.
+- **Scope rule:** anything not available is marked **MISSING SOURCE** and is not guessed: the libraries OFGTEL, SEC_LIB, OFGTAB, PICKLIST, POS, SCDLL, VCDLL; DB package `GNRL` (`GET_SEQUENCE_VALUE`); the CG library `Des$Form_errors` / `CGTE$*`; the DDL of `OIL_BUYERS`, `VSSL_BLS` (column types taken from the Forms items).

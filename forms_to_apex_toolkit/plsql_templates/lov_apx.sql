@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 007
+-- Version     : 008
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -48,13 +48,16 @@
 --                          Previous version: rollback/LOV_APX/v005/
 --               2026-11-26 Claude Code 007 IMPR3100: new LOV_USER (users of a port, SC_USERS - LOV form LOV_USER,
 --                          MISSING SOURCE: built from USER_ID.WHEN-VALIDATE-ITEM). Previous version: rollback/LOV_APX/v006/
+--               2026-11-29 Claude Code 008 SPSS2110: new LOV_SHPG_AGNTS (LOV form LOV_SHPG_AGNTS, agent type 9 /
+--                          status 2), LOV_SHIPS (LOV form LOV_SHIPS), LOV_SEA_FRGN_PORTS (LOV form LOV_SEA_FRGN_PORTS)
+--                          and LOV_PORT_CONTRACTORS (LOV form LOV_PORT_CONTRACTORS). Previous version: rollback/LOV_APX/v007/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
@@ -203,6 +206,33 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Columns: D = R = USER_ID, USR_ANAME.  Users of the port item, else of the fallback item.
     FUNCTION LOV_USER (P_PORT_ITEM         IN VARCHAR2,
                        P_DEFAULT_PORT_ITEM IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2;
+    -- =========================================================================
+    -- SEA MANIFESTS (SPSS2110)
+    -- =========================================================================
+    -- Source: SPSS2110 PU CALL_AGNTS_LOV -> LOV form LOV_SHPG_AGNTS (P_AGENT_TYPE = 9, P_AGENT_STATUS = 2,
+    --         P_SUSPEND / P_CHECK_AGENT not passed = NULL / 0).
+    -- Columns: D = R = SHPG_AGNT_NBR, AGNT_ARBC_NAME.  Agents of every work type except 5, status 2 (never 3).
+    FUNCTION LOV_SHPG_AGNTS
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2110 PU CALL_SHIPS_LOV -> LOV form LOV_SHIPS (P_PORT_CD, P_SHIP_TYPE, P_STATUS = 1).
+    -- Columns: D = R = SHIP_CD, VSSL_ARBC_NAME, NTLY_CTRY_CD, TANKER_OWNER_ARBC_NAME.  Active ships of the port in
+    -- item P_PORT_ITEM (every port when it is empty) of the ship type in item P_SHIP_TYPE_ITEM (every type when empty).
+    FUNCTION LOV_SHIPS (P_PORT_ITEM      IN VARCHAR2,
+                        P_SHIP_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2110 PU CALL_FRGN_PORTS_LOV -> LOV form LOV_SEA_FRGN_PORTS (P_PORT_TYPE_CD = 1, P_STATUS = 1).
+    -- Columns: D = R = PORT_CD, PORT_ENG_NAME, PORT_ARBC_NAME, CTRY_CD.  Active sea ports of the country in item
+    -- P_COUNTRY_ITEM (every country when it is empty).
+    FUNCTION LOV_SEA_FRGN_PORTS (P_COUNTRY_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2110 MFST_PCS.PORT_CNTRCTR_CD.KEY-LISTVAL -> LOV form LOV_PORT_CONTRACTORS (P_CURR_PORT_CD).
+    -- Columns: D = R = PORT_CNTRCTR_CD, PORT_CNTRCTR_ANAME, PORT_CNTRCTR_ENAME.  Active contractors with a discharge
+    -- area in the port of item P_PORT_ITEM (every port when it is empty).
+    FUNCTION LOV_PORT_CONTRACTORS (P_PORT_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -460,6 +490,55 @@ AS
               || ' WHERE port_cd = ' || v_port
               || ' ORDER BY user_id';
     END LOV_USER;
+
+    -- =========================================================================
+    -- SEA MANIFESTS (SPSS2110)
+    -- =========================================================================
+    FUNCTION LOV_SHPG_AGNTS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT shpg_agnt_nbr d, shpg_agnt_nbr r, agnt_arbc_name FROM shpg_agnts'
+              || ' WHERE agnt_work_type_cd <> 5'
+              || ' AND agnt_status_cd <> 3 AND agnt_status_cd = 2'
+              || ' ORDER BY shpg_agnt_nbr';
+    END LOV_SHPG_AGNTS;
+
+    FUNCTION LOV_SHIPS (P_PORT_ITEM      IN VARCHAR2,
+                        P_SHIP_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT ship_cd d, ship_cd r, vssl_arbc_name, ntly_ctry_cd, tanker_owner_arbc_name FROM ships'
+              || ' WHERE port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', port_cd)'
+              || ' AND ship_status = 1'
+              || ' AND ship_type_cd = NVL(' || BIND_VARIABLE (P_SHIP_TYPE_ITEM) || ', ship_type_cd)'
+              || ' ORDER BY ship_cd DESC';
+    END LOV_SHIPS;
+
+    FUNCTION LOV_SEA_FRGN_PORTS (P_COUNTRY_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT port_cd d, port_cd r, port_eng_name, port_arbc_name, ctry_cd FROM foriegn_ports'
+              || ' WHERE ctry_cd = NVL(' || BIND_VARIABLE (P_COUNTRY_ITEM) || ', ctry_cd)'
+              || ' AND port_type_cd = 1 AND port_status = 1'
+              || ' ORDER BY port_eng_name';
+    END LOV_SEA_FRGN_PORTS;
+
+    FUNCTION LOV_PORT_CONTRACTORS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_port VARCHAR2 (200) := BIND_VARIABLE (P_PORT_ITEM);
+    BEGIN
+       RETURN    'SELECT pc.port_cntrctr_cd d, pc.port_cntrctr_cd r, pc.port_cntrctr_aname, pc.port_cntrctr_ename'
+              || ' FROM port_contractors pc'
+              || ' WHERE pc.port_cntrctr_status = 1'
+              || ' AND EXISTS (SELECT 1 FROM port_cntrctr_dschrg_areas pcda'
+              || ' WHERE pcda.port_cntrctr_cd = pc.port_cntrctr_cd'
+              || ' AND (pcda.port_cd = ' || v_port || ' OR ' || v_port || ' IS NULL))'
+              || ' ORDER BY pc.port_cntrctr_cd';
+    END LOV_PORT_CONTRACTORS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

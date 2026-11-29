@@ -469,8 +469,7 @@ wwv_flow_api.create_page_plug(
 '          FROM cntnr_types ct, cg_ref_codes st',
 '         WHERE st.rv_domain (+) = ''REC_STATUS'' AND st.rv_low_value (+) = TO_CHAR(ct.type_status)) x',
 ' WHERE (:P130001_SEARCH IS NULL OR INSTR(UPPER(x.cntnr_type_cd || ''|'' || x.cntnr_type || ''|'' || x.min_tare_wgt || ''|'' ||',
-'                   x.type_status_name), UPPER(TRIM(:P130001_SEARCH))) > 0)',
-' ORDER BY x.cntnr_type_cd'))
+'                   x.type_status_name), UPPER(TRIM(:P130001_SEARCH))) > 0)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P130001_SEARCH'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -658,6 +657,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(13000102000020)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(13000103000060)

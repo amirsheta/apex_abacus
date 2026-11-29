@@ -484,8 +484,7 @@ wwv_flow_api.create_page_plug(
 '         WHERE mr.rv_domain (+) = ''CHASSIH_REQ_STA'' AND mr.rv_low_value (+) = TO_CHAR(gt.mark_req)',
 '           AND st.rv_domain (+) = ''REC_STATUS'' AND st.rv_low_value (+) = TO_CHAR(gt.gds_type_stat)) x',
 ' WHERE (:P120001_SEARCH IS NULL OR INSTR(UPPER(x.gds_type_cd || ''|'' || x.gds_type_desc || ''|'' || x.mark_req_name || ''|'' ||',
-'                   x.gds_type_stat_name), UPPER(TRIM(:P120001_SEARCH))) > 0)',
-' ORDER BY x.gds_type_cd'))
+'                   x.gds_type_stat_name), UPPER(TRIM(:P120001_SEARCH))) > 0)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P120001_SEARCH'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -673,6 +672,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(12000102000020)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(12000103000060)

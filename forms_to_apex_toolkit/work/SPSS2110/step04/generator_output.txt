@@ -1,0 +1,54 @@
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2110/f345_spss2110.sql 8321 lines
+  create_page                      6
+  create_page_plug                 21
+  create_page_item                 86
+  create_page_button               6
+  create_page_validation           20
+  create_page_process              25
+  create_page_da_event             57
+  create_page_da_action            104
+  create_page_computation          2
+  create_page_branch               1
+  create_region_column             89
+  create_interactive_grid          9
+  create_ig_report_column          89
+  create_list_of_values            8
+  create_flow_item                 8
+  create_message                   7
+  NATIVE_JAVASCRIPT_CODE actions   17
+  FOS actions                      38
+placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
+uncertain parameters (import_notes.md):
+  - DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)
+  - DA client-side condition JAVASCRIPT_EXPRESSION this.browserEvent.which === 13 (Enter key; not in f345)
+  - DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)
+  - Form region items shown in tab sub-regions: p_item_plug_id = tab page, p_item_source_plug_id = VSSL_MFSTS
+  - IG Select List column on a shared LOV without null entry (VISA_TYPE_CD; not in f345)
+  - IG Selection Change DA: p_triggering_element_type REGION + p_bind_event_type 'NATIVE_IG|REGION TYPE|interactivegridselectionchange' (21.2 export form; not in f345)
+  - IG column default from a page item: p_default_type => ITEM + p_default_expression (as IMPR1140)
+  - IG column read-only condition for each row (p_readonly_condition*, :ROW_ID IS NOT NULL; as IMPR1140)
+  - IG column static default: p_default_type => STATIC + p_default_expression (Forms Initial Value)
+  - IG popup LOV column on a shared LOV: p_lov_type => SHARED + p_lov_id (f345 shows only SQL_QUERY; IMPR1120 / IMPR1140 use it)
+  - IG popup LOV column with a cascading parent column (p_lov_cascade_parent_items, p_ajax_items_to_submit; not in f345)
+  - IG region display condition ITEM_IS_NOT_NULL P0_PAGE_PK (as the IMPR1140 tabs region)
+  - IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as IMPR1140)
+  - NATIVE_CLEAR action with p_affected_elements (search page CLEAR; not in f345)
+  - NATIVE_CONFIRM with the text in p_attribute_01 (as page 1125); &P2110_CONFIRM_372. substitution in it
+  - NATIVE_DATE_PICKER_JET page item p_attribute_04 button / 05 N / 07 NONE, p_format_mask DD-MM-YYYY (no date item in f345 / f202604 / the converted pages; f345 has only the plug-in setting)
+  - NATIVE_DIALOG_CANCEL action of the list dialogs 9002 - 9005 (SUPPORT_ENTRY uses NATIVE_DIALOG_CLOSE)
+  - NATIVE_FORM region p_edit_operations => i:u (block VSSL_MFSTS Delete Allowed = false)
+  - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as IMPR1120 / IMPR1140); the code returns ROW_ID / sequence columns of a new row
+  - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
+  - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+  - ROWID primary key of the Form region: p_include_rowid_column, item source ROWID / p_source_data_type ROWID (as IMPR1110 / IMPR1140)
+  - Tabs Container region (template 11621923018393869712) with sub-regions (p_parent_plug_id; as IMPR1140)
+  - button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)
+  - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
+  - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
+  - p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)
+  - read-only IG of the list dialogs 9002 - 9005: p_lazy_loading false, toolbar SEARCH_COLUMN:SEARCH_FIELD:ACTIONS_MENU:RESET
+  - region display condition EXPRESSION + p_plug_display_when_cond2 PLSQL (tab pages of SPSS2110)
+  - search IG 211001: p_lazy_loading true, p_show_total_row_count false, toolbar ACTIONS_MENU:RESET (search field removed)
+  - shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)
+  - wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa
+problems: none

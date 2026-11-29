@@ -27,6 +27,7 @@ import number_only      # Number Field items: CSS class number_only + one page-l
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons      # Post Text icon next to every entry item, from the item name (f202604 convention)
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
+import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import search_page      # a search page <page>01 reads no data when the dialog opens (user request 2026-11-26)
 import readonly_text   # database items: readonly Text Field, never Display Only (sent on submit)
@@ -791,7 +792,7 @@ end;
 set verify on feedback on define on
 prompt  ...done
 ''')
-    text = search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))   # Items to Submit = every page item read (user rule 2026-11-25)
+    text = ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out))))))   # Items to Submit = every page item read (user rule 2026-11-25)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -813,7 +814,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())

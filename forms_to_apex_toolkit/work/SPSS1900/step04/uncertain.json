@@ -1,0 +1,16 @@
+[
+ "DA client-side condition JAVASCRIPT_EXPRESSION this.browserEvent.which === 13 (Enter key; not in f345)",
+ "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
+ "Display Only item PORT_NAME (non-database) set by a FOS return item and a Before Header process (as SPSS1700 CRTY_ARBC_NAME)",
+ "NATIVE_CLEAR action with p_affected_elements (not in f345)",
+ "NATIVE_DATE_PICKER_JET page item p_attribute_04 button / 05 N / 07 NONE, p_format_mask DD-MM-YYYY (no date item in f345 / f202604 / the converted pages; f345 has only the plug-in setting)",
+ "NATIVE_FORM region p_edit_operations => i:u:d (as IMPR1140)",
+ "NATIVE_SINGLE_CHECKBOX page item p_attribute_01 N / 02 1 / 03 0 (as the grid column REC_STATUS of f202604; no checkbox page item in f345 / f202604)",
+ "Process form - DELETE: a second NATIVE_FORM_DML process on request DELETE (as IMPR1140, f345 standard 6)",
+ "ROWID primary key of the Form region: p_include_rowid_column, item source ROWID / p_source_data_type ROWID (as IMPR1110 / IMPR1140)",
+ "button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)",
+ "p_item_default with a static value on the Select List SETTING_DATATYPE and the checkbox REC_STATUS (1)",
+ "search IG 190001: p_lazy_loading true, p_show_total_row_count false, toolbar ACTIONS_MENU:RESET (search field removed)",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

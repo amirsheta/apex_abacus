@@ -32,6 +32,7 @@ import number_only      # Number Field items: CSS class number_only + one page-l
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
+import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import search_page      # a search page <page>01 reads no data when the dialog opens (user request 2026-11-26)
 import readonly_text   # database items: readonly Text Field, never Display Only (sent on submit)
@@ -247,7 +248,7 @@ AUTH_SQL = '\n'.join([
     '   AND i.port_cd (+) = a.port_cd',
     '   AND i.impr_nbr (+) = a.impr_nbr_agent_id',
     "   AND ae.rv_domain (+) = 'ALLOWED EXPORT' AND ae.rv_low_value (+) = TO_CHAR(a.allow_export)",
-    ' ORDER BY a.impr_nbr, a.athrztn_seq_nbr'])
+    ' ORDER BY a.athrztn_seq_nbr'])   # IMPR_NBR = :P1210_IMPR_NBR on every row; moved to the grid column sorting (scripts/ig_sort.py)
 AUTH_COLUMNS = [   # name, heading, data type, kind
     ('ROW_ID', None, 'VARCHAR2', 'pk'), ('ATHRZTN_SEQ_NBR', 'رقم التفويض', 'NUMBER', 'link'),
     ('IMPR_NBR_AGENT_ID', 'رمز الشركة الوسيطة', 'NUMBER', 'text'), ('ARBC_IMPR_NAME', 'وصف الشركة الوسيطة', 'VARCHAR2', 'text'),
@@ -809,7 +810,7 @@ end;
 set verify on feedback on define on
 prompt  ...done
 ''')
-    text = search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))
+    text = ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out))))))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -824,7 +825,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())

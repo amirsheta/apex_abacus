@@ -146,8 +146,7 @@ wwv_flow_api.create_page_plug(
 '  FROM impr_suspns s',
 ' WHERE s.port_cd  = :P1120_PORT_CD',
 '   AND s.impr_nbr = :P1120_IMPR_NBR',
-'   AND s.suspn_rlse_dt IS NULL',
-' ORDER BY s.suspn_seq'))
+'   AND s.suspn_rlse_dt IS NULL'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P1120_PORT_CD,P1120_IMPR_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -216,11 +215,17 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'SUSPN_SEQ'
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_HIDDEN'
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>'SUSPN_SEQ'
+,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>50
-,p_attribute_01=>'Y'
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
 ,p_use_as_row_header=>false
-,p_enable_sort_group=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>false
+,p_enable_hide=>true
 ,p_is_primary_key=>true
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
@@ -503,6 +508,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(112002000050)
 ,p_is_visible=>false
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(112003000090)

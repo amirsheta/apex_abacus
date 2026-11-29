@@ -1016,8 +1016,7 @@ wwv_flow_api.create_page_plug(
 ' WHERE (:P110001_SEARCH IS NULL OR INSTR(UPPER(x.port_cd || ''|'' || x.port_name || ''|'' || x.ship_cd || ''|'' ||',
 '                   x.ship_status_name || ''|'' || x.vssl_arbc_name || ''|'' || x.vssl_eng_name || ''|'' || x.ship_type_name || ''|'' ||',
 '                   x.ntly_ctry_cd || ''|'' || x.crty_arbc_name || ''|'' || x.imo_cd || ''|'' || x.tanker_owner_arbc_name || ''|'' ||',
-'                   x.tanker_owner_eng_name), UPPER(TRIM(:P110001_SEARCH))) > 0)',
-' ORDER BY x.ship_cd'))
+'                   x.tanker_owner_eng_name), UPPER(TRIM(:P110001_SEARCH))) > 0)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P110001_SEARCH'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -1421,6 +1420,9 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(11000102000020)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+,p_sort_order=>1
+,p_sort_direction=>'ASC'
+,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(11000103000060)

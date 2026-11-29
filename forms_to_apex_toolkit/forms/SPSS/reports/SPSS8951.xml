@@ -1,0 +1,1921 @@
+<?xml version="1.0" encoding="WINDOWS-1256" ?>
+<report name="SPSS8951" DTDVersion="9.0.2.0.10"
+ beforeReportTrigger="beforereport" unitOfMeasurement="point">
+  <xmlSettings xmlTag="SPSS8951" xmlPrologType="text">
+  <![CDATA[<?xml version="1.0" encoding="&Encoding"?>]]>
+  </xmlSettings>
+  <comment>
+  <![CDATA[TAG_REPOSID:878147]]>
+  </comment>
+  <reportHtmlEscapes>
+    <beforeReportHtmlEscape>
+    <![CDATA[<html>
+<body bgcolor="#ffffff">
+]]>
+    </beforeReportHtmlEscape>
+    <beforePageHtmlEscape>
+    <![CDATA[#NULL#]]>
+    </beforePageHtmlEscape>
+    <afterPageHtmlEscape>
+    <![CDATA[<hr size=5 noshade>
+]]>
+    </afterPageHtmlEscape>
+    <beforeFormHtmlEscape>
+    <![CDATA[<html>
+<body bgcolor="#ffffff">
+<form method=post action="_action_">
+<input name="hidden_run_parameters" type=hidden value="_hidden_">
+<center>
+<p><table border=0 cellspacing=0 cellpadding=0>
+<tr>
+<td><input type=submit></td>
+<td width=15>
+<td><input type=reset></td>
+</tr>
+</table>
+<p><hr><p>
+]]>
+    </beforeFormHtmlEscape>
+    <pageNavigationHtmlEscape>
+    <![CDATA[<HTML>
+<TITLE>Oracle HTML Navigator</TITLE>
+<HEAD>
+<SCRIPT LANGUAGE = "JavaScript">
+
+var jump_index = 1			// Jump to this page
+var num_pages = &TotalPages			// Total number of pages
+var basefilename = "&file_name"		// Base file name
+var fileext = "&file_ext"		//File extension
+
+/* jumps to "new_page" */
+function new_page(form, new_page)
+{
+	form.reqpage.value = new_page;
+	parent.frames[0].location = basefilename + "_" + new_page + "."+fileext;
+}
+
+/* go back one page */
+function back(form)
+{
+	/* if we are not in first page */
+	if (jump_index > 1)
+	{
+		jump_index--;
+		new_page(form, jump_index);
+	}
+}
+
+/* go forward one page */
+function forward(form)
+{
+	/* if we are not in last page */
+	if (jump_index < num_pages)
+	{
+		jump_index++;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to first page */
+function first(form)
+{
+	if(jump_index != 1)
+	{
+		jump_index = 1;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to last page */
+function last(form)
+{
+	if(jump_index != num_pages)
+	{
+		jump_index = num_pages;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to the user specified page number */
+function pagenum(form)
+{
+	/* sanity check */
+	if (form.reqpage.value < 1)
+	{
+		form.reqpage.value = 1;
+	}
+	if (form.reqpage.value > num_pages)
+	{
+		form.reqpage.value = num_pages;
+	}
+	jump_index = form.reqpage.value;
+	new_page(form, jump_index);
+}
+</SCRIPT>
+</HEAD>
+
+<BODY>
+<FORM NAME="ThisForm" onSubmit="pagenum(this); return false;">
+<center><table><tr>
+<td> <INPUT TYPE="button"  VALUE="<< " onClick="first(this.form)">
+<td> <INPUT TYPE="button"  VALUE=" < " onClick="back(this.form)">
+<td> <INPUT TYPE="button"  VALUE="Page:" onClick="pagenum(this.form)">
+<td> <INPUT NAME="reqpage" VALUE="1" SIZE=2>
+<td> <INPUT TYPE="button"  VALUE=" > " onClick="forward(this.form)">
+<td> <INPUT TYPE="button"  VALUE=" >>" onClick="last(this.form)">
+</table></center>
+</FORM></BODY>
+</HTML>
+]]>
+    </pageNavigationHtmlEscape>
+  </reportHtmlEscapes>
+  <data>
+    <userParameter name="CG$STARTUP_MODE" datatype="character" precision="10"
+     label="Cg Startup Mode" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_JOB_ID" datatype="number" precision="10"
+     label="P Job Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_MODULE_ID" datatype="number" precision="10"
+     label="P Module Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_MODULE_NAME" datatype="character" width="200"
+     precision="10"
+     initialValue="تقرير بجميع الحاويات التي تم فحصها بجهاز الأشعة"
+     label="P Module Name" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_PORT_TYPE" datatype="character" precision="10"
+     label="P Port Type" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_USER_ID" datatype="character" precision="10"
+     label="P User Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_USER_NAME" datatype="character" precision="10"
+     label="P User Name" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_USER_TYPE" datatype="character" precision="10"
+     label="P User Type" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_WS_ID" datatype="character" precision="10"
+     label="P Ws Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_APPLICATION_NAME" datatype="character"
+     precision="10" label="P Application Name" defaultWidth="0"
+     defaultHeight="0" display="no" templateSection="main"/>
+    <userParameter name="P_DEPT_ID" datatype="number" precision="10"
+     label="P Dept Id" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_GROUP_CD" datatype="number" precision="10"
+     label="P Group Cd" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_CURR_PORT_CD" datatype="number" precision="10"
+     initialValue="30" label="P Curr Port Cd" defaultWidth="0"
+     defaultHeight="0" templateSection="main"/>
+    <userParameter name="END_DT" datatype="date" precision="10"
+     initialValue="28-03-1426" inputMask="MI-MM-YYYY" label="End Dt"
+     defaultWidth="0" defaultHeight="0" templateSection="main"/>
+    <userParameter name="START_DT" datatype="date" precision="10"
+     initialValue="27-03-1426" inputMask="MI-MM-YYYY" label="Start Dt"
+     defaultWidth="0" defaultHeight="0" templateSection="main"/>
+    <userParameter name="V_ORDER" datatype="character" width="500"
+     precision="10" label="V Order" defaultWidth="0" defaultHeight="0"
+     display="no" templateSection="main"/>
+    <userParameter name="p_report_no" datatype="character" precision="10"
+     label="P Report No" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_SHPG_AGNT_NBR" datatype="number" width="30"
+     precision="10" label="P Shpg Agnt Nbr" defaultWidth="0" defaultHeight="0"
+     display="no" templateSection="main"/>
+    <userParameter name="P_BANK_CD" datatype="number" width="30"
+     precision="10" label="P Bank Cd" defaultWidth="0" defaultHeight="0"
+     display="no" templateSection="main"/>
+    <userParameter name="P_BANK_BRANCH" datatype="number" width="30"
+     precision="10" label="P Bank Branch" defaultWidth="0" defaultHeight="0"
+     display="no" templateSection="main"/>
+    <userParameter name="P_BRKR_PORT_CD" datatype="number" precision="10"
+     label="P Brkr Port Cd" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_LIC_TYPE" datatype="number" precision="10"
+     initialValue="2" label="P Lic Type" defaultWidth="0" defaultHeight="0"
+     display="no" templateSection="main"/>
+    <userParameter name="P_BRKR_NBR" datatype="number" precision="10"
+     initialValue="379" label="P Brkr Nbr" defaultWidth="0" defaultHeight="0"
+     display="no" templateSection="main"/>
+    <userParameter name="P_CLASS_CD" datatype="number" precision="10"
+     label="P Class Cd" defaultWidth="0" defaultHeight="0" display="no"
+     templateSection="main"/>
+    <userParameter name="P_MFST_NBR" datatype="character" width="40"
+     label="P Mfst Nbr" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_MFST_DT" datatype="date" width="40"
+     inputMask="MI-MM-YYYY" label="P Mfst Dt" defaultWidth="0"
+     defaultHeight="0"/>
+    <userParameter name="P_IMPR_NBR" datatype="character" width="40"
+     initialValue="7014" label="P Impr Nbr" defaultWidth="0" defaultHeight="0"
+    />
+    <userParameter name="P_LIC_NBR" datatype="character" width="40"
+     initialValue="379" label="P Lic Nbr" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_REP_SELECT" datatype="number" precision="10"
+     label="P Rep Select" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_MFST_PORT_CD" datatype="character" width="40"
+     defaultWidth="0" defaultHeight="0"/>
+    <systemParameter name="ORIENTATION" initialValue="Landscape"/>
+    <systemParameter name="DESFORMAT" initialValue="html"/>
+    <dataSource name="Q_1">
+      <select>
+      <![CDATA[SELECT * FROM
+(
+SELECT
+DISTINCT
+VCI.INSPCT_ACTN_DATE INSPCT_ACTN_DATE,
+VCI.INSPCT_ACTN_TIME INSPCT_ACTN_TIME,
+VCI.INSPCT_RESULT_CD INSPCT_RESULT_CD,
+' '||USR.USR_ANAME USR_ANAME,
+VCNTS.CNTNR_MRK CNTNR_MRK,
+NULL ARBC_IMPR_NAME,
+TO_NUMBER(NULL) DCLTN_DCLTN_NBR,
+TO_DATE(NULL) DCLTN_DCLTN_DT,
+TO_NUMBER(NULL)  DCLTN_TYPE_CD,
+VBS.BL_SHPMT_GNRL_DESC,
+TO_NUMBER(NULL)  LIC_NBR
+
+FROM
+
+VSSL_CNTNR_INSPCTS VCI,
+VSSL_BLS VBS,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO
+WHERE
+:P_REP_SELECT = 1 AND
+VCI. INSPCT_ACTN_CD    = 1 AND
+SDO.DCLTN_ISN IS NULL     AND
+(VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+(VCI.PORT_CD = :P_MFST_PORT_CD) AND               --------------------------------- amer 22/08/1426 ---------------------------------------      
+
+VCI.PORT_CD                    =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                  =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                     =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ AND
+
+VCI.USER_PORT_CD                    = USR.PORT_CD (+) AND
+VCI.USER_ID                     = USR.USER_ID (+) AND
+
+VBI.PORT_CD                  = VCNTS.PORT_CD AND
+VBI.MFST_TYPE              = VCNTS.MFST_TYPE AND
+VBI.MFST_NBR                = VCNTS.MFST_NBR AND
+VBI.MFST_DT                  = VCNTS.MFST_DT AND
+VBI.CNTNR_SEQ             = VCNTS.CNTNR_SEQ AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE AND
+SDI.MFST_DT                    =  VBI.MFST_DT AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ AND
+
+VBS.PORT_CD        =  VBI.PORT_CD AND
+VBS.MFST_TYPE                =  VBI.MFST_TYPE AND
+VBS.MFST_DT                    =  VBI.MFST_DT AND
+VBS.MFST_NBR                 =  VBI.MFST_NBR AND
+VBS.BL_SEQ                       =  VBI.BL_SEQ AND
+
+
+SDI.PORT_CD                   = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR    = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                     = SDO.DO_NBR AND
+SDI.DO_ISS_DT                = SDO.DO_ISS_DT AND
+
+ VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+--------------------------------------------------------
+ UNION
+-----------------------------------------------
+SELECT
+DISTINCT
+VCI.INSPCT_ACTN_DATE INSPCT_ACTN_DATE,
+VCI.INSPCT_ACTN_TIME INSPCT_ACTN_TIME,
+VCI.INSPCT_RESULT_CD INSPCT_RESULT_CD,
+' '||USR.USR_ANAME USR_ANAME,
+VCNTS.CNTNR_MRK CNTNR_MRK,
+' '||IMP.ARBC_IMPR_NAME ARBC_IMPR_NAME,
+DCLTN.DCLTN_NBR DCLTN_DCLTN_NBR,
+DCLTN.DCLTN_DT DCLTN_DCLTN_DT,
+DCLTN.DCLTN_TYPE_CD,
+VBS.BL_SHPMT_GNRL_DESC,
+DCLTN.LIC_NBR
+
+FROM
+
+VSSL_CNTNR_INSPCTS VCI,
+VSSL_BLS VBS,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS DCLTN,
+IMPORTERS IMP
+WHERE
+:P_REP_SELECT = 1 AND
+VCI. INSPCT_ACTN_CD    = 1 AND
+      
+ (DCLTN.IMPR_NBR    =:P_IMPR_NBR  OR :P_IMPR_NBR  IS NULL)AND
+ (DCLTN.LIC_TYPE    =:P_LIC_TYPE  OR :P_LIC_TYPE  IS NULL)AND 
+ (DCLTN.LIC_NBR     =:P_LIC_NBR   OR :P_LIC_NBR   IS NULL)AND 
+(VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+(VCI.PORT_CD = :P_MFST_PORT_CD) AND               --------------------------------- amer 22/08/1426 ---------------------------------------      
+
+VCI.PORT_CD                    =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                  =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                     =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ AND
+
+VCI.USER_PORT_CD                    = USR.PORT_CD AND
+VCI.USER_ID                     = USR.USER_ID AND
+
+VBI.PORT_CD                  = VCNTS.PORT_CD AND
+VBI.MFST_TYPE              = VCNTS.MFST_TYPE AND
+VBI.MFST_NBR                = VCNTS.MFST_NBR AND
+VBI.MFST_DT                  = VCNTS.MFST_DT AND
+VBI.CNTNR_SEQ             = VCNTS.CNTNR_SEQ AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE AND
+SDI.MFST_DT                    =  VBI.MFST_DT AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ AND
+
+VBS.PORT_CD        =  VBI.PORT_CD AND
+VBS.MFST_TYPE                =  VBI.MFST_TYPE AND
+VBS.MFST_DT                    =  VBI.MFST_DT AND
+VBS.MFST_NBR                 =  VBI.MFST_NBR AND
+VBS.BL_SEQ                       =  VBI.BL_SEQ AND
+
+
+SDI.PORT_CD                   = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR    = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                     = SDO.DO_NBR AND
+SDI.DO_ISS_DT                = SDO.DO_ISS_DT AND
+
+SDO.PORT_CD                   =  DCLTN.PORT_CD AND
+SDO.DCLTN_ISN                = DCLTN.DCLTN_ISN AND
+
+DCLTN.PORT_CD              = IMP.PORT_CD AND
+DCLTN.impr_NBR               = IMP.IMPR_NBR
+AND
+ VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+--------------------------------------------------------
+ UNION
+--------------------------------------------------------
+SELECT DISTINCT
+VCI.INSPCT_ACTN_DATE INSPCT_ACTN_DATE,
+VCI.INSPCT_ACTN_TIME INSPCT_ACTN_TIME,
+VCI.INSPCT_RESULT_CD INSPCT_RESULT_CD,
+' '||USR.USR_ANAME USR_ANAME,
+VC.CNTNR_MRK CNTNR_MRK,
+' '||IMP.ARBC_IMPR_NAME ARBC_IMPR_NAME,
+DCLTN.DCLTN_NBR DCLTN_DCLTN_NBR,
+DCLTN.DCLTN_DT DCLTN_DCLTN_DT,
+DCLTN.DCLTN_TYPE_CD,
+VB.BL_SHPMT_GNRL_DESC,
+DCLTN.LIC_NBR
+
+  FROM vssl_bls vb,
+       vssl_bl_items vbi,
+       vssl_cntnrs vc,
+       vssl_cntnr_inspcts vci,
+       SC_USERS USR,
+       DECLARATIONS DCLTN,
+       IMPORTERS IMP
+       
+ WHERE
+ :P_REP_SELECT = 1 AND
+  VCI.INSPCT_ACTN_CD    = 1 AND
+ (DCLTN.agent_NBR    =:P_IMPR_NBR  OR :P_IMPR_NBR  IS NULL)AND
+ (DCLTN.LIC_TYPE    =:P_LIC_TYPE  OR :P_LIC_TYPE  IS NULL)AND 
+ (DCLTN.LIC_NBR     =:P_LIC_NBR   OR :P_LIC_NBR   IS NULL)AND 
+ (VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+ (VCI.PORT_CD = :P_MFST_PORT_CD) AND 
+  (    (vb.port_cd = vbi.port_cd)
+        AND (vb.mfst_type = vbi.mfst_type)
+        AND (vb.mfst_nbr = vbi.mfst_nbr)
+        AND (vb.mfst_dt = vbi.mfst_dt)
+        AND (vb.bl_seq = vbi.bl_seq)
+        AND (vc.port_cd = vbi.port_cd)
+        AND (vc.mfst_type = vbi.mfst_type)
+        AND (vc.mfst_nbr = vbi.mfst_nbr)
+        AND (vc.mfst_dt = vbi.mfst_dt)
+        AND (vc.cntnr_seq = vbi.cntnr_seq)
+        AND (vc.port_cd = vci.port_cd)
+        AND (vc.mfst_type = vci.mfst_type)
+        AND (vc.mfst_nbr = vci.mfst_nbr)
+        AND (vc.mfst_dt = vci.mfst_dt)
+        AND (vc.cntnr_seq = vci.cntnr_seq)
+       )
+       AND DCLTN.PORT_CD       = IMP.PORT_CD
+       AND DCLTN.AGENT_NBR  = IMP.IMPR_NBR
+       AND VCI.USER_PORT_CD = USR.PORT_CD(+)
+       AND VCI.USER_ID      = USR.USER_ID (+)
+       AND (dcltn.port_cd   = vb.port_cd)
+       AND (dcltn.dcltn_isn = vb.dcltn_isn)
+       AND VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD               =VCI.PORT_CD     AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE   AND
+                                  VI2.MFST_NBR              =VCI.MFST_NBR    AND
+                                  VI2.MFST_DT               =VCI.MFST_DT     AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+
+)
+ORDER BY INSPCT_ACTN_DATE,INSPCT_ACTN_TIME]]>
+      </select>
+      <displayInfo x="115.49707" y="9.74707" width="66.89355"
+       height="25.49707"/>
+      <group name="G_INSPCT_ACTN_DATE">
+        <displayInfo x="81.28125" y="56.49609" width="135.33398"
+         height="190.96875"/>
+        <dataItem name="BL_SHPMT_GNRL_DESC" datatype="vchar2" columnOrder="57"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Bl Shpmt Gnrl Desc">
+          <dataDescriptor expression="BL_SHPMT_GNRL_DESC"
+           descriptiveExpression="BL_SHPMT_GNRL_DESC" order="10" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_ACTN_DATE" datatype="date"
+         oracleDatatype="date" columnOrder="37" width="9" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Inspct Actn Date">
+          <dataDescriptor expression="INSPCT_ACTN_DATE"
+           descriptiveExpression="INSPCT_ACTN_DATE" order="1"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_ACTN_TIME" datatype="date"
+         oracleDatatype="date" columnOrder="38" width="9" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Inspct Actn Time">
+          <dataDescriptor expression="INSPCT_ACTN_TIME"
+           descriptiveExpression="INSPCT_ACTN_TIME" order="2"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="LIC_NBR" oracleDatatype="number" columnOrder="54"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Lic Nbr">
+          <dataDescriptor expression="LIC_NBR" descriptiveExpression="LIC_NBR"
+           order="11" oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <summary name="CS_COUNT" source="INSPCT_ACTN_DATE" function="count"
+         width="20" precision="10" reset="report" compute="report"
+         defaultWidth="120000" defaultHeight="10000" columnFlags="8"
+         defaultLabel="Cs Count">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </summary>
+        <formula name="V_INSPCT_RESULTS" source="v_inspct_resultsformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="V Inspct Results" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="DCLTN_TYPE_CD" oracleDatatype="number"
+         columnOrder="59" width="22" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Dcltn Type Cd"
+         breakOrder="none">
+          <dataDescriptor expression="DCLTN_TYPE_CD"
+           descriptiveExpression="DCLTN_TYPE_CD" order="9"
+           oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_RESULT_CD" oracleDatatype="number"
+         columnOrder="39" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Inspct Result Cd"
+         breakOrder="none">
+          <dataDescriptor expression="INSPCT_RESULT_CD"
+           descriptiveExpression="INSPCT_RESULT_CD" order="3"
+           oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_DCLTN_NBR" oracleDatatype="number"
+         columnOrder="41" width="22" defaultWidth="80000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Dcltn Dcltn Nbr"
+         breakOrder="none">
+          <dataDescriptor expression="DCLTN_DCLTN_NBR"
+           descriptiveExpression="DCLTN_DCLTN_NBR" order="7"
+           oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="USR_ANAME" datatype="vchar2" columnOrder="40"
+         width="41" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Usr Aname" breakOrder="none">
+          <dataDescriptor expression="USR_ANAME"
+           descriptiveExpression="USR_ANAME" order="4" width="41"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_DCLTN_DT" datatype="date" oracleDatatype="date"
+         columnOrder="42" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Dcltn Dcltn Dt" breakOrder="none">
+          <dataDescriptor expression="DCLTN_DCLTN_DT"
+           descriptiveExpression="DCLTN_DCLTN_DT" order="8"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="ARBC_IMPR_NAME" datatype="vchar2" columnOrder="43"
+         width="201" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Arbc Impr Name" breakOrder="none">
+          <dataDescriptor expression="ARBC_IMPR_NAME"
+           descriptiveExpression="ARBC_IMPR_NAME" order="6" width="201"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="CNTNR_MRK" datatype="vchar2" columnOrder="44"
+         width="25" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Cntnr Mrk" breakOrder="none">
+          <dataDescriptor expression="CNTNR_MRK"
+           descriptiveExpression="CNTNR_MRK" order="5" width="25"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="CF_DCLTN_TYPE_DESC" source="cf_dcltn_type_descformula"
+         datatype="character" width="100" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Dcltn Type Desc" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+      </group>
+    </dataSource>
+    <dataSource name="Q_2">
+      <select>
+      <![CDATA[SELECT
+COUNT(CNTNR_MRK),
+INSPCT_ACTN_DATE
+FROM
+(
+select
+VCNTS.CNTNR_MRK CNTNR_MRK, 
+VCI.INSPCT_ACTN_DATE  INSPCT_ACTN_DATE
+FROM
+
+VSSL_CNTNR_INSPCTS VCI,
+VSSL_BLS VBS,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO
+WHERE
+:P_REP_SELECT = 2 AND
+VCI.INSPCT_ACTN_CD    = 1 AND
+SDO.DCLTN_ISN IS  NULL AND
+(VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+(VCI.PORT_CD = :P_MFST_PORT_CD) AND               --------------------------------- amer 22/08/1426 ---------------------------------------      
+
+VCI.PORT_CD                    =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                  =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                     =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ AND
+
+VCI.USER_PORT_CD                    = USR.PORT_CD (+) AND
+VCI.USER_ID                     = USR.USER_ID (+) AND
+
+VBI.PORT_CD                  = VCNTS.PORT_CD AND
+VBI.MFST_TYPE              = VCNTS.MFST_TYPE AND
+VBI.MFST_NBR                = VCNTS.MFST_NBR AND
+VBI.MFST_DT                  = VCNTS.MFST_DT AND
+VBI.CNTNR_SEQ             = VCNTS.CNTNR_SEQ AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE AND
+SDI.MFST_DT                    =  VBI.MFST_DT AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ AND
+
+VBS.PORT_CD        =  VBI.PORT_CD AND
+VBS.MFST_TYPE                =  VBI.MFST_TYPE AND
+VBS.MFST_DT                    =  VBI.MFST_DT AND
+VBS.MFST_NBR                 =  VBI.MFST_NBR AND
+VBS.BL_SEQ                       =  VBI.BL_SEQ AND
+
+
+SDI.PORT_CD                   = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR    = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                     = SDO.DO_NBR AND
+SDI.DO_ISS_DT                = SDO.DO_ISS_DT AND
+
+ VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+union
+SELECT VCNTS.CNTNR_MRK CNTNR_MRK, 
+VCI.INSPCT_ACTN_DATE  INSPCT_ACTN_DATE
+FROM
+VSSL_CNTNR_INSPCTS VCI,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS DCLTN,
+IMPORTERS IMP
+WHERE
+:P_REP_SELECT = 2 AND
+VCI. INSPCT_ACTN_CD    = 1 AND
+      
+ (DCLTN.IMPR_NBR    =:P_IMPR_NBR  OR :P_IMPR_NBR  IS NULL)AND
+ (DCLTN.LIC_TYPE    =:P_LIC_TYPE  OR :P_LIC_TYPE  IS NULL)AND 
+ (DCLTN.LIC_NBR     =:P_LIC_NBR   OR :P_LIC_NBR   IS NULL)AND 
+(VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+(VCI.PORT_CD = :P_MFST_PORT_CD) AND   ---------------------------------------------------amer 22/08/1426 ----------------------------------------------
+
+VCI.PORT_CD                    =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                  =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                     =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ AND
+
+VCI.USER_PORT_CD                    = USR.PORT_CD AND
+VCI.USER_ID                     = USR.USER_ID AND
+
+VBI.PORT_CD                  = VCNTS.PORT_CD AND
+VBI.MFST_TYPE              = VCNTS.MFST_TYPE AND
+VBI.MFST_NBR                = VCNTS.MFST_NBR AND
+VBI.MFST_DT                  = VCNTS.MFST_DT AND
+VBI.CNTNR_SEQ             = VCNTS.CNTNR_SEQ AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE AND
+SDI.MFST_DT                    =  VBI.MFST_DT AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ AND
+
+SDI.PORT_CD                   = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR    = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                     = SDO.DO_NBR AND
+SDI.DO_ISS_DT                = SDO.DO_ISS_DT AND
+
+SDO.PORT_CD                   =  DCLTN.PORT_CD AND
+SDO.DCLTN_ISN                = DCLTN.DCLTN_ISN AND
+
+DCLTN.PORT_CD              = IMP.PORT_CD AND
+DCLTN.impr_NBR         = IMP.IMPR_NBR
+AND
+ VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ )
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+UNION
+--------------------------------------------------------
+SELECT
+VC.CNTNR_MRK CNTNR_MRK,
+VCI.INSPCT_ACTN_DATE
+
+  FROM vssl_bls vb,
+       vssl_bl_items vbi,
+       vssl_cntnrs vc,
+       vssl_cntnr_inspcts vci,
+       SC_USERS USR,
+       DECLARATIONS DCLTN,
+       IMPORTERS IMP
+       
+ WHERE
+ :P_REP_SELECT = 1 AND
+  VCI.INSPCT_ACTN_CD    = 1 AND
+ (DCLTN.agent_NBR    =:P_IMPR_NBR  OR :P_IMPR_NBR  IS NULL)AND
+ (DCLTN.LIC_TYPE    =:P_LIC_TYPE  OR :P_LIC_TYPE  IS NULL)AND 
+ (DCLTN.LIC_NBR     =:P_LIC_NBR   OR :P_LIC_NBR   IS NULL)AND 
+ (VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+ (VCI.PORT_CD = :P_MFST_PORT_CD) AND 
+  (    (vb.port_cd = vbi.port_cd)
+        AND (vb.mfst_type = vbi.mfst_type)
+        AND (vb.mfst_nbr = vbi.mfst_nbr)
+        AND (vb.mfst_dt = vbi.mfst_dt)
+        AND (vb.bl_seq = vbi.bl_seq)
+        AND (vc.port_cd = vbi.port_cd)
+        AND (vc.mfst_type = vbi.mfst_type)
+        AND (vc.mfst_nbr = vbi.mfst_nbr)
+        AND (vc.mfst_dt = vbi.mfst_dt)
+        AND (vc.cntnr_seq = vbi.cntnr_seq)
+        AND (vc.port_cd = vci.port_cd)
+        AND (vc.mfst_type = vci.mfst_type)
+        AND (vc.mfst_nbr = vci.mfst_nbr)
+        AND (vc.mfst_dt = vci.mfst_dt)
+        AND (vc.cntnr_seq = vci.cntnr_seq)
+       )
+       AND DCLTN.PORT_CD    = IMP.PORT_CD
+       AND DCLTN.AGENT_NBR  = IMP.IMPR_NBR
+       AND VCI.USER_PORT_CD = USR.PORT_CD(+)
+       AND VCI.USER_ID      = USR.USER_ID (+)
+       AND (dcltn.port_cd   = vb.port_cd)
+       AND (dcltn.dcltn_isn = vb.dcltn_isn)
+       AND VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD               =VCI.PORT_CD     AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE   AND
+                                  VI2.MFST_NBR              =VCI.MFST_NBR    AND
+                                  VI2.MFST_DT               =VCI.MFST_DT     AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+
+
+
+ )
+GROUP BY INSPCT_ACTN_DATE
+]]>
+      </select>
+      <displayInfo x="346.50000" y="90.74707" width="50.39648"
+       height="14.39648"/>
+      <group name="G_COUNT_VCNTS_CNTNR_MRK">
+        <displayInfo x="294.28418" y="141.14355" width="154.83691"
+         height="43.31250"/>
+        <dataItem name="COUNT_CNTNR_MRK" oracleDatatype="number"
+         columnOrder="58" width="22" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Count Cntnr Mrk">
+          <dataDescriptor expression="COUNT ( CNTNR_MRK )"
+           descriptiveExpression="COUNT(CNTNR_MRK)" order="1"
+           oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_ACTN_DATE2" datatype="date"
+         oracleDatatype="date" columnOrder="51" width="9" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1"
+         defaultLabel="Inspct Actn Date1">
+          <dataDescriptor expression="INSPCT_ACTN_DATE"
+           descriptiveExpression="INSPCT_ACTN_DATE" order="2"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+      </group>
+    </dataSource>
+    <formula name="V_DATE" source="v_dateformula" datatype="character"
+     width="200" precision="10" defaultWidth="0" defaultHeight="0"
+     columnFlags="16" breakOrder="none">
+      <displayInfo x="20.99707" y="37.49414" width="57.59473"
+       height="14.39648"/>
+    </formula>
+    <formula name="CF_IMPR" source="cf_impr_brkrformula" datatype="character"
+     width="400" precision="10" defaultWidth="0" defaultHeight="0"
+     columnFlags="16" breakOrder="none">
+      <displayInfo x="240.75000" y="35.24414" width="57.59473"
+       height="14.39648"/>
+    </formula>
+    <summary name="CS_ALL" source="COUNT_CNTNR_MRK" function="sum" width="22"
+     precision="20" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8">
+      <displayInfo x="364.50000" y="192.74414" width="57.59473"
+       height="14.39648"/>
+    </summary>
+    <formula name="CF_BRKR" source="cf_brkrformula" datatype="character"
+     width="400" precision="10" defaultWidth="0" defaultHeight="0"
+     columnFlags="16" breakOrder="none">
+      <displayInfo x="243.00879" y="54.75586" width="57.59473"
+       height="14.39648"/>
+    </formula>
+  </data>
+  <layout>
+  <section name="header" width="612.00000" height="792.00000"
+   orientation="portrait">
+    <body width="540.00000" height="648.00000">
+      <location x="36.00000" y="72.00000"/>
+    </body>
+  </section>
+  <section name="trailer" width="612.00000" height="792.00000">
+    <body width="540.00000" height="648.00000">
+      <location x="36.00000" y="72.00000"/>
+    </body>
+  </section>
+  <section name="main" width="792.00000" height="792.00000" widthInChar="110"
+   orientation="landscape">
+    <body width="791.98242" height="407.99707">
+      <location x="0.00879" y="153.18457"/>
+      <frame name="M_CG$G_MAS_G_GRPFR">
+        <geometryInfo x="1.10742" y="4.46484" width="790.14551"
+         height="49.53516"/>
+        <generalLayout verticalElasticity="variable"
+         horizontalElasticity="variable"/>
+        <advancedLayout formatTrigger="m_cg$g_mas_g_grpfrformattrigge"/>
+        <frame name="M_CG$G_DET_G_GRPFR">
+          <geometryInfo x="1.11621" y="4.50000" width="790.12793"
+           height="40.50000"/>
+          <generalLayout verticalElasticity="variable"/>
+          <repeatingFrame name="R_CG$G_DET_G" source="G_INSPCT_ACTN_DATE"
+           printDirection="down" minWidowRecords="1" columnMode="no">
+            <geometryInfo x="1.16895" y="27.00000" width="790.07520"
+             height="18.00000"/>
+            <generalLayout verticalElasticity="expand"/>
+            <visualSettings fillForegroundColor="darkgray" linePattern="solid"
+             lineForegroundColor="gray48"/>
+            <field name="F_CNTNR_MRK1" source="CNTNR_MRK" minWidowLines="1"
+             spacing="0" alignment="center">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="427.47363" y="27.00000" width="81.00000"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_ITEM_GDS_DESC1" source="BL_SHPMT_GNRL_DESC"
+             minWidowLines="1" spacing="0" alignment="start">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="508.50000" y="27.00000" width="111.74414"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_INSPCT_ACTN_DATE1" source="INSPCT_ACTN_DATE"
+             minWidowLines="1" formatMask="MI-MM-YYYY" spacing="0"
+             alignment="center">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="28.73145" y="27.00000" width="51.75000"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_INSPCT_ACTN_TIME1" source="INSPCT_ACTN_TIME"
+             minWidowLines="1" formatMask="HH24:MI" spacing="0"
+             alignment="center">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="80.33203" y="27.00000" width="33.00293"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_INSPCT_RESULT_CD1" source="V_INSPCT_RESULTS"
+             minWidowLines="1" spacing="0" alignment="start">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="620.24414" y="27.00000" width="76.50000"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_USR_ANAME1" source="USR_ANAME" minWidowLines="1"
+             spacing="0" alignment="start">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="696.74414" y="27.00000" width="94.50000"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_DCLTN_DCLTN_NBR1" source="DCLTN_DCLTN_NBR"
+             minWidowLines="1" spacing="0" alignment="center">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="159.67969" y="27.00000" width="43.49707"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_DCLTN_DCLTN_DT1" source="DCLTN_DCLTN_DT"
+             minWidowLines="1" formatMask="MI-MM-YYYY" spacing="0"
+             alignment="center">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="203.24707" y="27.00000" width="52.95410"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_ARBC_IMPR_NAME1" source="ARBC_IMPR_NAME"
+             minWidowLines="1" spacing="0" alignment="start">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="256.46484" y="27.00000" width="171.00879"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_1" source="CS_COUNT" minWidowLines="1" spacing="0"
+             alignment="center">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="1.19531" y="27.00000" width="27.30762"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+            <field name="F_DCLTN_TYPE" source="CF_DCLTN_TYPE_DESC"
+             minWidowLines="1" spacing="0" alignment="center">
+              <font face="Arial" size="10"/>
+              <geometryInfo x="113.35254" y="27.00000" width="46.39746"
+               height="18.00000"/>
+              <advancedLayout printObjectOnPage="firstPage"
+               basePrintingOn="enclosingObject"/>
+              <visualSettings fillBackgroundColor="r75g100b100"
+               linePattern="solid" lineForegroundColor="gray48"/>
+            </field>
+          </repeatingFrame>
+          <frame name="M_CG$G_DET_G_HDR">
+            <geometryInfo x="1.16895" y="4.50000" width="790.07520"
+             height="22.50000"/>
+            <advancedLayout printObjectOnPage="allPage"
+             basePrintingOn="enclosingObject"/>
+            <visualSettings fillForegroundColor="darkblue"
+             fillBackgroundColor="r75g100b100" linePattern="solid"
+             lineForegroundColor="gray48"/>
+            <text name="B_CNTNR_SEQ" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="28.73145" y="4.50000" width="51.75000"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[تاريخ الفحص]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ1" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="80.33203" y="4.50000" width="33.00293"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[الوقت ]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ2" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="159.67969" y="4.50000" width="43.49707"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[رقم البيان]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ3" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="203.24707" y="4.50000" width="52.95410"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[تاريخ البيان]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ4" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="256.46484" y="4.50000" width="171.00879"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[اسم المستورد]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ5" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="427.47363" y="4.50000" width="81.00000"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[رقم الحاوية]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ6" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="508.50000" y="4.50000" width="111.74414"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[وصف البضاعة]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ7" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="620.24414" y="4.50000" width="76.50000"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[نتيجة الفحص]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ8" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="696.74414" y="4.50000" width="94.50000"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[اسم المشغل]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ9" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="1.18652" y="4.50000" width="27.31641"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[م]]>
+                </string>
+              </textSegment>
+            </text>
+            <text name="B_CNTNR_SEQ12" minWidowLines="1">
+              <textSettings justify="center" spacing="0"/>
+              <geometryInfo x="113.35254" y="4.50000" width="46.39746"
+               height="22.50000"/>
+              <visualSettings fillPattern="transparent"
+               fillBackgroundColor="gray32" linePattern="solid"
+               lineForegroundColor="gray48"/>
+              <textSegment>
+                <font face="SST Arabic Medium" size="9" bold="yes"
+                 textColor="white"/>
+                <string>
+                <![CDATA[نوع البيان]]>
+                </string>
+              </textSegment>
+            </text>
+          </frame>
+        </frame>
+      </frame>
+      <frame name="M_1">
+        <geometryInfo x="230.44043" y="62.25293" width="364.50000"
+         height="78.02930"/>
+        <generalLayout verticalElasticity="variable"
+         horizontalElasticity="variable"/>
+        <advancedLayout printObjectOnPage="firstPage"
+         basePrintingOn="anchoringObject" formatTrigger="m_1formattrigger"/>
+        <visualSettings fillBackgroundColor="r88g100b100"
+         lineForegroundColor="blue"/>
+        <repeatingFrame name="R_1" source="G_COUNT_VCNTS_CNTNR_MRK"
+         printDirection="down" minWidowRecords="1" columnMode="no">
+          <geometryInfo x="257.44043" y="98.54297" width="274.50000"
+           height="18.00000"/>
+          <generalLayout verticalElasticity="variable"
+           horizontalElasticity="variable"/>
+          <visualSettings fillBackgroundColor="r88g100b100"
+           lineForegroundColor="blue"/>
+          <field name="F_2" source="INSPCT_ACTN_DATE2" minWidowLines="1"
+           formatMask="mi-mm-rrrr" spacing="0" alignment="center">
+            <font face="Arial" size="0" bold="yes"/>
+            <geometryInfo x="257.44043" y="98.54297" width="139.50000"
+             height="18.00000"/>
+            <visualSettings fillBackgroundColor="r88g100b100"
+             linePattern="solid" lineForegroundColor="gray48"/>
+          </field>
+          <field name="F_3" source="COUNT_CNTNR_MRK" minWidowLines="1"
+           spacing="0" alignment="center">
+            <font face="Arial" size="0" bold="yes"/>
+            <geometryInfo x="396.94043" y="98.54297" width="121.50000"
+             height="18.00000"/>
+            <visualSettings fillBackgroundColor="r88g100b100"
+             linePattern="solid" lineForegroundColor="gray48"/>
+          </field>
+        </repeatingFrame>
+        <text name="B_4" minWidowLines="1">
+          <textSettings justify="center" spacing="0"/>
+          <geometryInfo x="257.44043" y="117.78223" width="139.50000"
+           height="22.50000"/>
+          <visualSettings fillPattern="transparent"
+           fillBackgroundColor="gray32" linePattern="solid"
+           lineForegroundColor="gray48"/>
+          <textSegment>
+            <font face="SST Arabic Medium" size="9" bold="yes"
+             textColor="white"/>
+            <string>
+            <![CDATA[الإجمالـــــي]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_5" source="CS_ALL" minWidowLines="1" spacing="0"
+         alignment="center">
+          <font face="Arial" size="14" bold="yes"/>
+          <geometryInfo x="396.94043" y="117.78223" width="121.50000"
+           height="22.50000"/>
+          <visualSettings fillBackgroundColor="r88g100b100"
+           linePattern="solid" lineForegroundColor="gray48"/>
+        </field>
+        <text name="B_CNTNR_SEQ10" minWidowLines="1">
+          <textSettings justify="center" spacing="0"/>
+          <geometryInfo x="257.44043" y="76.04297" width="139.50000"
+           height="22.50000"/>
+          <visualSettings fillPattern="transparent"
+           fillBackgroundColor="gray32" linePattern="solid"
+           lineForegroundColor="gray48"/>
+          <textSegment>
+            <font face="SST Arabic Medium" size="9" bold="yes"
+             textColor="white"/>
+            <string>
+            <![CDATA[التاريـــــخ]]>
+            </string>
+          </textSegment>
+        </text>
+        <text name="B_CNTNR_SEQ11" minWidowLines="1">
+          <textSettings justify="center" spacing="0"/>
+          <geometryInfo x="396.94043" y="76.04297" width="121.50000"
+           height="22.50000"/>
+          <visualSettings fillPattern="transparent"
+           fillBackgroundColor="gray32" linePattern="solid"
+           lineForegroundColor="gray48"/>
+          <textSegment>
+            <font face="SST Arabic Medium" size="9" bold="yes"
+             textColor="white"/>
+            <string>
+            <![CDATA[عدد الحاويات التي تم فحصها]]>
+            </string>
+          </textSegment>
+        </text>
+      </frame>
+    </body>
+    <margin>
+      <line name="B_3_SEC2" arrow="none" templateSection="main">
+        <geometryInfo x="18.00000" y="564.25781" width="769.50000"
+         height="0.00000"/>
+        <visualSettings fillBackgroundColor="r100g100b88" linePattern="solid"/>
+        <points>
+          <point x="18.00000" y="564.25781"/>
+          <point x="787.50000" y="564.25781"/>
+        </points>
+      </line>
+      <text name="B_2_SEC1_SEC1_SEC2" minWidowLines="1" templateSection="main"
+        >
+        <textSettings justify="center" spacing="0"/>
+        <geometryInfo x="549.36914" y="114.11719" width="27.74707"
+         height="14.95898"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9"/>
+          <string>
+          <![CDATA[م]]>
+          </string>
+        </textSegment>
+      </text>
+      <field name="F_DATE4_SEC1_SEC1_SEC2" source="CurrentDate"
+       minWidowLines="1" formatMask="MI-MM-YYYY" spacing="0" alignment="start"
+       templateSection="main">
+        <font face="SST Arabic Medium" size="9"/>
+        <geometryInfo x="430.49707" y="117.65039" width="54.00000"
+         height="14.95898"/>
+        <generalLayout horizontalElasticity="variable"/>
+        <advancedLayout formatTrigger="f_date4_sec1_sec1_sec2formattr"/>
+      </field>
+      <text name="B_3_SEC1_SEC1_SEC2" minWidowLines="1" templateSection="main"
+        >
+        <textSettings justify="center" spacing="0"/>
+        <geometryInfo x="479.55762" y="116.29688" width="18.00000"
+         height="14.95898"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9"/>
+          <string>
+          <![CDATA[هـ]]>
+          </string>
+        </textSegment>
+      </text>
+      <field name="F_1_SEC2_SEC1_SEC2_SEC2" source="CurrentDate"
+       minWidowLines="1" formatMask="DD-MM-YYYY" spacing="0"
+       alignment="center" templateSection="main">
+        <font face="SST Arabic Medium" size="9"/>
+        <geometryInfo x="500.54590" y="117.07910" width="60.75000"
+         height="15.53027"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <field name="F_1_SEC2_SEC1_SEC1_SEC2" source="p_report_no"
+       minWidowLines="1" formatMask="DD-MM-YYYY" spacing="0"
+       alignment="center" templateSection="main">
+        <font face="SST Arabic Medium" size="9"/>
+        <geometryInfo x="79.49707" y="117.05273" width="36.00000"
+         height="15.54785"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <line name="B_2_SEC2" arrow="none" templateSection="main">
+        <geometryInfo x="498.29590" y="117.65039" width="4.50000"
+         height="14.95898"/>
+        <visualSettings linePattern="solid"/>
+        <points>
+          <point x="498.29590" y="117.65039"/>
+          <point x="502.79590" y="132.60938"/>
+        </points>
+      </line>
+      <field name="F$PageNum_SEC1_SEC1_SEC1_SEC2" source="PageNumber"
+       minWidowLines="1" spacing="0" alignment="end" templateSection="main">
+        <font face="SST Arabic" size="8"/>
+        <geometryInfo x="707.25586" y="563.74805" width="27.69434"
+         height="17.58691"/>
+        <generalLayout horizontalElasticity="variable"/>
+        <visualSettings fillBackgroundColor="gray8"/>
+        <pageNumbering header="yes" main="yes" trailer="yes" startAt="1"
+         incrementBy="1" resetAt="report"/>
+      </field>
+      <field name="F_1_SEC1_SEC1_SEC1_SEC2" source="TotalPages"
+       minWidowLines="1" spacing="0" alignment="start" templateSection="main">
+        <font face="SST Arabic" size="8"/>
+        <geometryInfo x="740.58398" y="563.74805" width="25.17188"
+         height="17.58691"/>
+        <generalLayout horizontalElasticity="variable"/>
+        <visualSettings fillBackgroundColor="gray8"/>
+        <pageNumbering header="yes" main="yes" trailer="yes" startAt="1"
+         incrementBy="1" resetAt="report"/>
+      </field>
+      <line name="B_1_SEC2" arrow="none" templateSection="main">
+        <geometryInfo x="736.51465" y="567.94043" width="2.81250"
+         height="9.75586"/>
+        <visualSettings linePattern="solid"/>
+        <points>
+          <point x="736.51465" y="567.94043"/>
+          <point x="739.32715" y="577.69629"/>
+        </points>
+      </line>
+      <field name="F_1_SEC2" source="P_MODULE_NAME" minWidowLines="1"
+       spacing="0" alignment="start" templateSection="main">
+        <font face="SST Arabic Medium" size="14" bold="yes"/>
+        <geometryInfo x="24.56543" y="80.62207" width="410.43164"
+         height="24.75879"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <field name="V_PORT_NAME_SEC1" source="DESNAME" minWidowLines="1"
+       spacing="0" alignment="start" templateSection="main">
+        <font face="SST Arabic Medium" size="8" bold="yes"/>
+        <geometryInfo x="24.56543" y="62.33203" width="459.00000"
+         height="18.00000"/>
+        <advancedLayout formatTrigger="v_port_name_sec1formattrigger"/>
+        <visualSettings fillBackgroundColor="r25g50b50"
+         lineForegroundColor="r25g50b50"/>
+      </field>
+      <field name="F_1_SEC1" source="V_DATE" minWidowLines="1" spacing="0"
+       alignment="start" templateSection="main">
+        <font face="SST Arabic Medium" size="14" bold="yes"/>
+        <geometryInfo x="434.99707" y="80.25293" width="356.97656"
+         height="25.49707"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <field name="F_4" source="CF_IMPR" minWidowLines="1" spacing="0"
+       alignment="start">
+        <font face="Arial" size="0"/>
+        <geometryInfo x="78.13477" y="138.77051" width="325.36230"
+         height="16.49707"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <field name="F_6" source="CF_BRKR" minWidowLines="1" spacing="0"
+       alignment="start">
+        <font face="Arial" size="0"/>
+        <geometryInfo x="482.24707" y="138.76172" width="227.72461"
+         height="16.37402"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+      </field>
+      <text name="B_5" minWidowLines="1">
+        <textSettings spacing="0"/>
+        <geometryInfo x="10.67871" y="136.29199" width="68.27344"
+         height="15.00293"/>
+        <advancedLayout formatTrigger="b_5formattrigger"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9" bold="yes"/>
+          <string>
+          <![CDATA[اسم المستورد :]]>
+          </string>
+        </textSegment>
+      </text>
+      <text name="B_6" minWidowLines="1">
+        <textSettings spacing="0"/>
+        <geometryInfo x="416.85645" y="136.78418" width="68.27344"
+         height="15.00293"/>
+        <advancedLayout formatTrigger="b_6formattrigger"/>
+        <visualSettings fillBackgroundColor="r100g100b88"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9" bold="yes"/>
+          <string>
+          <![CDATA[اسم المخلص :]]>
+          </string>
+        </textSegment>
+      </text>
+      <linkFile name="B_1" minWidowLines="1"
+       sourceFileName="D:\PROD\lib\Customs_New_logo_ Horizontal.jpg"
+       sourceFileFormat="image">
+        <geometryInfo x="24.54785" y="3.97266" width="316.87207"
+         height="55.83691"/>
+        <points>
+          <point x="24.54785" y="3.97266"/>
+          <point x="316.87207" y="55.83691"/>
+        </points>
+        <textSettings justify="center" spacing="0"/>
+        <font face="Arial" size="0" bold="yes"/>
+      </linkFile>
+      <text name="B_3_SEC2_SEC1" minWidowLines="1" templateSection="main">
+        <textSettings spacing="0"/>
+        <geometryInfo x="393.57422" y="116.25293" width="38.99707"
+         height="17.25293"/>
+        <visualSettings fillBackgroundColor="gray64"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9" bold="yes"
+           textColor="gray32"/>
+          <string>
+          <![CDATA[التاريــخ:]]>
+          </string>
+        </textSegment>
+      </text>
+      <text name="B_2_SEC1_SEC1" minWidowLines="1" templateSection="main">
+        <textSettings spacing="0"/>
+        <geometryInfo x="24.53906" y="116.25293" width="64.50293"
+         height="17.25293"/>
+        <visualSettings fillBackgroundColor="gray64"/>
+        <textSegment>
+          <font face="SST Arabic Medium" size="9" bold="yes"
+           textColor="gray32"/>
+          <string>
+          <![CDATA[رقم التقرير:]]>
+          </string>
+        </textSegment>
+      </text>
+      <rectangle name="B_3">
+        <geometryInfo x="24.53906" y="107.49023" width="21.74414"
+         height="2.66309"/>
+        <visualSettings fillPattern="transparent" fillBackgroundColor="gray32"
+         lineForegroundColor="r0g75b75"/>
+        <points>
+          <point x="24.53906" y="107.49023"/>
+          <point x="21.74414" y="2.66309"/>
+        </points>
+      </rectangle>
+      <rectangle name="B_2">
+        <geometryInfo x="24.55664" y="135.80859" width="731.43457"
+         height="2.61035"/>
+        <visualSettings fillPattern="transparent" fillBackgroundColor="gray32"
+         lineForegroundColor="r0g75b75"/>
+        <points>
+          <point x="24.55664" y="135.80859"/>
+          <point x="731.43457" y="2.61035"/>
+        </points>
+      </rectangle>
+      <text name="B_1_SEC1" minWidowLines="1" templateSection="main">
+        <textSettings justify="center" spacing="0"/>
+        <geometryInfo x="24.74121" y="564.01172" width="267.75000"
+         height="14.99414"/>
+        <visualSettings lineForegroundColor="gray96"/>
+        <textSegment>
+          <font face="SST Arabic" size="8"/>
+          <string>
+          <![CDATA[المملكة العربية السعودية | الهيئة العامة للجمارك | ص.ب 3483 الرياض 11197 ]]>
+          </string>
+        </textSegment>
+      </text>
+    </margin>
+  </section>
+  </layout>
+  <parameterForm width="288.00000" height="288.00000">
+  <text name="PB_1" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="107.87695" y="11.50488" width="74.23242"
+     height="15.98730"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="12" bold="yes"/>
+      <string>
+      <![CDATA[معاملات التقرير]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_2" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="102.62988" y="35.49902" width="84.72656"
+     height="12.99023"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="10" bold="yes"/>
+      <string>
+      <![CDATA[أدخل قيم المعاملات]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_CURR_PORT_CD" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="59.49316" width="63.72949" height="10.74902"
+    />
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Curr Port Cd]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_END_DT1" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="83.48730" width="32.22949" height="10.74902"
+    />
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[End Dt]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_START_DT1" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="107.48145" width="35.98242"
+     height="10.74902"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[Start Dt]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_MFST_NBR" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="131.47559" width="47.97949"
+     height="10.74902"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Mfst Nbr]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_MFST_DT1" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="155.46973" width="42.73242"
+     height="10.74902"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Mfst Dt]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_IMPR_NBR" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="179.46387" width="47.97949"
+     height="10.74902"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Impr Nbr]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_LIC_NBR" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="203.45801" width="42.73242"
+     height="10.74902"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Lic Nbr]]>
+      </string>
+    </textSegment>
+  </text>
+  <text name="PB_P_REP_SELECT" pageNumber="1" minWidowLines="1">
+    <textSettings spacing="single"/>
+    <geometryInfo x="17.50781" y="227.45215" width="59.22949"
+     height="10.74902"/>
+    <visualSettings lineWidth="1"/>
+    <textSegment>
+      <font face="MS Sans Serif" size="8" bold="yes"/>
+      <string>
+      <![CDATA[P Rep Select]]>
+      </string>
+    </textSegment>
+  </text>
+  <field name="PF_P_CURR_PORT_CD" source="P_CURR_PORT_CD" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="56.46973" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_END_DT1" source="END_DT" pageNumber="1" minWidowLines="1"
+   spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="80.46387" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_START_DT1" source="START_DT" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="104.45801" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_P_MFST_NBR" source="P_MFST_NBR" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="128.45215" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_P_MFST_DT1" source="P_MFST_DT" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="152.44629" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_P_IMPR_NBR" source="P_IMPR_NBR" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="176.44043" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_P_LIC_NBR" source="P_LIC_NBR" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="200.43457" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  <field name="PF_P_REP_SELECT" source="P_REP_SELECT" pageNumber="1"
+   minWidowLines="1" spacing="0">
+    <font size="0"/>
+    <geometryInfo x="108.00000" y="224.42871" width="144.00000"
+     height="19.02832"/>
+    <visualSettings lineWidth="1" linePattern="solid"/>
+  </field>
+  </parameterForm>
+  <programUnits>
+    <function name="beforereport">
+      <textSource>
+      <![CDATA[function BeforeReport return boolean is
+begin
+
+
+  --                                                          CG$DF0001.WN..INQUIRE_AND_PRINT_DATA_OF_VEHI
+
+
+SRW.DO_SQL('alter session set NLS_DATE_FORMAT=''YYYY/MM/DD HH24:MI:SS''');
+  --                                                          CG$DF0001.WN..INQUIRE_AND_PRINT_DATA_OF_VEHI
+
+return(TRUE);
+end;]]>
+      </textSource>
+    </function>
+    <function name="cg$suppressframe">
+      <textSource>
+      <![CDATA[function CG$SuppressFrame (num_recs in Number) return boolean is
+-- TEMPLATE DERIVED CODE
+begin
+  return(num_recs > 0);
+end;]]>
+      </textSource>
+    </function>
+    <function name="get_port_name" templateSection="main">
+      <textSource>
+      <![CDATA[FUNCTION GET_PORT_NAME RETURN char IS
+	V_PORT_NAME		VARCHAR2(100);
+BEGIN
+	TOOL_ENV.GETVAR('PORT_NAME',V_PORT_NAME);
+	RETURN V_PORT_NAME;
+END;
+]]>
+      </textSource>
+    </function>
+    <function name="f_date4_sec1_sec1_sec2formattr">
+      <textSource>
+      <![CDATA[function F_DATE4_SEC1_SEC1_SEC2FormatTr return boolean is
+	
+begin
+  
+	srw.set_field_date(0, HIJDATE.CUR_HIJ_DATE);
+ return (TRUE);
+end;]]>
+      </textSource>
+    </function>
+    <function name="v_port_name_sec1formattrigger">
+      <textSource>
+      <![CDATA[/*function V_PORT_NAME_SEC2FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+begin
+SELECT PORT_NAME
+INTO   V_NAME
+FROM   SD_PORTS
+ WHERE  PORT_CD = :P_CURR_PORT_CD ;
+ SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ 
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+RETURN(NULL);
+RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;
+*/
+-----------------------------
+function V_PORT_NAME_SEC1FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+BEGIN
+	IF :P_CURR_PORT_CD = 99 THEN
+	RETURN(TRUE);
+	ELSE
+		
+  SELECT PORT_NAME
+  INTO   V_NAME
+  FROM   
+  SD_PORTS
+  WHERE  PORT_CD = :P_CURR_PORT_CD ;
+  SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ END IF;
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+--RETURN(NULL);
+	RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;]]>
+      </textSource>
+    </function>
+    <function name="v_inspct_resultsformula" returnType="character">
+      <textSource>
+      <![CDATA[function V_INSPCT_RESULTSFormula return Char is
+V_NAME VARCHAR2(200);
+begin
+   SELECT ' '||RV_MEANING
+   INTO   V_NAME
+   FROM   CG_REF_CODES
+   WHERE  RV_LOW_VALUE = TO_CHAR(:INSPCT_RESULT_CD)
+   AND    RV_DOMAIN LIKE 'INSPCT_RESULTS';
+   
+   RETURN (V_NAME);
+EXCEPTION
+	WHEN NO_DATA_FOUND THEN
+	RETURN (NULL);
+end;]]>
+      </textSource>
+    </function>
+    <function name="v_dateformula" returnType="character">
+      <textSource>
+      <![CDATA[function V_DATEFormula return Char is
+begin
+  IF :START_DT IS NOT NULL THEN
+  	RETURN ('من تاريخ : '||TO_CHAR(:START_DT,'MI-MM-YYYY')||'   إلى تاريخ : '||TO_CHAR(:END_DT,'MI-MM-YYYY'));
+  ELSE
+  	RETURN (NULL);
+  END IF;
+  
+end;
+]]>
+      </textSource>
+    </function>
+    <function name="m_cg$g_mas_g_grpfrformattrigge">
+      <textSource>
+      <![CDATA[function M_CG$G_MAS_G_GRPFRFormatTrigge return boolean is
+begin
+  IF :P_REP_SELECT = 1 THEN
+    return (TRUE);
+  ELSE
+  	RETURN(FALSE);
+  END IF;
+end;]]>
+      </textSource>
+    </function>
+    <function name="cf_impr_brkrformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_IMPR_BRKRFormula return Char is
+IMPR_NAME VARCHAR2(200);
+--BRKR_NAME VARCHAR2(200);
+V_RET			VARCHAR2(400);
+begin
+  
+  IF  :P_IMPR_NBR IS NOT NULL THEN
+  	SELECT ARBC_IMPR_NAME 
+  	INTO   IMPR_NAME 
+  	FROM   IMPORTERS
+  	WHERE	 IMPR_NBR = :P_IMPR_NBR;
+  	V_RET  :=IMPR_NAME ;
+  END IF;
+  /*
+  IF  :P_LIC_TYPE IS NOT NULL AND :P_LIC_NBR IS NOT NULL THEN
+  	SELECT BRKR_NAME
+  	INTO   BRKR_NAME 
+  	FROM   BRKR_MSTR
+    WHERE  LIC_TYPE =:P_LIC_TYPE 
+      AND  LIC_NBR  =:P_LIC_NBR;
+    V_RET  :=V_RET||'   اسم المخلص : '||BRKR_NAME;
+  END IF; 
+ */
+  RETURN(V_RET);
+  
+EXCEPTION
+  WHEN OTHERS THEN
+  RETURN(NULL);  	
+end;     ]]>
+      </textSource>
+    </function>
+    <function name="m_1formattrigger">
+      <textSource>
+      <![CDATA[function M_1FormatTrigger return boolean is
+begin
+  IF :P_REP_SELECT = 2 THEN
+    return (TRUE);
+  ELSE
+  	RETURN(FALSE);
+  END IF;
+end;]]>
+      </textSource>
+    </function>
+    <function name="cf_brkrformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_BRKRFormula return Char is
+--IMPR_NAME VARCHAR2(200);
+BRKR_NAME VARCHAR2(200);
+V_RET			VARCHAR2(400);
+begin
+ 
+  IF  :P_LIC_TYPE IS NOT NULL AND :P_LIC_NBR IS NOT NULL THEN
+  	SELECT BRKR_NAME
+  	INTO   BRKR_NAME 
+  	FROM   BRKR_MSTR
+    WHERE  LIC_TYPE =:P_LIC_TYPE 
+      AND  LIC_NBR  =:P_LIC_NBR;
+    V_RET  :=BRKR_NAME;
+  END IF; 
+
+  RETURN(V_RET);
+  
+EXCEPTION
+  WHEN OTHERS THEN
+  RETURN(NULL);  	
+end;     ]]>
+      </textSource>
+    </function>
+    <function name="b_5formattrigger">
+      <textSource>
+      <![CDATA[function B_5FormatTrigger return boolean is
+begin
+  IF  :P_IMPR_NBR IS NOT NULL THEN
+  	return (TRUE);
+  ELSE
+  	return (FALSE);
+  END IF;
+end;]]>
+      </textSource>
+    </function>
+    <function name="b_6formattrigger">
+      <textSource>
+      <![CDATA[function B_6FormatTrigger return boolean is
+begin
+  IF :P_LIC_TYPE IS NOT NULL AND :P_LIC_NBR IS NOT NULL THEN
+  	return (TRUE);
+  ELSE
+  	return (FALSE);
+  END IF;
+end;]]>
+      </textSource>
+    </function>
+    <function name="cf_dcltn_type_descformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_DCLTN_TYPE_DESCFormula return Char is
+	V_DESC VARCHAR2(100);
+begin
+  SELECT TYPE_NAME
+    INTO V_DESC
+    FROM DCLTN_TYPES
+   WHERE TYPE_ID = :DCLTN_TYPE_CD;
+	RETURN(V_DESC);
+EXCEPTION
+	WHEN OTHERS THEN 
+	RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+  </programUnits>
+  <attachedLibrary name="d2kwutil"/>
+  <attachedLibrary name="rep_lib"/>
+  <webSource>
+  <![CDATA[<%@ taglib uri="/WEB-INF/lib/reports_tld.jar" prefix="rw" %> 
+<%@ page language="java" import="java.io.*" errorPage="/rwerror.jsp" session="false" %>
+<%@ page contentType="text/html;charset=ISO-8859-1" %>
+<!--
+<rw:report id="report"> 
+<rw:objects id="objects">
+</rw:objects>
+-->
+
+<html>
+
+<head>
+<meta name="GENERATOR" content="Oracle 11gR1 Reports Developer"/>
+<title> Your Title </title>
+
+<rw:style id="yourStyle">
+   <!-- Report Wizard inserts style link clause here -->
+</rw:style>
+
+</head>
+
+
+<body>
+
+<rw:dataArea id="yourDataArea">
+   <!-- Report Wizard inserts the default jsp here -->
+</rw:dataArea>
+
+
+
+</body>
+</html>
+
+<!--
+</rw:report> 
+-->
+]]>
+  </webSource>
+  <reportPrivate defaultReportType="masterDetail" versionFlags2="0"
+   charPromptMustSplit="92" minFieldResizeRate="20" minFontPoints="8"
+   templateName="M:\REP_TEMP\REP_TMP_LS.TDF"/>
+  <reportWebSettings>
+  <![CDATA[#NULL#]]>
+  </reportWebSettings>
+</report>

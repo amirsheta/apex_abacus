@@ -1,0 +1,1004 @@
+<?xml version="1.0" encoding="WINDOWS-1256" ?>
+<report name="SPSS6610" DTDVersion="9.0.2.0.10"
+ beforeReportTrigger="beforereport" unitOfMeasurement="point">
+  <xmlSettings xmlTag="SPSS6610" xmlPrologType="text">
+  <![CDATA[<?xml version="1.0" encoding="&Encoding"?>]]>
+  </xmlSettings>
+  <comment>
+  <![CDATA[TAG_REPOSID:1960642]]>
+  </comment>
+  <reportHtmlEscapes>
+    <beforeReportHtmlEscape>
+    <![CDATA[<html>
+<body dir=&Direction bgcolor="#ffffff">
+]]>
+    </beforeReportHtmlEscape>
+    <beforePageHtmlEscape>
+    <![CDATA[#NULL#]]>
+    </beforePageHtmlEscape>
+    <afterPageHtmlEscape>
+    <![CDATA[<hr size=5 noshade>
+]]>
+    </afterPageHtmlEscape>
+    <beforeFormHtmlEscape>
+    <![CDATA[<html>
+<body dir=&Direction bgcolor="#ffffff">
+<form method=post action="_action_">
+<input name="hidden_run_parameters" type=hidden value="_hidden_">
+<center>
+<p><table border=0 cellspacing=0 cellpadding=0>
+<tr>
+<td><input type=submit></td>
+<td width=15>
+<td><input type=reset></td>
+</tr>
+</table>
+<p><hr><p>
+]]>
+    </beforeFormHtmlEscape>
+    <pageNavigationHtmlEscape>
+    <![CDATA[<HTML>
+<TITLE>Oracle HTML Navigator</TITLE>
+<HEAD>
+<SCRIPT LANGUAGE = "JavaScript">
+
+var jump_index = 1			// Jump to this page
+var num_pages = &TotalPages			// Total number of pages
+var basefilename = "&file_name"		// Base file name
+var fileext = "&file_ext"		//File extension
+
+/* jumps to "new_page" */
+function new_page(form, new_page)
+{
+	form.reqpage.value = new_page;
+	parent.frames[0].location = basefilename + "_" + new_page + "."+fileext;
+}
+
+/* go back one page */
+function back(form)
+{
+	/* if we are not in first page */
+	if (jump_index > 1)
+	{
+		jump_index--;
+		new_page(form, jump_index);
+	}
+}
+
+/* go forward one page */
+function forward(form)
+{
+	/* if we are not in last page */
+	if (jump_index < num_pages)
+	{
+		jump_index++;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to first page */
+function first(form)
+{
+	if(jump_index != 1)
+	{
+		jump_index = 1;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to last page */
+function last(form)
+{
+	if(jump_index != num_pages)
+	{
+		jump_index = num_pages;
+		new_page(form, jump_index);
+	}
+}
+
+/* go to the user specified page number */
+function pagenum(form)
+{
+	/* sanity check */
+	if (form.reqpage.value < 1)
+	{
+		form.reqpage.value = 1;
+	}
+	if (form.reqpage.value > num_pages)
+	{
+		form.reqpage.value = num_pages;
+	}
+	jump_index = form.reqpage.value;
+	new_page(form, jump_index);
+}
+</SCRIPT>
+</HEAD>
+
+<BODY>
+<FORM NAME="ThisForm" onSubmit="pagenum(this); return false;">
+<center><table><tr>
+<td> <INPUT TYPE="button"  VALUE="<< " onClick="first(this.form)">
+<td> <INPUT TYPE="button"  VALUE=" < " onClick="back(this.form)">
+<td> <INPUT TYPE="button"  VALUE="Page:" onClick="pagenum(this.form)">
+<td> <INPUT NAME="reqpage" VALUE="1" SIZE=2>
+<td> <INPUT TYPE="button"  VALUE=" > " onClick="forward(this.form)">
+<td> <INPUT TYPE="button"  VALUE=" >>" onClick="last(this.form)">
+</table></center>
+</FORM></BODY>
+</HTML>
+]]>
+    </pageNavigationHtmlEscape>
+  </reportHtmlEscapes>
+  <data>
+    <userParameter name="P_PORT_CD" datatype="character" width="40"
+     defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_CURR_PORT_CD" datatype="character" width="40"
+     defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_MODULE_NAME" datatype="character" width="200"
+     precision="10" initialValue="الحاويات المختارة للفحص بالأشعة"
+     defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_REPORT_NO" datatype="character" width="30"
+     precision="10" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_PERMIT_NBR" datatype="character" width="40"
+     defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_PERMIT_DT" datatype="character" precision="10"
+     defaultWidth="0" defaultHeight="0"/>
+    <systemParameter name="ORIENTATION" initialValue="Portrait"/>
+    <dataSource name="Q_1">
+      <select>
+      <![CDATA[SELECT ALL EXIT_CNTNR_PERMITS.PORT_CD, EXIT_CNTNR_PERMITS.PERMIT_NBR, EXIT_CNTNR_PERMITS.PERMIT_DT, 
+EXIT_CNTNR_PERMITS.SHPG_AGNT_NBR, EXIT_CNTNR_PERMITS.STA_CD, 
+DECODE(EXIT_CNTNR_PERMITS.MFST_TYPE,2,'مانفيست صادر بضائع',EXIT_CNTNR_PERMITS.MFST_TYPE) MFST_TYPE,
+EXIT_CNTNR_PERMITS.MFST_NBR, EXIT_CNTNR_PERMITS.MFST_DT, 
+EXIT_CNTNR_PERMITS.CNTNR_COUNTS,CNTNR_MRK,CNTNR_TYPE_CD
+FROM EXIT_CNTNR_PERMITS,EXIT_CNTNR_DETAILS
+WHERE EXIT_CNTNR_PERMITS.PORT_CD = EXIT_CNTNR_DETAILS.PORT_CD
+ AND EXIT_CNTNR_PERMITS.PERMIT_NBR = EXIT_CNTNR_DETAILS.PERMIT_NBR
+ AND EXIT_CNTNR_PERMITS.PERMIT_DT =EXIT_CNTNR_DETAILS.PERMIT_DT
+ AND EXIT_CNTNR_PERMITS.PORT_CD = :P_PORT_CD
+ AND EXIT_CNTNR_PERMITS.PERMIT_NBR = :P_PERMIT_NBR
+ AND EXIT_CNTNR_PERMITS.PERMIT_DT = TO_DATE(:P_PERMIT_DT,'MI-MM-YYYY')
+]]>
+      </select>
+      <displayInfo x="191.25000" y="123.75000" width="50.39648"
+       height="14.39648"/>
+      <group name="G_PORT_CD">
+        <displayInfo x="158.52832" y="180.74707" width="116.70996"
+         height="178.66406"/>
+        <dataItem name="PORT_CD" oracleDatatype="number" columnOrder="17"
+         width="22" defaultWidth="50000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Port Cd">
+          <dataDescriptor expression="EXIT_CNTNR_PERMITS.PORT_CD"
+           descriptiveExpression="PORT_CD" order="1" oracleDatatype="number"
+           width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PERMIT_NBR" oracleDatatype="number" columnOrder="18"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Permit Nbr">
+          <dataDescriptor expression="EXIT_CNTNR_PERMITS.PERMIT_NBR"
+           descriptiveExpression="PERMIT_NBR" order="2"
+           oracleDatatype="number" width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PERMIT_DT" datatype="date" oracleDatatype="date"
+         columnOrder="19" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Permit Dt">
+          <dataDescriptor expression="EXIT_CNTNR_PERMITS.PERMIT_DT"
+           descriptiveExpression="PERMIT_DT" order="3" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="SHPG_AGNT_NBR" oracleDatatype="number"
+         columnOrder="20" width="22" defaultWidth="60000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Shpg Agnt Nbr">
+          <dataDescriptor expression="EXIT_CNTNR_PERMITS.SHPG_AGNT_NBR"
+           descriptiveExpression="SHPG_AGNT_NBR" order="4"
+           oracleDatatype="number" width="22" precision="4"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="STA_CD" oracleDatatype="number" columnOrder="21"
+         width="22" defaultWidth="30000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Sta Cd">
+          <dataDescriptor expression="EXIT_CNTNR_PERMITS.STA_CD"
+           descriptiveExpression="STA_CD" order="5" oracleDatatype="number"
+           width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_TYPE" datatype="vchar2" columnOrder="22"
+         width="40" defaultWidth="30000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Mfst Type">
+          <dataDescriptor
+           expression="DECODE ( EXIT_CNTNR_PERMITS.MFST_TYPE , 2 , &apos;مانفيست صادر بضائع&apos; , EXIT_CNTNR_PERMITS.MFST_TYPE )"
+           descriptiveExpression="MFST_TYPE" order="6" width="40"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_NBR" oracleDatatype="number" columnOrder="23"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Mfst Nbr">
+          <dataDescriptor expression="EXIT_CNTNR_PERMITS.MFST_NBR"
+           descriptiveExpression="MFST_NBR" order="7" oracleDatatype="number"
+           width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="MFST_DT" datatype="date" oracleDatatype="date"
+         columnOrder="24" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Mfst Dt">
+          <dataDescriptor expression="EXIT_CNTNR_PERMITS.MFST_DT"
+           descriptiveExpression="MFST_DT" order="8" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="CNTNR_COUNTS" oracleDatatype="number" columnOrder="25"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Cntnr Counts">
+          <dataDescriptor expression="EXIT_CNTNR_PERMITS.CNTNR_COUNTS"
+           descriptiveExpression="CNTNR_COUNTS" order="9"
+           oracleDatatype="number" width="22" precision="4"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="SHIP_NAME" source="ship_nameformula"
+         datatype="character" width="200" precision="10" defaultWidth="0"
+         defaultHeight="0" columnFlags="16" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="DPTR_DT" source="dptr_dtformula" datatype="date"
+         width="20" precision="10" defaultWidth="0" defaultHeight="0"
+         columnFlags="16" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_STATUS_CD" source="cf_status_cdformula"
+         datatype="character" width="40" precision="10" defaultWidth="0"
+         defaultHeight="0" columnFlags="16" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+      </group>
+      <group name="G_CNTNR_MRK">
+        <displayInfo x="158.52832" y="379.61719" width="119.08301"
+         height="55.61719"/>
+        <dataItem name="CNTNR_MRK" datatype="vchar2" columnOrder="26"
+         width="25" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="33" defaultLabel="Cntnr Mrk">
+          <dataDescriptor expression="CNTNR_MRK"
+           descriptiveExpression="CNTNR_MRK" order="10" width="25"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="CNTNR_TYPE_CD" oracleDatatype="number"
+         columnOrder="27" width="22" defaultWidth="40000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Cntnr Type Cd"
+         breakOrder="none">
+          <dataDescriptor expression="CNTNR_TYPE_CD"
+           descriptiveExpression="CNTNR_TYPE_CD" order="11" width="22"
+           precision="2"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+      </group>
+    </dataSource>
+  </data>
+  <layout>
+  <section name="header" width="612.00000" height="792.00000">
+    <body width="540.00000" height="648.00000">
+      <location x="36.00000" y="72.00000"/>
+    </body>
+  </section>
+  <section name="trailer" width="612.00000" height="792.00000">
+    <body width="540.00000" height="648.00000">
+      <location x="36.00000" y="72.00000"/>
+    </body>
+  </section>
+  <section name="main" width="792.00000" height="792.00000"
+   orientation="portrait">
+    <body width="571.50000" height="658.50293">
+      <location x="0.00000" y="110.99707"/>
+      <repeatingFrame name="R_G_PORT_CD" source="G_PORT_CD"
+       printDirection="down" maxRecordsPerPage="1" minWidowRecords="1"
+       columnMode="no">
+        <geometryInfo x="0.00879" y="0.00000" width="569.99707"
+         height="117.00000"/>
+        <generalLayout verticalElasticity="expand"/>
+        <visualSettings lineForegroundColor="blue"/>
+        <repeatingFrame name="R_1" source="G_CNTNR_MRK"
+         printDirection="acrossDown" minWidowRecords="1" columnMode="no">
+          <geometryInfo x="18.74707" y="103.09570" width="129.74414"
+           height="13.60547"/>
+          <generalLayout verticalElasticity="variable"
+           horizontalElasticity="variable"/>
+          <visualSettings linePattern="solid"/>
+          <field name="F_CNTNR_MRK" source="CNTNR_MRK" minWidowLines="1"
+           spacing="0" alignment="center">
+            <font face="Arial" size="11" bold="yes"/>
+            <geometryInfo x="18.78223" y="103.13965" width="129.70898"
+             height="13.56152"/>
+            <generalLayout verticalElasticity="expand"/>
+            <visualSettings lineForegroundColor="blue"/>
+          </field>
+        </repeatingFrame>
+        <field name="F_PERMIT_NBR" source="PERMIT_NBR" minWidowLines="1"
+         spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="76.64941" y="0.00000" width="57.77051"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_PERMIT_NBR" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="20.67188" y="0.00000" width="53.86816"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[رقم التصريح :]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_PERMIT_DT" source="PERMIT_DT" minWidowLines="1"
+         formatMask="MI-MM-YYYY" spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="236.99707" y="0.08789" width="76.48242"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_PERMIT_DT" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="171.00000" y="1.56445" width="62.84180"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[تاريخ التصريح :]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_SHPG_AGNT_NBR" source="SHPG_AGNT_NBR" minWidowLines="1"
+         spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="76.55273" y="24.08203" width="236.19727"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_SHPG_AGNT_NBR" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="22.54395" y="24.08203" width="54.00879"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[وكيل الشحن :]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_STA_CD" source="CF_STATUS_CD" minWidowLines="1"
+         spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="385.49707" y="0.05273" width="178.50586"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_STA_CD" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="351.74707" y="0.05273" width="31.32422"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[الحالة :]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_MFST_TYPE" source="MFST_TYPE" minWidowLines="1"
+         spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="75.75293" y="45.88770" width="87.75000"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_MFST_TYPE" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="13.51758" y="45.88770" width="62.24414"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[نوع المنافيست :]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_MFST_NBR" source="MFST_NBR" minWidowLines="1"
+         spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="237.33984" y="46.62598" width="75.50684"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_MFST_NBR" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="170.25293" y="48.10254" width="64.45898"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[ رقم المنافيست :]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_MFST_DT" source="MFST_DT" minWidowLines="1"
+         formatMask="MI-MM-YYYY" spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="387.03516" y="46.65234" width="81.69434"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_MFST_DT" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="314.68359" y="46.65234" width="66.02344"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[تاريخ المنافيست :]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_CNTNR_COUNTS" source="CNTNR_COUNTS" minWidowLines="1"
+         spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="387.31641" y="22.74609" width="62.67480"
+           height="13.57031"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_CNTNR_COUNTS" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="324.70313" y="22.74609" width="57.32227"
+           height="13.57031"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[عدد الحاويات :]]>
+            </string>
+          </textSegment>
+        </text>
+        <text name="B_1" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="25.49707" y="86.21191" width="60.60059"
+           height="13.50000"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[الحاويات :-]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_MFST_TYPE1" source="SHIP_NAME" minWidowLines="1"
+         spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="75.75293" y="67.60547" width="236.99707"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_MFST_TYPE1" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="25.33887" y="67.60547" width="48.76172"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[اسم الباخرة :]]>
+            </string>
+          </textSegment>
+        </text>
+        <field name="F_MFST_DT1" source="DPTR_DT" minWidowLines="1"
+         formatMask="MI-MM-YYYY" spacing="0" alignment="start">
+          <font face="Arial" size="11" bold="yes"/>
+          <geometryInfo x="387.03516" y="68.37012" width="81.69434"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+        </field>
+        <text name="B_MFST_DT1" minWidowLines="1">
+          <textSettings spacing="0"/>
+          <geometryInfo x="323.25293" y="68.37012" width="61.94531"
+           height="13.56152"/>
+          <visualSettings lineForegroundColor="blue"/>
+          <textSegment>
+            <font face="Arial" size="11" bold="yes"/>
+            <string>
+            <![CDATA[تاريخ المغادرة :]]>
+            </string>
+          </textSegment>
+        </text>
+      </repeatingFrame>
+    </body>
+    <margin>
+      <image name="B_45">
+        <geometryInfo x="254.25000" y="1.16895" width="72.78223"
+         height="67.50000"/>
+        <visualSettings fillPattern="transparent" fillBackgroundColor="black"
+         linePattern="transparent" lineBackgroundColor="black"/>
+        <points>
+          <point x="0.00000" y="0.00000"/>
+          <point x="72.78223" y="67.50000"/>
+          <point x="254.25000" y="1.16895"/>
+          <point x="72.78223" y="67.50000"/>
+        </points>
+        <binaryData encoding="hexidecimal" dataId="image.B_45">
+          
+FF8DFF0E 0001A464 94640010 101000CD 00CD0000 FFBD0048 0001B0C0 E0C0A001
+E0D0E021 11013181 82A18161 61811332 52D182A3 33D3C393 33837304 84C5E404
+44755473 8305D615 75F52676 8676E3D4 17970746 87C55676 36101121 21815181
+F2A1A1F2 36248324 36363636 36363636 36363636 36363636 36363636 36363636
+36363636 36363636 36363636 36363636 36363636 36363636 3636FF4C 102A0000
+10501010 10101010 00000000 00000000 10203040 50607080 90A0B001 00201030
+30204030 50504040 000010D7 10203000 40115021 12131460 31151670 22174123
+18191A80 32241B1C 51251D0F 42332627 2890A061 718191A1 52627282 92A24353
+63738393 A3344454 64748494 A4354555 65758595 A5364656 66768696 A6374757
+67778797 A7384858 68788898 A8293949 59697989 99A92A3A 4A5A6A7A 8A9AAA2B
+3B4B5B6B 7B8B9BAB 2C3C4C5C 6C7C8C9C AC2D3D4D 5D6D7D8D 9DAD1E2E 3E4E5E6E
+7E8E9EAE 1F2F3F4F 5F6F7F8F 9FAF1000 30101010 10101010 10100000 00000000
+10203040 50607080 90A0B011 00201020 40403040 70504040 00102077 00102030
+11405012 13602114 15701617 31222318 80412419 1A1B1C90 3233250F 5126271D
+A0614243 1E521F71 8191A162 728292A2 53637383 93A33444 54647484 94A43545
+55657585 95A53646 56667686 96A63747 57677787 97A72838 48586878 8898A829
+39495969 798999A9 2A3A4A5A 6A7A8A9A AA2B3B4B 5B6B7B8B 9BAB2C3C 4C5C6C7C
+8C9CAC2D 3D4D5D6D 7D8D9DAD 2E3E4E5E 6E7E8E9E AE2F3F4F 5F6F7F8F 9FAFFF0C
+00118000 BF000F30 00110010 11102011 10FFAD00 C0300000 10112011 00F300EE
+82000A20 08A00082 000A2008 A0008200 0A2008A0 00F6A600 6EFAC344 1BFAAF82
+9FA76609 91F9BDA9 79BAEFB8 AF25106D EB02AB78 FEF30E8D EF490DD1 62999A1C
+972FF7BA 07F35DA9 86D0A300 A5008200 0A2008A0 0082000A 2008A000 82000A20
+08A00082 000A2008 A0008200 0A2008A0 0082000A 200893D3 677FEF95 F7BCCBC5
+F7DBDE35 4E080C7F F6FB3D9E DE9599B9 69A1D1FA 9D1CC76E CB9726D4 325136A3
+6EBDCE35 97F73C8D 753A6475 14BC26B1 355E9715 693EEF95 FF003D32 D510303B
+1DF2E35D B6FC9C42 F7B2725A A6083D0A 2008A000 82000A20 08A00082 000A2008
+A0008200 0A2008A0 0082000A 2008A000 82108210 E38E4F20 0823B14C A7C6F1BB
+94C36DEF CE4310B9 172EB05C 7BDF6C59 3B7BFC7C 9E15CC08 9C8BBF1F 9DF0BB86
+FB8FDF37 3C8B01DF 83BA9369 58DFA12F 84D6CFFB D2F777E1 B6A85BE2 376A9974
+BAF7A4BE 285E44C0 2FFF0077 3BAD4B64 B424DE58 CE6DF956 BBE8D2FD 2FBE22F7
+8E5307CE 47B1384C 175CFF00 F16939AD EFC1554C D0B6B4BC B559FF00 545739DF
+3D046186 000A500A 2008A000 82000A20 08A00082 000A2008 A0008200 0A2008A0
+00289416 3BB87FCC AA500016 F7C6C5D5 F78CA27D 4EFF00E9 DC2D3B7E 4800BC9B
+6105FF00 8CE65F7A F79F7E3D 9F757253 A4F93C10 F9BDCABA 5E9EA526 6C4BEBBA
+6D3A20B3 71BBBB5D DA21AE16 4BF720FA 5B73CE3E F4049855 E4CEA99E 2F33F195
+8961CEF3 5EFADFB7 45D903A2 55C11C04 D048F70A A615E08D 567ACF78 D5F348E9
+3DC55D22 D8F75DC4 89AF65F7 554A711B 72AD4BB5 C8D72A71 0B796BFD 697A294B
+634DD082 B1454B14 6F96681A D6FF00F8 65194C77 3035D46D C6EEF737 EF2AF69F
+7E525710 FAC42008 A0008200 0A2008A0 0082000A 2008A000 82108200 0AC0B1D8
+36F92B96 967EC5F7 3E9A354A 05813DD7 293C31A6 3DD76A7E 8F364FAF A00EDF5E
+F5380692 D4BAFDED 2E53FF00 74F49F5E 5147353C 2C02351B 6B88B916 EFFAC333
+651A21BE A5FF0076 CDD7393D 4953D893 3F2C2E8D 5B0AF78C B6EFDDFF 002C2B9A
+CF112D23 CE8F9835 CFA89E22 5CFF001B 6BFCDDD6 A2F37E59 36E7188C F43A3442
+EF671C7C 392B3BEB 5C2D98E4 AD92622E 43BFFB59 B60F198C B1C7FA2E F48F5043
+F452789E 36EF24F1 5F5EA8F7 ACB6F426 D9F9CFA7 F2BF5B9A 18E2837C 818A5201
+046ABD7E 1B79BCF6 0D5D474D 8E987ADF 7AF6672A FDA56BB0 DF9D219B D378720F
+64861C53 6F29FB4F 010B5FEF 42EAA853 35910D8D DDB5DDB5 6E7D49EA 18618600
+0A500A20 08A00082 000A2008 A0008210 F94217FF 00471004 C13CC5B4 CA17F0AF
+E3F9DFFE FE75C3AA B7133A93 5FF762F3 0B8E841A F77E5A37 6479ADCA 3263B1D7
+F9A5CE2F 93B801FC 6F91268B F11C6CF3 8DCA9F97 0EF67424 D5650D54 F2EEFF00
+3EED0E17 A8FCD0F2 7725CA85 CBDFEFF8 96F7FF00 C387A7A8 E74EDB89 47021DEF
+D4277DDF DD5957F7 0841A4EF F59DEE7E 383D5AB6 F1183116 749CC8C7 899EE84D
+C83A1AA7 02F2F76D EADDF94C FB1EC5FD 606C0F12 69F59F16 F8A253EF A02DB08A
+51BE3409 79D4DF6D 98AAC5B7 97369F45 F3E870D5 538659C2 D6CCFF00 465B35BC
+6DBFA022 8AEFF05F A8F9D212 9621657C F5BBA1FA BC354030 A11C0E3D 36C9F9E9
+F6BBF6AD A9A78DBA 270A4BE9 7EA4FF00 F8F699F3 7E39158C AAF28702 96A549AB
+FF00C41D BD8C9BEF 83BB65A0 E6F8BB02 A3D33225 B45E9DF8 A246BEF0 7FB6CBD0
+A300A500 82000A20 08A00082 10821099 8436CEAA 2A0893F6 9FC02FFD 9B2D3A8E
+F3DBFF00 6DEA945D 5E7F2683 3AA27F25 A37AEED2 FF005726 FB58A243 9B532612
+44110A55 3E511ACC 72F3AB68 03939F74 A6D01211 EDB49D7B 9DEAB347 4F561A51
+CEBCAFC4 F7ADA343 69D73AFF 00455DDC F3DDBC89 8BCF52D2 63DE0698 0E896693
+75EE7A36 2D7B4963 8086459F DE2A7B79 F14381DA 98981BEA 5CFF00E1 ADC8F3AE
+6FD8FF00 2D8B07F8 EFD54154 56D64289 2FF7AF2C 4B9E2696 44B56C08 48683DDF
+25E75543 F66FA842 ED796BBD 70EE4EC5 F7BD1425 3A8C6015 FF00755B 74FC7F61
+BB227681 A1A30CBF 61B8965A 7295B229 78FE52DE D0608E3D 1C66DC6F F8DDC7BB
+32F7A62D 174929A0 65F0CE97 CE2EE1F4 AF44F1CE 25D8B778 92E19900 ABF7B9EF
+D30ABE75 D2012534 A5F55BB4 6FE8B87F 26F56F96 2CC3195E 01ADE025 FAAF9B75
+CEFDABD9 D7B2E678 C4D0B895 717530F1 8EAF5ADB 07FF00BB A7416BA3 D17115BF
+842F56F5 A26EF3DB D1A704B6 0D100450 00410005 10049004 C1CA7ABF 66F74217
+6A1CFF00 F8BF75D3 A5E99CE0 62641AD7 DF7AEFF8 70CF875C 9EED3B1A B49DDA77
+11012CC8 A00D6E12 EF51FF00 E9D5E0FC 1E51862D 50B9DC33 CE1DF872 7F6FF67F
+F79DCA1A B3A9A9E5 C5F58D0D D1B7F6BC E557DFFF 00CDF01A 24D5A4B5 5C2F09D7
+293D7ABC 7C51FDA0 C7EB26B2 5CA16CB9 255B936C EFDE316E 9E45092E B8EF51EB
+682EFDBF 233EEF30 C585A867 7FEC89C6 65AB3D6E 1D8FFF00 79E67C3D BEB515AA
+BA2A8439 16C1266B 93CE746E 540CD1F7 AB4BCEC5 06B686AF F58D746F 695AF859
+87FF0066 CBAE599B FF007730 A7479FC4 F36BDAEE 3A7E942F 67546FFA A441DFD9
+B322B4B0 68096476 619C7B4E AC1F350D 451D73AF 6778FF00 C4379EEF FAFF00DA
+15EE5D91 53ECAA7D 67ED7439 5EE0BFB6 A385E605 B2B993D6 4B4DFB67 BD9D025C
+A6F9045E 7F74BD5C 526EBD86 E7FF00F7 4441EB81 CDA917C2 ED538B6B EFAC2BF1
+A2FF00CA A7ACD9EF 62651964 F7797FA1 CDCE19E7 DE47EA6C 050D4D18 FF005B0A
+95DAFF00 379AB567 EAF27FF6 34358A2D F269EF0D 73CD161C F4EE7D2A 50AF06D2
+00410005 1004C1EF 7B07FDBB 2DDA8329 E4FBCE52 D20981AD CB2A813D 640B8EBA
+BFFC16E5 E751F57F 2D30E343 5504899E D576032D F99BBDD1 11A2A3A1 9256D69A
+A5EE3D24 BDDC016E A36E7E47 FDEBE6A3 32FF0080 ED6911EB 96F9EF95 A83C79BE
+230DC0FD EDCDF123 7E0F4FA5 FEA8D883 2F0C19E3 8435A996 818A58DB D95E2E7E
+EFD3D6D3 A5B86C72 4405F26F D3F9CFB7 04F6FD7D 0A9ADF3E 2F103953 DDFE59EF
+AA10F104 B875E184 58DCD673 4CB9749D 5B54FF00 1875E90F D3965120 7C8DCFB3
+F3CFAFFF 00A26C8F 8A88F6AD 4FD212F7 775E7EDF A8931753 044CDBCB 9B6DFB9E
+48302A7D 7A24292A 22F67BEF 9E36EB2D 1E1941F7 BCE3824E EF653031 E44BABFF
+0009547D F33FDE53 E3E6F588 80DAEEEA 4FF94F96 35F89F5E 72DDAA2B 09A1611B
+8EF9F7E3 E4FCDB30 6DF0AD18 25AE778B FF0094BD 3D48F5EE D296E4C3 B8496449
+3ACEA345 11969A4C D95615DC 273CFD79 EB3363D2 BA2F36E6 F378D1B2 CA6C6D42
+8A23129F CE9DF2D2 EF2F676F DAE3DCE8 A9A5B1E3 A71C5EBE 65F9AE84 2046EAC7
+F39BBF2B E82CD3CA 38F6DD5C 7700AF00 82000AA0 7F217C36 766EFF00 BC53A500
+4EC7FECE DD82AE33 F04F98AF B77599CF 95274734 8E46A56A 5CEAFE34 210658CF
+BBB6F7EB CFF0A6F8 18A6A384 EBEDD12F 3AFF0098 C7B91F7C 695D7CC0 F63FA927
+58ABF278 C2CB9EEB B69C8390 9E55EF0F 9FA712DA 1189BBFB 7DD4EF3B CF1FD5A9
+B5498C66 176B8135 47DD086A 099A4CF9 9C5B1D6F B9FB4FDA 348F16CE 5BF1713C
+2A5312E3 577ECFE7 F3BF8AA3 557C69A0 1D11A2AA 2A1E6450 9408AE28 60CED58B
+3E511A84 BADFB970 6AA2EE96 171FA514 F10F2D51 9D661B23 A00038CE 19F9F6A4
+4D6D422A 4F4AF376 4D3DFC6B CEF79B95 BFF34E63 D86B12B9 F4BFA1CA BAB8DBF3
+8FB52D5B 8B3162A0 D8CBA839 B936240C CD541EC6 8DF0ED76 A94E3DAD AE473C1E
+D0F4EF14 A3473D62 BDF8BB54 D1B1158D C0FCEDD6 FF007478 27346DAB 4B0D883D
+0D09476F 4A26D41A B46FB1FC 2B94FF00 E13F6D55 7143E0A9 D7D8FEE0 7B8D6EA3
+C578EEF7 AAFF0067 AB9AFCA9 02475706 41000570 53BAF76A FDBD9EF7 2FDCE797
+F75A3615 2F04C0D3 E5F55BAE E9F5CF1B 5BCA031D 5E4A4055 7612B73C F96691C0
+ED559E3E 6E4FDEA8 2CDAEF74 D5E2B560 F966AD73 B937372F 6CBAAD1B F7FB7F05
+1427999B B69AE33D F2CF10D7 61DB805A E4C38829 639F677C 71AFECA8 2AAA82A8
+17D2F78C D0C388F3 979AF335 FF00C35C 56CFF434 254B0180 EF5B9A98 D3464641
+00051004 50004100 05100450 0041AC12 6B594B7B 8CB1DAFB E8A3BB92 D91361B6
+F71BDECB 4B6E1CFF 001FAD32 EAF80752 7BF2D6DC 49E9F52F CFAAD384 F8ABE52B
+F7DE42D6 233FFACF 2BA76E4E 057F2AC5 638295D4 DF5957BF 1CC8E7AE 55EF555D
+BCDC0118 535C796F 57FC39FF 00C2FB5E 5976A47A 5B582C5C 73780336 EF9FDA3E
+EE893434 55763F4F B6D66413 EF1936CF BA29F9EE A627D9D1 E0ACD029 0CD871CD
+7C518E80 690831EE F25B0017 07C59FA1 D56D0BF7 F8EEF7A2 3F76FEF4 9D288D7C
+2BB856DB 678969DA D2A1AF5E D25DCBCB E287CA9B 9B06B664 423F87E7 3FE1058D
+5DD8C355 122FE86D 8CCCA1A5 FF00BA18 64AE03FB 3F4F6365 821FC055 4D19EC09
+6BF51FB2 0BEF1D39 DFB71FC6 EB59F3F1 8B477444 54D6611C FCD26546 944CB6AF
+07922222 D5B8A44D 85C7A917 F1FEC759 7A92FA12 40697B61 B2EF19B6 5EF83D4F
+3A499384 6C138589 B8258405 10045000 41000510 04500074 5623967C 9CB9EF14
+3F5F6FBA DD97D907 46E7B496 7BF736F3 0FA0F7C1 04F49F6E 16EFF08B 8F3E9E45
+C4D0DCAD 963D3A6D 667BEC60 B29CDF2E 791B82DC BBBBA97F 76AD1341 B61D5077
+1D7AA1B7 005CB478 38DF614D 9FA6FBA4 FB778A3A 20F7C094 5EF59FF1 1C57F151
+5987BF38 980D8FD5 CB8B4E3D F9EFD5A7 75C5D50D B15F0436 8719CBDA 414AD5F4
+EE690803 C774BF8B 4FDE13F3 F15A978B D3D76FD1 A0530D27 71CBD24E DFE9D4CA
+2A1E8B5C 272E617C 56235E88 F9A43DBD DEDA2CD7 AD4E79D2 76EEE0E3 AE92FE1B
+5DC2A595 C6CFFB42 75F452A4 A56294D8 16D6DF3A 37B696CF 83BC755A 0F0A7A40
+D46EF786 F59FFD2F 6CF32911 3581BF83 10D26627 01EFFEE1 75EFA35B 4B15CA22
+77A9F2AD 6059E6F2 F37DDEDA D0B88D3E 812E0893 D6353C10 263F431A 1B7CCF1B
+F5AB8630 90D7137B F6BC7B2D 1B5BE8E7 B5E0CA8C A0008200 0A2008A0 008210E9
+658E6B6F DA321AB6 0430DEAF F079FF00 F2A577F4 7FA6E790 D1B026B2 D72D9542
+B7FF0017 DFAC1BD6 1AF78469 81D1CAEE FB3EED56 CFBAE9E5 346AC2F4 3A85FF00
+7C4A625F FBDB74D2 951031BE 7727179B 02FF0066 A2172C2C 0266F77C 6ADCAA2C
+B4C6F189 26AB1CD1 27F1F2F5 3B798FE6 22BDC583 D3CA70F4 D50E37AD FBDCAA96
+65EDF973 5E85652D 19847E5F F0EDBEDC DF8D4502 CA0BAF05 442BF05F 17E7512B
+932D62A3 52EDE3B6 E4F38DCA 36E5990D 45DFAF34 6F955E49 44F35E39 5AE6DA0D
+54FC69F1 D0A5BDFF 00FCE5E4 B251CF15 59DAF71D C333D27C CF4BABDF AD6DF9A6
+0CC2905E 2C98DE14 ECD436D0 4B7B1F1C 276E826F 1E135CD6 C4AD80CE 4BDB613D
+A4F18BF5 E9996459 00410049 10ECE587 85C5D46E BDBC4EA7 1F0451FF 001EE09F
+F737F7FC BF4B084A AF613A96 FF00C2C7 1DFF00C4 F72C89CA 05F8EEEF 89CAD636
+D04BD195 09410005 10045000 233DDF70 655BF79F 66FD9BA7 DA9ED947 88CFF80B
+FDB4769D E75EA57F 2E899003 FF0074BF BA7C5B11 136A864A A1C00297 79F396AF
+A05EDFFE 3426455D 0E5BD5AB E7597BDF CE5276CE B18F4A60 C7EF56BC 972D97B6
+BFDB89A4 CE7A86B2 22E6F568 F78F4ACE E6F77E5D 794FCAF3 6E023B8B EA1EC17E
+F541FF00 7DB215C5 83FC082D 70F290CD 2DF1A79E 9E362146 F8CC29AD F17FA663
+244AA55D 66B9BF74 612F43B7 6302BD2D 0B3C7C7F A76994DA 379A40FF 00E905A8
+C9720F28 64D12CCA 63CDF25B 7704EC60 E82A63F7 4695FF00 FC833B85 25BE33E4
+38829360 9736BC9D A5D2B0E8 78361EBA FA5B96B6 FF00D336 9FF3A28D 8E638200
+0A2008A0 00A40082 30887DC6 FB3B5FD0 FF002F2C F72D081B 649BE404 0A2008A0
+008220DA 2DF71AFF 00BBB504 6D993745 BFAF558D FF00691D D6CA07FF 003FCE8D
+387FB62F 6B1DDEA5 8AC9AE32 79EF95CA B2CE0A25 92448BA9 659AFF00 E387EAF7
+D644BD09 58DA7E2B B2512C18 59EFA02D C1CAF866 F42AFF00 8C30355B EFFE8F65
+57E38371 F048BE4F 783F43B9 64FF006A 92CFBA8B C085F74E 739AFF00 3B5EF78E
+516E36E3 9CDA3359 3DF33E1D B6CB5EF2 95CB677D 6BDA72AC B8EF5168 EBCC2D68
+48E346F7 B695F411 975B7AF2 9B462365 5966EB69 44FF0075 2CF8AC3B 7AF176D4
+807A22F7 7CCAF3EE A88E080A E54DFB4E 16F6AF76 A1DA3716 FF0008A8 19D1158C
+41103714 39CEA54B B1E3CEFD B2F05ED5 03A30677 45ACA000 82108230 681F623B
+6FFB4FB4 3088266C 7EF12D08 63C313DA D7ABF23B C51F5781 0AD0D3E4 FDFC2DE1
+C0F75000 07117BEE 393DB0FC 1615AC56 AC85CAC0 240832D4 F947F75F BAE5B571
+B622A48C 188BDFED D3BA44A5 21F59F41 4B6EEFCE 5911EF32 A3D0F1E0 FACFC417
+F89F77CA A2FF00C0 9209866F 7311DD95 EE6BC674 FD0FAABA 55274805 B6E3766F
+481A954D A2EA20DF 9206FF00 4808F975 BFABC4F9 CEF7A4C8 A35EE028 87C5E7AF
+AFF36F61 C8E51DA0 74141EF4 9F61CEF3 BE59A704 767CFF00 12D0C5F7 9BFF000A
+7599A8BF 3274137A F77CA975 97181675 C709BDFA 69FBF516 954FA249 D4500D6A
+BFBAF7D6 4FB0C5FD 85B4CEA9 274921CD DAFC8DE7 D4FD37F8 5A47D7E8 168566C3
+DA249C81 D77DE559 078F70E4 6362CBFF 001928F7 8FD0371E FB380109 AD0D4EA0
+00E6FC79 D6864BD2 8647E761 5DC31F6F 92FB6D5C AF6D7C14 2D055096 EED64F8F
+73D448A4 001E5FF1 41F796FF 003A0CE7 DC960DBF 0D6064DC 1BE2CD36 8FB14180
+07DF6DFD ED975297 F46F8604 E8BA041F C671F58E 7FB71639 7ABF43C0 BADA9E13
+9E69F98E 1ACBD83E CC4FC4A0 04469F0F A7DA768C 36363564 2DFB5BF3 9D3BF5CF
+E74B2853 187298D6 61CC8D9F 15587B45 9D2FF8BB 04CCAE6E 93406A30 F4CF886F
+FF005F6D 7AEFF5D1 2662FEB3 61B9CFFD F2EF85A7 65FB4645 9CFF002E D6FF0015
+A1FC7F36 122FE2F3 A8ADFEEF 8FBA20E3 758CA8F4 F35EBF18 AF55310D 5D0F7ACF
+48E6FBCD A51E6CCF 11A298DB 1EF19F61 CEF7DDFA C4A019F8 8F8AF63D BF9C712F
+5C978BFD 2B45E4F4 D4FF00F8 F57F87EA 3E206C5C EEA21599 5208B4D7 249C68D3
+A365277F 9AD14398 5B81FB2E F77BDF85 F6F2F9EE 1F9516FF 00086057 0DBFE263
+DEDFBCE0 597DC4D0 D016C7DB F78D0CB2 F9B0CF00 46537402 05100461 4FF579E5
+0BCFFB1F AD8E983D 30ABAA82 7639E103 AC82207B 6F5578CF 9F54FF00 C70570D9
+9E3CDF90 A6C0D8D2 E041394C 0760E5C3 AA8BA90C CE6C7936 FF00E307 F7FD1A04
+61555145 50F182DE 047079CE FB5900A3 0822B687 5A7B2F4E C56AA305 7072971E
+667B7867 C99FBDFF 00C28E30 71F82B46 47BD9532 5021B6FC 9F614389 F7DBDC56
+F12E3B27 7F6871DF A266EFCE A62A9B17 F5A0A0B7 51CFDD26 11BFFD4B FF00FDC1
+65AED900 32A15D7D F46B3EBE 6192DF65 D108B837 CD89CC7B A2ED85CE 8BDA41D7
+297F94F2 8FB64EEF 2DF654EF 59DC75CE 229AC647 E981F11F E49E3EEF 89DAA702
+15B97FE5 82F8DFBA C6E7557C B8EF01C1 6CFC62AE 2EF1EE6D FD563126 B58129B5
+F962B7F9 3BA28A5C 749DA2C9 47F2D779 742D63D7 3ADC3F70 F4A61E6E BA751EF1
+A288B68E E35D86DD C8B7A60F F5804A46 C572AF61 D3BA0D18 C8B0A919 3F43D822
+FF00BFFB 52371D7F 460EC623 8A4EA000 8200D50D 8166B8FE 34EF17B5 046DF9AB
+77A155CE A1580A87 EB48A765 685CAE00 A4002FDF 33EFC32D 1B19B853 CB73FF00
+3244F55F 6C4B686C 7C774510 04500041 00491025 AEAED063 BD33C74B 107E75F3
+DBBF199F 663E8FF7 BB842286 B6F92F41 4B6BF59F 67A89B03 F93C6EEE F026EC68
+7ABF219E 0AFF0095 BD2FEAA7 F90115E5 9E84E5F5 AD00C02F 54EFCFC7 75752B5A
+8DB0B0BA C53E5ACA 3A9E155F 871035FE E3FE62B3 1708637A A44DD8B0 A3F6EEC7
+72A7FF00 FD9E95F3 2E220EDA 307B3B78 8C3B68F1 EE0251AD 607388F3 37DFD937
+FF00C3BD 5121E5DE 087E5B8D CBD9365E FF00690D 1F8F7563 B08F0476 DE28F65F
+132AC7FB 82EA0863 7B9E7567 632DF5E3 F079A83F 9BA214AD 02748AF5 5A4D636D
+6F05C974 E8D7BAA6 01EF07A2 6D7A02DF D0E75D7A DD8E7EDF 4F9A9A5A 6A67447A
+36EF3AD0 3CF2BCA8 8E135BB8 53988805 1004614F 95FB3B5F 83F77EB9 E79EFF00
+5A473DA3 966FB3AB 5641FEF8 195A8CFF 00DDA808 C3BEF4FF 00F852CA CCD8D170
+5E1F55F9 DF377C9E 553184E9 1845030A 2008A000 F8DF45F5 EEA8003F FF00B3DE
+FF00EB79 EF00FB3F EC4AFC8C 675871D9 9A9F7CDF D4297DD2 7686A115 98E9DAF9
+237F511D B6521171 F72BFECA FF00974E 11FF00E5 5FF84B08 DE26B6D5 275EE3C4
+7CF2BF40 263AAE0B 20F77B9E 27F04FDA F2F6BF28 3B6F37E8 0C26F8DD 85AFA7F0
+5ED54C85 ADE8FDEF 52AD5378 CF5F027D C2D3AE79 438E675F AD32B375 3BBF65E8
+6FFDCE17 04C1EBFA EF190A85 AEB26DC2 75D974DD F902AF91 9E7F2291 CC17D7ED
+B28A8C55 D8718F04 0ACC296D 91E6FF00 3E2DF169 3ADD686E 0D6AC5EF 6CFF0024
+8CAB3FA1 F20EA4BC ADDE1A65 0D8CDD6F 92DAFE16 EFE0ED5D 5DBC878D 929E1AB7
+6558D65E F8057BFF 00F894FB A42C783C 8C0C782A 657813F9 DF9AD1D6 ACF606EF
+6D7B4F43 CEE2257D EEEFBCEF ECA22288 983D87F3 A5EF2D78 CE2F6477 349F6568
+1C3EB7FC 3B86E374 CF4F9F86 30E9787F 072AAFA0 4C6EB16E D728EE6C 7E2B654B
+DC0EA774 0FEF41AC 935D1FD6 F86F789D F35E79D4 DFEB4910 2D0560E4 5AAA1C4A
+CEB1C029 F1AB5000 277D7B27 A6766E9F 22C18096 2115662F 3E8519E7 362C4D22
+02B87BFF 001FB21D 0A2D35DF 47FDE79B 96BFFEAD A959DEC7 8BE6DA77 FF007CCB
+D7B6E618 31646EB2 98B5DE6B F0ABC3F7 BCF31EEA A4E77EBB 0232A1A8 F139054B
+94179FA8 3D9D27CF A100E596 0DBD969E 5776121C 7CEED8A2 57D1CE2C AD91EFF4
+AD565B2B D1FF0059 57C658C4 9E4B1F7E 8FB8F32F ECACD328 7AA0FB67 335AEA08
+A0004E65 5D252E3F 74F3AE4A B13EEF5B 3CB5CD4B 2A45E4E7 7D5EF502 0F1D17D5
+64525D3B F4CE569B 38DF47F5 BE5416B7 8686A50F FF00FECE 660BDEDE C559DB7D
+CC41EF21 6AF9931D EEE37EBF C0B8D5E6 E31D10B5 4EBFBB65 13FF00C3 BE4514B6
+248BF12F 60DBFF00 45FF0027 0B8AEBAD E252B288 FB2BF71D 7AEFFEEE DCF6E45D
+510C6EB2 06A0009D 9D534B96 22FBDD7C 41207343 D8B23533 CDF76AD7 58BB0D60
+54CD35D4 43A6E6CB 5FEF20ED 49001E56 F2CFCF4D 8E04FC0B 7359EF7B 0F6AA9C1
+D4FF00D0 B0BA8D69 F3DE992A 9FF76789 DEC43AA2 F6DEB5B0 DFE9379F C4FDF7DF
+AD00BB6F BB6DF8BC A98F9FE7 FDF22F4A 14D51245 EF551988 C70B5424 34A8F296
+67FF009D 6FFDADAF F87AEE39 2D9BA6B7 FDAB981D 809D91B4 AB347EAB EF0F0FB8
+D56515D8 AB107AF7 4AD073D4 1828EF7F BFFDDDEA A655DB6A 18BCEE59 22DFFDDC
+B62FFF00 BBD5D1C2 CC3EEE79 FF004B41 08A95BA8 11DF8EBE B98DB58F 6488D6DF
+2EE58929 F08F7F08 E74B169E 2FEE30C7 F388CFDF 05DF8D7D A65D459E 007AEE3A
+5A0F5C7A 9D4B5BFD EF6BE45B CD605C00 4110382E B1C73451 4E327E3B FF000DD7
+826B0806 BE172A43 A14AF1AE C150A70E 2CD6CE89 D03D56A1 C7CFFF00 7CBBD87A
+AD9A7CE9 1284E9D4 B67FE5E4 E9F97614 CF87CA92 1EFF007E 8E01859E EB27E6FF
+0035B6DF AFFD8922 98DEFF00 2BEA35BF 83345EF7 17BAF1ED F7011179 D2F9CFAB
+D517A275 D663DA1A F310E7AC EED124F0 CEDB3678 FF0069D6 C5EDBC39 FD6A45A4
+F66AC596 C323970B 67195047 35C9A678 9245D595 D7B2E435 B370BD3A 7B807566
+4FBD48AF 55448A50 5B4D38CC EF0DFDAB D4FB9B6C 73AF3582 1BA1F95F DBFF0079
+0BCA4B9D 91296D64 1004511C BFF0DF07 FF00768F D0E6E88B 706F1AB5 F122AF32
+68DF4ED0 2D8A60B0 BBC7452F 9927F8F8 73C195B5 9FF9542E 7A549B15 985AE0B9
+E1C950ED 6BDDE34E B2C5CBED 3DCD6AC5 55C8BEB9 6B4D17C3 38C6907F 22EAA807
+6FA60CF3 DFA22C86 F1AC2F4A 7C8CB315 EEAC024B C2B5A671 0BC79DFD FF00C4BF
+65E7ACD9 CA402E2D 6DBFEF14 D84EC5F0 9F06A745 B6F088C2 156EF3CD C36662D1
+BAF734E2 E525728E 6B0FF8F9 EE2E9AE0 C9D45A4B 256FABA2 F7BAB87E 690B1AFE
+B7CE0DCE BE0B500A 400A40DE 04C1F79D 61CDD9E0 3EDFC4FB AED01745 D8FB87A8
+6422B2AD F11BDC7F 3AEF559B F992B6F4 6313FF00 7C7FE2FB 27E25D69 DBA05A46
+86A601FF 00A685BD DBF8B2DF AC3F8EEF 9EEF0FD2 1A61220D 4D47695F 788C70A6
+FD8FFF00 1E4045E8 BDDE15DF 2B96C7C9 F05FF90D 75F41C86 54107411 CBB2C1CD
+C175742C 766B5CBA D474253D 7546C62B 44A365E3 EC49DC22 9CF76BD5 EB6F78B0
+6D173CB5 6650B1B8 CA9FE367 F9F6C1B0 E84175C5 04844ABF 563ECDCB 87EC63FF
+00E2A248 952E536F 51EC372A AC967D2D 44FB4263 9ACFF386 A6DD321A 229032F9
+E4BD6F8C 6B7C9D3A BF5BC348 2F9885C9 4E13C5FF 004CF9CE 79064A0F DEB7F4A7
+8EA3BCB6 DAE4F36E F0C6E7C9 75F15D1E CD70F7F6 A6E8BB22 68B31725 0B4D246E
+F659FF00 D2E2E07F EAFA8288 DB3AD7F9 BFA4F24B DFCCE7AE 1B790F7C F41479F3
+8639258D 1FEFFF00 4A96CF02 357A9CCE 4F209747 BADB6312 C9D4F1D7 F91C953D
+BAE40A27 8DBA4BD1 BBB7D7DD 5B0D2638 7FF9A75E 7F97B65B B70615B1 D222F519
+F654F522 F0DE997C 4B220B69 FBBB541C 95D1F378 CAE39CB6 99FF007D DC7FBA4B
+D0A80082 000A2008 3353D443 F59DCEF1 32F2CDF3 DD0AE0A6 2E30BA95 DFDDA95A
+7A45FAA3 F38B3D0A 91073F71 BC3CE0ED 599DB691 C762E8F9 AA74364A 9F63BEEF
+59CF557C A2C1CE6D A344F8F4 0BBF74AF 557DCFB7 F03F9F55 FD79DD88 5411C5C5
+D1552AE8 81EBF59F 36F1A42D B09D08BF 8DD6C6D6 50885EFF 00E8F40F 9A4A9FDB
+0E32BF52 CE619A43 09EFFEF1 1CCFF358 D52EC1AB C0C4D681 AA93CA66 DD7C2735
+B175F65B D6308720 AEE27D38 CC54C180 0CC12699 646E997B DF621F79 222CF319
+B7B7256A 28B141C4 764EB78F B5370D32 343C1797 A9182BFC AF7259BF 8CBDDB83
+D8C63691 E3BC6171 7E2FFF00 77A42C32 3FEAFAC2 CE2E2FF7 3E7D3AB7 359127C3
+48DF6FAD 3CCF6242 E7F7BCBF F9A4EB15 2F319FD0 F66F6621 67DFBC10 25B62675
+58725BBF 46B27C94 26EF7E8B 8AE8E98E 31ADB637 B5B597E1 E42F6011 BAF2BA6C
+044B44A9 C07BF3E6 2F6C46F1 2F3DAD2A 4A16CE2C 99653ECE 2EFF0061 F137FB5A
+B6E4EFFC ED20B3B3 F3DE92CB FBBBD6F0 AFAC1DBC 9D4C9204 DD2DDAFF 004BEA21
+C7F71AA5 F78A5147 2E7055A5 084B0005 10045000 520016AE AB3717F7 06F32D3A
+F1374DA7 255E7FC6 60D05D89 9BF8BFB4 C4FF006B 097551F2 777F2530 F298DAFB
+57EFD7BA BA36F248 7DFC6F6C 891B0451 4278EF85 47EAF21E A4CE4D63 D8207D8F
+D44F3C30 DFA9F83E F748A0A9 C680FD9E 23FF007C DAFBAEB6 7A8C22B5 2DEAE652
+EBCDFF00 4212E3FE 56CA72D4 B7B340C4 BC46BF57 7C59F6BF 1872EF93 D5F92000
+38EEDF83 9EA86663 6B3C1FEF 8EAFFF00 D0834407 980A6B1F 951FFF00 E2771D97
+B1ABD7B2 44A61697 717FA72A BDCDF7DA 7B9F20DF 9210ABED 80795E47 EB4C380F
+6A08F33B E7BC6172 0D3BFF00 D4D6E108 82DC6F84 AD82DA37 F9EE94F1 A4D20A9B
+944786CA FF00E7F6 71970817 4FAF75C1 CD4F5ED1 D3886A8B D6541EF6 9216E813
+0C51473E CE0CB9F4 9DFF0002 9BFB5DB4 7FF39D53 F3ED8019 44FE6AFC 7FE37E9C
+22358F2A 1142E90D A5CE297D EFC342BF 5B11EF6F 0E3450CC 0B9EFF00 0698C3FB
+AFB6A5B5 DE7824B2 B667DB5C 59F8BCDF 7EAA8F55 2C807D5B 3BB5FA8F 599D1F56
+71AF7FEF 7F5BD4B3 CFC47636 419440B4 C185A03A 00758478 0D200D10 04500041
+00490005 70B1B3FA CF4236BF 32FACFDB FF00FCA3 2CFAF2F2 CB1123E2 E97DDEED
+56F9EE0E C115A4CF E98F113C BDACDFCD 1BE75146 C740F9BE 5EF58997 29CFEB38
+51A01DE8 5832B475 A8B4454B 3B68702F 4167D1B6 39C09FDF 7F8B6CE5 7A6FE779
+E0A9E35F 7CFD5CD5 F2EDA4DF 08E83DDF B034B6FB 2E797F13 D7A355CF 350B7416
+6963E7E6 1278C8F2 B3ABD247 3A8369E9 D2B3E4A8 B39AF34D 74EF6AF2 9FDE6586
+17AF58CF AD49BD5E CF8230FA 1BFB63B9 E2E83C42 8240BDB3 7AFF00A5 08A3865F
+B8E1F9AE F3BE0ABD 04415BDF A7D262BC 7F46974C C72808C3 6E9CB8AE A0FC04B1
+1D9C6FB2 8872EF50 9FA10B7B BBACA222 9FF146B9 CEF9CD9E B42E624C 87819D3D
+BF5B84EC A3A1F78E A1D8A8B4 D7723942 F132269B D38E96D4 B15962BB BF45B0C0
+15D7A99C F778DBB6 A0677D67 50F013F3 5D4FF8EE 78EA59B1 912FA9A7 B1FF002A
+D942EFAE 341D79DB 27ECF32F 0F2D62FE 68EACF4A A1451B88 66B88FD7 BA6B0247
+43000520 0D100450 00410049 10CCA6A9 1A29F4CE D972DF76 CF4B79EF 97A8B510
+68FCA13C DF797AF7 AAF55F2B 7DA3EF96 1054636B FC124943 D31BB521 4B53FB0D
+57CA76DF 608FE755 7CEFFE8E 15D942D6 36BFD824 F27A7FB6 6AE114BC 26DEE95A
+B756E1BD D73B74DF 3D85BF80 8422CE45 9349EF8F 2E9407E9 1854D651 ACCA4886
+A6BBE33D 50C9F7AE D632EAC7 E3CDFE8A CF984BBC F34FD3B3 96FF00B5 7F3AEFF1
+BC0FEA0E 74918AED D4D737AB F65A0034 469B8BA4 004FD666 2D534DC2 6F6C3A47
+C2CBF2BF 4110E199 5677DF58 D6525B7F CF0BF1AB 19E7E549 107E2594 6E73C4D7
+82206F59 F0CF4B0A D0DB38BC 9DDE853A 9961362F F2438CC3 9FEFEC6F F9ABCFB2
+D1E8293A DF881C4E 9E6FEBF9 FBDA3AF7 4B4072CE 1F36D3D7 00AA3398 27D3F27F
+E366EAE7 BCF69DD3 B6F0962D 60097882 9D7ABF46 94C017DF F9F4E428 EAE3B718
+757F21EF DEF7786A B2D5C879 ABB68D9C DF6ABA56 77BFBA8D F75D83EA F31EB631
+86C6E686 ABE9F72E F5B7BFBB 8CFF0062 AF75C640 E655004B 00052005 1004C1EC
+DA9ABCC2 FB9DA5F4 CFC7F741 F93FAC69 0C36A49C 96F06FE5 79FF00D6 6AEF59BC
+F07E0991 F9B77F13 17215FFF 00A09E8D CCB9CE1D DEC136F1 673A2611 F5EEEA9C
+7D928DA8 FB34544E 96ADAE37 1C705923 B0BCA66E 6FB01A86 452DDEE6 FB4E9057
+5BFB7E49 499BADEF A2203997 69FBBBFB 5B9DB56C DD50B621 5C216CFB 825C9418
+FB1ADEBF 6329839F 33B54C8E B5E1D750 7BE9CD05 60CE079F 11E2FC1E 5C246677
+73E657B3 B7FC3B97 D66F6538 7A89F972 C4553A34 A71C2278 348412D7 BE41B783
+0AF0723D DEE70DFD A4008E5D 2482150D 7593CCA3 4A291A01 34CFF1A4 ED621DE2
+346AE58C F9CB5CD8 FBDA36FC 30851A0F CD9596CD 9601DF2A F49FCEDD AA53794C
+5062F35C 97F2A9FF 003CB56C 9CA542D8 2FEDF6FB BF8BFF00 ABA26B02 F79D7926
+9FC723D7 AD843470 FE31EF97 BCD1F348 5AEEB163 27EAFA80 6BB97FA3 C8F157BA
+FCFF0077 5DC6866B 634BD5B4 EF167FFF 00BBEBF8 FF00E1AF 757A0173 86000A20
+0893D9F5 55E3F66F E539FF00 F1F3EDFF 00E9474B 84C07A59 478AF72B 4BFC5FFB
+2F6DF5A4 3EF8FBFE 0313BD7F A60B2C78 EDAB2E66 786C1E01 506B06E3 49C87897
+FF004F1C 9EC0C3FE AF16725E 04ACFD77 EFD32EE9 F38FF051 662AE8ED D66BCD47
+9DB4068D 9BEF299E 4166F663 40EFA1FC DDB5F01A D26627B8 F1EE1B5E CF48F767
+4BA5614B 32E853D8 033AA824 F10584B5 DFF9FC11 EDF46F85 67EF573D C49E1851
+7BCD8CAF 172F1F35 1BB3C6A3 824813DE 516034BE 23240812 87733C3B 1F51CA47
+4378AB53 EBC6D74A 991BEFA7 054B8FD4 A4ED46F9 17022F3D DFAC2D1C 160DCEB8
+EFD5ED09 98CBFCAF 16F2DF1F 35AC0497 FF004F2C A4939402 D3CB8B85 51FF0066
+DAA12A7C ED856F66 92314F8A 2F62E31E DAA61FBE 6BEB35E7 6E6FF12E 4FFAA3FD
+557753B5 B1A562AA F4CFB4FE 1BD14E36 0F22DB84 CE60DE03 93F13187 0985FF00
+0AAD1676 9EBBBF49 10E46DBF A42B3DCF B8B5DCF8 FF00D363 7DF9BC55 BC052321
+D053E3EE 9BF8BF36 D5A56F10 BFC2F38E 06FF008C 51A3FF00 82B07BE4 FF000A7F
+EF147A77 CF0AF279 7AF70D1C FF000996 B6CF1A46 E1E5B9FF 00143FFF 00E79AB6
+CF1A46F2 796AFF00 0D87FF00 FDAA53EF 05F072D4 FF001A38 FF00022D 7FFB0950
+2F47FCAF 81B5EFDF 35FB7F04 C3D9F2EF 6830FF00 C745BFFD AC6171CE AFF5DF70
+FF001FAD E77F2F58 38CEADF4 DFC0D0FF 00C71DDC F35E10E7 BC5AFF00 0D0C96ED
+F7AC106F D332EF68 608A6EF9 CFBFB012 E77C3AFF 000D27BA A9F7AC20 DF3984FF
+000A5F71 F906F01B 86FD4FE1 3AA9F7AC 61F00B9E F14FF143 37F49F34 49E31C4A
+F70D471D FCF35E10 F73B4FF9 AFE01DFC 359F00F4 0B96F14F E17ADCF3 5E10F73B
+4FF9AF81 827EF92F 00F7769E F34F0315 FCF34E10 F33B47F9 AF81827E 792F08D7
+7884FF00 1A28E897 FF008270 6F6759FF 003450E2 96FF0082 E028BCA4 284492EA
+DFADC53F 7B2C6058 DD6DD857 20F86B22 84F917BA F8F0A00F 91F73CA3 AFE5FF00
+2A943BDE 909F732D DB17A13F 96A1E7FE 8F4FF82F 0A50FF00 48F794FF 00F980F3
+FEA900F6 6F6059FF 00E301FF 00FD4300 F90FF89E F14FF078 2F0A60F7 2CF34AFF
+000DE3F0 BF6E0831 BF3094FF 00F980F7 FEA90076 CF32AFF4 DF300EFF 00EB8600
+FF0048F7 94FF000A C7F17FDC 00F10FF8 9EF34FF0 38EF9F0A 30EF11DF 72EF180F
+F7FD4300 F72CF34A FF000DE3 F0BF6E08 F08F744F F9AF701C FF00C70D 30FF000B
+43F99F0F 78EF9F0A 30BF3094 FF00F980 F7FEA900 F30B43F9 9F0F78EF 9F0A40FF
+0048F794 FF00F980 F7FEA900 F31EF12D F77E2CF1 BF6E0871 BF3094FF 00F980F7
+FEA900F5 8F744FF9 AF701CFF 00C70D10 FF0080EF 39FF0004 8FF3FEA9 00F31EF1
+2DF78EF1 70DF3F04 70CF32AF F4DF300E FF00EB86 00FF0048 F794FF00 0AC7F17F
+DC00F10F F89EF34F F038EF9F 0A70FF00 2CF34AF7 0DE3F1AC 08F08F74 4FF8AF70
+3C9F0520 F72CF34A FF00FC48 F17FDC02 71EF11DF 32EF180F EF450CF3 1EF12DF3
+8EF1F05E 0411B586 AF671FEF 98715E04 F1FF9D00 00000000
+        </binaryData>
+      </image>
+    </margin>
+  </section>
+  </layout>
+  <parameterForm width="288.00000" height="288.00000"/>
+  <programUnits>
+    <function name="beforereport">
+      <textSource>
+      <![CDATA[function BeforeReport return boolean is
+begin
+
+
+  --                                                          CG$DF0001.WN..INQUIRE_PRINT_CONTAINE
+
+
+SRW.DO_SQL('alter session set NLS_DATE_FORMAT=''YYYY/MM/DD HH24:MI:SS''');
+  --                                                          CG$DF0001.WN..INQUIRE_PRINT_CONTAINE
+
+return(TRUE);
+end;]]>
+      </textSource>
+    </function>
+    <function name="ship_nameformula" returnType="character">
+      <textSource>
+      <![CDATA[function SHIP_NAMEFormula return Char is
+X VARCHAR2(200);
+begin
+  SELECT VSSL_ARBC_NAME INTO X
+FROM VSSL_MFSTS
+WHERE    PORT_CD   = :PORT_CD
+    AND    MFST_NBR = :MFST_NBR
+    AND    MFST_TYPE = 2
+    AND    MFST_DT   = to_char(:MFST_DT,'yyyy-mm-mi');
+RETURN X;
+exception
+when no_data_found then 
+return null;
+end;]]>
+      </textSource>
+    </function>
+    <function name="dptr_dtformula" returnType="date">
+      <textSource>
+      <![CDATA[function DPTR_DTFormula return Date is
+X DATE;
+begin
+  SELECT DPTR_DT INTO X
+FROM VSSL_MFSTS
+WHERE    PORT_CD   = :PORT_CD
+    AND    MFST_NBR = :MFST_NBR
+    AND    MFST_TYPE = 2
+    AND    MFST_DT   = :MFST_DT;
+RETURN X;
+EXCEPTION WHEN NO_DATA_FOUND THEN
+	RETURN NULL;
+end;]]>
+      </textSource>
+    </function>
+    <function name="cf_status_cdformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_STATUS_CDFormula return Char is
+MY_STATUS VARCHAR(50);
+begin
+  SELECT RV_MEANING INTO MY_STATUS FROM CG_REF_CODES WHERE RV_DOMAIN = 'EXIT_CNTNR_PERMIT_STATUS' AND RV_LOW_VALUE=:STA_CD;
+  RETURN MY_STATUS;
+EXCEPTION
+	  WHEN OTHERS THEN
+	  MY_STATUS:= :STA_CD;
+	  RETURN MY_STATUS;
+end;]]>
+      </textSource>
+    </function>
+  </programUnits>
+  <attachedLibrary name="d2kwutil"/>
+  <attachedLibrary name="rep_lib"/>
+  <webSource>
+  <![CDATA[<%@ taglib uri="/WEB-INF/lib/reports_tld.jar" prefix="rw" %> 
+<%@ page language="java" import="java.io.*" errorPage="/rwerror.jsp" session="false" %>
+<%@ page contentType="text/html;charset=ISO-8859-1" %>
+<!--
+<rw:report id="report"> 
+<rw:objects id="objects">
+</rw:objects>
+-->
+
+<html>
+
+<head>
+<meta name="GENERATOR" content="Oracle 11gR1 Reports Developer"/>
+<title> Your Title </title>
+
+<rw:style id="yourStyle">
+   <!-- Report Wizard inserts style link clause here -->
+</rw:style>
+
+</head>
+
+
+<body>
+
+<rw:dataArea id="yourDataArea">
+   <!-- Report Wizard inserts the default jsp here -->
+</rw:dataArea>
+
+
+
+</body>
+</html>
+
+<!--
+</rw:report> 
+-->
+]]>
+  </webSource>
+  <reportPrivate defaultReportType="formLike" versionFlags2="0"
+   charPromptMustSplit="92" minFieldResizeRate="20" minFontPoints="8"
+   templateName=""/>
+  <reportWebSettings>
+  <![CDATA[#NULL#]]>
+  </reportWebSettings>
+</report>

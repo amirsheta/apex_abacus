@@ -1,7 +1,7 @@
 # SPSS1100 – Logic Extraction (step 02)
 
 - **Form:** SPSS1100 (module `SPSS1100`): "صيانة بيانات البواخر" – ships registered in a port (`SHIPS`)
-- **Package:** `SPSS1100` version 001 – `plsql/SPSS1100/spss1100_spec.sql`, `plsql/SPSS1100/spss1100_body.sql` (NOT COMPILED)
+- **Package:** `SPSS1100` version 002 – `plsql/SPSS1100/spss1100_spec.sql`, `plsql/SPSS1100/spss1100_body.sql` (NOT COMPILED)
 - **Shared packages changed:** none (`LOV_APX` 007 and `FORMS_APX` 004 unchanged; the shared LOVs of application 203530 call
   the existing functions `LOV_APX.REFERENCE_CODES` and `LOV_APX.LOV_COUNTRIES`)
 - **Inventory:** `analysis/SPSS1100/SPSS1100_inventory.md` (Forms code quoted in sections 6 and 9)
@@ -24,6 +24,7 @@
 | 10 | `GNRL.GET_SEQUENCE_VALUE`, `STR_DB.STRFORMAT(x, 0)` (= `STR.StrFormat`) are called unchanged | MISSING SOURCE (DB packages); same calls as ACTIVITY_DB / IMPR1110 |
 | 11 | Common helpers from `FORMS_APX` 004 (`ARABIC_MESSAGE`, `CHECK_ERROR`, `FORM_TRIGGER_FAILURE`, `ROWID_FROM_URL`); no local copy | CLAUDE.md §4a rule 3 |
 | 12 | `NTLY_CTRY_CD_WHEN_VALIDATE_ITEM` (31 bytes) is named `NTLY_CTRY_CD_VALIDATE_ITEM` | CLAUDE.md §4: drop `WHEN_` first |
+| 13 | `Des$Form_errors.MSGGETTEXT(n, <English default>, p1, p2)` texts are taken from the library `CIC_AMSG.pld` (`Des$Message.mess_list`), not from the English default: 5 → "لا يمكن حذف  البواخر طالما أن التابع مانفيست الباخرة موجود" (PRE_DELETE, Text Message VM_SHP_FK), 6 → "يوجد سجل بنفس القيمه PORT_CD,SHIP_CD" (Text Message SHP_PK). Version 002 (2026-11-29) | MsgGetText calls Des$Message.get_message when p_MsgNo != 0; the default text is overwritten |
 
 ## 2. Classification of the Forms code
 

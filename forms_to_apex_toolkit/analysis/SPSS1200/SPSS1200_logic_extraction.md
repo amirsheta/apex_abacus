@@ -1,0 +1,63 @@
+# SPSS1200 – Logic Extraction (step 02)
+
+- **Form:** SPSS1200 (module `SPSS1200`, "MAINTAIN GOODS TYPES."): "صيانة أنواع البضاعة" – reference table `SEA_GOODS_TYPES`
+- **Package:** `SPSS1200` version 001 – `plsql/SPSS1200/spss1200_spec.sql`, `plsql/SPSS1200/spss1200_body.sql` (NOT COMPILED)
+- **Shared packages changed:** none (`LOV_APX` 007 and `FORMS_APX` 004 unchanged; the new shared LOV `LOV_CHASSIH_REQ_STA`
+  calls the existing `LOV_APX.REFERENCE_CODES`)
+- **Inventory:** `analysis/SPSS1200/SPSS1200_inventory.md` (Forms code quoted in sections 6 and 9)
+- **Produced:** 2026-11-29 by Claude Code
+- **Rollback:** new package, there is no previous version (rollback = `DROP PACKAGE LIB_APX_USR.SPSS1200; DROP PUBLIC SYNONYM SPSS1200;`).
+
+## 1. Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | The 15-row block becomes **one record per page** (Form region, key ROWID = `P0_PAGE_PK`) + search page 120001 with all rows | **User decision 2026-11-29** (asked in this session); the f345 page 0 toolbar works on one key. SPSS1300 / SPSS1400 (same shape) follow it |
+| 2 | Insert, update and delete through the native Form DML (`i:u:d`); only `PRE-DELETE` is code | the block has no PRE-/POST- trigger; KEY-DELREC checks the children before DELETE_RECORD |
+| 3 | `CGRI$CHK_SEA_GOODS_TYPES` becomes `PRE_DELETE` with two private helpers (`bl_items_exist`, `storage_items_exist`), same texts and order | one Forms unit = one member; a CG helper name with `$` is not kept as a public member (SPSS1100 did the same with `CGRI$CHK_SHIPS`) |
+| 4 | No COMMIT in the package: the APEX page commits the delete (Forms: DELETE_RECORD, then SAVE) | CLAUDE.md §7 |
+| 5 | `KEY_CONTROL` (role rights of module 1143) has no member: page access and rights are f345 application privileges | CLAUDE.md §8 (no authorization scheme); recorded in the page spec §13 |
+| 6 | `CGTE$CHECK_CONSTRAINT_VIO` / ON-ERROR → Text Messages `GT_PK`, `VBI_SGT_FK`, `SRI_SGT_FK` (FORMS_APX error handler) | as SPSS1100 |
+| 7 | Common helpers from `FORMS_APX` 004 (`FORM_TRIGGER_FAILURE`, `ROWID_FROM_URL`); no local copy | CLAUDE.md §4a rule 3 |
+
+## 2. Classification of the Forms code
+
+| Forms object | Group | Target |
+|---|---|---|
+| SEA_GOODS_TYPES.KEY-DELREC + PU CGRI$CHK_SEA_GOODS_TYPES | PRE DML | `PRE_DELETE` (process PRE-DELETE) + Form DML delete + page 0 DELETE confirm |
+| FORM.KEY-DELREC (confirm + DELETE_RECORD + COMMIT) | frame | overridden by the block trigger in Forms; page 0 DELETE Confirm in APEX |
+| SEA_GOODS_TYPES.ON-ERROR + PU CGTE$CHECK_CONSTRAINT_VIO | constraint messages | Text Messages; ORA-2291 / 2290 / -20xxx keep the database text |
+| PU CGDV$POPULATE_DYNAMIC_LISTS (+ CG$WHEN_NEW_FORM_INSTANCE) | lists | LOVs `LOV_CHASSIH_REQ_STA` (MARK_REQ, new) and `LOV_REC_STATUS` (GDS_TYPE_STAT, SPSS1100) |
+| GDS_TYPE_CD Update Allowed = false | UI rule | Read Only condition `:P0_PAGE_PK IS NOT NULL` (no member) |
+| FORM.PRE-FORM → PU KEY_CONTROL | security | f345 privileges (no member) |
+| GDS_TYPE_DESC.KEY-LISTVAL, KEY-HELP | boilerplate | dropped |
+| PU EXEC_FUNS, ADJ_FUNS | – | dropped (`NULL;`) |
+| FORM.WHEN-NEW-FORM-INSTANCE, timers, frame, PU EXECUTE_FUNCTION, MOUSE_CLICK, PRINT_REPORT, TOGGEL_WND, CHECK_TIMEOUT | frame | f345 page template, page 0 toolbar, FUNCS |
+
+## 3. Built-in replacements
+
+| Trigger | Built-in | Replacement | Where |
+|---|---|---|---|
+| KEY-DELREC | `DELETE_RECORD`, `Des$Form_errors.PUSH / RAISE_FAILURE` | Form DML delete; `FORMS_APX.FORM_TRIGGER_FAILURE(text)` | process / package |
+| FORM.KEY-DELREC | `STR.DispAlert` confirm, `COMMIT` | page 0 DELETE Confirm, page commit | page 0 |
+| CGDV$POPULATE_DYNAMIC_LISTS | `CREATE_GROUP_FROM_QUERY`, `POPULATE_GROUP`, `POPULATE_LIST` | shared LOVs (Select List) | items |
+| PRE-FORM | `KEY_CONTROL`, `SET_ITEM_PROPERTY(SAVE / REMOVE, ENABLED)` | f345 privileges | application |
+
+## 4. Package members
+
+| Member | Kind | Called from APEX | Source |
+|---|---|---|---|
+| `P0_PAGE_PK_CHECK` | procedure | process P0_PAGE_PK CHECK | f345 key |
+| `PRE_DELETE` | procedure | process PRE-DELETE | SEA_GOODS_TYPES.KEY-DELREC + CGRI$CHK_SEA_GOODS_TYPES |
+| private `bl_items_exist`, `storage_items_exist` | helpers | – | CGRI$CHK_SEA_GOODS_TYPES cursors |
+
+## 5. Grants needed by LIB_APX_USR (definer rights)
+
+`SELECT` on `SEA_GOODS_TYPES`, `VSSL_BL_ITEMS`, `BA_STRG_REQ_ITEMS`; `EXECUTE` on `FORMS_APX`. The Form DML runs in the
+parsing schema `CUSTOMS` (`SELECT, INSERT, UPDATE, DELETE` on `SEA_GOODS_TYPES`, `SELECT` on `CG_REF_CODES` for CUSTOMS).
+
+## 6. Checks run (2026-11-29)
+
+Through `scripts/gen_apex_spss1200.py`: `parameter_names.py` (no unqualified parameter in SQL, no private function in SQL),
+`forms_apx_helpers.py` (no helper copy, no unknown FORMS_APX call), every identifier ≤ 30 bytes, no `I_ / IO_ / O_`
+parameter, every member the page calls is in the spec; no COMMIT / ROLLBACK. Not compiled (CLAUDE.md §6.10).

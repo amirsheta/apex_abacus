@@ -124,11 +124,11 @@ LOVS = [   # name, LOV_APX call, list columns (None = Select List), source - new
      'LOV form LOV_CTR (STATUS = 1: active countries) / CGFK$SHIPS_NTLY_CTRY_CD; same LOV as IMPR1110 in 202530'),
 ]
 MESSAGES = [  # SHIPS.ON-ERROR / CGTE$CHECK_CONSTRAINT_VIO texts
-    ('SHP_PK', 'Row exists already with same PORT_CD,SHIP_CD', 'CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6)'),
+    ('SHP_PK', 'يوجد سجل بنفس القيمه PORT_CD,SHIP_CD', 'CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6 = CIC_AMSG mess_list 6)'),
     ('SHP_UK', 'لا يمكن اضافة باخرة بنفس الاسم و الجنسية أكثر من مرة', 'CGTE$CHECK_CONSTRAINT_VIO (ORA-00001)'),
     ('SHP_SDP_FK', 'جمرك غير صحيح', 'SHIPS.ON-ERROR (ORA-02291)'),
     ('SHP_CTRY_FK', 'خطأ في رمز دولة الجنسية', 'SHIPS.ON-ERROR (ORA-02291)'),
-    ('VM_SHP_FK', 'Cannot delete البواخر while dependent مانفيست الباخرة exists', 'SHIPS.ON-ERROR (ORA-02292, MSGGETTEXT 5)')]
+    ('VM_SHP_FK', 'لا يمكن حذف  البواخر طالما أن التابع مانفيست الباخرة موجود', 'SHIPS.ON-ERROR (ORA-02292, MSGGETTEXT 5 = CIC_AMSG mess_list 5)')]
 SAVE = ":REQUEST IN ('CREATE', 'SAVE')"
 CREATE = ":REQUEST = 'CREATE'"
 DELETE = ":REQUEST = 'DELETE'"
@@ -516,7 +516,7 @@ def gen():
 --               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: editable native Form region on
 --               SHIPS (key ROWID, i:u:d; a ship with a vessel manifest is read only), shared LOVs on LOV_APX,
---               FOS + native dynamic actions, one-line calls into package SPSS1100 (version 001) and
+--               FOS + native dynamic actions, one-line calls into package SPSS1100 (version 002) and
 --               FORMS_APX (004). No JavaScript file, no AJAX callback process.
 -- Contents    : component export INTO application 203530: page group SPSS, LOVs LOV_REC_STATUS, LOV_SHIP_TYPE,
 --               LOV_COUNTRIES, 5 Text Messages, pages 1100 (main) and 110001 (search). First SPSS export: the next
@@ -779,11 +779,11 @@ def selfcheck(text):
         if bad in code: problems.append('not allowed: ' + bad)
     defined = re.findall(r'[ ,]p_id=>wwv_flow_api\.id\((\d+)\)', text)
     if len(defined) != len(set(defined)): problems.append('duplicate p_id')
-    ref_ids = set(re.findall(r'p_id=>wwv_flow_api\.id\((\d+)\)', ref_txt))
+    ref_ids = set(re.findall(r'(?:^|[ ,])p_id=>wwv_flow_api\.id\((\d+)\)', ref_txt))
     if set(defined) & ref_ids: problems.append('ids clash with f345')
-    other_ids = set(re.findall(r'p_id=>wwv_flow_api\.id\((\d+)\)', others))
+    other_ids = set(re.findall(r'(?:^|[ ,])p_id=>wwv_flow_api\.id\((\d+)\)', others))
     if set(defined) & other_ids: problems.append('ids clash with the other component exports: %s' % sorted(set(defined) & other_ids)[:5])
-    all_ids = set(re.findall(r'p_id=>wwv_flow_api\.id\((\d+)\)', '\n'.join(
+    all_ids = set(re.findall(r'(?:^|[ ,])p_id=>wwv_flow_api\.id\((\d+)\)', '\n'.join(
         open(f, encoding='utf-8', errors='replace').read() for f in ALL_EXPORTS)))
     if set(defined) & all_ids: problems.append('ids clash with a component export of 202530: %s' % sorted(set(defined) & all_ids)[:5])
     for k, v in SPSS_IDS.items():

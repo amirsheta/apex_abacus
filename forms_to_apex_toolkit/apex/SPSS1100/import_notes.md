@@ -21,7 +21,7 @@
 | `scripts/gen_apex_spss1100.py` | The generator **and** the design data (ITEMS, PROCESSES, DAS …). Re-run after a design change; do not edit the `.sql` |
 | `work/SPSS1100/step03/build_spec.py`, `build_trace.py` | Render the page spec and `registry/SPSS1100_registry.sql` |
 | `work/SPSS1100/step04/generator_output.txt`, `uncertain.json` | Last generator run (`problems: none`) |
-| `plsql/SPSS1100/spss1100_spec.sql`, `spss1100_body.sql` | Package `SPSS1100` 001 |
+| `plsql/SPSS1100/spss1100_spec.sql`, `spss1100_body.sql` | Package `SPSS1100` 002 |
 
 Generator counts: 2 pages, 4 regions, 18 items, 2 buttons, 3 validations, 17 processes, 7 DAs / 9 actions (3 FOS,
 **0 JavaScript actions**), 1 branch, 1 IG (search, 13 columns), 3 shared LOVs, 5 Text Messages, 1 page group; no application
@@ -38,7 +38,7 @@ Regenerate the ready copy with
 1. Application 203530 installed from `apex/f203530_full.sql` (it already contains SPSS1100), **or** for a component-only
    import: 203530 installed from an earlier `f203530_full.sql` (page 0 `NUMBER ONLY` DA and `FUNCS` drawer are in it).
 2. Packages compiled as `LIB_APX_USR`: `FORMS_APX` 004, `LOV_APX` 007 (unchanged: `REFERENCE_CODES`, `LOV_COUNTRIES`),
-   **`SPSS1100` 001**.
+   **`SPSS1100` 002**.
 3. Grants to LIB_APX_USR (definer rights): `SELECT` on `SHIPS`, `SD_PORTS`, `COUNTRIES`, `VSSL_MFSTS`, `CTRY_GROUP_HEADERS`,
    `CTRY_GROUP_DETAILS`; `EXECUTE` on `GNRL` (**MISSING SOURCE**: `GET_SEQUENCE_VALUE`), `STR_DB` (`STRFORMAT`, `GETARBMSG`),
    `LIB_USR.ACTIVITY_DB`. The parsing schema CUSTOMS needs `SELECT`, `INSERT`, `UPDATE`, `DELETE` on `SHIPS` and `SELECT` on
@@ -75,7 +75,7 @@ All of `work/SPSS1100/step04/uncertain.json`. The ones that matter most:
 6. A ship without manifest: change the names → SAVE → activity `(18, 15, 2)`. A ship with a manifest (VSSL_MFSTS) → items read
    only; a crafted SAVE → "لا يمكن تعديل بيانات الناقلة لوجود مانفيست مسجل عليها".
 7. Page 0 DELETE on a ship without manifest → confirmation → deleted, activity `(18, 15, 3)`, page on a new record. With a
-   manifest → "Cannot delete البواخر while dependent مانفيست الباخرة exists".
+   manifest → "لا يمكن حذف  البواخر طالما أن التابع مانفيست الباخرة موجود".
 8. SEARCH → every ship (all ports) on opening, search by name / code / IMO → open. Same name + nationality + type + status
    twice in a port → Text Message `SHP_UK`.
 

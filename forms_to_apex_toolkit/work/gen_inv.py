@@ -243,7 +243,10 @@ if rels:
         w(f"| {r.get('Name')} | {cell(r.get('MasterBlock'))} | {cell(r.get('DetailBlock'))} | {cell(U(r.get('JoinCondition')))} | "
           f"{cell(r.get('DeleteRecordBehavior'))} | {cell(r.get('Deferred'))}/{cell(r.get('AutoQuery'))} |")
 else:
-    w('**None.** The XML contains 0 `<Relation>` elements. `IMPORTERS` is the only base-table block; the other four are control blocks.\n')
+    bt = [b.get('Name') for b in fm.findall(NS + 'Block') if b.get('QueryDataSourceName')]
+    nctl = len(fm.findall(NS + 'Block')) - len(bt)
+    w('**None.** The XML contains 0 `<Relation>` elements. Base-table block(s): %s; the other %d are control blocks.\n'
+      % (', '.join('`%s`' % n for n in bt) or 'none', nctl))
 
 # ---- 6 triggers
 w('## 6. Triggers\n')

@@ -29,7 +29,7 @@ w('''# SPSS1100 – APEX 21.2 Page Specification (step 03)
 - **Form:** SPSS1100 (module `SPSS1100`) – صيانة بيانات البواخر (table `SHIPS`)
 - **Application:** **203530** (SPSS, built from f345 – `analysis/SPSS/SPSS_application_plan.md`); first SPSS form: this
   export creates the page group `SPSS` and the shared LOVs `LOV_REC_STATUS`, `LOV_SHIP_TYPE`, `LOV_COUNTRIES`
-- **Package:** `SPSS1100` version 001 (`plsql/SPSS1100/`), logic report `analysis/SPSS1100/SPSS1100_logic_extraction.md`;
+- **Package:** `SPSS1100` version 002 (`plsql/SPSS1100/`), logic report `analysis/SPSS1100/SPSS1100_logic_extraction.md`;
   no change to `LOV_APX` / `FORMS_APX`
 - **Standard:** f345 (`apex/Reference/f345.sql`), CLAUDE.md §4a–§4d, `docs/f345_reference_standard.md`
 - **Design data:** `scripts/gen_apex_spss1100.py` (ITEMS, PROCESSES, DAS …); this file is rendered from it by
@@ -173,7 +173,7 @@ w('''| 18-43 (`FORMS_APX.ARABIC_MESSAGE`) | `SHIP_CD_VALIDATION` | SHIP_CD WHEN-
 | 1-80 | `NTLY_CTRY_CD_VALIDATION` | NTLY_CTRY_CD WHEN-VALIDATE-ITEM |
 | " حقل رقم الباخرة"IMO" يجب ان يتألف من 7 ارقام.. يرجى ادخال الرقم الصحيح " | `IMO_CD_VALIDATION` | IMO_CD WHEN-VALIDATE-ITEM |
 | "يجب أدخال رقم الباخرة -  IMO" | `CHECK_IMO` (PRE-INSERT / PRE-UPDATE) | PU CHECK_IMO |
-| "Cannot delete البواخر while dependent مانفيست الباخرة exists" | `PRE_DELETE` | CGRI$CHK_SHIPS |
+| "لا يمكن حذف  البواخر طالما أن التابع مانفيست الباخرة موجود" (MSGGETTEXT 5, CIC_AMSG) | `PRE_DELETE` | CGRI$CHK_SHIPS |
 | "لا يمكن تعديل بيانات الناقلة لوجود مانفيست مسجل عليها" (APEX text, to confirm) | `PRE_UPDATE` | WHEN-NEW-RECORD-INSTANCE (Forms: FRM-40200) |
 | "لا يمكن تعديل بيانات الناقلة" (APEX text, to confirm) | `PRE_UPDATE` | PRE-UPDATE `P_SHPG_AGNT_NBR` (Forms: no text) |
 | "هل أنت متأكد من عملية الحذف" | page 0 DELETE Confirm (f345) | TMPLT.KEY_DELETE_RECORD |

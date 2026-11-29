@@ -7,7 +7,7 @@
 --               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: editable native Form region on
 --               SHIPS (key ROWID, i:u:d; a ship with a vessel manifest is read only), shared LOVs on LOV_APX,
---               FOS + native dynamic actions, one-line calls into package SPSS1100 (version 001) and
+--               FOS + native dynamic actions, one-line calls into package SPSS1100 (version 002) and
 --               FORMS_APX (004). No JavaScript file, no AJAX callback process.
 -- Contents    : component export INTO application 203530: page group SPSS, LOVs LOV_REC_STATUS, LOV_SHIP_TYPE,
 --               LOV_COUNTRIES, 5 Text Messages, pages 1100 (main) and 110001 (search). First SPSS export: the next
@@ -117,12 +117,12 @@ end;
 
 prompt --application/shared_components/globalization/messages/shp_pk
 begin
--- Source: SPSS1100.CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6) (constraint SHP_PK) / spec 11
+-- Source: SPSS1100.CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6 = CIC_AMSG mess_list 6) (constraint SHP_PK) / spec 11
 wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(8110003000010)
 ,p_name=>'SHP_PK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>'Row exists already with same PORT_CD,SHIP_CD'
+,p_message_text=>unistr('\064A\0648\062C\062F \0633\062C\0644 \0628\0646\0641\0633 \0627\0644\0642\064A\0645\0647 PORT_CD,SHIP_CD')
 );
 end;
 /
@@ -165,12 +165,12 @@ end;
 
 prompt --application/shared_components/globalization/messages/vm_shp_fk
 begin
--- Source: SPSS1100.SHIPS.ON-ERROR (ORA-02292, MSGGETTEXT 5) (constraint VM_SHP_FK) / spec 11
+-- Source: SPSS1100.SHIPS.ON-ERROR (ORA-02292, MSGGETTEXT 5 = CIC_AMSG mess_list 5) (constraint VM_SHP_FK) / spec 11
 wwv_flow_api.create_message(
  p_id=>wwv_flow_api.id(8110003000050)
 ,p_name=>'VM_SHP_FK'
 ,p_message_language=>'ar-sa'
-,p_message_text=>unistr('Cannot delete \0627\0644\0628\0648\0627\062E\0631 while dependent \0645\0627\0646\0641\064A\0633\062A \0627\0644\0628\0627\062E\0631\0629 exists')
+,p_message_text=>unistr('\0644\0627 \064A\0645\0643\0646 \062D\0630\0641  \0627\0644\0628\0648\0627\062E\0631 \0637\0627\0644\0645\0627 \0623\0646 \0627\0644\062A\0627\0628\0639 \0645\0627\0646\0641\064A\0633\062A \0627\0644\0628\0627\062E\0631\0629 \0645\0648\062C\0648\062F')
 );
 end;
 /

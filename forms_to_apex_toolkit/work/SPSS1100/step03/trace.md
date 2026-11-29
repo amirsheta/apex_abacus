@@ -357,7 +357,7 @@
 | 353 | PROGRAM_UNIT | `CGFK$QRY_SHIPS_SHP_CTRY_FK` | PACKAGE | SPSS1100.POST_QUERY | - | SPSS1100.POST_QUERY | MAPPED | country name (private country_name) |
 | 354 | PROGRAM_UNIT | `CGFK$CHK_SHIPS_SHP_CTRY_FK` | PACKAGE | SPSS1100.NTLY_CTRY_CD_VALIDATE_ITEM | - | SPSS1100.NTLY_CTRY_CD_VALIDATE_ITEM | MAPPED | covered by the active-country check (private country_name) |
 | 355 | PROGRAM_UNIT | `CGUV$CHK_SHP_UK` | - | - | - | - | DROPPED | CGUV$CHK_SHP_UK never finds a row (inventory 14 #3): dropped; DB constraint SHP_UK -> Text Message |
-| 356 | PROGRAM_UNIT | `CGRI$CHK_SHIPS` | PACKAGE | SPSS1100.PRE_DELETE | - | SPSS1100.PRE_DELETE | MAPPED | manifest check (private manifest_exists), message MSGGETTEXT 5 |
+| 356 | PROGRAM_UNIT | `CGRI$CHK_SHIPS` | PACKAGE | SPSS1100.PRE_DELETE | - | SPSS1100.PRE_DELETE | MAPPED | manifest check (private manifest_exists), message MSGGETTEXT 5 (CIC_AMSG mess_list 5, Arabic) |
 | 357 | PROGRAM_UNIT | `CGTE$CHECK_CONSTRAINT_VIO` | MESSAGE | SHP_PK, SHP_UK | - | - | MAPPED | ORA-00001 texts; SDP_PK / CTRY_PK are other tables |
 | 358 | PROGRAM_UNIT | `LOV_CTR` | LOV | LOV_COUNTRIES | 1100 | - | MAPPED | CALL_FORM LOV_CTR (STATUS = 1) -> Popup LOV (LOV_APX.LOV_COUNTRIES); EXEC_QUERY_NOW := 1 dropped |
 | 359 | PROGRAM_UNIT | `EXEC_FUNS` | - | - | - | - | DROPPED | body NULL; |

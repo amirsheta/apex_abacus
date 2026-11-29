@@ -3,7 +3,7 @@
 - **Form:** SPSS1100 (module `SPSS1100`) – صيانة بيانات البواخر (table `SHIPS`)
 - **Application:** **203530** (SPSS, built from f345 – `analysis/SPSS/SPSS_application_plan.md`); first SPSS form: this
   export creates the page group `SPSS` and the shared LOVs `LOV_REC_STATUS`, `LOV_SHIP_TYPE`, `LOV_COUNTRIES`
-- **Package:** `SPSS1100` version 001 (`plsql/SPSS1100/`), logic report `analysis/SPSS1100/SPSS1100_logic_extraction.md`;
+- **Package:** `SPSS1100` version 002 (`plsql/SPSS1100/`), logic report `analysis/SPSS1100/SPSS1100_logic_extraction.md`;
   no change to `LOV_APX` / `FORMS_APX`
 - **Standard:** f345 (`apex/Reference/f345.sql`), CLAUDE.md §4a–§4d, `docs/f345_reference_standard.md`
 - **Design data:** `scripts/gen_apex_spss1100.py` (ITEMS, PROCESSES, DAS …); this file is rendered from it by
@@ -170,16 +170,16 @@ JavaScript actions: **none**. Page 110001 has the f345 search DAs (SEARCH, SEARC
 
 | Text Message / text | Where | Source |
 |---|---|---|
-| `SHP_PK` = "Row exists already with same PORT_CD,SHIP_CD" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6) |
+| `SHP_PK` = "يوجد سجل بنفس القيمه PORT_CD,SHIP_CD" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, MSGGETTEXT 6 = CIC_AMSG mess_list 6) |
 | `SHP_UK` = "لا يمكن اضافة باخرة بنفس الاسم و الجنسية أكثر من مرة" | APEX error handler (constraint) | CGTE$CHECK_CONSTRAINT_VIO (ORA-00001) |
 | `SHP_SDP_FK` = "جمرك غير صحيح" | APEX error handler (constraint) | SHIPS.ON-ERROR (ORA-02291) |
 | `SHP_CTRY_FK` = "خطأ في رمز دولة الجنسية" | APEX error handler (constraint) | SHIPS.ON-ERROR (ORA-02291) |
-| `VM_SHP_FK` = "Cannot delete البواخر while dependent مانفيست الباخرة exists" | APEX error handler (constraint) | SHIPS.ON-ERROR (ORA-02292, MSGGETTEXT 5) |
+| `VM_SHP_FK` = "لا يمكن حذف  البواخر طالما أن التابع مانفيست الباخرة موجود" | APEX error handler (constraint) | SHIPS.ON-ERROR (ORA-02292, MSGGETTEXT 5 = CIC_AMSG mess_list 5) |
 | 18-43 (`FORMS_APX.ARABIC_MESSAGE`) | `SHIP_CD_VALIDATION` | SHIP_CD WHEN-VALIDATE-ITEM |
 | 1-80 | `NTLY_CTRY_CD_VALIDATION` | NTLY_CTRY_CD WHEN-VALIDATE-ITEM |
 | " حقل رقم الباخرة"IMO" يجب ان يتألف من 7 ارقام.. يرجى ادخال الرقم الصحيح " | `IMO_CD_VALIDATION` | IMO_CD WHEN-VALIDATE-ITEM |
 | "يجب أدخال رقم الباخرة -  IMO" | `CHECK_IMO` (PRE-INSERT / PRE-UPDATE) | PU CHECK_IMO |
-| "Cannot delete البواخر while dependent مانفيست الباخرة exists" | `PRE_DELETE` | CGRI$CHK_SHIPS |
+| "لا يمكن حذف  البواخر طالما أن التابع مانفيست الباخرة موجود" (MSGGETTEXT 5, CIC_AMSG) | `PRE_DELETE` | CGRI$CHK_SHIPS |
 | "لا يمكن تعديل بيانات الناقلة لوجود مانفيست مسجل عليها" (APEX text, to confirm) | `PRE_UPDATE` | WHEN-NEW-RECORD-INSTANCE (Forms: FRM-40200) |
 | "لا يمكن تعديل بيانات الناقلة" (APEX text, to confirm) | `PRE_UPDATE` | PRE-UPDATE `P_SHPG_AGNT_NBR` (Forms: no text) |
 | "هل أنت متأكد من عملية الحذف" | page 0 DELETE Confirm (f345) | TMPLT.KEY_DELETE_RECORD |
@@ -565,7 +565,7 @@ ON-ERROR) – the privilege administrators decide who may add, change or delete 
 | 353 | PROGRAM_UNIT | `CGFK$QRY_SHIPS_SHP_CTRY_FK` | PACKAGE | SPSS1100.POST_QUERY | - | SPSS1100.POST_QUERY | MAPPED | country name (private country_name) |
 | 354 | PROGRAM_UNIT | `CGFK$CHK_SHIPS_SHP_CTRY_FK` | PACKAGE | SPSS1100.NTLY_CTRY_CD_VALIDATE_ITEM | - | SPSS1100.NTLY_CTRY_CD_VALIDATE_ITEM | MAPPED | covered by the active-country check (private country_name) |
 | 355 | PROGRAM_UNIT | `CGUV$CHK_SHP_UK` | - | - | - | - | DROPPED | CGUV$CHK_SHP_UK never finds a row (inventory 14 #3): dropped; DB constraint SHP_UK -> Text Message |
-| 356 | PROGRAM_UNIT | `CGRI$CHK_SHIPS` | PACKAGE | SPSS1100.PRE_DELETE | - | SPSS1100.PRE_DELETE | MAPPED | manifest check (private manifest_exists), message MSGGETTEXT 5 |
+| 356 | PROGRAM_UNIT | `CGRI$CHK_SHIPS` | PACKAGE | SPSS1100.PRE_DELETE | - | SPSS1100.PRE_DELETE | MAPPED | manifest check (private manifest_exists), message MSGGETTEXT 5 (CIC_AMSG mess_list 5, Arabic) |
 | 357 | PROGRAM_UNIT | `CGTE$CHECK_CONSTRAINT_VIO` | MESSAGE | SHP_PK, SHP_UK | - | - | MAPPED | ORA-00001 texts; SDP_PK / CTRY_PK are other tables |
 | 358 | PROGRAM_UNIT | `LOV_CTR` | LOV | LOV_COUNTRIES | 1100 | - | MAPPED | CALL_FORM LOV_CTR (STATUS = 1) -> Popup LOV (LOV_APX.LOV_COUNTRIES); EXEC_QUERY_NOW := 1 dropped |
 | 359 | PROGRAM_UNIT | `EXEC_FUNS` | - | - | - | - | DROPPED | body NULL; |

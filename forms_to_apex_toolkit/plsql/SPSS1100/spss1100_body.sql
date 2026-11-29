@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS1100   (matches spss1100_spec.sql - f345 standard)
--- Source form : SPSS1100.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS1100.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -30,7 +30,10 @@ AS
         ' حقل رقم الباخرة"IMO" يجب ان يتألف من 7 ارقام.. يرجى ادخال الرقم الصحيح ';   -- IMO_CD.WHEN-VALIDATE-ITEM
     c_msg_imo_required   CONSTANT VARCHAR2(200) := 'يجب أدخال رقم الباخرة -  ' || 'IMO';  -- PU CHECK_IMO
     -- CGRI$CHK_SHIPS: Des$Form_errors.MSGGETTEXT(5, 'Cannot delete <p1> while dependent <p2> exists', 'البواخر', 'مانفيست الباخرة')
-    c_msg_manifest_exists CONSTANT VARCHAR2(200) := 'Cannot delete البواخر while dependent مانفيست الباخرة exists';
+    -- MsgGetText (library CIC_AMSG) does not use the default text: Des$Message.get_message -> mess_list('5') =
+    -- 'لا يمكن حذف  %s طالما أن التابع %s موجود', the parameters fill the %s (split_string). Two spaces after حذف as in the library.
+    -- PUSH(.., 'E') adds 'خطأ : ' in the Forms alert; the APEX error notification has no prefix (as the other forms).
+    c_msg_manifest_exists CONSTANT VARCHAR2(200) := 'لا يمكن حذف  البواخر طالما أن التابع مانفيست الباخرة موجود';
     -- APEX texts (Forms shows no text / the built-in FRM-40200): to confirm, inventory 15 #3 / #4
     c_msg_update_refused  CONSTANT VARCHAR2(200) := 'لا يمكن تعديل بيانات الناقلة';
     c_msg_update_manifest CONSTANT VARCHAR2(200) := 'لا يمكن تعديل بيانات الناقلة لوجود مانفيست مسجل عليها';

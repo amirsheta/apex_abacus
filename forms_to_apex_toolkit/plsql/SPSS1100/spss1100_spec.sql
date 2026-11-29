@@ -6,7 +6,7 @@
 --               main page 1100 (SPSS1100), search page 110001 (SPSS1100_SEARCH)
 -- Author      : Claude Code
 -- Created     : 2026-11-29
--- Version     : 001
+-- Version     : 002
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> BLOCK SHIPS (single record, Form region: query, record, items in
 --               navigation order, DML) -> PROGRAM UNITS (CHECK_IMO) (docs/f345_reference_standard.md §10).
@@ -24,13 +24,15 @@
 --               unchanged from the Forms code): GNRL (GET_SEQUENCE_VALUE), STR_DB (STRFORMAT, GETARBMSG through
 --               FORMS_APX); and on ACTIVITY_DB (plsql/Shared).
 -- History     : 2026-11-29 Claude Code 001 Initial migration (step 02)
+--               2026-11-29 Claude Code 002 CGRI$CHK_SHIPS text = CIC_AMSG Des$Message.mess_list message 5 (Arabic),
+--                                      not the English MsgGetText default (previous version: rollback/SPSS1100/step02_v001/)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS1100 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

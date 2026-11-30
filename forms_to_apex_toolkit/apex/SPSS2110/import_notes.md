@@ -10,7 +10,7 @@
 | Full application | `apex/f203530_full.sql` (f345 + SUPPORT_ENTRY + SPSS1100 … 1900 + SPSS2110), rebuilt by `scripts/build_full_app.py --app-id=203530 --alias=SPSS --shift-ids=921264923435127660 apex/SUPPORT_ENTRY/f345_support_entry.sql apex/SPSS1100/f345_spss1100.sql apex/SPSS1200/f345_spss1200.sql apex/SPSS1300/f345_spss1300.sql apex/SPSS1400/f345_spss1400.sql apex/SPSS1600/f345_spss1600.sql apex/SPSS1700/f345_spss1700.sql apex/SPSS1800/f345_spss1800.sql apex/SPSS1900/f345_spss1900.sql apex/SPSS2110/f345_spss2110.sql` – 2,476 ids, 25 pages, no duplicate, no undefined id, none shared with `f202530_full.sql`, no duplicate LOV / application item / page alias |
 | Generator | `scripts/gen_apex_spss2110.py` (design data + generator; re-run after a change, never edit the `.sql`). Last run: `work/SPSS2110/step04/generator_output.txt` (`problems: none`) |
 | Design | `analysis/SPSS2110/SPSS2110_apex_page_spec.md` (rendered by `work/SPSS2110/step03/build_spec.py`) |
-| Package | `LIB_APX_USR.SPSS2110` **002** – NOT COMPILED (001 in `rollback/SPSS2110/v001/`); `LOV_APX` **008** |
+| Package | `LIB_APX_USR.SPSS2110` **003** – NOT COMPILED (002 in `rollback/SPSS2110/v002/`, 001 in `rollback/SPSS2110/v001/`); `LOV_APX` **010** |
 | Reports | `SPSS8115_ARD`, `SPSS8116_ARD`, `SPSS8680_ARD` (`plsql/SPSS2110/`, `scripts/gen_ard_spss_reports.py`) – NOT COMPILED |
 | Registry | `registry/SPSS2110_registry.sql` (800 objects: MAPPED 319, DROPPED 477, TODO 4 – all outside the form) |
 | Status | NOT IMPORTED |
@@ -34,7 +34,7 @@ PRINT_UNLOAD_PERMIT (FOS `SPSS2110.CALL_FUNCTION` → URL, one line opens it).
 ## 2. Install order
 
 1. `plsql_templates/lov_apx.sql` (**LOV_APX 008**) – without it the new LOVs fail with PLS-00302.
-2. `plsql/SPSS2110/spss2110_spec.sql`, then `spss2110_body.sql` (**002**) as LIB_APX_USR; direct grants listed in the spec header
+2. `plsql/SPSS2110/spss2110_spec.sql`, then `spss2110_body.sql` (**003**) as LIB_APX_USR; direct grants listed in the spec header
    (SEA_SHPMT, GNRL, SADAD4PORT, REVENUE, DB_JOURNAL, HIJDATE_DB, ACTIVITY_DB and the tables; 002 adds VSSL_BL_ITEMS,
    SC_SYSTEM_OBJECTS, PENALTIES / PENALTY_DTLS insert, SEA_MFST_ERRS, CNTNR_TYPES). The package reads the APEX views
    `APEX_APPLICATION_PAGES` / `APEX_APPLICATION_PAGE_ITEMS` (visible to the parsing schema).
@@ -71,3 +71,13 @@ PRINT_UNLOAD_PERMIT (FOS `SPSS2110.CALL_FUNCTION` → URL, one line opens it).
 read-only IG settings of the dialogs. Phase 1: Form-region items in tab sub-regions, IG Select List column, cascading IG Popup
 LOV, IG static column default, region display condition `EXPRESSION`. If the import rejects one of them, tell Claude Code:
 each is one place in the generator.
+
+## 5. Version 003 (2026-11-30) – opening SPSS2120
+
+CD20_OPEN_DTLS_FRM (`SPSS2110.CALL_FUNCTION`, local `open_module`) now sets the application items `P_MFST_PORT_CD`,
+`P_MFST_NBR`, `P_MFST_DT` (Hijri text) and `P_MFST_STAT` with `APEX_UTIL.SET_SESSION_STATE` before the redirect, only when the
+module is SPSS2120: the f345 SCREEN ENTRY RESET clears the page items of the URL, and page 2120 reads its caller parameters from
+these items (process PARAMETERS ENTRY, cleared after use). A manifest at stage <= 1 gets 18-810 on page 2110 (SPSS2120
+WHEN-NEW-FORM-INSTANCE shows it and exits back) and 2120 is not opened. The items are created by the SPSS2120 export.
+Test: open a manifest (stage > 1) on 2110, function CD20 → page 2120 shows the same manifest; a stage-1 manifest → 18-810.
+No APEX change (the export of SPSS2110 is unchanged by 003; it was regenerated for the 9003 owner filter).

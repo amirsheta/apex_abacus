@@ -92,6 +92,12 @@ def main(argv):
     if set(new_ids) & ref_ids or len(new_ids) != len(set(new_ids)):
         sys.exit('id clash between f345 and the component exports')
 
+    # ---- a Text Message name + language exists once (unique key WWV_FLOW_MESSAGES$_UQ, ORA-00001 at import)
+    msgs = re.findall(r"create_message\(\s*p_id=>[^\n]*\n,p_name=>'([^']+)'\n,p_message_language=>'([^']+)'",
+                      ref + '\n'.join(bodies))
+    dup = sorted(set('%s (%s)' % (n.upper(), l) for n, l in msgs if msgs.count((n, l)) > 1))
+    if dup:
+        sys.exit('Text Messages defined twice: %s' % ', '.join(dup))
     marker = 'prompt --application/deployment/definition\n'
     if ref.count(marker) != 1:
         sys.exit('f345.sql: deployment marker not found')

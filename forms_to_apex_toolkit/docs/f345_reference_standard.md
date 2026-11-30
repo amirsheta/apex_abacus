@@ -164,7 +164,7 @@ All PL/SQL is a one-line call into `<FORM>`. `p_error_display_location=>'INLINE_
 **Before Header**
 | Seq | Name | Body / type |
 |---|---|---|
-| 10 | `New` | session setup: `:SSO_APP_USER := GENERAL_UTILITY.ZATCA_SSO(:APP_USER);` plus port/user lookups (copy from AGR1100) |
+| ~~10~~ | ~~`New`~~ | **not generated** (user request 2026-11-30): AGR1100's session setup is done by the application, and the disabled copy (`NULL;`, condition Never) is removed by `scripts/never_process.py`. No page process with condition Never |
 | 20 | `P0_PAGE_PK CHECK` | `<FORM>.P0_PAGE_PK_CHECK(P_PAGE_PK => :P0_PAGE_PK);` |
 | 40 | `PARAMETERS` | `:P<page>_MODULE_ID := FORMS_APX.GET_MODULE_ID(P_MODULE_ID => :P<page>_MODULE_ID, FORM_NAME => '<FORM>');` |
 | 50 | `PARAMETERS ENTRY` | copy app items `P_<PARAM>` into `P<page>_P_<PARAM>`, when they are not null |

@@ -481,18 +481,6 @@ wwv_flow_api.create_page_validation(
 ,p_validation_comment=>'Source: SPSS1900.STRG_FEES_SETTINGS.SETTING_VALUE.WHEN-VALIDATE-ITEM (value by data type; stored dd-mm-yyyy accepted, inventory 15 #3) / spec 7'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(190007000010)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(190007000020)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -853,13 +841,13 @@ wwv_flow_api.create_page_plug(
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- the port filter of SC_PORTS (block WHERE clause PORT_CD = :SC_PORTS.PORT_CD OR :SC_PORTS.PORT_CD IS NULL) and one',
 '-- search text over every shown column; every row while both are empty (user request 2026-11-26).',
-'-- Block ORDER BY SETTING_NAME, START_DATE (here after the port, as rows of every port can be shown).',
+'-- Block ORDER BY SETTING_NAME, START_DATE dropped: no ORDER BY and no grid sorting on the search page, opening the',
+'-- dialog must stay fast (user request 2026-11-30).',
 'SELECT x.*',
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(sfs.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               sfs.port_cd, sdp.port_name, sfs.setting_name, sfs.setting_description,',
 '               TO_CHAR(sfs.start_date, ''DD-MM-YYYY'') AS start_date, TO_CHAR(sfs.end_date, ''DD-MM-YYYY'') AS end_date,',
-'               dt.rv_meaning AS setting_datatype_name, sfs.setting_value, st.rv_meaning AS rec_status_name,',
-'               sfs.start_date AS start_date_order   -- sort key of the grid (START_DATE is shown as text)',
+'               dt.rv_meaning AS setting_datatype_name, sfs.setting_value, st.rv_meaning AS rec_status_name',
 '          FROM strg_fees_settings sfs, sd_ports sdp, cg_ref_codes dt, cg_ref_codes st',
 '         WHERE sdp.port_cd (+) = sfs.port_cd',
 '           AND dt.rv_domain (+) = ''FIELD_DATATYPE'' AND dt.rv_low_value (+) = TO_CHAR(sfs.setting_datatype)',
@@ -1133,28 +1121,6 @@ wwv_flow_api.create_region_column(
 ,p_duplicate_value=>true
 ,p_include_in_export=>true
 );
-wwv_flow_api.create_region_column(
- p_id=>wwv_flow_api.id(19000102000110)
-,p_name=>'START_DATE_ORDER'
-,p_source_type=>'DB_COLUMN'
-,p_source_expression=>'START_DATE_ORDER'
-,p_data_type=>'DATE'
-,p_is_query_only=>false
-,p_item_type=>'NATIVE_DISPLAY_ONLY'
-,p_heading=>'START_DATE_ORDER'
-,p_heading_alignment=>'CENTER'
-,p_display_sequence=>110
-,p_value_alignment=>'CENTER'
-,p_attribute_02=>'VALUE'
-,p_attribute_05=>'PLAIN'
-,p_use_as_row_header=>false
-,p_enable_sort_group=>true
-,p_enable_control_break=>false
-,p_enable_hide=>true
-,p_is_primary_key=>false
-,p_duplicate_value=>true
-,p_include_in_export=>false
-);
 wwv_flow_api.create_interactive_grid(
  p_id=>wwv_flow_api.id(19000103000010)
 ,p_internal_uid=>190001000201
@@ -1212,9 +1178,6 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(19000102000020)
 ,p_is_visible=>true
 ,p_is_frozen=>false
-,p_sort_order=>1
-,p_sort_direction=>'ASC'
-,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(19000103000060)
@@ -1231,9 +1194,6 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(19000102000040)
 ,p_is_visible=>true
 ,p_is_frozen=>false
-,p_sort_order=>2
-,p_sort_direction=>'ASC'
-,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(19000103000080)
@@ -1283,17 +1243,6 @@ wwv_flow_api.create_ig_report_column(
 ,p_is_visible=>true
 ,p_is_frozen=>false
 );
-wwv_flow_api.create_ig_report_column(
- p_id=>wwv_flow_api.id(19000103000140)
-,p_view_id=>wwv_flow_api.id(19000103000030)
-,p_display_seq=>110
-,p_column_id=>wwv_flow_api.id(19000102000110)
-,p_is_visible=>false
-,p_is_frozen=>false
-,p_sort_order=>3
-,p_sort_direction=>'ASC'
-,p_sort_nulls=>'LAST'
-);
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(19000104000010)
 ,p_name=>'P190001_PORT_CD'
@@ -1338,7 +1287,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS1900.STRG_FEES_SETTINGS query criteria (QBE of SETTING_NAME, START_DATE ...) as one text over all columns'
 );
 wwv_flow_api.create_page_button(
- p_id=>wwv_flow_api.id(19000102000120)
+ p_id=>wwv_flow_api.id(19000102000110)
 ,p_button_sequence=>20
 ,p_button_plug_id=>wwv_flow_api.id(19000101000010)
 ,p_button_name=>'SEARCH'
@@ -1352,7 +1301,7 @@ wwv_flow_api.create_page_button(
 ,p_button_comment=>'Source: SPSS1900 EXECUTE_QUERY of block STRG_FEES_SETTINGS / spec 3'
 );
 wwv_flow_api.create_page_button(
- p_id=>wwv_flow_api.id(19000102000130)
+ p_id=>wwv_flow_api.id(19000102000120)
 ,p_button_sequence=>30
 ,p_button_plug_id=>wwv_flow_api.id(19000101000010)
 ,p_button_name=>'CLEAR'
@@ -1370,7 +1319,7 @@ wwv_flow_api.create_page_da_event(
 ,p_name=>'SEARCH'
 ,p_event_sequence=>10
 ,p_triggering_element_type=>'BUTTON'
-,p_triggering_button_id=>wwv_flow_api.id(19000102000120)
+,p_triggering_button_id=>wwv_flow_api.id(19000102000110)
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'click'
 ,p_da_event_comment=>'Source: SPSS1900 EXECUTE_QUERY / spec 3'
@@ -1412,7 +1361,7 @@ wwv_flow_api.create_page_da_event(
 ,p_name=>'CLEAR WHEN-BUTTON-PRESSED'
 ,p_event_sequence=>15
 ,p_triggering_element_type=>'BUTTON'
-,p_triggering_button_id=>wwv_flow_api.id(19000102000130)
+,p_triggering_button_id=>wwv_flow_api.id(19000102000120)
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'click'
 ,p_da_event_comment=>'Source: SPSS1900 TOOLBAR.CLEAR_ALL (search criteria) / spec 3'

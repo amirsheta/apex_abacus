@@ -18,17 +18,21 @@
 --               Pages call them directly (FORMS_APX.CHECK_ERROR(<FORM>.<ITEM>_VALIDATION(...))).
 --               Depends on STR_DB, HIJDATE_DB and SC_SYSTEM_OBJECTS, as the form packages did.
 --               Previous version: rollback/FORMS_APX/v003/
+-- Version 005 : (2026-11-30) apex_error_handler looks up the Text Message <CONSTRAINT>_<ORA code> (e.g.
+--               VB_OBYR_FK_02291) before <CONSTRAINT>: one foreign key has an insert text (ORA-02291, parent
+--               missing) and a delete text (ORA-02292, children exist) in different forms (SPSS2120 / SPSS1700).
+--               Previous version: rollback/FORMS_APX/v004/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'FORMS_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '24-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '30-11-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -93,7 +97,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
     -- Application error handling function (Application > Edit Application Properties >
     -- Error Handling > Error Handling Function = FORMS_APX.apex_error_handler).
     -- Shows business errors (-20000..-20999) without the "ORA-200xx:" prefix and
-    -- translates constraint violations via Text Messages named after the constraint.
+    -- translates constraint violations via Text Messages named <constraint>_<ORA code>
+    -- (VB_OBYR_FK_02291), else named after the constraint (VB_OBYR_FK).
     FUNCTION apex_error_handler (p_error IN apex_error.t_error)
         RETURN apex_error.t_error_result;
 
@@ -325,6 +330,7 @@ AS
     IS
         v_result     apex_error.t_error_result;
         v_constraint VARCHAR2(255);
+        v_name       VARCHAR2(255);
         v_text       VARCHAR2(4000);
     BEGIN
         v_result := apex_error.init_error_result(p_error => p_error);
@@ -335,12 +341,17 @@ AS
                 v_result.message         := apex_error.get_first_ora_error_text(p_error => p_error);
                 v_result.additional_info := NULL;
 
-            -- Constraint violations: Text Message named after the constraint (if defined)
+            -- Constraint violations: Text Message <constraint>_<ORA code>, else <constraint> (if defined)
             ELSIF p_error.ora_sqlcode IN (-1, -2091, -2290, -2291, -2292) THEN
                 v_constraint := apex_error.extract_constraint_name(p_error => p_error);
                 IF v_constraint IS NOT NULL THEN
-                    v_text := apex_lang.message(p_name => v_constraint);
-                    IF v_text IS NOT NULL AND v_text <> v_constraint THEN
+                    v_name := v_constraint || '_' || LPAD(TO_CHAR(ABS(p_error.ora_sqlcode)), 5, '0');
+                    v_text := apex_lang.message(p_name => v_name);
+                    IF v_text IS NULL OR v_text = v_name THEN
+                        v_name := v_constraint;
+                        v_text := apex_lang.message(p_name => v_name);
+                    END IF;
+                    IF v_text IS NOT NULL AND v_text <> v_name THEN
                         v_result.message         := v_text;
                         v_result.additional_info := NULL;
                     END IF;

@@ -770,19 +770,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1116 :PARAMETER.P_MODULE_ID (f345, kept by SCREEN ENTRY RESET)'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(111607000010)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never, as in AGR1100 / IMPR1120) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(111607000020)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'

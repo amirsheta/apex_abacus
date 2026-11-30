@@ -58,6 +58,7 @@ All SQL and PL/SQL must compile on **12.1.0.2**. Never use:
 | Qualified expressions `t_rec(a => 1, b => 2)` for records / assoc. arrays | 18c | Assign fields one by one |
 | Private temporary tables (`ORA$PTT_`), polymorphic table functions | 18c | Global temporary tables / APEX collections |
 | SQL macros, `JSON_MERGEPATCH`, `TO_UTC_TIMESTAMP_TZ`, `CHECKSUM` aggregate, `BOOLEAN` in SQL | 18c–23ai | Classic SQL / PL/SQL equivalents |
+| A BOOLEAN parameter / variable / record field or a function `RETURN BOOLEAN` inside a SQL statement (`CASE WHEN p_export THEN`, `WHERE v_ok`) – ORA-00920 at compile | 23ai | A NUMBER local before the SQL: `v_export_flag NUMBER := CASE WHEN p_export THEN 1 ELSE 0 END;` then `CASE WHEN v_export_flag = 1`. Check: `parameter_names.boolean_in_sql` in every generator (user request 2026-11-30) |
 | `APPROX_PERCENTILE`, `APPROX_*_DETAIL` | 12.2 | Exact functions |
 
 Allowed on 12.1.0.2 (use freely): identity columns, `DEFAULT seq.NEXTVAL`, `DEFAULT ON NULL`,
@@ -162,7 +163,7 @@ Rules:
    procedure `<ITEM>_WHEN_VALIDATE_ITEM`; all ≤ 30 bytes. Details: `docs/f345_reference_standard.md` §5.
 3. Use `FORMS_APX` (Forms-like server built-ins: `message`, `FORM_TRIGGER_FAILURE`, `alert`, `get_global`, …)
    so converted code reads like the original trigger code. **Common helpers live only in `FORMS_APX`**
-   (version 004, user decision 2026-11-24): `CHECK_ERROR`, `REQUIRED_VALIDATION`, `GET_MODULE_ID(P_MODULE_ID,
+   (version 004, user decision 2026-11-24; 005 2026-11-30: constraint messages `<constraint>_<ORA code>` first): `CHECK_ERROR`, `REQUIRED_VALIDATION`, `GET_MODULE_ID(P_MODULE_ID,
    FORM_NAME)`, `HEADER_TITLE(P_MODULE_ID, P_HERO_TITLE, DEFAULT_TITLE)`, `ROWID_FROM_URL`, `HIJRI_DATE_FORMAT`,
    `HIJRI_TEXT_TO_DATE`, `HIJRI_TEXT`, `HIJRI_DATE_ERROR`, `CUR_HIJ_DATE`, `ARABIC_MESSAGE`,
    `DISPLAY_ARABIC_ERROR` / `_INFO`, `CG_MESSAGE`. A form package never defines its own copy (or a one-line alias
@@ -248,8 +249,13 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    use column sorting instead". The block ORDER BY becomes the column sorting of the grid's PRIMARY report
    (`create_ig_report_column` `p_sort_order` / `p_sort_direction` / `p_sort_nulls`, as f345 exports it). Each term
    must be a grid column; a Hidden-type key column is made Display Only, sortable, hidden in the report; a computed
-   key (a date shown as text) gets its own column (SPSS1900 `START_DATE_ORDER`). Every generator runs
+   key (a date shown as text) gets its own column. **Search pages (`<FORM>_SEARCH`) are not sorted at all** (user
+   request 2026-11-30: the sort made opening the dialog slow): no ORDER BY and no column sorting; rows come in database
+   order. Every generator runs
    `scripts/ig_sort.py` (`fix` before writing, `check` in the self-check).
+3d. **No disabled processes (user request 2026-11-30).** A page process with condition *Never* (the `New` process
+   copied from AGR1100, `NULL;`) is not generated. Every generator runs `scripts/never_process.py` (`fix` removes it,
+   `check` refuses it).
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

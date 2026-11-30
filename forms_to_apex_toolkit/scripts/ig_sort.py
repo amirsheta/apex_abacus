@@ -11,9 +11,13 @@ Each ORDER BY term must be a column of the grid: <alias>.<column> or <column>, o
 (TO_DATE(...), a date shown as text) needs its own grid column (display only, hidden in the report, sortable) in the
 generator: fix() stops with an error rather than drop an order it cannot express.
 
-fix(text)   -> export with the trailing ORDER BY of every NATIVE_IG query moved to the report column sorting
-               (idempotent: a query without ORDER BY is left as it is).
-check(text) -> list of problems (empty = OK): an IG query that still has an ORDER BY.
+Search pages (<FORM>_SEARCH, <main page>01) are not sorted at all (user request 2026-11-30: the sort made opening the
+dialog slow): their ORDER BY is dropped and no column sorting is added. Rows come in database order.
+
+fix(text)   -> export with the trailing ORDER BY of every NATIVE_IG query moved to the report column sorting, or
+               dropped on a search page (idempotent: a query without ORDER BY is left as it is).
+check(text) -> list of problems (empty = OK): an IG query that still has an ORDER BY; a search page with column
+               sorting.
 """
 import re
 
@@ -55,11 +59,18 @@ def _sortable(body, column_id, name):
     return body.replace(rc, new, 1)
 
 
-def _sort_region(page, body, plug):
-    """body = page text from this IG plug to the next plug; returns it with the sorting moved."""
+def _is_search(body):
+    m = re.search(r"wwv_flow_api\.create_page\(.*?\n,p_name=>'([^']+)'", body, re.S)
+    return bool(m) and m.group(1).upper().endswith('_SEARCH')
+
+
+def _sort_region(page, body, plug, search=False):
+    """body = page text from this IG plug to the next plug; returns it with the sorting moved (search page: dropped)."""
     m = _ORDER.search(plug)
     if not m:
         return None
+    if search:   # search page: no ORDER BY and no column sorting, opening the dialog must stay fast (2026-11-30)
+        return body.replace(plug, plug[:m.start()] + "))\n" + plug[m.end():], 1)
     where = 'page %s region %s' % (page, (re.search(r",p_region_name=>'([^']*)'", plug) or re.search(r"p_id=>([^\n]*)", plug)).group(1))
     terms = _terms(m.group(1), where)
     new_plug = plug[:m.start()] + "))\n" + plug[m.end():]
@@ -99,7 +110,7 @@ def fix(text):
             if "p_plug_source_type=>'NATIVE_IG'" not in p.group(0):
                 continue
             end = plugs[i + 1].start() if i + 1 < len(plugs) else len(body)
-            seg = _sort_region(pg, body[p.start():end], p.group(0))
+            seg = _sort_region(pg, body[p.start():end], p.group(0), _is_search(body))
             if seg is not None:
                 out.append(body[last:p.start()] + seg)
                 last = end
@@ -117,4 +128,6 @@ def check(text):
                 if re.search(r"\bORDER\s+BY\b", re.sub(r"'--[^\n]*", '', src), re.I):
                     problems.append('page %s: IG query with ORDER BY (use the report column sorting, scripts/ig_sort.py)'
                                     % m.group(2))
+        if _is_search(m.group(3)) and ',p_sort_order=>' in m.group(3):
+            problems.append('search page %s: IG column sorting (search pages are not sorted, scripts/ig_sort.py)' % m.group(2))
     return problems

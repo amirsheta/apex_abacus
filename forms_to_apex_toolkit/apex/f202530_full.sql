@@ -96551,19 +96551,6 @@ wwv_flow_api.create_page_validation(
 ,p_validation_comment=>'Source: IMPR1110.SET_ITEM_PROPERTY(ACTIVITY, REQUIRED) - read_only_rules.md / spec 7'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632572724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never, as in AGR1100) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632572724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -100667,19 +100654,6 @@ wwv_flow_api.create_page_validation(
 ,p_validation_comment=>'Source: IMPR1120.IMPR_SUSPN.SUSPN_SIDE_CD.WHEN-LIST-CHANGED + WHEN-VALIDATE-ITEM / spec 7'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632573724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never, as in AGR1100 / IMPR1110) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632573724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -103161,19 +103135,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1116 :PARAMETER.P_MODULE_ID (f345, kept by SCREEN ENTRY RESET)'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632573324563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never, as in AGR1100 / IMPR1120) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632573324563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -104573,19 +104534,6 @@ wwv_flow_api.create_page_validation(
 ,p_associated_column=>'SUSPN_END_DT'
 ,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 ,p_validation_comment=>'Source: IMPR1125.IMPR_CNTRL_SUSPNS.SUSPN_END_DT.WHEN-VALIDATE-ITEM / spec 7'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632574224563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632574224563850)
@@ -107691,19 +107639,6 @@ wwv_flow_api.create_page_validation(
 ,p_associated_item=>wwv_flow_api.id(460632574721564210)
 ,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 ,p_validation_comment=>'Source: IMPR1130.IMPORTERS.MOBILE_NO.WHEN-VALIDATE-ITEM / spec 7'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632574724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never, as in AGR1100) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632574724563850)
@@ -110840,19 +110775,6 @@ wwv_flow_api.create_page_validation(
 ,p_validation_comment=>'Source: IMPR1140.IMPR_RULE_TARIFF.HRMNZD_CODE.WHEN-VALIDATE-ITEM / spec 7'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632575724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632575724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -112979,18 +112901,6 @@ wwv_flow_api.create_page_validation(
 ,p_validation_comment=>'Source: IMPR1150.IMPORTERS_CENTRAL.BUS_ID.WHEN-VALIDATE-ITEM / spec 7'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632576724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632576724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -114614,18 +114524,6 @@ wwv_flow_api.create_page_validation(
 ,p_associated_item=>wwv_flow_api.id(460632577721563940)
 ,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 ,p_validation_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.NO_OF_CARS.WHEN-VALIDATE-ITEM / spec 7'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632577724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632577724563850)
@@ -116422,18 +116320,6 @@ wwv_flow_api.create_page_computation(
 ,p_computation_comment=>'Source: IMPR1170 Hijri date format from one place: Application Setting HIJRI_DATE_FORMAT (Forms mask MI-MM-YYYY) / spec 9'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632578724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632578724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -118035,18 +117921,6 @@ wwv_flow_api.create_page_validation(
 ,p_validation_comment=>'Source: IMPR1210.AGNTS.IMPR_NBR_AG.WHEN-VALIDATE-ITEM (+ PU CHECK_SUSPENSION) / spec 7'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632582724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632582724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -119493,19 +119367,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR2110 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2110_ARD returned by FOS, opened in a new tab'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632672724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632672724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -120097,19 +119958,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR2120 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2120_ARD returned by FOS, opened in a new tab'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632673724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632673724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -120681,19 +120529,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR2130 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2130_ARD returned by FOS, opened in a new tab'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632674724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632674724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -121116,19 +120951,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: IMPR2140 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2141_ARD / IMPR2142_ARD / IMPR2143_ARD returned by FOS, opened in a new tab'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632675724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632675724563850)
@@ -121580,19 +121402,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR2150 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2150_ARD returned by FOS, opened in a new tab'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632676724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632676724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -122029,19 +121838,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: IMPR2170 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2170_ARD returned by FOS, opened in a new tab'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632678724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632678724563850)
@@ -122503,19 +122299,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: IMPR2180 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2180_ARD returned by FOS, opened in a new tab'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632679724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632679724563850)
@@ -123053,19 +122836,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: IMPR2210 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2210_ARD returned by FOS, opened in a new tab'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632682724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632682724563850)
@@ -123639,19 +123409,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR2220 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2220_ARD returned by FOS, opened in a new tab'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632683724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632683724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -124223,19 +123980,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR2230 REP.Run_Product (PRINT_CHECK_VAL) - ardpdf link of IMPR2230_ARD returned by FOS, opened in a new tab'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632684724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632684724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -124802,19 +124546,6 @@ wwv_flow_api.create_page_computation(
 ,p_computation_comment=>'Source: IMPR2310 Hijri date format from one place: Application Setting HIJRI_DATE_FORMAT (Forms mask MI-MM-RRRR) / spec 9'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632692724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632692724563850)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -125260,19 +124991,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: IMPR2420 REP.Run_Product (PRINT_CHECK_VAL / CHECK_VAL) - ardpdf link of IMPR2420_ARD returned by FOS, opened in a new tab'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632703724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632703724563850)
@@ -125890,19 +125608,6 @@ wwv_flow_api.create_page_computation(
 ,p_computation_language=>'PLSQL'
 ,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
 ,p_computation_comment=>'Source: IMPR3100 Hijri date format from one place: Application Setting HIJRI_DATE_FORMAT (Forms mask MI-MM-RRRR) / spec 9'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(460632771724563840)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>''
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(460632771724563850)

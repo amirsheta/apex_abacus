@@ -853,18 +853,6 @@ wwv_flow_api.create_page_computation(
 ,p_computation_comment=>'Source: IMPR1170 Hijri date format from one place: Application Setting HIJRI_DATE_FORMAT (Forms mask MI-MM-YYYY) / spec 9'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(117007000010)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(117007000020)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'

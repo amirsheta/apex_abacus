@@ -190,7 +190,7 @@ begin
 wwv_flow_api.create_list_of_values(
  p_id=>wwv_flow_api.id(8211005000030)
 ,p_lov_name=>'LOV_SEA_FRGN_PORTS'
-,p_lov_query=>'return LOV_APX.LOV_SEA_FRGN_PORTS(P_COUNTRY_ITEM => ''CTRY_CD'');'
+,p_lov_query=>'return LOV_APX.SEA_FOREIGN_PORTS(P_COUNTRY_ITEM => ''CTRY_CD'');'
 ,p_source_type=>'FUNC_BODY_RETURNING_SQL'
 ,p_location=>'LOCAL'
 ,p_return_column_name=>'R'
@@ -4066,18 +4066,6 @@ wwv_flow_api.create_page_validation(
 ,p_validation_comment=>'Source: SPSS2110.MFST_PCS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM (1-120, CGUV$CHK_MPC_PK) / spec 7'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82110007000010)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(82110007000020)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -6070,11 +6058,11 @@ wwv_flow_api.create_page_plug(
 '-- one search text over every shown column; every row while the search text is empty (user request 2026-11-26).',
 '-- Block VSSL_MFSTS: WHERE PORT_CD = NVL(:PARAMETER.P_MFST_PORT_CD, PORT_CD) AND MFST_TYPE = NVL(:PARAMETER.P_MFST_TYPE,',
 '-- MFST_TYPE) ..., ORDER BY MFST_DT DESC, MFST_NBR DESC; POST-QUERY names (agent, ship).',
+'-- No ORDER BY and no grid sorting: the sort over every manifest took too long (user request 2026-11-30).',
 'SELECT x.*',
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(vm.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               vm.mfst_nbr, FORMS_APX.HIJRI_TEXT(vm.mfst_dt) AS mfst_dt, vm.port_cd, vm.shpg_agnt_nbr,',
-'               shag.agnt_arbc_name, vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr, stg.rv_meaning AS mfst_stg_name,',
-'               vm.mfst_dt AS mfst_dt_order',
+'               shag.agnt_arbc_name, vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr, stg.rv_meaning AS mfst_stg_name',
 '          FROM vssl_mfsts vm, shpg_agnts shag, ships shp, cg_ref_codes stg',
 '         WHERE vm.mfst_type = NVL(:P_MFST_TYPE, vm.mfst_type)',
 '           AND shag.shpg_agnt_nbr (+) = vm.shpg_agnt_nbr',
@@ -6086,7 +6074,7 @@ wwv_flow_api.create_page_plug(
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P211001_SEARCH'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
-,p_plug_comment=>'Source: SPSS2110.VSSL_MFSTS block query (manifests of the menu type, ORDER BY MFST_DT DESC, MFST_NBR DESC) with the POST-QUERY names; one search text over all columns, every row until a search narrows it / spec 3'
+,p_plug_comment=>'Source: SPSS2110.VSSL_MFSTS block query (manifests of the menu type; block ORDER BY MFST_DT DESC, MFST_NBR DESC dropped: too slow, user request 2026-11-30) with the POST-QUERY names; one search text over all columns, every row until a search narrows it / spec 3'
 );
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8211001002000010)
@@ -6348,28 +6336,6 @@ wwv_flow_api.create_region_column(
 ,p_duplicate_value=>true
 ,p_include_in_export=>true
 );
-wwv_flow_api.create_region_column(
- p_id=>wwv_flow_api.id(8211001002000110)
-,p_name=>'MFST_DT_ORDER'
-,p_source_type=>'DB_COLUMN'
-,p_source_expression=>'MFST_DT_ORDER'
-,p_data_type=>'DATE'
-,p_is_query_only=>false
-,p_item_type=>'NATIVE_DISPLAY_ONLY'
-,p_heading=>'MFST_DT_ORDER'
-,p_heading_alignment=>'CENTER'
-,p_display_sequence=>110
-,p_value_alignment=>'CENTER'
-,p_attribute_02=>'VALUE'
-,p_attribute_05=>'PLAIN'
-,p_use_as_row_header=>false
-,p_enable_sort_group=>true
-,p_enable_control_break=>false
-,p_enable_hide=>true
-,p_is_primary_key=>false
-,p_duplicate_value=>true
-,p_include_in_export=>false
-);
 wwv_flow_api.create_interactive_grid(
  p_id=>wwv_flow_api.id(8211001003000010)
 ,p_internal_uid=>211001000201
@@ -6427,9 +6393,6 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(8211001002000020)
 ,p_is_visible=>true
 ,p_is_frozen=>false
-,p_sort_order=>2
-,p_sort_direction=>'DESC'
-,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(8211001003000060)
@@ -6495,17 +6458,6 @@ wwv_flow_api.create_ig_report_column(
 ,p_is_visible=>true
 ,p_is_frozen=>false
 );
-wwv_flow_api.create_ig_report_column(
- p_id=>wwv_flow_api.id(8211001003000140)
-,p_view_id=>wwv_flow_api.id(8211001003000030)
-,p_display_seq=>110
-,p_column_id=>wwv_flow_api.id(8211001002000110)
-,p_is_visible=>false
-,p_is_frozen=>false
-,p_sort_order=>1
-,p_sort_direction=>'DESC'
-,p_sort_nulls=>'LAST'
-);
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(8211001004000010)
 ,p_name=>'P211001_SEARCH'
@@ -6528,7 +6480,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS query criteria (QBE of MFST_NBR, MFST_DT, SHPG_AGNT_NBR, SHIP_CD ...) as one text over all columns'
 );
 wwv_flow_api.create_page_button(
- p_id=>wwv_flow_api.id(8211001002000120)
+ p_id=>wwv_flow_api.id(8211001002000110)
 ,p_button_sequence=>20
 ,p_button_plug_id=>wwv_flow_api.id(8211001001000010)
 ,p_button_name=>'SEARCH'
@@ -6542,7 +6494,7 @@ wwv_flow_api.create_page_button(
 ,p_button_comment=>'Source: SPSS2110 EXECUTE_QUERY of block VSSL_MFSTS / spec 3'
 );
 wwv_flow_api.create_page_button(
- p_id=>wwv_flow_api.id(8211001002000130)
+ p_id=>wwv_flow_api.id(8211001002000120)
 ,p_button_sequence=>30
 ,p_button_plug_id=>wwv_flow_api.id(8211001001000010)
 ,p_button_name=>'CLEAR'
@@ -6560,7 +6512,7 @@ wwv_flow_api.create_page_da_event(
 ,p_name=>'SEARCH'
 ,p_event_sequence=>10
 ,p_triggering_element_type=>'BUTTON'
-,p_triggering_button_id=>wwv_flow_api.id(8211001002000120)
+,p_triggering_button_id=>wwv_flow_api.id(8211001002000110)
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'click'
 ,p_da_event_comment=>'Source: SPSS2110 EXECUTE_QUERY / spec 3'
@@ -6602,7 +6554,7 @@ wwv_flow_api.create_page_da_event(
 ,p_name=>'CLEAR WHEN-BUTTON-PRESSED'
 ,p_event_sequence=>15
 ,p_triggering_element_type=>'BUTTON'
-,p_triggering_button_id=>wwv_flow_api.id(8211001002000130)
+,p_triggering_button_id=>wwv_flow_api.id(8211001002000120)
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'click'
 ,p_da_event_comment=>'Source: SPSS2110 TOOLBAR.CLEAR_ALL (search criteria) / spec 3'
@@ -7054,7 +7006,7 @@ wwv_flow_api.create_page(
 ,p_dialog_height=>'600'
 ,p_dialog_width=>'1100'
 ,p_protection_level=>'C'
-,p_page_comment=>'Source: LOV_VSSL_BLS.fmb (LOV form, display only) called by SPSS2110 PU CALL_BLS_LOV (CD45_DSP_MFST_BLS; P_SHPG_AGNT_NBR when CURR_BLOCK = MFST_FRAMES) / spec 2'
+,p_page_comment=>'Source: LOV_VSSL_BLS.fmb (LOV form, display only) called by SPSS2110 PU CALL_BLS_LOV (CD45_DSP_MFST_BLS; P_SHPG_AGNT_NBR when CURR_BLOCK = MFST_FRAMES); SPSS2120 DSP_OWNER_BLS / DSP_OWNER_CNTNRS (P_OWNER_NBR, added 2026-11-30) / spec 2'
 ,p_last_upd_yyyymmddhh24miss=>'20261130000000'
 );
 wwv_flow_api.create_page_plug(
@@ -7087,12 +7039,13 @@ wwv_flow_api.create_page_plug(
 ' WHERE vb.port_cd = :P9003_P_PORT_CD AND vb.mfst_type = :P9003_P_MFST_TYPE AND vb.mfst_nbr = :P9003_P_MFST_NBR',
 '   AND vb.mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(:P9003_P_MFST_DT)',
 '   AND vb.shpg_agnt_nbr = NVL(:P9003_P_SHPG_AGNT_NBR, vb.shpg_agnt_nbr)',
+'   AND (vb.owner_nbr = :P9003_P_OWNER_NBR OR :P9003_P_OWNER_NBR IS NULL)   -- SPSS2120 DSP_OWNER_BLS',
 '   AND vb.bl_sta_cd IS NOT NULL          -- = NVL(:PARAMETER.P_STA_CD, BL_STA_CD), not sent',
 '   AND l_bo.port_cd (+) = vb.port_cd AND l_bo.mfst_type (+) = vb.mfst_type AND l_bo.mfst_nbr (+) = vb.mfst_nbr',
 '   AND l_bo.mfst_dt (+) = vb.mfst_dt AND l_bo.owner_nbr (+) = vb.owner_nbr',
 '   AND l_shag.shpg_agnt_nbr (+) = vb.shpg_agnt_nbr'))
 ,p_plug_source_type=>'NATIVE_IG'
-,p_ajax_items_to_submit=>'P9003_P_PORT_CD,P9003_P_MFST_TYPE,P9003_P_MFST_NBR,P9003_P_MFST_DT,P9003_P_SHPG_AGNT_NBR'
+,p_ajax_items_to_submit=>'P9003_P_PORT_CD,P9003_P_MFST_TYPE,P9003_P_MFST_NBR,P9003_P_MFST_DT,P9003_P_SHPG_AGNT_NBR,P9003_P_OWNER_NBR'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_plug_comment=>'Source: LOV_VSSL_BLS.LOV_VSSL_BLS (VSSL_BLS, WHERE of the block, ORDER BY BL_SEQ; POST-QUERY CGFK$QRY_LOV_VSSL_BLS_VB_SHAG_ / VB_BO_FK) (display only; the OK button COPY_SELECTED_VALUES is not used by SPSS2110) / spec 3'
 );
@@ -7464,6 +7417,17 @@ wwv_flow_api.create_page_item(
 ,p_protection_level=>'S'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: LOV_VSSL_BLS :PARAMETER.P_SHPG_AGNT_NBR (Add_Parameter of SPSS2110 PU CALL_BLS_LOV)'
+);
+wwv_flow_api.create_page_item(
+ p_id=>wwv_flow_api.id(89003004000060)
+,p_name=>'P9003_P_OWNER_NBR'
+,p_item_sequence=>60
+,p_item_plug_id=>wwv_flow_api.id(89003001000010)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_is_persistent=>'N'
+,p_protection_level=>'S'
+,p_attribute_01=>'Y'
+,p_item_comment=>'Source: LOV_VSSL_BLS :PARAMETER.P_OWNER_NBR (Add_Parameter of SPSS2110 PU CALL_BLS_LOV)'
 );
 wwv_flow_api.create_page_button(
  p_id=>wwv_flow_api.id(89003002000090)

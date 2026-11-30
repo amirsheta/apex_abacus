@@ -32,6 +32,8 @@ import number_only      # Number Field items: CSS class number_only + one page-l
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
+import never_process   # no disabled (condition Never) page process (user request 2026-11-30)
+import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
 import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import search_page      # a search page <page>01 shows every row on opening (user request 2026-11-26)
@@ -251,7 +253,7 @@ LOVS = [   # name, LOV_APX call, list columns (None = Select List / Display Only
      [('D', 'رقم الباخرة', 'NUMBER'), ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('NTLY_CTRY_CD', 'الجنسية', 'NUMBER'),
       ('TANKER_OWNER_ARBC_NAME', 'المالك', 'VARCHAR2')],
      'PU CALL_SHIPS_LOV -> LOV form LOV_SHIPS (P_PORT_CD, P_SHIP_TYPE, P_STATUS 1)'),
-    ('LOV_SEA_FRGN_PORTS', lov_apx.call('LOV_SEA_FRGN_PORTS', P_COUNTRY_ITEM='CTRY_CD'),
+    ('LOV_SEA_FRGN_PORTS', lov_apx.call('SEA_FOREIGN_PORTS', P_COUNTRY_ITEM='CTRY_CD'),
      [('D', 'رمز الميناء', 'VARCHAR2'), ('PORT_ENG_NAME', 'اسم الميناء', 'VARCHAR2'), ('PORT_ARBC_NAME', 'الاسم العربي', 'VARCHAR2'),
       ('CTRY_CD', 'الدولة', 'NUMBER')],
      'PU CALL_FRGN_PORTS_LOV -> LOV form LOV_SEA_FRGN_PORTS (country of the row, sea ports, status 1)'),
@@ -783,11 +785,11 @@ SEARCH_SQL = '\n'.join([
     '-- one search text over every shown column; every row while the search text is empty (user request 2026-11-26).',
     '-- Block VSSL_MFSTS: WHERE PORT_CD = NVL(:PARAMETER.P_MFST_PORT_CD, PORT_CD) AND MFST_TYPE = NVL(:PARAMETER.P_MFST_TYPE,',
     '-- MFST_TYPE) ..., ORDER BY MFST_DT DESC, MFST_NBR DESC; POST-QUERY names (agent, ship).',
+    '-- No ORDER BY and no grid sorting: the sort over every manifest took too long (user request 2026-11-30).',
     'SELECT x.*',
     "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(vm.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
     '               vm.mfst_nbr, FORMS_APX.HIJRI_TEXT(vm.mfst_dt) AS mfst_dt, vm.port_cd, vm.shpg_agnt_nbr,',
-    '               shag.agnt_arbc_name, vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr, stg.rv_meaning AS mfst_stg_name,',
-    '               vm.mfst_dt AS mfst_dt_order',
+    '               shag.agnt_arbc_name, vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr, stg.rv_meaning AS mfst_stg_name',
     '          FROM vssl_mfsts vm, shpg_agnts shag, ships shp, cg_ref_codes stg',
     '         WHERE vm.mfst_type = NVL(:P_MFST_TYPE, vm.mfst_type)',
     '           AND shag.shpg_agnt_nbr (+) = vm.shpg_agnt_nbr',
@@ -795,15 +797,13 @@ SEARCH_SQL = '\n'.join([
     "           AND stg.rv_domain (+) = 'MFST_STATUS' AND stg.rv_low_value (+) = TO_CHAR(vm.mfst_stg_cd)) x",
     " WHERE (:P211001_SEARCH IS NULL OR INSTR(UPPER(x.mfst_nbr || '|' || x.mfst_dt || '|' || x.port_cd || '|' ||",
     "                   x.shpg_agnt_nbr || '|' || x.agnt_arbc_name || '|' || x.ship_cd || '|' || x.vssl_arbc_name || '|' ||",
-    "                   x.vyg_nbr || '|' || x.mfst_stg_name), UPPER(TRIM(:P211001_SEARCH))) > 0)",
-    ' ORDER BY x.mfst_dt_order DESC, x.mfst_nbr DESC'])
+    "                   x.vyg_nbr || '|' || x.mfst_stg_name), UPPER(TRIM(:P211001_SEARCH))) > 0)"])
 SEARCH_COLUMNS = [   # name, heading, data type, kind
     ('ROW_ID', None, 'VARCHAR2', 'pk'), ('MFST_NBR', 'رقم المانفيست', 'NUMBER', 'link'),
     ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2', 'text'), ('PORT_CD', 'الجمرك', 'NUMBER', 'text'),
     ('SHPG_AGNT_NBR', 'الوكيل', 'NUMBER', 'text'), ('AGNT_ARBC_NAME', 'اسم الوكيل', 'VARCHAR2', 'text'),
     ('SHIP_CD', 'الباخرة', 'NUMBER', 'text'), ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2', 'text'),
-    ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2', 'text'), ('MFST_STG_NAME', 'حالة المانفيست', 'VARCHAR2', 'text'),
-    ('MFST_DT_ORDER', None, 'DATE', 'hidden')]
+    ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2', 'text'), ('MFST_STG_NAME', 'حالة المانفيست', 'VARCHAR2', 'text')]
 
 
 # ----------------------------------------------------------------------------- display lists (phase 2, 2026-11-30)
@@ -836,8 +836,10 @@ LIST_DIALOGS = [
          cols=[('ROW_ID', None, 'VARCHAR2', 'pk'), ('CNTNR_SEQ', 'مسلسل الحاوية', 'NUMBER', 'text'),
                ('CNTNR_MRK', 'العلامة المميزة', 'VARCHAR2', 'text'), ('L_CNTT_CNTNR_TYPE', 'نوعها', 'VARCHAR2', 'text'),
                ('L_SHAG_AGNT_ARBC_NAME', 'وكيل الشحن', 'VARCHAR2', 'text')]),
-    dict(page=9003, form='LOV_VSSL_BLS', title='قائمة البـــوالص', width=1100, keys=LIST_KEYS + ['P_SHPG_AGNT_NBR'],
-         caller='PU CALL_BLS_LOV (CD45_DSP_MFST_BLS; P_SHPG_AGNT_NBR when CURR_BLOCK = MFST_FRAMES)',
+    dict(page=9003, form='LOV_VSSL_BLS', title='قائمة البـــوالص', width=1100,
+         keys=LIST_KEYS + ['P_SHPG_AGNT_NBR', 'P_OWNER_NBR'],
+         caller='PU CALL_BLS_LOV (CD45_DSP_MFST_BLS; P_SHPG_AGNT_NBR when CURR_BLOCK = MFST_FRAMES); SPSS2120 DSP_OWNER_BLS / '
+                'DSP_OWNER_CNTNRS (P_OWNER_NBR, added 2026-11-30)',
          block='LOV_VSSL_BLS', src='LOV_VSSL_BLS.LOV_VSSL_BLS (VSSL_BLS, WHERE of the block, ORDER BY BL_SEQ; POST-QUERY '
                                    'CGFK$QRY_LOV_VSSL_BLS_VB_SHAG_ / VB_BO_FK)',
          sql='\n'.join([
@@ -847,6 +849,7 @@ LIST_DIALOGS = [
              '  FROM vssl_bls vb, bl_owners l_bo, shpg_agnts l_shag',
              ' WHERE' + list_where('vb', 9003)[6:],
              '   AND vb.shpg_agnt_nbr = NVL(:P9003_P_SHPG_AGNT_NBR, vb.shpg_agnt_nbr)',
+             '   AND (vb.owner_nbr = :P9003_P_OWNER_NBR OR :P9003_P_OWNER_NBR IS NULL)   -- SPSS2120 DSP_OWNER_BLS',
              '   AND vb.bl_sta_cd IS NOT NULL          -- = NVL(:PARAMETER.P_STA_CD, BL_STA_CD), not sent',
              '   AND l_bo.port_cd (+) = vb.port_cd AND l_bo.mfst_type (+) = vb.mfst_type AND l_bo.mfst_nbr (+) = vb.mfst_nbr',
              '   AND l_bo.mfst_dt (+) = vb.mfst_dt AND l_bo.owner_nbr (+) = vb.owner_nbr',
@@ -1633,7 +1636,7 @@ end;
         ('p_plug_comment', src('SPSS2110.VSSL_MFSTS query criteria (QBE, PRE-QUERY) as one search text over all columns / spec 3'))]))
     P.extend(ig_region(PG_SEARCH, '211001:plug:IG', SEARCH_SQL, 'P211001_SEARCH', SEARCH_COLUMNS,
                        '211001000201', 'لا توجد نتائج', True,
-                       'SPSS2110.VSSL_MFSTS block query (manifests of the menu type, ORDER BY MFST_DT DESC, MFST_NBR DESC) with '
+                       'SPSS2110.VSSL_MFSTS block query (manifests of the menu type; block ORDER BY MFST_DT DESC, MFST_NBR DESC dropped: too slow, user request 2026-11-30) with '
                        'the POST-QUERY names; one search text over all columns, every row until a search narrows it / spec 3',
                        'المنافيست', 'VSSL_MFSTS_SEARCH', 20,
                        link='f?p=&APP_ID.:2110:&SESSION.::&DEBUG.:2110:P0_PAGE_PK:&ROW_ID.'))
@@ -1748,7 +1751,8 @@ end;
 set verify on feedback on define on
 prompt  ...done
 ''')
-    text = ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out))))))
+    text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))))
+    text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -1763,7 +1767,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
+    problems = tabs_container.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())
@@ -1841,6 +1845,8 @@ def selfcheck(text):
     body_raw = open(PKG.replace('_spec.sql', '_body.sql'), encoding='utf-8').read()
     for p in parameter_names.unqualified_in_sql(spec_raw, body_raw):
         problems.append('package body: parameter not qualified inside SQL: %s' % (p,))
+    problems += ['package: BOOLEAN %s inside SQL in %s (no BOOLEAN in SQL on 12.1.0.2: ORA-00920)' % (b, m)
+                 for m, b, _ in parameter_names.boolean_in_sql(spec_raw, body_raw)]
     for p in parameter_names.private_functions_in_sql(spec_raw, body_raw):
         problems.append('package body: private function inside SQL: %s' % (p,))
     if re.search(r'\b[IO]{1,2}_[A-Z]\w*\s+(IN|OUT)\b', spec_raw): problems.append('I_ / IO_ / O_ parameter in the spec')

@@ -246,18 +246,6 @@ wwv_flow_api.create_page_validation(
 ,p_validation_comment=>'Source: SPSS1800.SEA_RPT_TYPES.RPT_TYPE_CD.WHEN-VALIDATE-ITEM (CGUV$CHK_SRT_PK, MSGGETTEXT 6; Update Allowed = false: new record only) / spec 7'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(180007000010)
-,p_process_sequence=>10
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New'
-,p_process_sql_clob=>'NULL;  -- f345 session setup (SSO_APP_USER, P_CURR_PORT_CD, V_USR_TYPE ...) is done by the application; disabled as in AGR1100'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when_type=>'NEVER'
-,p_process_comment=>'Source: f345 session setup copied from AGR1100 (condition Never) / standard 6'
-);
-wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(180007000020)
 ,p_process_sequence=>20
 ,p_process_point=>'BEFORE_HEADER'
@@ -633,9 +621,6 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(18000102000020)
 ,p_is_visible=>true
 ,p_is_frozen=>false
-,p_sort_order=>1
-,p_sort_direction=>'ASC'
-,p_sort_nulls=>'LAST'
 );
 wwv_flow_api.create_ig_report_column(
  p_id=>wwv_flow_api.id(18000103000060)

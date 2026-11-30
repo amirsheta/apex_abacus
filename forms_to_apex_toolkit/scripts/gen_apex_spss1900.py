@@ -38,6 +38,8 @@ import number_only      # Number Field items: CSS class number_only + one page-l
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
+import never_process   # no disabled (condition Never) page process (user request 2026-11-30)
+import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
 import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import search_page      # a search page <page>01 shows every row on opening (user request 2026-11-26)
@@ -222,13 +224,13 @@ DAS = [   # KEY-LISTVAL "may the LOV be shown" checks, KEY-NEXT-ITEM, the LOV bu
 SEARCH_SQL = '\n'.join([
     '-- the port filter of SC_PORTS (block WHERE clause PORT_CD = :SC_PORTS.PORT_CD OR :SC_PORTS.PORT_CD IS NULL) and one',
     '-- search text over every shown column; every row while both are empty (user request 2026-11-26).',
-    '-- Block ORDER BY SETTING_NAME, START_DATE (here after the port, as rows of every port can be shown).',
+    '-- Block ORDER BY SETTING_NAME, START_DATE dropped: no ORDER BY and no grid sorting on the search page, opening the',
+    '-- dialog must stay fast (user request 2026-11-30).',
     'SELECT x.*',
     "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(sfs.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
     '               sfs.port_cd, sdp.port_name, sfs.setting_name, sfs.setting_description,',
     "               TO_CHAR(sfs.start_date, 'DD-MM-YYYY') AS start_date, TO_CHAR(sfs.end_date, 'DD-MM-YYYY') AS end_date,",
-    '               dt.rv_meaning AS setting_datatype_name, sfs.setting_value, st.rv_meaning AS rec_status_name,',
-    '               sfs.start_date AS start_date_order   -- sort key of the grid (START_DATE is shown as text)',
+    '               dt.rv_meaning AS setting_datatype_name, sfs.setting_value, st.rv_meaning AS rec_status_name',
     '          FROM strg_fees_settings sfs, sd_ports sdp, cg_ref_codes dt, cg_ref_codes st',
     '         WHERE sdp.port_cd (+) = sfs.port_cd',
     "           AND dt.rv_domain (+) = 'FIELD_DATATYPE' AND dt.rv_low_value (+) = TO_CHAR(sfs.setting_datatype)",
@@ -236,14 +238,13 @@ SEARCH_SQL = '\n'.join([
     '           AND (:P190001_PORT_CD IS NULL OR sfs.port_cd = :P190001_PORT_CD)) x',
     " WHERE (:P190001_SEARCH IS NULL OR INSTR(UPPER(x.port_cd || '|' || x.port_name || '|' || x.setting_name || '|' ||",
     "                   x.setting_description || '|' || x.start_date || '|' || x.end_date || '|' || x.setting_datatype_name",
-    "                   || '|' || x.setting_value || '|' || x.rec_status_name), UPPER(TRIM(:P190001_SEARCH))) > 0)",
-    ' ORDER BY x.port_cd, x.setting_name, x.start_date_order'])   # moved to the grid column sorting (scripts/ig_sort.py)
+    "                   || '|' || x.setting_value || '|' || x.rec_status_name), UPPER(TRIM(:P190001_SEARCH))) > 0)"])
 SEARCH_COLUMNS = [   # name, heading, data type, kind
     ('ROW_ID', None, 'VARCHAR2', 'pk'), ('PORT_CD', 'المنفذ', 'NUMBER', 'text'), ('PORT_NAME', 'اسم المنفذ', 'VARCHAR2', 'text'),
     ('SETTING_NAME', 'إسم المتغير', 'VARCHAR2', 'link'), ('SETTING_DESCRIPTION', 'وصف المتغير', 'VARCHAR2', 'text'),
     ('START_DATE', 'تاريخ البداية(م)', 'VARCHAR2', 'text'), ('END_DATE', 'تاريخ النهاية(م)', 'VARCHAR2', 'text'),
     ('SETTING_DATATYPE_NAME', 'نوع البيانات', 'VARCHAR2', 'text'), ('SETTING_VALUE', 'قيمة المتغير', 'VARCHAR2', 'text'),
-    ('REC_STATUS_NAME', 'حالة السجل', 'VARCHAR2', 'text'), ('START_DATE_ORDER', None, 'DATE', 'hidden')]
+    ('REC_STATUS_NAME', 'حالة السجل', 'VARCHAR2', 'text')]
 
 # ============================================================================= helpers (as gen_apex_impr1130.py)
 def q(s):
@@ -781,7 +782,8 @@ end;
 set verify on feedback on define on
 prompt  ...done
 ''')
-    text = ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out))))))
+    text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))))
+    text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -796,7 +798,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
+    problems = tabs_container.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())
@@ -867,6 +869,8 @@ def selfcheck(text):
     body_raw = open(PKG.replace('_spec.sql', '_body.sql'), encoding='utf-8').read()
     for p in parameter_names.unqualified_in_sql(spec_raw, body_raw):
         problems.append('package body: parameter not qualified inside SQL: %s' % (p,))
+    problems += ['package: BOOLEAN %s inside SQL in %s (no BOOLEAN in SQL on 12.1.0.2: ORA-00920)' % (b, m)
+                 for m, b, _ in parameter_names.boolean_in_sql(spec_raw, body_raw)]
     for p in parameter_names.private_functions_in_sql(spec_raw, body_raw):
         problems.append('package body: private function inside SQL: %s' % (p,))
     if re.search(r'\b[IO]{1,2}_[A-Z]\w*\s+(IN|OUT)\b', spec_raw): problems.append('I_ / IO_ / O_ parameter in the spec')

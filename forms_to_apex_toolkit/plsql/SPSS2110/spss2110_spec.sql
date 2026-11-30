@@ -48,13 +48,19 @@
 --                          rollback/SPSS2110/v001/.
 --                          Same day (not installed): P_SHP_TANKER_OWNER_ARBC_NAME / _ENG_NAME -> P_TANKER_OWNER_*
 --                          (page items P2110_TANKER_OWNER_*: the P2110_SHP_ names were 32 bytes, ORA-20001 Unable to bind).
+--               2026-11-30 Claude Code 003 CALL_FUNCTION open_module: CD20_OPEN_DTLS_FRM (module SPSS2120) also sets
+--                          the application items P_MFST_PORT_CD / P_MFST_NBR / P_MFST_DT / P_MFST_STAT (APEX_UTIL.
+--                          SET_SESSION_STATE): the f345 entry reset clears the page items of the URL and page 2120 reads
+--                          its caller parameters from those items (SPSS2120 PARAMETERS ENTRY); a manifest at stage <= 1
+--                          gets 18-810 here (SPSS2120 WHEN-NEW-FORM-INSTANCE + EXIT_FORM). Rollback: v002 in
+--                          rollback/SPSS2110/v002/.
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

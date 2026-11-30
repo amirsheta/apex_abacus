@@ -1,0 +1,2833 @@
+{
+"VSSL_MFSTS": [
+{
+"name": "NO_SET_FLAG",
+"db": "false",
+"cls": "CGSO$NUMBER_MD",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "L_SHP_NTLY_CTRY_CD",
+"db": "false",
+"cls": "CGSO$NUMBER_MD",
+"len": "4",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رمز الدولة"
+},
+{
+"name": "PORT_CD",
+"col": "PORT_CD",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "4",
+"req": "true",
+"tab": "CG$PAGE_1",
+"prompt": "رمـز الجمـرك",
+"hint": "رمز الميناء"
+},
+{
+"name": "PORT_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "40",
+"req": "false",
+"tab": "CG$PAGE_1",
+"hint": "اسم الميناء"
+},
+{
+"name": "MFST_TYPE",
+"col": "MFST_TYPE",
+"cls": "CGSO$COMBO",
+"dt": "Number",
+"len": "2",
+"default": "1",
+"upd": "false",
+"prompt": "نوع المانفيست",
+"hint": "نوع المانفيست",
+"lst": [
+[
+"مانفيست وارد",
+"1"
+],
+[
+"مانفيست صادر بضائع",
+"2"
+],
+[
+"مانفيست صادر بترول",
+"3"
+],
+[
+"مسافنة وارد -مباشر",
+"4"
+],
+[
+"مسافنة صادر-مباشر",
+"5"
+],
+[
+"صادر ايداع",
+"6"
+],
+[
+"وارد من  الايداع/اسواق حرة",
+"7"
+]
+]
+},
+{
+"name": "MFST_NBR",
+"col": "MFST_NBR",
+"cls": "CGSO$NUMBER",
+"len": "7",
+"tab": "CG$PAGE_1",
+"upd": "false",
+"prompt": "رقـم المانفيست",
+"hint": "رقم المانفيست"
+},
+{
+"name": "MFST_LOV_BUT",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"tab": "CG$PAGE_1"
+},
+{
+"name": "MFST_YEAR",
+"col": "MFST_YEAR",
+"cls": "CGSO$NUMBER",
+"len": "5",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "سنة المانفيست"
+},
+{
+"name": "MFST_DT",
+"col": "MFST_DT",
+"cls": "CGSO$HDATE_ARB",
+"dt": "Date",
+"req": "true",
+"tab": "CG$PAGE_1",
+"upd": "false",
+"prompt": "تاريخ المانفيست",
+"hint": "تاريخ المانفيست"
+},
+{
+"name": "MFST_G_DT",
+"db": "false",
+"cls": "CGSO$GDATE_ARB_DO",
+"dt": "Datetime",
+"vis": "false",
+"hint": "التاريخ الميلادي للمانفيست"
+},
+{
+"name": "MFST_STG_CD",
+"col": "MFST_STG_CD",
+"cls": "CGSO$COMBO_MD",
+"dt": "Number",
+"len": "2",
+"req": "false",
+"default": "1",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "مرحلة المانفيست",
+"lst": [
+[
+"بناء الهيكل عند قسم المانفيست",
+"1"
+],
+[
+"لدى وكيل الشحن لتعبئة البيانات",
+"2"
+],
+[
+"مرفوض و معاد للوكيل للتعديل",
+"3"
+],
+[
+"لدى قسم المانفيست للمراجعة",
+"4"
+],
+[
+"مقبول و منتهي",
+"5"
+],
+[
+"بقسم المانفيست لتصحيح بيانات بعد القبول",
+"6"
+]
+]
+},
+{
+"name": "SHPG_AGNT_NBR",
+"col": "SHPG_AGNT_NBR",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "5",
+"req": "true",
+"tab": "CG$PAGE_1",
+"prompt": "الوكيل الملاحي",
+"hint": "رقم وكيل الشحن"
+},
+{
+"name": "AGNT_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "200",
+"req": "false",
+"tab": "CG$PAGE_1",
+"hint": "اسم الوكيل عربي"
+},
+{
+"name": "SHIP_CD",
+"col": "SHIP_CD",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "11",
+"req": "false",
+"tab": "CG$PAGE_1",
+"prompt": "البــــاخــــــــــرة",
+"hint": "رقم تسجيل الباخرة"
+},
+{
+"name": "L_SHP_VSSL_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "100",
+"req": "false",
+"tab": "CG$PAGE_1",
+"hint": "اسم الباخرة عربي"
+},
+{
+"name": "VYG_NBR",
+"col": "VYG_NBR",
+"cls": "CGSO$CHAR_MD",
+"len": "15",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رقم الرحلة"
+},
+{
+"name": "ARRVL_DT",
+"col": "ARRVL_DT",
+"cls": "CGSO$DATE",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "تاريخ الوصول للميناء"
+},
+{
+"name": "UNLD_DT",
+"col": "UNLD_DT",
+"cls": "CGSO$DATE",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "تاريخ انتهاء التفريغ"
+},
+{
+"name": "TRNFR_SRCE_PORT_CD",
+"col": "TRNFR_SRCE_PORT_CD",
+"cls": "CGSO$NUMBER",
+"len": "4",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "جمرك تحويل البضاعة لمانفست بري"
+},
+{
+"name": "EDI_ACCOUNT_ID",
+"col": "EDI_ACCOUNT_ID",
+"cls": "CGSO$CHAR",
+"len": "4",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رمز مستخدم EDI"
+},
+{
+"name": "EDI_DOC_REF_NBR",
+"col": "EDI_DOC_REF_NBR",
+"cls": "CGSO$CHAR",
+"len": "14",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رقم مرجعي للمانفيست EDI"
+},
+{
+"name": "EDI_STA_CD",
+"col": "EDI_STA_CD",
+"cls": "CGSO$NUMBER",
+"len": "3",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "Edi حالة للمانفيست - list of values available",
+"lov": "CGDV$VSSL_MFSTS_EDI_STA_CD"
+},
+{
+"name": "EDI_STA_CD2",
+"cls": "CGSO$LOV_BUT"
+}
+],
+"VSSL_BLS": [
+{
+"name": "SRCE_SITE",
+"db": "false",
+"cls": "CGSO$CHAR",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "DLVY_EDI_PENDING",
+"db": "false",
+"cls": "CGSO$NUMBER",
+"default": "0",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "EDI_STA_CD",
+"db": "false",
+"cls": "CGSO$NUMBER",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "- list of values available",
+"lov": "CGDV$VSSL_BLS_EDI_STA_CD"
+},
+{
+"name": "EDI_STA_CD2",
+"cls": "CGSO$LOV_BUT"
+},
+{
+"name": "CHOSEN_FUN",
+"db": "false",
+"cls": "CGSO$CHAR",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "BL_SEQ",
+"col": "BL_SEQ",
+"cls": "CGSO$NUMBER",
+"len": "10",
+"tab": "CG$M_TAB_1_PAGE_1",
+"upd": "false",
+"prompt": "المسلســــــــل",
+"hint": "مسلسل البوليصة"
+},
+{
+"name": "BLS_LOV_BUT",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"tab": "CG$M_TAB_1_PAGE_1"
+},
+{
+"name": "VB_TYPE",
+"col": "VB_TYPE",
+"cls": "CGSO$POP_DO",
+"dt": "Number",
+"len": "2",
+"req": "true",
+"default": "1",
+"tab": "CG$M_TAB_1_PAGE_1",
+"ins": "true",
+"prompt": "نوعها",
+"hint": "نوع البوليصة",
+"lst": [
+[
+"بوليصة وارد",
+"1"
+],
+[
+"بوليصة صادر",
+"2"
+],
+[
+"صادرات بترولية",
+"3"
+],
+[
+"مسافنة وارد",
+"4"
+],
+[
+"صادر ايداع",
+"5"
+],
+[
+"وارد من مناطق الايداع",
+"6"
+]
+]
+},
+{
+"name": "BL_NBR",
+"col": "BL_NBR",
+"cls": "CGSO$CHAR_EN_CAP",
+"len": "25",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "الرقـم الأصلي",
+"hint": "الرقم الأصلي للبوليصة"
+},
+{
+"name": "DECOMP_BLS",
+"db": "false",
+"cls": "CGSO$CHAR_ARB",
+"default": "0",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "الفرز",
+"hint": "عدد البوالص المطلوب فرز البوليصة المعروضة اليها"
+},
+{
+"name": "SHPG_AGNT_NBR",
+"col": "SHPG_AGNT_NBR",
+"cls": "CGSO$NUMBER_MD",
+"len": "5",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "وكيـل الشـحن",
+"hint": "رقم وكيل الشحن - list of values available",
+"lov": "CGFK$VSSL_BLS_SHPG_AGNT_NBR"
+},
+{
+"name": "SHPG_AGNT_NBR2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_1"
+},
+{
+"name": "AGNT_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "200",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_1",
+"hint": "اسم الوكيل عربي"
+},
+{
+"name": "BL_SHPR_NAME",
+"col": "BL_SHPR_NAME",
+"cls": "CGSO$CHAR",
+"len": "50",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "شاحن أجنبي",
+"hint": "اسم الشاحن الأجنبي"
+},
+{
+"name": "BL_SHPMT_GNRL_DESC",
+"col": "BL_SHPMT_GNRL_DESC",
+"cls": "CGSO$CHAR_ARB",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "الوصـــــــــف",
+"hint": "وصف عام لبضائع البوليصة"
+},
+{
+"name": "SHPMT_TYPE_CD",
+"col": "SHPMT_TYPE_CD",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB",
+"dt": "Number",
+"len": "3",
+"default": "1",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "نوع الارسالية",
+"hint": "تصنيف الشحنة",
+"lst": [
+[
+"حاوية كاملة (FCL)",
+"1"
+],
+[
+"حاوية مفلولة (LCL)",
+"2"
+],
+[
+"حاوية مجمعةعدة بوالص لمستفيد واحد (PCL)",
+"3"
+],
+[
+"سايب-بدون حاوية",
+"4"
+],
+[
+"مشتركة -اكثر من بوليصة في اكثر من حاويه",
+"5"
+],
+[
+"سيارات أو شاحنات أو مركبات",
+"6"
+],
+[
+"جزء حاويات و جزء فرط",
+"7"
+],
+[
+"حاويات فارغة",
+"8"
+],
+[
+"صب /شعير /فول صويا /ذره/بترول",
+"9"
+],
+[
+"ارسالية مواشي",
+"10"
+]
+]
+},
+{
+"name": "OWNER_NBR",
+"col": "OWNER_NBR",
+"cls": "CGSO$NUMBER",
+"len": "5",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "المــــــــــــالك",
+"hint": "رقم المالك - list of values available",
+"lov": "CGFK$VSSL_BLS_OWNER_NBR"
+},
+{
+"name": "OWNER_NBR2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_1"
+},
+{
+"name": "OWNR_NM",
+"db": "false",
+"cls": "CGSO$CHAR_ARB",
+"tab": "CG$M_TAB_1_PAGE_1",
+"hint": "اسم مالك البوليصة"
+},
+{
+"name": "IMPR_NBR",
+"db": "false",
+"cls": "CGSO$NUM_CD",
+"dt": "Number",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "رقم المستورد",
+"hint": "أدخل رقم المستورد أو استخدم قائمة البحث"
+},
+{
+"name": "IMPR_BUT",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_1"
+},
+{
+"name": "ENDORSEMENT",
+"col": "ENDORSEMENT",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB",
+"dt": "Number",
+"len": "2",
+"default": "0",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "تجيير",
+"hint": "حالة تجيير البوليصة",
+"lst": [
+[
+"غير مجيرة",
+"0"
+],
+[
+"بوليصة مجيرة",
+"1"
+]
+]
+},
+{
+"name": "FRGN_PORT_CD",
+"col": "FRGN_PORT_CD",
+"cls": "CGSO$CHAR_EN_UP",
+"len": "3",
+"req": "true",
+"tab": "CG$TAB_PAGE_1",
+"prompt": "مينـاء الشحن",
+"hint": "رمز  الميناء - list of values available",
+"lov": "CGFK$VSSL_BLS_FRGN_PORT_CD"
+},
+{
+"name": "FRGN_PORT_CD2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$TAB_PAGE_1"
+},
+{
+"name": "FPORT_BTN",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"req": "true",
+"tab": "CG$TAB_PAGE_1"
+},
+{
+"name": "PORT_ENG_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_EN_DO_MLINE",
+"len": "40",
+"req": "false",
+"tab": "CG$TAB_PAGE_1",
+"hint": "اسم الميناء انجليزي"
+},
+{
+"name": "OIL_UNLD_PORT_STA",
+"col": "OIL_UNLD_PORT_STA",
+"cls": "CGSO$COMBO",
+"dt": "Number",
+"len": "2",
+"default": "1",
+"tab": "CG$TAB_PAGE_1",
+"prompt": "حالة التفريغ",
+"hint": "حالة التفريغ",
+"lst": [
+[
+"بالميناء المذكور فقط",
+"1"
+],
+[
+"أكثر من ميناء في بلد التفريغ",
+"2"
+]
+]
+},
+{
+"name": "OPERATION_YARD_IN",
+"col": "OPERATION_YARD_IN",
+"cls": "CGSO$GDATE_ARB",
+"dt": "Datetime",
+"len": "19",
+"mask": "DD-MM-RRRR HH24:MI:SS",
+"tab": "CG$M_TAB_1_PAGE_1",
+"ins": "false",
+"upd": "false",
+"prompt": "وقت تفريغ البوليصة",
+"hint": "وقت دخول ساحة المشغل"
+},
+{
+"name": "XRAY_PLC_TRANSFER",
+"db": "false",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB",
+"req": "true",
+"default": "1",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "تحويل للأشعة",
+"hint": "Enter value for تحويل للأشعة",
+"lst": [
+[
+"نعم",
+"1"
+],
+[
+"لا",
+"2"
+]
+]
+},
+{
+"name": "DSP_INSPCT_REASONS",
+"db": "false",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB",
+"req": "true",
+"default": "1",
+"tab": "CG$M_TAB_1_PAGE_1",
+"prompt": "سبب التحويل",
+"hint": "Enter value for سبب التحويل",
+"lst": [
+[
+"وجود تسريب من الحاوية على الميناء",
+"1"
+],
+[
+"وجود ضربة أو مشكلة بالحاوية",
+"2"
+],
+[
+"وجود اشتباه أمني",
+"3"
+],
+[
+"وجود عطل فني",
+"4"
+],
+[
+"أخرى",
+"5"
+],
+[
+"تحويل الي",
+"6"
+]
+]
+},
+{
+"name": "BILL_INSPCT_REASONS",
+"db": "false",
+"cls": "CGSO$CHAR",
+"tab": "CG$M_TAB_1_PAGE_1",
+"hint": "Enter value for"
+},
+{
+"name": "BL_TOT_KG_WGT",
+"col": "BL_TOT_KG_WGT",
+"cls": "CGSO$CHAR_ARB",
+"dt": "Number",
+"len": "22",
+"tab": "CG$TAB_PAGE_2",
+"prompt": "اجمــالي وزن البوليصة",
+"hint": "الوزن الأجمالي للبوليصة"
+},
+{
+"name": "BL_TOT_ITEMS",
+"col": "BL_TOT_ITEMS",
+"cls": "CGSO$CHAR_ARB",
+"dt": "Number",
+"len": "5",
+"tab": "CG$TAB_PAGE_2",
+"prompt": "عدد الأصناف بالبوليصة",
+"hint": "عدد الأصناف بالبوليصة"
+},
+{
+"name": "BL_CNTNRS_QTY",
+"col": "BL_CNTNRS_QTY",
+"cls": "CGSO$CHAR_ARB",
+"dt": "Number",
+"len": "5",
+"tab": "CG$TAB_PAGE_2",
+"prompt": "عدد الحاويات للبوليصة",
+"hint": "عدد الحاويات للبوليصة"
+},
+{
+"name": "BL_UNLD_DT",
+"col": "BL_UNLD_DT",
+"cls": "CGSO$HDATE_ARB",
+"tab": "CG$TAB_PAGE_3",
+"ins": "false",
+"upd": "false",
+"prompt": "تاريخ التفريغ",
+"hint": "تاريخ انتهاء التفريغ"
+},
+{
+"name": "STRG_LOC_CD",
+"col": "STRG_LOC_CD",
+"cls": "CGSO$POP_MD",
+"dt": "Number",
+"len": "2",
+"default": "0",
+"tab": "CG$TAB_PAGE_3",
+"prompt": "موقع التخزيـن",
+"hint": "رمز موقع التخزين",
+"lst": [
+[
+"الساحة الجمركية للترسيم",
+"0"
+],
+[
+"منطقة الإيداع-كلى",
+"1"
+],
+[
+"منطقة الإيداع-جزئي",
+"2"
+],
+[
+"ساحة المسافنة-كلي",
+"3"
+],
+[
+"ساحة الترانزيت",
+"4"
+],
+[
+"ساحة المسافنة-جزئي",
+"5"
+]
+]
+},
+{
+"name": "DCLTN_STAT_TYPE",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"req": "false",
+"tab": "CG$TAB_PAGE_4",
+"prompt": "نـوع البيــان",
+"hint": "Enter value for نـوع البيــان"
+},
+{
+"name": "L_DCLTN_ST_DCLTN_STA_DESC",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "100",
+"req": "false",
+"tab": "CG$TAB_PAGE_4",
+"prompt": "حالة البيــان",
+"hint": "مسمي حالة بيان الإستيراد"
+},
+{
+"name": "DCLTN_TYPE_CD",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "3",
+"req": "false",
+"vis": "false",
+"hint": "رمز نوع البيان"
+},
+{
+"name": "DCLTN_ISN",
+"col": "DCLTN_ISN",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "11",
+"tab": "CG$TAB_PAGE_4",
+"prompt": "الرقم المبدئي",
+"hint": "الرقم المبدئي للبيان"
+},
+{
+"name": "DCLTN_NBR",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "11",
+"req": "false",
+"tab": "CG$TAB_PAGE_4",
+"prompt": "رقـم البيان",
+"hint": "رقم بيان الاستيراد"
+},
+{
+"name": "DCLTN_DT",
+"db": "false",
+"cls": "CGSO$HDATE_ARB_DO",
+"req": "false",
+"tab": "CG$TAB_PAGE_4",
+"ins": "false",
+"upd": "false",
+"prompt": "تاريخه",
+"hint": "تاريخ بيان الاستيراد - هجري"
+},
+{
+"name": "DCLTN_STA_CD",
+"db": "false",
+"cls": "CGSO$NUMBER_MD",
+"len": "3",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رمز حالة بيان الإستيراد"
+},
+{
+"name": "DO_NO",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"req": "false",
+"tab": "CG$TAB_PAGE_4",
+"prompt": "اذن التسليــم",
+"hint": "Enter value for اذن التسليــم"
+},
+{
+"name": "DO_DATE",
+"db": "false",
+"cls": "CGSO$HDATE_ARB_DO",
+"req": "false",
+"tab": "CG$TAB_PAGE_4",
+"ins": "false",
+"upd": "false",
+"prompt": "تاريخ الاذن",
+"hint": "Enter value for تاريخ الاذن"
+},
+{
+"name": "STATS_DCLTN_ISN",
+"col": "STATS_DCLTN_ISN",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "11",
+"tab": "CG$TAB_PAGE_4",
+"hint": "الرقم المبدئي للبيان"
+},
+{
+"name": "BL_RMRKS",
+"col": "BL_RMRKS",
+"cls": "CGSO$CHAR_ARB",
+"tab": "CG$TAB_PAGE_3",
+"prompt": "ملاحــــــظات",
+"hint": "ملاحظات"
+},
+{
+"name": "PNLTY_STA",
+"col": "PNLTY_STA",
+"cls": "CGSO$POP_MD",
+"dt": "Number",
+"len": "2",
+"default": "0",
+"tab": "CG$TAB_PAGE_3",
+"prompt": "نقص / زيادة",
+"hint": "حالة النقص أو الزيادة",
+"lst": [
+[
+"بوليصة عادية",
+"0"
+],
+[
+"زيادة - غير مذكورة مانفيست الوكيل",
+"1"
+],
+[
+"نقص - بالمانفيست ولكن لم ترد فعليا",
+"2"
+],
+[
+"نقص طرود أو حاويات",
+"3"
+]
+]
+},
+{
+"name": "CTRY_CD",
+"col": "CTRY_CD",
+"cls": "CGSO$NUMBER_MD",
+"len": "4",
+"tab": "CG$TAB_PAGE_1",
+"prompt": "بــــلد الشـحن",
+"hint": "رمز الدولة"
+},
+{
+"name": "CRTY_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "20",
+"req": "false",
+"tab": "CG$TAB_PAGE_1",
+"hint": "اسم الدولة عربي"
+},
+{
+"name": "DLVRY_PORT_CD",
+"col": "DLVRY_PORT_CD",
+"cls": "CGSO$NUMBER",
+"len": "4",
+"tab": "CG$TAB_PAGE_1",
+"prompt": "جمرك التسليم",
+"hint": "جمرك التسليم النهائي - list of values available",
+"lov": "CGFK$VSSL_BLS_DLVRY_PORT_CD"
+},
+{
+"name": "DLVRY_PORT_CD2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$TAB_PAGE_1"
+},
+{
+"name": "PORT_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "40",
+"req": "false",
+"tab": "CG$TAB_PAGE_1",
+"hint": "اسم الميناء"
+},
+{
+"name": "PORT_CNTRCTR_CD",
+"col": "PORT_CNTRCTR_CD",
+"cls": "CGSO$CHAR",
+"len": "3",
+"tab": "CG$TAB_PAGE_1",
+"prompt": "متعهد التفريغ",
+"hint": "Enter value for متعهد التفريغ - list of values available",
+"lov": "CGFK$VSSL_BLS_PORT_CNTRCTR_CD"
+},
+{
+"name": "PORT_CNTRCTR_CD2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$TAB_PAGE_1"
+},
+{
+"name": "PC_PORT_CNTRCTR_ANAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "50",
+"req": "false",
+"tab": "CG$TAB_PAGE_1",
+"hint": "اسم الشركة المتعهدة (عربي)"
+},
+{
+"name": "BL_STG_CD",
+"col": "BL_STG_CD",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "2",
+"req": "true",
+"default": "2",
+"tab": "CG$TAB_PAGE_3",
+"ins": "true",
+"prompt": "المرحــــلة",
+"hint": "مرحلة البوليصة",
+"lst": [
+[
+"بوليصة مبدئية",
+"1"
+],
+[
+"ادخال بيانات الشحن",
+"2"
+],
+[
+"مرفوضه و معاده لوكيل الشحن للتعديل",
+"3"
+],
+[
+"معروضة على قسم المانفيست للمراجعة",
+"4"
+],
+[
+"مؤكدة و منتهية",
+"5"
+],
+[
+"بقسم المانفيست لتصحيح بيانات بعد القبول",
+"6"
+],
+[
+"مفسوحة",
+"7"
+],
+[
+"تصحيح بيانات مع وجود بيان",
+"8"
+],
+[
+"مقدمة للأمن الجمركي",
+"9"
+]
+]
+},
+{
+"name": "BL_STA_CD",
+"col": "BL_STA_CD",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "3",
+"req": "true",
+"default": "1",
+"tab": "CG$TAB_PAGE_3",
+"ins": "true",
+"upd": "true",
+"prompt": "الحـــــالة",
+"hint": "حالة البوليصة",
+"lst": [
+[
+"مبدئية",
+"0"
+],
+[
+"مفتحة",
+"1"
+],
+[
+"متروكة",
+"2"
+],
+[
+"مسددة",
+"3"
+],
+[
+"مسلمة",
+"4"
+],
+[
+"مفسوحة",
+"5"
+],
+[
+"مصرح بتحميلها للمسافنة",
+"6"
+],
+[
+"مخزنة في منطقة الايداع",
+"7"
+],
+[
+"منقولة لجمرك آخر",
+"8"
+],
+[
+"محجوزة",
+"9"
+],
+[
+"مفـروزة",
+"10"
+],
+[
+"لم ترد فعلياً",
+"11"
+],
+[
+"مربوطة على قيد ترانزيت",
+"12"
+],
+[
+"مغلقة لأسباب أخرى",
+"13"
+],
+[
+"مربوطة على بيان احصائي عبور",
+"14"
+],
+[
+"مفتحة في جمرك التسليم",
+"21"
+],
+[
+"متروكات في جمرك التسليم",
+"22"
+],
+[
+"متروكات مسددة في جمرك التسليم",
+"23"
+],
+[
+"مسلمه في جمرك التسليم",
+"24"
+],
+[
+"مفسوحة في جمرك التسليم",
+"25"
+],
+[
+"لم تصل فعليا لجمرك التسليم",
+"26"
+],
+[
+"مربوطة على بيان صادر",
+"31"
+],
+[
+"ملغاة و منقولة لمانفست آخر",
+"32"
+],
+[
+"معروضة على مكتب التعليمات",
+"33"
+],
+[
+"تم إعادة تصديرها",
+"34"
+],
+[
+"خرجت من الإيداع للمسافنة",
+"35"
+],
+[
+"مسددة – منع فسحها",
+"36"
+],
+[
+"مسددة – بطاقة خروج سيارة",
+"37"
+],
+[
+"ملغاه",
+"38"
+],
+[
+"مسددة بحركة سيارة",
+"39"
+],
+[
+"مسددة قيد ترانزيت",
+"40"
+],
+[
+"مسددة بيان إفصاح",
+"41"
+],
+[
+"مسددة تصريح خروج حاويات فارغة",
+"42"
+],
+[
+"تم المغادرة جزئيا",
+"46"
+],
+[
+"تم المغادرة كليا",
+"47"
+],
+[
+"لم تغادر مع الباخرة",
+"48"
+],
+[
+"مربوطة على بيان صادر مسافنة",
+"49"
+],
+[
+"جاهزة لتنظيف البيانات",
+"99"
+]
+]
+},
+{
+"name": "APP_NBR",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"tab": "CG$TAB_PAGE_3",
+"ins": "true",
+"upd": "true",
+"prompt": "رقم",
+"hint": "Enter value for رقم"
+},
+{
+"name": "APP_DT",
+"db": "false",
+"cls": "CGSO$HDATE_ARB_DO",
+"tab": "CG$TAB_PAGE_3",
+"prompt": "تاريخ",
+"hint": "Enter value for تاريخ"
+},
+{
+"name": "EDI_STA_CD2",
+"col": "EDI_STA_CD",
+"cls": "CGSO$POP_DO",
+"dt": "Number",
+"len": "3",
+"tab": "CG$TAB_PAGE_3",
+"prompt": "تبادل بيانات",
+"hint": "Enter value for تبادل بيانات",
+"lst": [
+[
+"مستلم و مقبول الكترونيا",
+"0"
+],
+[
+"مقبول الكترونيا",
+"1"
+],
+[
+"تمت معالجته الكترونيا",
+"2"
+],
+[
+"انتظار استكمال البيانات الكترونيا",
+"3"
+],
+[
+"انتظار اجراء يدوي من الموظف",
+"4"
+],
+[
+"مرفوض الكترونيا",
+"5"
+],
+[
+"Error",
+"6"
+],
+[
+"زيادة",
+"7"
+],
+[
+"انتظار اشعار استلام التعديل",
+"8"
+],
+[
+"تم الإرسال المبدئي إلكترونيا",
+"9"
+],
+[
+"مؤكد الوصول للميناء الجاف",
+"10"
+],
+[
+"وصلت جزئيا الجاف-جزء لم يصل",
+"11"
+],
+[
+"لم يصل للجاف",
+"12"
+],
+[
+"ايقاف رسالة ال EDI",
+"13"
+]
+]
+},
+{
+"name": "BUYER_NBR",
+"col": "BUYER_NBR",
+"cls": "CGSO$NUMBER",
+"len": "7",
+"tab": "CG$TAB_PAGE_5",
+"prompt": "المشتــــــــــــــــــــري",
+"hint": "رقم المشتري - list of values available",
+"lov": "CGFK$VSSL_BLS_BUYER_NBR"
+},
+{
+"name": "BUYER_NBR2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$TAB_PAGE_5"
+},
+{
+"name": "BUYER_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "60",
+"req": "false",
+"tab": "CG$TAB_PAGE_5",
+"hint": "اسم المشتري عربي"
+},
+{
+"name": "BUYER_ENG_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_EN_DO",
+"len": "60",
+"req": "false",
+"tab": "CG$TAB_PAGE_5",
+"prompt": "اسم المشتري/انجليزي",
+"hint": "اسم المشتري انجليزي"
+},
+{
+"name": "TONS_QTY",
+"col": "TONS_QTY",
+"cls": "CGSO$NUMBER",
+"len": "14",
+"tab": "CG$TAB_PAGE_5",
+"prompt": "الكمية بالطـــن",
+"hint": "الكمية بالطن"
+},
+{
+"name": "CONS_ARBC_NAME",
+"col": "CONS_ARBC_NAME",
+"cls": "CGSO$CHAR",
+"len": "50",
+"tab": "CG$TAB_PAGE_5",
+"prompt": "المرسـل اليــه/عربـــي",
+"hint": "اسم المرسل اليه عربي"
+},
+{
+"name": "BARRELS_QTY",
+"col": "BARRELS_QTY",
+"cls": "CGSO$NUMBER",
+"len": "14",
+"tab": "CG$TAB_PAGE_5",
+"prompt": "الكمية بالبرميل",
+"hint": "الكمية بالبرميل"
+},
+{
+"name": "CONS_ENG_NAME",
+"col": "CONS_ENG_NAME",
+"cls": "CGSO$CHAR_EN",
+"len": "50",
+"tab": "CG$TAB_PAGE_5",
+"prompt": "المرسـل اليــه/انجليزي",
+"hint": "اسم المرسل اليه انجليزي"
+},
+{
+"name": "CNCNTRTN_LVL",
+"col": "CNCNTRTN_LVL",
+"cls": "CGSO$NUMBER",
+"len": "14",
+"tab": "CG$TAB_PAGE_5",
+"prompt": "الكثـافــــــــــة",
+"hint": "درجة الكثافة"
+},
+{
+"name": "PORT_CD",
+"col": "PORT_CD",
+"cls": "CGSO$NUMBER_MD",
+"len": "4",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رمز الميناء",
+"copy": "VSSL_MFSTS.PORT_CD"
+},
+{
+"name": "MFST_NBR",
+"col": "MFST_NBR",
+"cls": "CGSO$NUMBER_MD",
+"len": "7",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رقم المانفيست",
+"copy": "VSSL_MFSTS.MFST_NBR"
+},
+{
+"name": "MFST_DT",
+"col": "MFST_DT",
+"cls": "CGSO$DATETIME_MD",
+"len": "23",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "تاريخ المانفيست",
+"copy": "VSSL_MFSTS.MFST_DT"
+},
+{
+"name": "FRGN_PORT_TYPE_CD",
+"col": "FRGN_PORT_TYPE_CD",
+"cls": "CGSO$CHAR_MD",
+"len": "1",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رمز نوع الميناء"
+},
+{
+"name": "MFST_TYPE",
+"col": "MFST_TYPE",
+"cls": "CGSO$COMBO_MD",
+"dt": "Number",
+"len": "2",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"copy": "VSSL_MFSTS.MFST_TYPE",
+"lst": [
+[
+"1",
+"1"
+],
+[
+"2",
+"2"
+],
+[
+"3",
+"3"
+],
+[
+"4",
+"4"
+],
+[
+"5",
+"5"
+],
+[
+"6",
+"6"
+],
+[
+"7",
+"7"
+]
+]
+},
+{
+"name": "DEST_PORT_CD",
+"col": "DEST_PORT_CD",
+"cls": "CGSO$CHAR",
+"len": "100",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "OPERATION_YARD_OUT",
+"col": "OPERATION_YARD_OUT",
+"cls": "CGSO$GDATE_ARB",
+"dt": "Datetime",
+"len": "19",
+"mask": "DD-MM-RRRR HH24:MI:SS",
+"tab": "CG$M_TAB_1_PAGE_1",
+"ins": "false",
+"upd": "false",
+"prompt": "وقت الخروج من ساحة المشغل",
+"hint": "وقت الخروج من ساحة المشغل"
+},
+{
+"name": "SUSP_GOV_FLAG",
+"db": "false",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB_DO",
+"default": "2",
+"tab": "CG$M_TAB_1_PAGE_1",
+"ins": "true",
+"upd": "true",
+"prompt": "حوكمة",
+"hint": "Enter value for حوكمة",
+"lst": [
+[
+"نعم",
+"1"
+],
+[
+"لا",
+"2"
+]
+]
+},
+{
+"name": "BILL_TYPE",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_1",
+"ins": "true",
+"upd": "true",
+"prompt": "نوع البوليصة",
+"hint": "Enter value for نوع البوليصة"
+}
+],
+"VSSL_CNTNRS": [
+{
+"name": "INSPCT_REASONS_CD",
+"col": "INSPCT_REASONS_CD",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB",
+"dt": "Number",
+"len": "3",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "سبب التحويل للأشعة",
+"hint": "سبب تحويل الحاوية للاشعة",
+"lst": [
+[
+"وجود تسريب من الحاوية على الميناء",
+"1"
+],
+[
+"وجود ضربة أو مشكلة بالحاوية",
+"2"
+],
+[
+"وجود اشتباه أمني",
+"3"
+],
+[
+"وجود عطل فني",
+"4"
+],
+[
+"أخرى",
+"5"
+],
+[
+"تحويل الي",
+"6"
+]
+]
+},
+{
+"name": "INSPCT_REASONS",
+"col": "INSPCT_REASONS",
+"cls": "CGSO$CHAR",
+"len": "240",
+"tab": "CG$M_TAB_1_PAGE_2",
+"hint": "Enter value for Inspct Reasons"
+},
+{
+"name": "XRAY_RESULT",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "نتيجة فحص الأشعة",
+"hint": "Enter value for نتيجة فحص الأشعة"
+},
+{
+"name": "DSP_RES_ID",
+"db": "false",
+"cls": "CGSO$NUMBER_MD",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "DLVY_EDI_PENDING",
+"db": "false",
+"cls": "CGSO$NUMBER",
+"default": "0",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "BL_EDI_PENDING",
+"db": "false",
+"cls": "CGSO$NUMBER",
+"default": "0",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "CHOSEN_FUN",
+"db": "false",
+"cls": "CGSO$CHAR",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "CNTNR_SEQ",
+"col": "CNTNR_SEQ",
+"cls": "CGSO$NUMBER",
+"len": "5",
+"tab": "CG$M_TAB_1_PAGE_2",
+"upd": "false",
+"prompt": "مسلسل الحاوية",
+"hint": "مسلسل الحاوية"
+},
+{
+"name": "CNTNR_LOV_BUT",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"tab": "CG$M_TAB_1_PAGE_2"
+},
+{
+"name": "SHPG_AGNT_NBR",
+"col": "SHPG_AGNT_NBR",
+"cls": "CGSO$NUMBER_MD",
+"len": "5",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "وكيل الشحن",
+"hint": "رقم وكيل الشحن - list of values available",
+"lov": "CGFK$VSSL_CNTNRS_SHPG_AGNT_NBR"
+},
+{
+"name": "SHPG_AGNT_NBR2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_2"
+},
+{
+"name": "AGNT_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "200",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_2",
+"hint": "اسم الوكيل عربي"
+},
+{
+"name": "SHPMT_TYPE_CD",
+"col": "SHPMT_TYPE_CD",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB",
+"dt": "Number",
+"len": "2",
+"default": "1",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "نـوع الأرساليــة",
+"hint": "نوع الأرسالية",
+"lst": [
+[
+"حاوية كاملة (FCL)",
+"1"
+],
+[
+"حاوية مفلولة (LCL)",
+"2"
+],
+[
+"حاوية مجمعةعدة بوالص لمستفيد واحد (PCL)",
+"3"
+],
+[
+"مشتركة -اكثر من بوليصة في اكثر من حاويه",
+"5"
+],
+[
+"جزء حاويات و جزء فرط",
+"7"
+],
+[
+"حاويات فارغة",
+"8"
+]
+]
+},
+{
+"name": "TABALE_STA_CD",
+"col": "TABALE_STA_CD",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "2",
+"tab": "CG$M_TAB_1_PAGE_2",
+"ins": "true",
+"upd": "true",
+"prompt": "حالة الطبالي",
+"hint": "حالة الطبالي المستفه",
+"lst": [
+[
+"غير مستفه / مبدئية",
+"1"
+],
+[
+"غيرمستفه مؤكده",
+"2"
+]
+]
+},
+{
+"name": "CNTNR_MRK",
+"col": "CNTNR_MRK",
+"cls": "CGSO$CHAR_CNTNR_MRK",
+"len": "25",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "العلامـة المميـزة",
+"hint": "العلامة المميزة"
+},
+{
+"name": "CNTNR_TYPE_CD",
+"col": "CNTNR_TYPE_CD",
+"cls": "CGSO$NUMBER_MD",
+"len": "3",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "نــوع الحــاويـة",
+"hint": "رمز نوع الحاوية - list of values available",
+"lov": "CGFK$VSSL_CNTNRS_CNTNR_TYPE_CD"
+},
+{
+"name": "CNTNR_TYPE_CD2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_2"
+},
+{
+"name": "CNTNR_TYPE",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "40",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_2",
+"hint": "نوع الحاوية"
+},
+{
+"name": "ACTL_TARE_WT",
+"col": "ACTL_TARE_WT",
+"cls": "CGSO$NUMBER_MD",
+"len": "18",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "الوزن الفارغ",
+"hint": "وزن فارغة الحاوية"
+},
+{
+"name": "STRG_LOC_CD",
+"col": "STRG_LOC_CD",
+"cls": "CGSO$POP_MD",
+"dt": "Number",
+"len": "2",
+"default": "0",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "التخزيــــــــــــن",
+"hint": "رمز موقع التخزين",
+"lst": [
+[
+"الساحة الجمركية للترسيم",
+"0"
+],
+[
+"منطقة الإيداع-كلى",
+"1"
+],
+[
+"منطقة الإيداع-جزئي",
+"2"
+],
+[
+"ساحة المسافنة-كلي",
+"3"
+],
+[
+"ساحة الترانزيت",
+"4"
+],
+[
+"ساحة المسافنة-جزئي",
+"5"
+]
+]
+},
+{
+"name": "GOODS_WT",
+"col": "GOODS_WT",
+"cls": "CGSO$NUMBER_MD",
+"len": "18",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "وزن البضاعة",
+"hint": "وزن البضاعة بالحاوية"
+},
+{
+"name": "PORT_CD",
+"col": "PORT_CD",
+"cls": "CGSO$NUMBER_MD",
+"len": "4",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "جمرك التسجيل",
+"copy": "VSSL_MFSTS.PORT_CD"
+},
+{
+"name": "MFST_NBR",
+"col": "MFST_NBR",
+"cls": "CGSO$NUMBER_MD",
+"len": "7",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رقم المانفيست",
+"copy": "VSSL_MFSTS.MFST_NBR"
+},
+{
+"name": "MFST_DT",
+"col": "MFST_DT",
+"cls": "CGSO$DATE_MD",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "تاريخ المانفيست",
+"copy": "VSSL_MFSTS.MFST_DT"
+},
+{
+"name": "CNTNR_RMRKS",
+"col": "CNTNR_RMRKS",
+"cls": "CGSO$CHAR_ARB",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "ملاحظــــــــــات",
+"hint": "ملاحظات على الحاوية"
+},
+{
+"name": "EMPTY_BL_SEQ",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "مسلسل البوليصة",
+"hint": "Enter value for مسلسل البوليصة"
+},
+{
+"name": "EMPTY_BL_NBR",
+"db": "false",
+"cls": "CGSO$CHAR_EN_DO",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "الرقم الأصلي",
+"hint": "Enter value for الرقم الأصلي"
+},
+{
+"name": "FIXED_FLAG",
+"db": "false",
+"cls": "CGSO$CHECK_BOX",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_2",
+"hint": "Enter value for نوع الجهاز - ثابت"
+},
+{
+"name": "INSPCT_RMRKS",
+"db": "false",
+"cls": "CGSO$CHAR_ARB",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_2",
+"prompt": "ملاحظات للمشغل",
+"hint": "Enter value for ملاحظات للمشغل"
+},
+{
+"name": "MFST_TYPE",
+"col": "MFST_TYPE",
+"cls": "CGSO$POP_MD",
+"dt": "Number",
+"len": "2",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"copy": "VSSL_MFSTS.MFST_TYPE",
+"lst": [
+[
+"1",
+"1"
+],
+[
+"2",
+"2"
+],
+[
+"3",
+"3"
+],
+[
+"4",
+"4"
+],
+[
+"5",
+"5"
+],
+[
+"6",
+"6"
+],
+[
+"7",
+"7"
+]
+]
+},
+{
+"name": "DEST_PORT_CD",
+"col": "DEST_PORT_CD",
+"cls": "CGSO$CHAR",
+"len": "100",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "CNTNR_STA_CD",
+"col": "CNTNR_STA_CD",
+"cls": "CGSO$NUMBER",
+"len": "2",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "- list of values available",
+"lov": "CGDV$VSSL_CNTNRS_CNTNR_STA_CD"
+},
+{
+"name": "CNTNR_STA_CD2",
+"cls": "CGSO$LOV_BUT"
+},
+{
+"name": "OPERATION_YARD_IN",
+"col": "OPERATION_YARD_IN",
+"cls": "CGSO$GDATE_ARB",
+"dt": "Datetime",
+"len": "19",
+"mask": "DD-MM-RRRR HH24-MI-SS",
+"tab": "CG$M_TAB_1_PAGE_2",
+"ins": "false",
+"upd": "false",
+"prompt": "وقت تفريغ الحاوية",
+"hint": "وقت دخول ساحة المشغل"
+},
+{
+"name": "OPERATION_YARD_OUT",
+"col": "OPERATION_YARD_OUT",
+"cls": "CGSO$GDATE_ARB",
+"dt": "Datetime",
+"tab": "CG$M_TAB_1_PAGE_2",
+"ins": "false",
+"upd": "false",
+"prompt": "وقت خروجها من ساحة المشغل",
+"hint": "وقت خروج من ساحة المشغل"
+}
+],
+"VSSL_BL_ITEMS": [
+{
+"name": "CHOSEN_FUN",
+"db": "false",
+"cls": "CGSO$CHAR",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "L_VC_SHPG_AGNT_NBR",
+"db": "false",
+"cls": "CGSO$NUMBER_MD",
+"len": "5",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رقم وكيل الشحن"
+},
+{
+"name": "ITEM_BL_SEQ",
+"db": "false",
+"cls": "CGSO$CHAR_DO",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "مسلسل البوليصة",
+"hint": "Enter value for مسلسل البوليصة"
+},
+{
+"name": "ITEM_BL_NO",
+"db": "false",
+"cls": "CGSO$CHAR_EN_DO",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "الرقم الأصلي",
+"hint": "Enter value for الرقم الأصلي"
+},
+{
+"name": "BL_SEQ",
+"col": "BL_SEQ",
+"cls": "CGSO$NUMBER",
+"len": "10",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "مسلسل البوليصة",
+"copy": "VSSL_BLS.BL_SEQ"
+},
+{
+"name": "ITEM_SEQ",
+"col": "ITEM_SEQ",
+"cls": "CGSO$NUMBER",
+"len": "5",
+"tab": "CG$M_TAB_1_PAGE_3",
+"upd": "false",
+"prompt": "المسلســــــــــــل",
+"hint": "المسلسل بالبوليصة"
+},
+{
+"name": "BL_ITEMS_LOV_BUT",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"tab": "CG$M_TAB_1_PAGE_3"
+},
+{
+"name": "GDS_TYPE_CD",
+"col": "GDS_TYPE_CD",
+"cls": "CGSO$NUMBER_MD",
+"len": "3",
+"default": "99",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "نوع البضاعة",
+"hint": "رمز نوع البضاعة - list of values available",
+"lov": "CGFK$VSSL_BL_ITEMS_GDS_TYPE_CD"
+},
+{
+"name": "GDS_TYPE_CD2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_3"
+},
+{
+"name": "GDS_TYPE_DESC",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "60",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_3",
+"hint": "نوع البضاعة"
+},
+{
+"name": "ITEM_GDS_DESC",
+"col": "ITEM_GDS_DESC",
+"cls": "CGSO$CHAR_ARB",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "الوصـــــــــــــــف",
+"hint": "وصف الصنف"
+},
+{
+"name": "CHASAH",
+"db": "false",
+"cls": "CGSO$BUTTON",
+"len": "3",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "PKG_TYPE_CD",
+"col": "PKG_TYPE_CD",
+"cls": "CGSO$NUMBER_MD",
+"len": "4",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "نـــوع الطـــــــرد",
+"hint": "رمز نوع الطرد - list of values available",
+"lov": "CGFK$VSSL_BL_ITEMS_PKG_TYPE_CD"
+},
+{
+"name": "PKG_TYPE_CD2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_3"
+},
+{
+"name": "PKG_TYPE_DESC",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "60",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_3",
+"hint": "مسمي نوع الطرد"
+},
+{
+"name": "OPERATION_YARD_IN",
+"col": "OPERATION_YARD_IN",
+"cls": "CGSO$GDATE_ARB",
+"dt": "Datetime",
+"len": "19",
+"mask": "DD-MM-RRRR HH24:MI:SS",
+"tab": "CG$M_TAB_1_PAGE_3",
+"ins": "false",
+"upd": "false",
+"prompt": "وقت تفريغ الصنف",
+"hint": "وقت دخول ساحة المشغل"
+},
+{
+"name": "ITEM_MARK",
+"col": "ITEM_MARK",
+"cls": "CGSO$CHAR_EN_CAP",
+"len": "22",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "علامـــة/شاسيــه",
+"hint": "العلامة المميزة/الشاسيه"
+},
+{
+"name": "SH_COUNT",
+"db": "false",
+"cls": "CGSO$NUMBER",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "عـدد المركبات",
+"hint": "Enter value for عـدد المركبات"
+},
+{
+"name": "OPERATION_YARD_OUT",
+"col": "OPERATION_YARD_OUT",
+"cls": "CGSO$GDATE_ARB",
+"dt": "Datetime",
+"len": "19",
+"mask": "DD-MM-RRRR HH24:MI:SS",
+"tab": "CG$M_TAB_1_PAGE_3",
+"ins": "false",
+"upd": "false",
+"prompt": "وقت خروج الحاوية",
+"hint": "وقت الخروج من  ساحة المشغل"
+},
+{
+"name": "CNTNR_SEQ",
+"col": "CNTNR_SEQ",
+"cls": "CGSO$NUMBER",
+"len": "5",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "حــــــاويــــــــــة",
+"hint": "مسلسل الحاوية - list of values available",
+"lov": "CGFK$VSSL_BL_ITEMS_CNTNR_SEQ"
+},
+{
+"name": "CNTNR_SEQ2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_3"
+},
+{
+"name": "L_VC_CNTNR_MRK",
+"db": "false",
+"cls": "CGSO$CHAR_EN_DO",
+"len": "25",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_3",
+"hint": "العلامة المميزة"
+},
+{
+"name": "L_VC_CNTNR_TYPE_CD",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "3",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "نـوعهـــــــــا",
+"hint": "رمز نوع الحاوية"
+},
+{
+"name": "L_CNTT_CNTNR_TYPE",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "40",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_3",
+"hint": "نوع الحاوية"
+},
+{
+"name": "REGSTRD_QTY",
+"col": "REGSTRD_QTY",
+"cls": "CGSO$NUMBER_MD",
+"len": "18",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "كميـــة مسجلــــة",
+"hint": "كمية الصنف"
+},
+{
+"name": "ACTL_QTY",
+"col": "ACTL_QTY",
+"cls": "CGSO$NUMBER_MD",
+"len": "18",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "كميـة فعليــة",
+"hint": "وزن الصنف الوارد فعليا"
+},
+{
+"name": "REGSTRD_WT",
+"col": "REGSTRD_WT",
+"cls": "CGSO$NUMBER_MD",
+"len": "18",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "وزن مسجــــــــل",
+"hint": "الوزن بالكيلوجرام"
+},
+{
+"name": "ACTL_WGT",
+"col": "ACTL_WGT",
+"cls": "CGSO$NUMBER_MD",
+"len": "18",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "الوزن الفعلي",
+"hint": "وزن الصنف الفعلي"
+},
+{
+"name": "STRG_LOC_CD",
+"col": "STRG_LOC_CD",
+"cls": "CGSO$POP_MD",
+"dt": "Number",
+"len": "2",
+"default": "0",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "موقـــع التخزيــن",
+"hint": "موقع التخزين",
+"lst": [
+[
+"الساحة الجمركية للترسيم",
+"0"
+],
+[
+"منطقة الإيداع-كلى",
+"1"
+],
+[
+"منطقة الإيداع-جزئي",
+"2"
+],
+[
+"ساحة المسافنة-كلي",
+"3"
+],
+[
+"ساحة الترانزيت",
+"4"
+],
+[
+"ساحة المسافنة-جزئي",
+"5"
+]
+]
+},
+{
+"name": "DANGER_STA_CD",
+"col": "DANGER_STA_CD",
+"cls": "CGSO$POP_MD",
+"dt": "Number",
+"len": "2",
+"default": "1",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "الخطـــــــورة",
+"hint": "مستوى الخطورة",
+"lst": [
+[
+"عادية",
+"1"
+],
+[
+"خطرة",
+"2"
+]
+]
+},
+{
+"name": "ITEM_STA_CD",
+"col": "ITEM_STA_CD",
+"type": "List Item",
+"cls": "CGSO$CHAR_ARB_DO",
+"dt": "Number",
+"len": "2",
+"default": "1",
+"tab": "CG$M_TAB_1_PAGE_3",
+"ins": "true",
+"upd": "true",
+"prompt": "حـــــالة الصنـــف",
+"hint": "حالة الصنف",
+"lst": [
+[
+"بدون اجراء",
+"1"
+],
+[
+"مربوط على اذن تسليم",
+"2"
+],
+[
+"محول ومنقول الى جمرك آخر",
+"3"
+],
+[
+"محول الى منطقة الايداع",
+"4"
+],
+[
+"مربوط على تصريح تحميل للمسافنة",
+"5"
+],
+[
+" صنف مفروز",
+"6"
+],
+[
+"صنف بوليصة صادر تم مغادرته",
+"7"
+],
+[
+"صنف بوليصة صادر لم يغادر",
+"8"
+],
+[
+"مربوط على بيان صادر مسافنة",
+"9"
+]
+]
+},
+{
+"name": "EDI_STA_CD",
+"col": "EDI_STA_CD",
+"cls": "CGSO$POP_DO",
+"len": "2",
+"tab": "CG$M_TAB_1_PAGE_3",
+"prompt": "تبادل البيانات",
+"hint": "Enter value for تبادل البيانات",
+"lst": [
+[
+"مستلم و مقبول الكترونيا",
+"0"
+],
+[
+"مقبول الكترونيا",
+"1"
+],
+[
+"تمت معالجته الكترونيا",
+"2"
+],
+[
+"انتظار استكمال البيانات الكترونيا",
+"3"
+],
+[
+"انتظار اجراء يدوي من الموظف",
+"4"
+],
+[
+"مرفوض الكترونيا",
+"5"
+],
+[
+"Error",
+"6"
+],
+[
+"زيادة",
+"7"
+],
+[
+"انتظار اشعار استلام التعديل",
+"8"
+],
+[
+"تم الإرسال المبدئي إلكترونيا",
+"9"
+],
+[
+"مؤكد الوصول للميناء الجاف",
+"10"
+],
+[
+"وصلت جزئيا الجاف-جزء لم يصل",
+"11"
+],
+[
+"لم يصل للجاف",
+"12"
+],
+[
+"ايقاف رسالة ال EDI",
+"13"
+]
+]
+},
+{
+"name": "QTY_BALC",
+"col": "QTY_BALC",
+"cls": "CGSO$NUMBER_MD",
+"len": "18",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رصيد الكمية المتبقي"
+},
+{
+"name": "WT_BALC",
+"col": "WT_BALC",
+"cls": "CGSO$NUMBER_MD",
+"len": "18",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رصيد الوزن المتبقي"
+},
+{
+"name": "PORT_CD",
+"col": "PORT_CD",
+"cls": "CGSO$NUMBER_MD",
+"len": "4",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رمز الميناء",
+"copy": "VSSL_BLS.PORT_CD"
+},
+{
+"name": "MFST_NBR",
+"col": "MFST_NBR",
+"cls": "CGSO$NUMBER_MD",
+"len": "7",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رقم المانفيست",
+"copy": "VSSL_BLS.MFST_NBR"
+},
+{
+"name": "MFST_DT",
+"col": "MFST_DT",
+"cls": "CGSO$DATE_MD",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "تاريخ المانفيست",
+"copy": "VSSL_BLS.MFST_DT"
+},
+{
+"name": "MFST_TYPE",
+"col": "MFST_TYPE",
+"cls": "CGSO$COMBO_MD",
+"dt": "Number",
+"len": "2",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"copy": "VSSL_BLS.MFST_TYPE",
+"lst": [
+[
+"1",
+"1"
+],
+[
+"2",
+"2"
+],
+[
+"3",
+"3"
+],
+[
+"4",
+"4"
+],
+[
+"5",
+"5"
+],
+[
+"6",
+"6"
+],
+[
+"7",
+"7"
+]
+]
+},
+{
+"name": "DEST_PORT_CD",
+"col": "DEST_PORT_CD",
+"cls": "CGSO$CHAR",
+"len": "100",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "VARIANCE_QTY",
+"col": "VARIANCE_QTY",
+"cls": "CGSO$NUMBER",
+"len": "18",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "كمية الخلاف"
+},
+{
+"name": "VARIANCE_WT",
+"col": "VARIANCE_WT",
+"cls": "CGSO$NUMBER",
+"len": "18",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "وزن الخلاف"
+},
+{
+"name": "VARIANCE_STA_CD",
+"col": "VARIANCE_STA_CD",
+"cls": "CGSO$NUMBER",
+"len": "2",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "حالة الخلاف - list of values available",
+"lov": "CGDV$VSSL_BL_ITEMS_VARIANCE_ST"
+},
+{
+"name": "VARIANCE_STA_CD2",
+"cls": "CGSO$LOV_BUT"
+}
+],
+"BL_OWNER": [
+{
+"name": "BL_EDI_PENDING",
+"db": "false",
+"cls": "CGSO$NUMBER",
+"default": "0",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "PORT_CD",
+"col": "PORT_CD",
+"cls": "CGSO$NUMBER_MD",
+"len": "4",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "جمرك التسجيل"
+},
+{
+"name": "MFST_TYPE",
+"col": "MFST_TYPE",
+"cls": "CGSO$NUMBER_MD",
+"len": "2",
+"req": "false",
+"default": "1",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "نوع المانفيست - list of values available",
+"lov": "CGDV$BL_OWNER_MFST_TYPE"
+},
+{
+"name": "MFST_TYPE2",
+"cls": "CGSO$LOV_BUT"
+},
+{
+"name": "MFST_NBR",
+"col": "MFST_NBR",
+"cls": "CGSO$NUMBER_MD",
+"len": "7",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "رقم المانفيست"
+},
+{
+"name": "MFST_DT",
+"col": "MFST_DT",
+"cls": "CGSO$DATE_MD",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "تاريخ المانفيست"
+},
+{
+"name": "OWNER_NBR",
+"col": "OWNER_NBR",
+"cls": "CGSO$NUMBER_DO",
+"len": "5",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "رقــم المــالك",
+"hint": "رقم المالك"
+},
+{
+"name": "OWNER_NBR2",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_4"
+},
+{
+"name": "OWNER_NAME",
+"col": "OWNER_NAME",
+"cls": "CGSO$CHAR",
+"len": "200",
+"tab": "CG$M_TAB_1_PAGE_4",
+"hint": "اسم مالك البوليصة"
+},
+{
+"name": "OWNER_ENG_NAME",
+"col": "OWNER_ENG_NAME",
+"cls": "CGSO$CHAR_EN",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "اسمه في EDI",
+"hint": "Enter value for اسمه في EDI"
+},
+{
+"name": "OWNER_ADRS",
+"col": "OWNER_ADRS",
+"cls": "CGSO$CHAR",
+"len": "80",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "العنــــــــوان",
+"hint": "العنوان"
+},
+{
+"name": "IMPR_NBR",
+"col": "IMPR_NBR",
+"cls": "CGSO$NUMBER",
+"len": "11",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "المستــــــورد",
+"hint": "مسلسل المستورد - list of values available",
+"lov": "CGFK$BL_OWNER_IMPR_NBR"
+},
+{
+"name": "IMPR_NBR2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_4"
+},
+{
+"name": "ARBC_IMPR_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "200",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_4",
+"hint": "الاسم العربي للمستورد"
+},
+{
+"name": "FP_CTRY_CD",
+"col": "FP_CTRY_CD",
+"cls": "CGSO$NUMBER",
+"len": "4",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "بلــد التسليـم",
+"hint": "الدولة"
+},
+{
+"name": "FP_CTRY_CD2",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_4"
+},
+{
+"name": "CRTY_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "20",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_4",
+"hint": "اسم الدولة عربي"
+},
+{
+"name": "FP_PORT_CD",
+"col": "FP_PORT_CD",
+"cls": "CGSO$CHAR_EN_UP",
+"len": "3",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "ميناء التسليم",
+"hint": "ميناء التسليم"
+},
+{
+"name": "FP_PORT_CD2",
+"db": "false",
+"cls": "CGSO$LOV_BUT",
+"len": "2",
+"req": "true",
+"tab": "CG$M_TAB_1_PAGE_4"
+},
+{
+"name": "FP_PORT_ENG_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "40",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_4",
+"hint": "اسم الميناء انجليزي"
+},
+{
+"name": "CTRY_CD",
+"col": "CTRY_CD",
+"cls": "CGSO$NUMBER",
+"len": "4",
+"default": "100",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "CITY_CTRY_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_MD",
+"len": "20",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "اسم الدولة عربي"
+},
+{
+"name": "CITY_CD",
+"col": "CITY_CD",
+"cls": "CGSO$NUMBER",
+"len": "4",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "مدينة العنوان",
+"hint": "Enter value for مدينة العنوان - list of values available",
+"lov": "CGFK$BL_OWNER_CITY_CD"
+},
+{
+"name": "CITY_CD2",
+"cls": "CGSO$LOV_BUT",
+"tab": "CG$M_TAB_1_PAGE_4"
+},
+{
+"name": "CITY_ARB_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_ARB_DO",
+"len": "20",
+"req": "false",
+"tab": "CG$M_TAB_1_PAGE_4",
+"hint": "مسمى الدولة العربي"
+},
+{
+"name": "OWNER_STD_NAME",
+"col": "OWNER_STD_NAME",
+"cls": "CGSO$CHAR",
+"len": "200",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "الاسم قياسي"
+},
+{
+"name": "FP_PORT_TYPE_CD",
+"col": "FP_PORT_TYPE_CD",
+"cls": "CGSO$CHAR",
+"len": "1",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "نوع المنفذ"
+},
+{
+"name": "FP_PORT_ARBC_NAME",
+"db": "false",
+"cls": "CGSO$CHAR_MD",
+"len": "40",
+"req": "false",
+"vis": "false",
+"ins": "false",
+"upd": "false",
+"hint": "اسم الميناء عربي"
+},
+{
+"name": "TEL_NBR",
+"col": "TEL_NBR",
+"cls": "CGSO$CHAR",
+"len": "15",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "رقم الهاتف",
+"hint": "Enter value for رقم الهاتف"
+},
+{
+"name": "FAX_NBR",
+"col": "FAX_NBR",
+"cls": "CGSO$CHAR",
+"len": "15",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "رقم الفاكس",
+"hint": "Enter value for رقم الفاكس"
+},
+{
+"name": "POB_NBR",
+"col": "POB_NBR",
+"cls": "CGSO$NUMBER",
+"len": "11",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "صندوق البريد",
+"hint": "Enter value for صندوق البريد"
+},
+{
+"name": "PSTL_NBR",
+"col": "PSTL_NBR",
+"cls": "CGSO$NUMBER",
+"len": "11",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "الرمز البريدي",
+"hint": "Enter value for الرمز البريدي"
+},
+{
+"name": "DEST_PORT_CD",
+"col": "DEST_PORT_CD",
+"cls": "CGSO$CHAR",
+"len": "100",
+"vis": "false",
+"ins": "false",
+"upd": "false"
+},
+{
+"name": "EMAIL_ADDRESS",
+"col": "EMAIL_ADDRESS",
+"cls": "CGSO$CHAR",
+"len": "100",
+"tab": "CG$M_TAB_1_PAGE_4",
+"prompt": "بـريد الكتروني",
+"hint": "Enter value for     بـريد الكتروني"
+}
+]
+}

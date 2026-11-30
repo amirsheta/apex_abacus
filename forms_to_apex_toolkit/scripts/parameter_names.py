@@ -26,6 +26,11 @@ Functions
   unqualified_in_sql(spec, body)        list of (member, parameter, line) still unqualified (must be empty)
   private_functions_in_sql(spec, body)  list of (member, function, line): a function declared only in the body and
                                         called inside a SQL statement (ORA-00904 / PLS-00231; must be empty)
+  boolean_in_sql(spec, body)            list of (member, name, line): a BOOLEAN parameter / variable / constant /
+                                        record field or a function RETURN BOOLEAN used inside a SQL statement
+                                        (DB 12.1.0.2 has no BOOLEAN in SQL: ORA-00920 / ORA-00904 / PLS-00382 at
+                                        compile; must be empty). Use a NUMBER local: v_x_flag := CASE WHEN p_x THEN 1
+                                        ELSE 0 END (user request 2026-11-30, after SPSS2120 002 failed to compile)
 """
 import re
 
@@ -211,4 +216,43 @@ def private_functions_in_sql(spec_text, body_text):
             for f in private:
                 if re.search(r'(?<![\w$#.])' + re.escape(f) + r'\s*\(', code, re.I):
                     hits.append((mem, f, lines[i].strip()))
+    return hits
+
+
+_BOOLEAN_DECL = re.compile(r'(?i)\b([A-Za-z][A-Za-z0-9_$#]*)\s+(?:IN\s+OUT\s+|IN\s+|OUT\s+)?(?:CONSTANT\s+)?BOOLEAN\b')
+_BOOLEAN_FUNC = re.compile(r'(?is)\bFUNCTION\s+([A-Za-z0-9_$#]+)\s*(?:\([^;]*?\))?\s*RETURN\s+BOOLEAN\b')
+
+
+def boolean_in_sql(spec_text, body_text):
+    """BOOLEAN values may not appear inside SQL statements on DB 12.1.0.2 (BOOLEAN in SQL is 23ai):
+    parameters, variables, constants and globals declared BOOLEAN, fields of a record type with BOOLEAN fields
+    (<variable>.<field>) and functions RETURN BOOLEAN (public or private)"""
+    spec, body = _strip_comments(spec_text), _strip_comments(body_text)
+    functions = {f.upper() for f in _BOOLEAN_FUNC.findall(spec + '\n' + body)}
+    # package-level names: everything declared before the first member of the body, and the spec
+    first = re.search(r'\n    (PROCEDURE|FUNCTION)\s', body)
+    head = spec + '\n' + (body[:first.start()] if first else body)
+    globals_ = {n.upper() for n in _BOOLEAN_DECL.findall(re.sub(r'(?is)\bRECORD\s*\(.*?\)\s*;', ';', head))}
+    # record types with BOOLEAN fields: {type: {field}}
+    records = {}
+    for name, fields in re.findall(r'(?is)\bTYPE\s+([A-Za-z0-9_$#]+)\s+IS\s+RECORD\s*\((.*?)\)\s*;', spec + '\n' + body):
+        bf = {n.upper() for n in _BOOLEAN_DECL.findall(fields)}
+        if bf:
+            records[name.upper()] = bf
+    hits = []
+    for s, e, mem, seg in _member_segments(body_text):
+        code_seg = _strip_comments(seg)
+        names = (globals_ | {n.upper() for n in _BOOLEAN_DECL.findall(code_seg)}) - {'RETURN'}
+        fields = []
+        for var, typ in re.findall(r'(?i)\b([A-Za-z][A-Za-z0-9_$#]*)\s+(?:IN\s+OUT\s+|IN\s+|OUT\s+)?([A-Za-z0-9_$#]+)\s*[,;)]', code_seg):
+            for f in records.get(typ.upper(), ()):
+                fields.append(var.upper() + '.' + f)
+        lines, idx = _sql_lines(seg)
+        for i in idx:
+            code = _STRING.sub("''", lines[i].split('--')[0])
+            found = [n for n in names if re.search(r'(?<![\w$#.:])' + re.escape(n) + r'(?![\w$#.])', code, re.I)]
+            found += [f for f in fields if re.search(r'(?<![\w$#.:])' + re.escape(f) + r'(?![\w$#])', code, re.I)]
+            found += [f for f in functions if re.search(r'(?<![\w$#])' + re.escape(f) + r'\s*\(', code, re.I)]
+            for n in sorted(set(found)):
+                hits.append((mem, n, lines[i].strip()))
     return hits

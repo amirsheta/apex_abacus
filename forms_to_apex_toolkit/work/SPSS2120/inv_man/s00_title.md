@@ -1,0 +1,7 @@
+# SPSS2120 – Inventory & Migration Risk Assessment
+
+- **Form:** SPSS2120 (title "تفاصيل المانفيست", Designer module): **details of a vessel manifest** – the manifest header `VSSL_MFSTS` (chosen, query only) with four detail blocks on the tab canvas CG$M_TAB_1: bills of lading `VSSL_BLS` (single record, sub-tabs CG$TAB_1: loading port, weight, unloading date / stage, declaration, oil buyer), containers `VSSL_CNTNRS`, BL items `VSSL_BL_ITEMS` (items of the current BL) and BL owners `BL_OWNER` (table `BL_OWNERS`). Opened from SPSS2110 (function CD20_OPEN_DTLS_FRM, with the manifest key) or from the menu (`P_MFST_TYPE`, `P_MOSAFANEH` for the transshipment yard). The side menu runs 27 functions (EXEC_FUNS: corrections CRCT_*, support changes SUP_*, BL transfer to another manifest, re-export, X-ray cancel, reports).
+- **Source:** `forms/SPSS/SPSS2120_fmb.xml` (frmf2xml output, 1.6 MB)
+- **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345), CLAUDE.md §4b, §4c
+- **Produced:** 2026-11-30 (step 01): mechanical sections by `scripts/gen_inv.py`; manual analysis in sections 1, 13–15 (sources in `work/SPSS2120/inv_man/`).
+- **Sources used besides the form XML:** LOV forms in `forms/COMMON/lov_forms/` (LOV_FRAME_AGNTS, LOV_BL_OWNERS, LOV_VSSL_CNTNRS, LOV_OIL_BUYERS, LOV_CNTNR_TYPES, LOV_SEA_FRGN_PORTS, LOV_IMPR, LOV_VSSL_MFSTS, LOV_VSSL_BLS), the SPSS2110 conversion (caller, application items P_MFST_TYPE / P_SHPG_AGNT_NBR / P_JOB_ID), CIC_AMSG texts (`scripts/cic_amsg.py`).

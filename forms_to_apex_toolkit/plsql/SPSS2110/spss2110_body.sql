@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2110   (matches spss2110_spec.sql - f345 standard)
--- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002 (phases 1 and 2)
+-- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003 (phases 1 and 2)
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -2325,6 +2325,20 @@ AS
              WHERE ap.application_id = CALL_FUNCTION.APP_ID AND ap.page_name = v_file;
             IF v_page IS NULL THEN
                 FORMS_APX.FORM_TRIGGER_FAILURE('الشاشة «' || v_mod_name || '»' || c_msg_not_converted);
+            END IF;
+            IF v_file = 'SPSS2120' AND P_MFST_STG_CD <= 1 THEN
+                -- SPSS2120 WHEN-NEW-FORM-INSTANCE: P_MFST_STAT <= 1 -> 18-810 and EXIT_FORM (back to this form). Shown here,
+                -- so page 2120 is not opened with application items it would refuse (an error there keeps them set)
+                FORMS_APX.DISPLAY_ARABIC_ERROR(18, 810);
+            END IF;
+            IF v_file = 'SPSS2120' THEN
+                -- OPEN_MFST_DTLS_FRM -> SPSS2120: the f345 SCREEN ENTRY RESET clears the page items of the URL, so page 2120
+                -- reads its caller parameters from the application items P_MFST_* (process PARAMETERS ENTRY, used once).
+                -- Only for SPSS2120: an application item set for another module would open a stale manifest in 2120 later.
+                APEX_UTIL.SET_SESSION_STATE('P_MFST_PORT_CD', TO_CHAR(P_PORT_CD));
+                APEX_UTIL.SET_SESSION_STATE('P_MFST_NBR', TO_CHAR(P_MFST_NBR));
+                APEX_UTIL.SET_SESSION_STATE('P_MFST_DT', P_MFST_DT);                -- Hijri text (FORMS_APX format)
+                APEX_UTIL.SET_SESSION_STATE('P_MFST_STAT', TO_CHAR(P_MFST_STG_CD));
             END IF;
             P_CALL_URL := page_url(CALL_FUNCTION.APP_ID, v_page,
                                    apex_t_varchar2('MODULE_ID', 'P_MFST_PORT_CD', 'P_MFST_NBR', 'P_MFST_DT', 'P_MFST_TYPE',

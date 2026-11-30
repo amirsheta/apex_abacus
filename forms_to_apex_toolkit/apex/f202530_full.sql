@@ -100857,11 +100857,11 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'FORMS_APX.CHECK_ERROR(IMPR1120.SUSPN_STRT_DT_VALIDATION(SUSPN_STRT_DT => :SUSPN_STRT_DT, PORT_CD => :PORT_CD, IMPR_NBR => :IMPR_NBR, SUSPN_SEQ => :SUSPN_SEQ));'
 ,p_attribute_02=>'SUSPN_STRT_DT,PORT_CD,IMPR_NBR,SUSPN_SEQ'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -100881,11 +100881,11 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'FORMS_APX.CHECK_ERROR(IMPR1120.SUSPN_END_DT_VALIDATION(SUSPN_STRT_DT => :SUSPN_STRT_DT, SUSPN_END_DT => :SUSPN_END_DT, PORT_CD => :PORT_CD, IMPR_NBR => :IMPR_NBR, SUSPN_SEQ => :SUSPN_SEQ));'
 ,p_attribute_02=>'SUSPN_STRT_DT,SUSPN_END_DT,PORT_CD,IMPR_NBR,SUSPN_SEQ'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -100905,12 +100905,12 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1120.SUSPN_RSN_CD_VALIDATE_ITEM(SUSPN_RSN_CD => :SUSPN_RSN_CD, P_CURRENT_SIDE => :P1120_P_CURRENT_SIDE, PORT_CD => :PORT_CD, IMPR_NBR => :IMPR_NBR, SUSPN_SEQ => :SUSPN_SEQ, SUSPN_RSN_TEXT => :SUSPN_RSN_TEXT);'
 ,p_attribute_02=>'SUSPN_RSN_CD,P1120_P_CURRENT_SIDE,PORT_CD,IMPR_NBR,SUSPN_SEQ'
 ,p_attribute_03=>'SUSPN_RSN_TEXT'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -100930,11 +100930,11 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'FORMS_APX.CHECK_ERROR(IMPR1120.SUSPN_SIDE_CD_VALIDATION(SUSPN_SIDE_CD => :SUSPN_SIDE_CD, P_CURRENT_SIDE => :P1120_P_CURRENT_SIDE, P_CURR_PORT_CD => :P_CURR_PORT_CD, PORT_CD => :PORT_CD, IMPR_NBR => :IMPR_NBR, SUSPN_SEQ => :SUSPN_SEQ));'
 ,p_attribute_02=>'SUSPN_SIDE_CD,P1120_P_CURRENT_SIDE,PORT_CD,IMPR_NBR,SUSPN_SEQ'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 end;
@@ -104781,11 +104781,11 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'FORMS_APX.CHECK_ERROR(IMPR1125.SUSPN_STRT_DT_VALIDATION(SUSPN_STRT_DT => :SUSPN_STRT_DT, HQ_IMPR_NBR => :HQ_IMPR_NBR, SUSPN_SEQ => :SUSPN_SEQ));'
 ,p_attribute_02=>'SUSPN_STRT_DT,HQ_IMPR_NBR,SUSPN_SEQ'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -104805,11 +104805,11 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'FORMS_APX.CHECK_ERROR(IMPR1125.SUSPN_END_DT_VALIDATION(SUSPN_STRT_DT => :SUSPN_STRT_DT, SUSPN_END_DT => :SUSPN_END_DT, HQ_IMPR_NBR => :HQ_IMPR_NBR, SUSPN_SEQ => :SUSPN_SEQ));'
 ,p_attribute_02=>'SUSPN_STRT_DT,SUSPN_END_DT,HQ_IMPR_NBR,SUSPN_SEQ'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 end;
@@ -111148,12 +111148,12 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1140.PORT_CD_WHEN_VALIDATE_ITEM(PORT_CD => :PORT_CD, PORT_NAME => :PORT_NAME);'
 ,p_attribute_02=>'PORT_CD'
 ,p_attribute_03=>'PORT_NAME'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -111173,12 +111173,12 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1140.HRMNZD_CODE_VALIDATE_ITEM(HRMNZD_CODE => :HRMNZD_CODE, P_RULE_ISN => :P1140_RULE_ISN, P_HQ_IMPR_NBR => :P1140_HQ_IMPR_NBR, P_BUS_ID_TYPE_CD => :P1140_BUS_ID_TYPE_CD, P_BUS_ID => :P1140_BUS_ID, HT_ITEM_ARBC_DESC => :HT_ITEM_ARBC_DESC, INTL_UNIT => :INTL_UNIT);'
 ,p_attribute_02=>'HRMNZD_CODE,P1140_RULE_ISN,P1140_HQ_IMPR_NBR,P1140_BUS_ID_TYPE_CD,P1140_BUS_ID'
 ,p_attribute_03=>'HT_ITEM_ARBC_DESC,INTL_UNIT'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -111198,12 +111198,12 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1140.EXEPTION_QTY_VALIDATE_ITEM(EXEPTION_QTY => :EXEPTION_QTY, REMAINED_QTY => :REMAINED_QTY);'
 ,p_attribute_02=>'EXEPTION_QTY'
 ,p_attribute_03=>'REMAINED_QTY'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(

@@ -11,7 +11,7 @@
 | Full application | `apex/f203530_full.sql` (f345 + SUPPORT_ENTRY + SPSS1100 … 1900 + SPSS2110 + SPSS2120), rebuilt by `scripts/build_full_app.py --app-id=203530 --alias=SPSS --shift-ids=921264923435127660 apex/SUPPORT_ENTRY/f345_support_entry.sql apex/SPSS1100/f345_spss1100.sql apex/SPSS1200/f345_spss1200.sql apex/SPSS1300/f345_spss1300.sql apex/SPSS1400/f345_spss1400.sql apex/SPSS1600/f345_spss1600.sql apex/SPSS1700/f345_spss1700.sql apex/SPSS1800/f345_spss1800.sql apex/SPSS1900/f345_spss1900.sql apex/SPSS2110/f345_spss2110.sql apex/SPSS2120/f345_spss2120.sql` – 3,589 ids, 34 pages, no duplicate, no undefined id, none shared with `f202530_full.sql`, no duplicate LOV / page alias |
 | Generator | `scripts/gen_apex_spss2120.py` (design data + generator; re-run after a change, never edit the `.sql`). Last run: `work/SPSS2120/step04/generator_output.txt` (`problems: none`) |
 | Design | `analysis/SPSS2120/SPSS2120_apex_page_spec.md` (rendered by `work/SPSS2120/step03/build_spec.py`; functions in §0 #17 – 23 and §15) |
-| Package | `LIB_APX_USR.SPSS2120` **003** – NOT COMPILED (003: no BOOLEAN inside SQL, the ORA-00920 of the first compile; 002 in `rollback/SPSS2120/v002/`, 001 in `rollback/SPSS2120/v001/`); `LOV_APX` **010** (009 in `rollback/LOV_APX/v009/`) |
+| Package | `LIB_APX_USR.SPSS2120` **004** – NOT COMPILED (004: exception SYS_INVALID_ROWID, not INVALID_ROWID; 003: no BOOLEAN inside SQL, the ORA-00920 of the first compile; 003 in `rollback/SPSS2120/v003/`, 002 in `rollback/SPSS2120/v002/`, 001 in `rollback/SPSS2120/v001/`); `LOV_APX` **010** (009 in `rollback/LOV_APX/v009/`) |
 | Registry | `registry/SPSS2120_registry.sql` (1,026 objects: MAPPED 603, DROPPED 419, TODO 4 – all outside the form) |
 | Status | NOT IMPORTED |
 
@@ -44,7 +44,7 @@ Changed outside the form:
 ## 2. Install order
 
 1. `plsql_templates/lov_apx.sql` (**LOV_APX 010**).
-2. `plsql/SPSS2120/spss2120_spec.sql`, then `spss2120_body.sql` (**003**) as LIB_APX_USR; direct grants of
+2. `plsql/SPSS2120/spss2120_spec.sql`, then `spss2120_body.sql` (**004**) as LIB_APX_USR; direct grants of
    `analysis/SPSS2120/SPSS2120_logic_extraction.md` §3 and §5.3 (SEA_SHPMT, GNRL, REVENUE, ACTIVITY_DB, HIJDATE_DB, DB_JOURNAL,
    SUPPORT_ENTRY and the tables).
 3. **`FORMS_APX` 005** (`plsql_templates/forms_apx.sql`, 004 in `rollback/FORMS_APX/v004/`): `apex_error_handler` looks up

@@ -59,6 +59,7 @@ All SQL and PL/SQL must compile on **12.1.0.2**. Never use:
 | Private temporary tables (`ORA$PTT_`), polymorphic table functions | 18c | Global temporary tables / APEX collections |
 | SQL macros, `JSON_MERGEPATCH`, `TO_UTC_TIMESTAMP_TZ`, `CHECKSUM` aggregate, `BOOLEAN` in SQL | 18c–23ai | Classic SQL / PL/SQL equivalents |
 | A BOOLEAN parameter / variable / record field or a function `RETURN BOOLEAN` inside a SQL statement (`CASE WHEN p_export THEN`, `WHERE v_ok`) – ORA-00920 at compile | 23ai | A NUMBER local before the SQL: `v_export_flag NUMBER := CASE WHEN p_export THEN 1 ELSE 0 END;` then `CASE WHEN v_export_flag = 1`. Check: `parameter_names.boolean_in_sql` in every generator (user request 2026-11-30) |
+| An exception that does not exist (`INVALID_ROWID`) in a handler – PLS-00201 | – | The predefined name (`SYS_INVALID_ROWID` = ORA-01410 of `CHARTOROWID`) or a declared `e_<name> EXCEPTION` + `PRAGMA EXCEPTION_INIT`. Check: `parameter_names.unknown_exceptions` |
 | `APPROX_PERCENTILE`, `APPROX_*_DETAIL` | 12.2 | Exact functions |
 
 Allowed on 12.1.0.2 (use freely): identity columns, `DEFAULT seq.NEXTVAL`, `DEFAULT ON NULL`,
@@ -264,6 +265,12 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    (`11621923018393869712`) has `p_plug_display_point=>'SUB_REGIONS'` (slot *Tabs*, as the real 21.2 export f202604),
    not the default *Region Body* (`BODY`). Every generator runs `scripts/tabs_container.py` (`fix` before writing,
    `check` in the self-check).
+3f. **Grid columns: native Execute Server-side Code (user report 2026-11-30).** The FOS *Execute PL/SQL Code* plug-in
+   knows only page items: a grid column in its Items to Return fails with `Item <name> not found!`, and one in its Items
+   to Submit arrives NULL. A DA action that submits or returns a column of a grid of its page (column WHEN-VALIDATE-ITEM /
+   POST-CHANGE) is `NATIVE_EXECUTE_PLSQL_CODE` (`p_attribute_01` code, `02` submit, `03` return, `04` suppress change
+   event, `05` `'PLSQL'`); its error text comes from `FORMS_APX.apex_error_handler`. Every generator runs
+   `scripts/ig_column_action.py` (`fix` before writing, `check` in the self-check). Page-item actions stay FOS.
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

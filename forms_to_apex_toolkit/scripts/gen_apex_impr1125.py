@@ -29,6 +29,7 @@ import item_icons      # Post Text icon next to every entry item, from the item 
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
 import never_process   # no disabled (condition Never) page process (user request 2026-11-30)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
+import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import search_page      # a search page <page>01 reads no data when the dialog opens (user request 2026-11-26)
@@ -808,6 +809,7 @@ prompt  ...done
 ''')
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))))   # Items to Submit = every page item read (user rule 2026-11-25)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
+    text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -829,7 +831,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     i1120 = open(IMPR1120_EXPORT, encoding='utf-8', errors='replace').read()
@@ -945,6 +947,8 @@ def selfcheck(text):
     body_raw = open(PKG.replace('_spec.sql', '_body.sql'), encoding='utf-8').read()
     problems += ['package: BOOLEAN %s inside SQL in %s (no BOOLEAN in SQL on 12.1.0.2: ORA-00920)' % (b, m)
                  for m, b, _ in parameter_names.boolean_in_sql(spec_raw, body_raw)]
+    problems += ['package: exception %s does not exist (PLS-00201): %s' % (x, l)
+                 for x, l in parameter_names.unknown_exceptions(spec_raw, body_raw)]
     for hit in parameter_names.private_functions_in_sql(spec_raw, body_raw):
         problems.append('package: private function %s called inside SQL in %s (ORA-00904)' % (hit[1], hit[0]))
     for hit in parameter_names.unqualified_in_sql(spec_raw, body_raw):

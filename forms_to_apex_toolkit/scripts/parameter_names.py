@@ -31,6 +31,10 @@ Functions
                                         (DB 12.1.0.2 has no BOOLEAN in SQL: ORA-00920 / ORA-00904 / PLS-00382 at
                                         compile; must be empty). Use a NUMBER local: v_x_flag := CASE WHEN p_x THEN 1
                                         ELSE 0 END (user request 2026-11-30, after SPSS2120 002 failed to compile)
+  unknown_exceptions(spec, body)        list of (name, line): an exception handler (WHEN x [OR y] THEN) naming an
+                                        exception that is not predefined in STANDARD, not declared (e_x EXCEPTION)
+                                        in the package and not qualified (APEX_APPLICATION.E_STOP_APEX_ENGINE):
+                                        PLS-00201 at compile (SPSS2120 003: INVALID_ROWID for SYS_INVALID_ROWID)
 """
 import re
 
@@ -255,4 +259,39 @@ def boolean_in_sql(spec_text, body_text):
             found += [f for f in functions if re.search(r'(?<![\w$#])' + re.escape(f) + r'\s*\(', code, re.I)]
             for n in sorted(set(found)):
                 hits.append((mem, n, lines[i].strip()))
+    return hits
+
+
+PREDEFINED_EXCEPTIONS = {
+    'ACCESS_INTO_NULL', 'CASE_NOT_FOUND', 'COLLECTION_IS_NULL', 'CURSOR_ALREADY_OPEN', 'DUP_VAL_ON_INDEX',
+    'INVALID_CURSOR', 'INVALID_NUMBER', 'LOGIN_DENIED', 'NO_DATA_FOUND', 'NO_DATA_NEEDED', 'NOT_LOGGED_ON',
+    'PROGRAM_ERROR', 'ROWTYPE_MISMATCH', 'SELF_IS_NULL', 'STORAGE_ERROR', 'SUBSCRIPT_BEYOND_COUNT',
+    'SUBSCRIPT_OUTSIDE_LIMIT', 'SYS_INVALID_ROWID', 'TIMEOUT_ON_RESOURCE', 'TOO_MANY_ROWS', 'VALUE_ERROR',
+    'ZERO_DIVIDE', 'OTHERS'}
+
+
+def unknown_exceptions(spec_text, body_text):
+    """handlers of an EXCEPTION section (the WHEN lines one level deeper than the EXCEPTION keyword) whose
+    exception is not predefined, not declared in the package and not qualified"""
+    text = _strip_comments(spec_text) + '\n' + _strip_comments(body_text)
+    declared = {n.upper() for n in re.findall(r'(?im)\b([A-Za-z][A-Za-z0-9_$#]*)\s+EXCEPTION\s*;', text)}
+    hits, section = [], None
+    for line in _strip_comments(body_text).split('\n'):
+        code = _STRING.sub("''", line)
+        m = re.match(r'^(\s*)EXCEPTION\s*$', code, re.I)
+        if m:
+            section = len(m.group(1))
+            continue
+        if section is None or not code.strip():
+            continue
+        indent = len(code) - len(code.lstrip())
+        if indent <= section:
+            section = None
+            continue
+        h = re.match(r'^\s*WHEN\s+(.+?)\s+THEN\b', code, re.I)
+        if h and indent == section + 4:
+            for name in re.split(r'\s+OR\s+', h.group(1), flags=re.I):
+                n = name.strip().upper()
+                if '.' not in n and n not in PREDEFINED_EXCEPTIONS and n not in declared:
+                    hits.append((n, line.strip()))
     return hits

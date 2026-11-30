@@ -1122,11 +1122,11 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SPSS1600.WHSE_CD_VALIDATION(PORT_CD => :PORT_CD, WHSE_CD => :WHSE_CD));'
 ,p_attribute_02=>'PORT_CD,WHSE_CD'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -1146,12 +1146,12 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'SPSS1600.IMPR_NBR_WHEN_VALIDATE_ITEM(PORT_CD => :PORT_CD, IMPR_NBR => :IMPR_NBR, L_IMP_ARBC_IMPR_NAME2 => :L_IMP_ARBC_IMPR_NAME2);'
 ,p_attribute_02=>'PORT_CD,IMPR_NBR'
 ,p_attribute_03=>'L_IMP_ARBC_IMPR_NAME2'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
@@ -1160,11 +1160,11 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SPSS1600.IMPR_NBR_VALIDATION(PORT_CD => :PORT_CD, IMPR_NBR => :IMPR_NBR));'
 ,p_attribute_02=>'PORT_CD,IMPR_NBR'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 end;

@@ -1,0 +1,13 @@
+[
+ "DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)",
+ "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
+ "IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog",
+ "IG link column with p_link_target &DOC_URL. (file: URL of SPSS2150.DOCUMENT_URL) and target=\"_blank\"",
+ "IG region display condition EXPRESSION in a Tabs Container (as SPSS2110 VSSL_PSNGR_STATS)",
+ "NATIVE_FORM region with p_edit_operations u only (update) and ROWID key; NATIVE_FORM_DML update",
+ "NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)",
+ "create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)",
+ "item Read Only condition calling a BOOLEAN package function (EXPRESSION / PLSQL): Select List / Text Field shown read only, session state keeps the fetched value for the Process form",
+ "p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)"
+]

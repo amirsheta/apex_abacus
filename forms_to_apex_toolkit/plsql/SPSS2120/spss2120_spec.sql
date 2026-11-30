@@ -13,6 +13,8 @@
 --               functions drawer of page 2120, user decision 2026-11-30; 001 = phase 1 in rollback/SPSS2120/v001/)
 -- Version     : 003 (2026-11-30) ORA-00920 at compile: the BOOLEAN parameters p_stats / p_weight / p_export were used
 --               inside SQL (CASE WHEN p_export ...); now NUMBER locals (v_<name>_flag 0 / 1). 002 in rollback/SPSS2120/v002/
+-- Version     : 004 (2026-11-30) PLS-00201 at compile: the exception INVALID_ROWID does not exist; the predefined
+--               exception of ORA-01410 (CHARTOROWID) is SYS_INVALID_ROWID. 003 in rollback/SPSS2120/v003/
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK VSSL_MFSTS -> BLOCK VSSL_BLS -> BLOCK VSSL_CNTNRS
 --               -> BLOCK VSSL_BL_ITEMS -> BLOCK BL_OWNER -> FUNCTIONS (docs/f345_reference_standard.md §10).
@@ -60,9 +62,9 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2120 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

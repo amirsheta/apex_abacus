@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2120   (matches spss2120_spec.sql - f345 standard)
--- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003 (phase 2; 003: no BOOLEAN in SQL - ORA-00920)
+-- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 004 (phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID)
 -- Author      : Claude Code     Created: 2026-11-30   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -232,7 +232,7 @@ AS
         SELECT * INTO v_row FROM vssl_mfsts vm WHERE vm.ROWID = CHARTOROWID(v_rowid);
         RETURN v_row;
     EXCEPTION
-        WHEN NO_DATA_FOUND OR VALUE_ERROR OR INVALID_ROWID THEN
+        WHEN NO_DATA_FOUND OR VALUE_ERROR OR SYS_INVALID_ROWID THEN    -- ORA-01410 of CHARTOROWID
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_no_manifest);
             RETURN v_row;
     END manifest;

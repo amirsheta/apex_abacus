@@ -1,7 +1,7 @@
 # SPSS2120 – Logic Extraction (step 02, phases 1 and 2)
 
 - **Form:** SPSS2120 – تفاصيل المانفيست (header `VSSL_MFSTS`, query only; details `VSSL_BLS`, `VSSL_CNTNRS`, `VSSL_BL_ITEMS`, `BL_OWNER` = table `BL_OWNERS`)
-- **Package:** `SPSS2120` version **003** (003: the BOOLEAN parameters `p_stats` / `p_weight` / `p_export` no longer used inside SQL – ORA-00920 on 12.1.0.2; NUMBER locals `v_<name>_flag`) – `plsql/SPSS2120/spss2120_spec.sql`, `spss2120_body.sql` (NOT COMPILED); version 001
+- **Package:** `SPSS2120` version **004** (004: exception `SYS_INVALID_ROWID`; 003: the BOOLEAN parameters `p_stats` / `p_weight` / `p_export` no longer used inside SQL – ORA-00920 on 12.1.0.2; NUMBER locals `v_<name>_flag`) – `plsql/SPSS2120/spss2120_spec.sql`, `spss2120_body.sql` (NOT COMPILED); version 001
   (phase 1) kept in `rollback/SPSS2120/v001/`
 - **Shared packages changed:** `LOV_APX` 008 → **009** (`plsql_templates/lov_apx.sql`; previous version `rollback/LOV_APX/v008/`):
   `LOV_SEA_FRGN_PORTS` renamed to the generic `SEA_FOREIGN_PORTS` (now used by SPSS2110 `LOV_SEA_FRGN_PORTS` and the SPSS2120
@@ -12,7 +12,7 @@
   `SUPPORT_ENTRY.OPEN_DIALOG`).
 - **Inventory:** `analysis/SPSS2120/SPSS2120_inventory.md` (Forms code quoted in sections 6 and 9)
 - **Produced:** 2026-11-30 by Claude Code (phase 1 and phase 2)
-- **Rollback:** version 003 → reinstall `rollback/SPSS2120/v002/`; version 002 → `rollback/SPSS2120/v001/` (phase 1); whole form: `DROP PACKAGE LIB_APX_USR.SPSS2120;
+- **Rollback:** version 004 → reinstall `rollback/SPSS2120/v003/`; version 003 → `rollback/SPSS2120/v002/`; version 002 → `rollback/SPSS2120/v001/` (phase 1); whole form: `DROP PACKAGE LIB_APX_USR.SPSS2120;
   DROP PUBLIC SYNONYM SPSS2120;` LOV_APX: reinstall `rollback/LOV_APX/v009/lov_apx.sql` (phase 2) or `v008` (phase 1)
   (and regenerate SPSS2110 with `LOV_SEA_FRGN_PORTS` in `gen_apex_spss2110.py` line 254).
 

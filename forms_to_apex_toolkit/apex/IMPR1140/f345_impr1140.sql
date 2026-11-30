@@ -1720,12 +1720,12 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1140.PORT_CD_WHEN_VALIDATE_ITEM(PORT_CD => :PORT_CD, PORT_NAME => :PORT_NAME);'
 ,p_attribute_02=>'PORT_CD'
 ,p_attribute_03=>'PORT_NAME'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -1745,12 +1745,12 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1140.HRMNZD_CODE_VALIDATE_ITEM(HRMNZD_CODE => :HRMNZD_CODE, P_RULE_ISN => :P1140_RULE_ISN, P_HQ_IMPR_NBR => :P1140_HQ_IMPR_NBR, P_BUS_ID_TYPE_CD => :P1140_BUS_ID_TYPE_CD, P_BUS_ID => :P1140_BUS_ID, HT_ITEM_ARBC_DESC => :HT_ITEM_ARBC_DESC, INTL_UNIT => :INTL_UNIT);'
 ,p_attribute_02=>'HRMNZD_CODE,P1140_RULE_ISN,P1140_HQ_IMPR_NBR,P1140_BUS_ID_TYPE_CD,P1140_BUS_ID'
 ,p_attribute_03=>'HT_ITEM_ARBC_DESC,INTL_UNIT'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
@@ -1770,12 +1770,12 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_action=>'NATIVE_EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1140.EXEPTION_QTY_VALIDATE_ITEM(EXEPTION_QTY => :EXEPTION_QTY, REMAINED_QTY => :REMAINED_QTY);'
 ,p_attribute_02=>'EXEPTION_QTY'
 ,p_attribute_03=>'REMAINED_QTY'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'PLSQL'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(

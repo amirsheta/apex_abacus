@@ -26,6 +26,7 @@ import item_icons      # Post Text icon next to every entry item, from the item 
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
 import never_process   # no disabled (condition Never) page process (user request 2026-11-30)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
+import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import lov_apx         # shared LOVs: function body returning SQL, code in LOV_APX (CLAUDE.md 4d)
@@ -350,6 +351,7 @@ prompt  ...done
 """)
     text = never_process.fix(ig_sort.fix(client_condition.fix(items_to_submit.fix('\n'.join(out)))))   # Items to Submit = every page item read (user rule 2026-11-25)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
+    text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
     return text
@@ -363,7 +365,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())
     if 'wwv_flow_imp' in text: problems.append('wwv_flow_imp found')

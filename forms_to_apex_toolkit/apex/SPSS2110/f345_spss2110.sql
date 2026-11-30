@@ -496,6 +496,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>10
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -510,6 +511,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>20
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -527,6 +529,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>30
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -558,6 +561,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>40
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block MFST_FRAMES of the header; POST-QUERY CGFK$QRY_MFST_FRAMES_MF_SHAG_F (agent name) + DSP_RGSTRD_BLS_CNTS.',
@@ -1215,6 +1219,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>50
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block VSSL_PSNGR_STATS of the header; POST-QUERY CGFK$QRY_VSSL_PSNGR_STATS_VPSS (country name).',
@@ -1640,6 +1645,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>60
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block MFST_ROUTES of the header: WHERE MFST_ROUTES.BL_SEQ IS NULL, ORDER BY ORDER_SEQ;',
@@ -2160,6 +2166,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>70
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block MFST_PCS of the header; POST-QUERY CGFK$QRY_MFST_PCS_MPC_PC_FK (contractor name).',

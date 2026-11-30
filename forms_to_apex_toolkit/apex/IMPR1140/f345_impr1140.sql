@@ -309,6 +309,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>40
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'SELECT ROWIDTOCHAR(p.ROWID) AS row_id, p.rule_isn, p.port_cd, s.port_name, p.rec_status',
@@ -585,6 +586,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>50
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'SELECT ROWIDTOCHAR(t.ROWID) AS row_id, t.rule_isn, t.hrmnzd_code, ht.item_arbc_desc AS ht_item_arbc_desc,',

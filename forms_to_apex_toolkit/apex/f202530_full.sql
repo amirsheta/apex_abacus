@@ -1154,6 +1154,8 @@ unistr('''\00BB \0644\0645 \064A\062A\0645 \062A\062D\0648\064A\0644\0647\0627 \
 'and upper(regexp_replace(SCREN.SYS_OS_FILE_NAME, ''\..*$'', '''')) =',
 '(select P.PAGE_NAME from APEX_APPLICATION_PAGES P',
 'where P.APPLICATION_ID = :APP_ID and P.PAGE_ID = :APP_PAGE_ID)',
+'and (v(''P'' || :APP_PAGE_ID || ''_MODULE_ID'') is null',
+'or to_char(SCREN.SYSOBJ_ID) = v(''P'' || :APP_PAGE_ID || ''_MODULE_ID''))',
 'and SOF.ROLE_ID in (select UR.ROLE_ID from SC_USER_ROLES UR',
 'where UR.USER_ID = :SSO_APP_USER and UR.PORT_CD = :P_CURR_PORT_CD and UR.UR_ACTIVE = 1',
 'union',
@@ -109735,6 +109737,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12082545948334433538)
 ,p_plug_display_sequence=>40
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'SELECT ROWIDTOCHAR(p.ROWID) AS row_id, p.rule_isn, p.port_cd, s.port_name, p.rec_status',
@@ -110011,6 +110014,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12082545948334433538)
 ,p_plug_display_sequence=>50
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'SELECT ROWIDTOCHAR(t.ROWID) AS row_id, t.rule_isn, t.hrmnzd_code, ht.item_arbc_desc AS ht_item_arbc_desc,',

@@ -178,6 +178,10 @@ Rules:
    requests `CREATE`, `SAVE` and `DELETE`. The functions menu is also on page 0: one region `FUNCS`
    shown as a side drawer for all pages (`scripts/functions_drawer.py`, added by `build_full_app.py`);
    a form page never has its own `FUNCS` region.
+   The drawer lists the functions of the current module only: `build_full_app.py` adds to the f345 list *Page Functions*
+   the filter `SCREN.SYSOBJ_ID = P<page>_MODULE_ID` (when the item has a value), as Forms TMPLT loads the functions of
+   `:PARAMETER.P_MODULE_ID`. A form opened from several menu entries has one screen row per entry, and without the filter
+   each function was shown once per screen (user report 2026-11-30).
 6. Every Text Field, Number Field, Popup LOV and Textarea item has an icon as Post Text
    `<span class="cg-ic fa fa-<icon>" aria-hidden="true"></span>` chosen from its name (`scripts/item_icons.py`,
    the convention of the real 21.2 export f202604; f345 styles `.cg-ic`). The generators check it.
@@ -256,6 +260,10 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
 3d. **No disabled processes (user request 2026-11-30).** A page process with condition *Never* (the `New` process
    copied from AGR1100, `NULL;`) is not generated. Every generator runs `scripts/never_process.py` (`fix` removes it,
    `check` refuses it).
+3e. **Tabs Container children in the slot Tabs (user request 2026-11-30).** A child region of a *Tabs Container*
+   (`11621923018393869712`) has `p_plug_display_point=>'SUB_REGIONS'` (slot *Tabs*, as the real 21.2 export f202604),
+   not the default *Region Body* (`BODY`). Every generator runs `scripts/tabs_container.py` (`fix` before writing,
+   `check` in the self-check).
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

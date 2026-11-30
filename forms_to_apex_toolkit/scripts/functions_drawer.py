@@ -12,6 +12,12 @@ full height on the LEFT of the page (user request), slides in, with a search box
   page0_region()   wwv_flow_api.create_page_plug of the page 0 region FUNCS (scripts/build_full_app.py adds it,
                    as the NUMBER ONLY DA; apex/Reference/f345.sql itself stays unchanged)
   CSS              the drawer rules (in the region header, so the region is self-contained)
+  patch_list_query(ref)  the list Page Functions lists the functions of the CURRENT module only (user report
+                   2026-11-30: one function shown several times): a form opened from several menu entries (SPSS2120:
+                   one per manifest type) has one screen row per entry in SC_SYSTEM_OBJECTS, each with its own
+                   function rows. Forms (TMPLT) loads the functions of :PARAMETER.P_MODULE_ID; the page item
+                   P<page>_MODULE_ID (menu link, else FORMS_APX.GET_MODULE_ID) is the same module. A page without
+                   that item keeps the old list (every screen of the page name). Applied by build_full_app.py.
 Form pages must NOT have a region FUNCS any more (the generators check it).
 
 Notes: the drawer selector uses :has() (as f345's own Popup LOV dialog CSS); it never sets display, so the
@@ -127,3 +133,19 @@ def page0_dynamic_action():
         ",p_action=>'NATIVE_JAVASCRIPT_CODE'",
         ',p_attribute_01=>%s' % q(JS),
         ');'])
+
+
+LIST_MODULE_ANCHOR = ("'where P.APPLICATION_ID = :APP_ID and P.PAGE_ID = :APP_PAGE_ID)',\n"
+                      "'and SOF.ROLE_ID in (select UR.ROLE_ID from SC_USER_ROLES UR',\n")
+LIST_MODULE_FILTER = ("'and (v(''P'' || :APP_PAGE_ID || ''_MODULE_ID'') is null',\n"
+                      "'or to_char(SCREN.SYSOBJ_ID) = v(''P'' || :APP_PAGE_ID || ''_MODULE_ID''))',\n")
+
+
+def patch_list_query(ref):
+    """f345 text with the module filter in the query of the list Page Functions (see the module docstring)"""
+    if LIST_MODULE_FILTER in ref:
+        raise SystemExit('f345.sql: the list Page Functions already has the module filter')
+    if ref.count(LIST_MODULE_ANCHOR) != 1:
+        raise SystemExit('f345.sql: the screen condition of the list Page Functions was not found exactly once')
+    i = ref.index(LIST_MODULE_ANCHOR) + LIST_MODULE_ANCHOR.index("'and SOF.ROLE_ID")
+    return ref[:i] + LIST_MODULE_FILTER + ref[i:]

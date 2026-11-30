@@ -59,6 +59,9 @@ def main(argv):
     if "p_region_name=>'FUNCS'" in ref[p0:p0_end] or 'wwv_flow_api.id(%s)' % functions_drawer.PAGE0_REGION_ID in ref:
         sys.exit('f345.sql page 0 already has a FUNCS region / its id is used')
     ref = ref[:p0_end] + '\n' + functions_drawer.page0_region() + '\n' + functions_drawer.page0_dynamic_action() + ref[p0_end:]
+    # the list Page Functions: functions of the current module P<page>_MODULE_ID only (one function was shown once
+    # per screen row of the form, user report 2026-11-30)
+    ref = functions_drawer.patch_list_query(ref)
     # page 0 toolbar on report pages (P<page>_REPORT): PRINT, CLEAR, BACK only (user request 2026-11-25, DEC-018,
     # scripts/report_toolbar.py): CREATE / SEARCH not on report pages, REPORT_SHOW Never
     ref = report_toolbar.patch_page0(ref)

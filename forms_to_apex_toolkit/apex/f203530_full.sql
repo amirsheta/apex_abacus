@@ -1154,6 +1154,8 @@ unistr('''\00BB \0644\0645 \064A\062A\0645 \062A\062D\0648\064A\0644\0647\0627 \
 'and upper(regexp_replace(SCREN.SYS_OS_FILE_NAME, ''\..*$'', '''')) =',
 '(select P.PAGE_NAME from APEX_APPLICATION_PAGES P',
 'where P.APPLICATION_ID = :APP_ID and P.PAGE_ID = :APP_PAGE_ID)',
+'and (v(''P'' || :APP_PAGE_ID || ''_MODULE_ID'') is null',
+'or to_char(SCREN.SYSOBJ_ID) = v(''P'' || :APP_PAGE_ID || ''_MODULE_ID''))',
 'and SOF.ROLE_ID in (select UR.ROLE_ID from SC_USER_ROLES UR',
 'where UR.USER_ID = :SSO_APP_USER and UR.PORT_CD = :P_CURR_PORT_CD and UR.UR_ACTIVE = 1',
 'union',
@@ -103587,6 +103589,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>10
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -103601,6 +103604,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>20
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -103618,6 +103622,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>30
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -103649,6 +103654,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>40
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block MFST_FRAMES of the header; POST-QUERY CGFK$QRY_MFST_FRAMES_MF_SHAG_F (agent name) + DSP_RGSTRD_BLS_CNTS.',
@@ -104306,6 +104312,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>50
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block VSSL_PSNGR_STATS of the header; POST-QUERY CGFK$QRY_VSSL_PSNGR_STATS_VPSS (country name).',
@@ -104731,6 +104738,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>60
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block MFST_ROUTES of the header: WHERE MFST_ROUTES.BL_SEQ IS NULL, ORDER BY ORDER_SEQ;',
@@ -105251,6 +105259,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>70
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block MFST_PCS of the header; POST-QUERY CGFK$QRY_MFST_PCS_MPC_PC_FK (contractor name).',
@@ -112583,6 +112592,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>10
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block VSSL_BLS of the manifest (copy-value-from VSSL_MFSTS), ORDER BY BL_SEQ; POST-QUERY names.',
@@ -113179,6 +113189,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>20
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block VSSL_CNTNRS of the manifest, ORDER BY CNTNR_SEQ; POST-QUERY names.',
@@ -113592,6 +113603,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>30
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block VSSL_BL_ITEMS: items of the BL selected in the BL grid (all items when none), ORDER BY BL_SEQ, ITEM_SEQ.',
@@ -114150,6 +114162,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>40
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block BL_OWNER (BL_OWNERS) of the manifest, ORDER BY OWNER_NBR; POST-QUERY names.',
@@ -118275,6 +118288,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>10
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -118289,6 +118303,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>20
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -118306,6 +118321,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>30
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -118320,6 +118336,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>40
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'
@@ -118337,6 +118354,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>wwv_flow_api.id(12543178410051997368)
 ,p_plug_display_sequence=>50
+,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'HTML'

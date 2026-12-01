@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 010
+-- Version     : 012
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -72,14 +72,17 @@
 --                          LOV_CNTNRS_MULTI_SEL (SPSS2210 phase 2: containers with open BLs of the vessel manifest of a
 --                          transfer manifest for the voyage destination; Checkbox Group - LOV form source missing).
 --                          Previous version: rollback/LOV_APX/v010/
+--               2026-12-01 Claude Code 012 SPSS2400: new LOV_COLL_DURTNS (LOV form LOV_COLL_DURTNS of CALL_BANK_LOV:
+--                          bank branches with a collection period of a port on a date; R = BANK_CD-BANK_BRNCH_CD).
+--                          Previous version: rollback/LOV_APX/v011/
 --                          Previous version: rollback/LOV_APX/v008/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '011';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '011';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '011';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
@@ -305,6 +308,13 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
                            P_MFST_NBR_ITEM   IN VARCHAR2,
                            P_MFST_DT_ITEM    IN VARCHAR2,
                            P_DLVRY_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2400 PU CALL_BANK_LOV -> LOV form LOV_COLL_DURTNS (COLL_DURTNS of P_PORT_CD (all ports when empty)
+    --         whose collection period holds P_DATE (every period when empty)). The date item holds the Hijri text.
+    --         R = BANK_CD || '-' || BANK_BRNCH_CD (the caller splits it), D = bank - branch.
+    FUNCTION LOV_COLL_DURTNS (P_PORT_ITEM IN VARCHAR2,
+                              P_DATE_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: SPSS2210 DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL -> LOV form LOV_CNTNRS_MULTI_SEL (TODO: MISSING SOURCE - built from
@@ -755,6 +765,21 @@ AS
               || ' AND shag.shpg_agnt_nbr (+) = vb.shpg_agnt_nbr'
               || ' ORDER BY vb.bl_seq';
     END LOV_VSSL_BLS;
+
+    FUNCTION LOV_COLL_DURTNS (P_PORT_ITEM IN VARCHAR2,
+                              P_DATE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT b.bank_name || '' - '' || bbc.bank_brnch_name d, cd.bank_cd || ''-'' || cd.bank_brnch_cd r,'
+              || ' sdp.port_name, b.bank_name, bbc.bank_brnch_name'
+              || ' FROM coll_durtns cd, banks b, bank_brnchs bbc, sd_ports sdp'
+              || ' WHERE cd.port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', cd.port_cd)'
+              || ' AND (FORMS_APX.HIJRI_TEXT_TO_DATE(' || BIND_VARIABLE (P_DATE_ITEM) || ')'
+              || ' BETWEEN cd.coll_start_dt AND cd.coll_end_dt OR ' || BIND_VARIABLE (P_DATE_ITEM) || ' IS NULL)'
+              || ' AND b.bank_cd (+) = cd.bank_cd AND bbc.bank_cd (+) = cd.bank_cd'
+              || ' AND bbc.bank_brnch_cd (+) = cd.bank_brnch_cd AND sdp.port_cd (+) = cd.port_cd';
+    END LOV_COLL_DURTNS;
 
     FUNCTION LOV_CNTNRS_MULTI_SEL (P_PORT_ITEM          IN VARCHAR2,
                                    P_VYG_MFST_NBR_ITEM  IN VARCHAR2,

@@ -1,11 +1,11 @@
 # SPSS2210 – Logic Extraction (step 02)
 
 - **Form:** SPSS2210 (رحلات نقل البضائع بين الجمارك البحرية والميناء الجاف - transfer voyages), application 203530
-- **Package:** `plsql/SPSS2210/spss2210_spec.sql` / `spss2210_body.sql` – `LIB_APX_USR.SPSS2210`, version **001**
-  (phase 1 of 2), NOT COMPILED
+- **Package:** `plsql/SPSS2210/spss2210_spec.sql` / `spss2210_body.sql` – `LIB_APX_USR.SPSS2210`, version **002**
+  (phases 1 + 2; 001 = phase 1 in `rollback/SPSS2210/v001/`), NOT COMPILED
 - **Shared package:** `plsql_templates/lov_apx.sql` – `LIB_APX_USR.LOV_APX` **011** (010 in `rollback/LOV_APX/v010/`):
   `LOV_OPEN_MANIFESTS` renamed `VESSEL_MANIFESTS` with `P_OPEN_ONLY` (now used by SPSS2120 and SPSS2210, CLAUDE.md 4d
-  rule 2; the SPSS2120 export was regenerated, one line changed), new `LOV_VSSL_BLS`
+  rule 2; the SPSS2120 export was regenerated, one line changed), new `LOV_VSSL_BLS`, `LOV_CNTNRS_MULTI_SEL` (phase 2)
 - **Author / date:** Claude Code, 2026-12-01
 - **Inputs:** `analysis/SPSS2210/SPSS2210_inventory.md`, `forms/SPSS/SPSS2210_fmb.xml`, LOV forms `LOV_VSSL_MFSTS`,
   `LOV_VSSL_BLS`, `CIC_LIB.pld` (`INTRFACE.MAKE_BLOCK_FULL_OPERATION`)
@@ -66,14 +66,28 @@ Private members keep the Forms program-unit names: `DSP_TOTALS`, `DISP_MFST_DATA
 
 | Forms object | Reason |
 |---|---|
-| PU EXEC_FUNS, ADJ_FUNS, SET_DEST_PORT, RE_OPEN_VYG_BLS, RE_OPEN_ADD_VYG_BILLS, CHNG_VYG_STA, CHK_MANY_BLS_CNTNRS, DSP_BLS / DSP_CNTNRS / DSP_CHASIH, ATTACH_BLS_AND_CNTNRS, CALL_REP, OPEN_MFST_DTLS_FRM, PRINT_REPORT | **phase 2** (side-menu functions) |
+| CHNG_VYG_STA, CHK_VYG_DTLS_EXIST | used only by hidden buttons / not called |
 | Frame triggers (NIB.*, TMPLT, timers, EDI_MSG, KEY-* guards, KEY-HELP) | f345 page 0 toolbar, functions drawer, template |
 | Hidden buttons MOVE2AGNT, MOV2CSTMS, BACK2AGNT, ACPT_VYG, TRNFR2DEST, RVIW_VSSL | no canvas (never shown) |
 | CGFK$DEFAULT_WHERE of the PRE-QUERY triggers (QBE on names) | search text of page 221001 / grid filters |
 | CHK_VYG_HAS_BL_DCLTN_ATCH | its only call is commented out |
 | BL_ITEMS_LOV_BUT / CALL_BL_ITEMS_LOV (choose another item of the BL) | ON-INSERT attaches every item of the BL anyway; the dialog shows the first item (D4) |
-| DUMMY.LOV_BUT | DO_KEY(LIST_VALUES) on an item without LOV |
 | ON-ERROR of the blocks | Text Messages + FORMS_APX.apex_error_handler; the privilege texts are DB grants |
+
+## 3a. Phase 2 – functions (package 002)
+
+| Decision | Reason |
+|---|---|
+| Functions on the f345 drawer of page 2210 (SPSS2120 phase-2 pattern): `ADJ_FUNS` (voyage part) filters the drawer; `CHECK_FUNCTION` re-checks it and adds the block part of ADJ_FUNS (grid clicked last `P2210_CURRENT_BLOCK`, selected manifest / items row), the 18-243 check and the confirm of `CHK_MANY_BLS_CNTNRS`; `CALL_FUNCTION` dispatches; `EXEC_FUNS` runs the data functions on submit | ADJ_FUNS cannot follow the cursor in APEX; the drawer shows the voyage-level list |
+| Data functions = `EXEC_FUNS`: new VYG_STA_CD with the PRE-UPDATE / POST-UPDATE MAFAME flags and ACTIVITY 18-12-n (`:GLOBAL.FROM_EXEC_FUNS = 1`: no 18-12-2); TRNFR2DEST / RE_OPEN_* call the DB procedures SET_DEST_PORT_CD, RE_OPEN_VYG_BILLS, RE_OPEN_ADD_VYG_BLS (TODO: MISSING SOURCE) | Forms EXEC_FUNS + COMMIT |
+| CHK_MANY_BLS_CNTNRS asks once with every container in one text (Forms: one USR_CONFIRM per container, and per voyage item - duplicates); DISTINCT containers (SUGGESTION) | one confirm before the submit |
+| Lists DSP_BLS / DSP_SHRTG_BLS / DSP_CNTNRS / DSP_CHASIH = read-only dialogs 9011 LOV_TRNFR_BLS / 9012 LOV_TRNFR_CNTNRS / 9013 LOV_TRNFR_VEHICLS (queries of the LOV forms; one row per BL / container as their POST-QUERY); `P_SHRTG_BLS` is not a parameter of LOV_TRNFR_BLS, so DSP_SHRTG_BLS shows the same list | as SPSS2120 9006 - 9008 |
+| Modules (REVIW_BL, CD45_OPEN_JRNLS_FRM, OPEN_VSSL_DTLS) and reports (PRINT_VYG, PRINT_VYG_MFST, PRINT_TRNMNF) are resolved at run time from SC_SYSTEM_OBJECTS.FUN_MODULE (SYS_TYPE 5 page with the module name / 6 ARD link); REVIW_BL into SPSS2120 sets the application items P_MFST_* (P_MFST_STAT 4) as SPSS2110 003 | TMPLT EXECUTE_FUNCTION |
+| DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL (missed in phase 1) = Checkbox Group `P2210_SELECTED_CNTNRS` on `LOV_CNTNRS_MULTI_SEL` + button ATTACH_SELECTED → `ATTACH_BLS_AND_CNTNRS` | LOV form LOV_CNTNRS_MULTI_SEL not in the repository (TODO: MISSING SOURCE): built from its call parameters and the cursor CNTNR_BLS; `:GLOBAL.SELECTED_BLS` (BLs without container) is not offered |
+
+New public members: `ADJ_FUNS`, `CHECK_FUNCTION`, `CALL_FUNCTION`, `EXEC_FUNS`, `ATTACH_BLS_AND_CNTNRS`; private
+`allowed_functions`, `in_list`, `item_row`, `check_block`, `CHK_MANY_BLS_CNTNRS`, `called_module`, `page_url`, `ard_link`,
+`set_voyage_status`.
 
 ## 4. External calls / grants
 
@@ -82,7 +96,9 @@ of SET_AME_TRNSFER_DATA unchecked), `REVENUE.GET_FISCAL_YEAR_START` (TODO: MISSI
 (`HIJ_DATE_DIFF_IN_DAYS`, `COMPARE_HIJ_DATES`), `FORMS_APX`, `APEX_PAGE`. Grants for LIB_APX_USR: SELECT / INSERT / UPDATE on
 SHPMTS_TRNFR_LETRS, SHPMTS_TRNFR_MFSTS, TRNFR_MTHDS; SELECT / INSERT / DELETE on SHPMTS_TRNFR_ITEMS; SELECT / UPDATE on
 VSSL_BLS, VSSL_BL_ITEMS; SELECT on VSSL_MFSTS, VSSL_CNTNRS, CNTNR_TYPES, BL_OWNERS, SHPG_AGNTS, SHIPS, SD_PORTS,
-SEA_GOODS_TYPES, SC_PORT_SETTING; EXECUTE on the packages above.
+SEA_GOODS_TYPES, SC_PORT_SETTING; EXECUTE on the packages above. Phase 2: EXECUTE on the DB procedures SET_DEST_PORT_CD,
+RE_OPEN_VYG_BILLS, RE_OPEN_ADD_VYG_BLS (TODO: MISSING SOURCE - called as in Forms); SELECT on SC_SYSTEM_OBJECTS; the APEX
+views APEX_APPLICATION_PAGES / _PAGE_ITEMS (public).
 
 ## 5. Checks run
 

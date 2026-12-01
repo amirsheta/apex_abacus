@@ -1,0 +1,25 @@
+{
+ "blocks": 7,
+ "items": 124,
+ "triggers": 252,
+ "triggers_with_code": 87,
+ "trigger_lines": 2409,
+ "trigger_active": 1644,
+ "pu": 32,
+ "pu_lines": 1129,
+ "pu_active": 714,
+ "by_level": {
+  "Form": 34,
+  "Item": 203,
+  "Block": 15
+ },
+ "lov": 4,
+ "rg": 4,
+ "canvases": 5,
+ "windows": 1,
+ "alerts": 10,
+ "params": 21,
+ "libs": 17,
+ "relations": 0,
+ "va": 51
+}

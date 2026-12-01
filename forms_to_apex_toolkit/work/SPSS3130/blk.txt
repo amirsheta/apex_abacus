@@ -1,0 +1,725 @@
+===== VSSL_MFSTS.POST-QUERY =====
+/* CGFK$QRY_LOOKUP_DATA */
+/* Query lookup data for the foreign key(s) */
+BEGIN
+  IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL) THEN
+    BEGIN
+      CGFK$QRY_VSSL_MFSTS_VM_SHP_FK(
+        :VSSL_MFSTS.VSSL_ARBC_NAME2    /* MOD: Value in Item :VSSL_MFSTS.VSSL_ARBC_NAME2.                                                                                                                                                     */
+       ,:VSSL_MFSTS.SHIP_CD2           /* IN : Value in Item :VSSL_MFSTS.SHIP_CD2.                                                                                                                                                            */
+       ,:VSSL_MFSTS.PORT_CD        );  /* IN : Value in Item :VSSL_MFSTS.PORT_CD.                                                                                                                                                             */
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        Des$Form_errors.PUSH('رمز باخرة غير موجود..تأكد من الرمز الصحيح', 'E', 'OFG', 0);
+      WHEN OTHERS THEN
+        CGTE$OTHER_EXCEPTIONS;
+    END;
+    SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'VSSL_MFSTS', STATUS ,                 QUERY_STATUS);
+  ELSE
+      Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(78, '<p1> must be entered', 'رمــــز الجمرك' ), 'E', 'OFG', 78);
+      Des$Form_errors.RAISE_FAILURE;
+  END IF;
+  IF (name_in('VSSL_MFSTS.SHPG_AGNT_NBR2') IS NOT NULL) THEN
+    BEGIN
+      CGFK$QRY_VSSL_MFSTS_VM_SHAG_FK(
+        :VSSL_MFSTS.AGNT_ARBC_NAME    /* MOD: Value in Item :VSSL_MFSTS.AGNT_ARBC_NAME.                                                                                                                                                       */
+       ,:VSSL_MFSTS.SHPG_AGNT_NBR2);  /* IN : Value in Item :VSSL_MFSTS.SHPG_AGNT_NBR2.                                                                                                                                                       */
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        Des$Form_errors.PUSH('رمز وكيل الشحن غير صحيح ..استخدم القائمة للاستعلام', 'E', 'OFG', 0);
+      WHEN OTHERS THEN
+        CGTE$OTHER_EXCEPTIONS;
+    END;
+    SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'VSSL_MFSTS', STATUS ,                 QUERY_STATUS);
+  END IF;
+  IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL) THEN
+    BEGIN
+      CGFK$QRY_VSSL_MFSTS_VM_SDP_FK(
+        :VSSL_MFSTS.PORT_NAME    /* MOD: Value in Item :VSSL_MFSTS.PORT_NAME.                                                                                                                                                                 */
+       ,:VSSL_MFSTS.PORT_CD  );  /* IN : Value in Item :VSSL_MFSTS.PORT_CD.                                                                                                                                                                   */
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        Des$Form_errors.PUSH('رمز الجمرك غير صحيح', 'E', 'OFG', 0);
+      WHEN OTHERS THEN
+        CGTE$OTHER_EXCEPTIONS;
+    END;
+    SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'VSSL_MFSTS', STATUS ,                 QUERY_STATUS);
+  END IF;
+END;
+/* CGFK$RESET_BLOCK_WHERE_CLAUSE */
+/* Resets block where clause */
+BEGIN
+  IF (CG$SPSS3130_GLOBALS.VSSL_MFSTS_WHERE <> 'first_time') THEN
+    set_block_property('VSSL_MFSTS', DEFAULT_WHERE, CG$SPSS3130_GLOBALS.VSSL_MFSTS_WHERE);
+    CG$SPSS3130_GLOBALS.VSSL_MFSTS_WHERE := 'first_time';
+  END IF;
+END;
+
+
+===== VSSL_MFSTS.PRE-QUERY =====
+BEGIN
+ IF :GLOBAL.EXEC_QRY_NOW = 1 THEN
+  IF :GLOBAL.PORT_CD IS NOT NULL THEN
+   :VSSL_MFSTS.PORT_CD := :GLOBAL.PORT_CD;
+  END IF;
+  IF :GLOBAL.MFST_NBR IS NOT NULL THEN
+   :VSSL_MFSTS.MFST_NBR := :GLOBAL.MFST_NBR;
+  END IF;
+  IF :GLOBAL.MFST_DT IS NOT NULL THEN
+   :VSSL_MFSTS.MFST_DT := :GLOBAL.MFST_DT;
+  END IF;
+  :VSSL_MFSTS.MFST_TYPE := 2;
+ END IF;
+END;
+/* CGFK$DEFAULT_WHERE */
+/* Add restrictive query on FK items if value(s) entered in non-table items    */
+/* and/or if there are items which may contain nulls as valid values.  Code to */
+/* restrict the query is added to the default where clause of the block.       */
+BEGIN
+  DECLARE
+    block_id   Block := find_block('VSSL_MFSTS');
+    sub_where  VARCHAR2(4000) := NULL;
+    def_where  VARCHAR2(4000) := NULL;
+    r_string   VARCHAR2(512) := NULL;
+    FUNCTION add_and(
+      P_WHERE IN VARCHAR2
+    ) RETURN VARCHAR2 IS
+    BEGIN
+      IF (nvl( length(P_WHERE), 0) != 0) THEN
+        RETURN( P_WHERE || ' AND ');
+      ELSE
+        RETURN( P_WHERE );
+      END IF;
+    END;
+  BEGIN
+    IF ( CG$SPSS3130_GLOBALS.VSSL_MFSTS_WHERE = 'first_time') THEN
+      CG$SPSS3130_GLOBALS.VSSL_MFSTS_WHERE := get_block_property(block_id, DEFAULT_WHERE);
+    END IF;
+    def_where := CG$SPSS3130_GLOBALS.VSSL_MFSTS_WHERE;
+    sub_where := NULL;
+    r_string := NAME_IN('VSSL_MFSTS.VSSL_ARBC_NAME2');
+    IF (r_string IS NOT NULL) THEN
+      BEGIN
+        IF substr(r_string, 1,1) IN ('<','>','=') THEN
+          sub_where := add_and( sub_where ) || '(VSSL_ARBC_NAME '|| r_string || ')';
+        ELSIF substr(r_string, 1,1) ='#' THEN
+          sub_where := add_and( sub_where ) || '(VSSL_ARBC_NAME '|| substr(r_string,2) || ')';
+        ELSIF instr(r_string, '%') <> 0 THEN
+          sub_where := add_and( sub_where ) || '(VSSL_ARBC_NAME LIKE '''|| replace(r_string,'''','''''') || ''')';
+        ELSE
+          sub_where := add_and( sub_where ) || '(VSSL_ARBC_NAME ='''|| replace(r_string,'''','''''') || ''')';
+        END IF;
+      END;
+    END IF;
+    IF (sub_where IS NOT NULL) THEN
+      def_where := add_and( def_where ) || '((PORT_CD, nvl(to_char(SHIP_CD), ''CG$NULL'')) IN '||'(SELECT PORT_CD, nvl(to_char(SHIP_CD), ''CG$NULL'') '||'FROM SHIPS WHERE '|| sub_where || '))';
+    END IF;
+    sub_where := NULL;
+    r_string := NAME_IN('VSSL_MFSTS.AGNT_ARBC_NAME');
+    IF (r_string IS NOT NULL) THEN
+      BEGIN
+        IF substr(r_string, 1,1) IN ('<','>','=') THEN
+          sub_where := add_and( sub_where ) || '(AGNT_ARBC_NAME '|| r_string || ')';
+        ELSIF substr(r_string, 1,1) ='#' THEN
+          sub_where := add_and( sub_where ) || '(AGNT_ARBC_NAME '|| substr(r_string,2) || ')';
+        ELSIF instr(r_string, '%') <> 0 THEN
+          sub_where := add_and( sub_where ) || '(AGNT_ARBC_NAME LIKE '''|| replace(r_string,'''','''''') || ''')';
+        ELSE
+          sub_where := add_and( sub_where ) || '(AGNT_ARBC_NAME ='''|| replace(r_string,'''','''''') || ''')';
+        END IF;
+      END;
+    END IF;
+    IF (sub_where IS NOT NULL) THEN
+      def_where := add_and( def_where ) || '((SHPG_AGNT_NBR) IN '||'(SELECT SHPG_AGNT_NBR '||'FROM SHPG_AGNTS WHERE '|| sub_where || '))';
+    END IF;
+    sub_where := NULL;
+    r_string := NAME_IN('VSSL_MFSTS.PORT_NAME');
+    IF (r_string IS NOT NULL) THEN
+      BEGIN
+        IF substr(r_string, 1,1) IN ('<','>','=') THEN
+          sub_where := add_and( sub_where ) || '(PORT_NAME '|| r_string || ')';
+        ELSIF substr(r_string, 1,1) ='#' THEN
+          sub_where := add_and( sub_where ) || '(PORT_NAME '|| substr(r_string,2) || ')';
+        ELSIF instr(r_string, '%') <> 0 THEN
+          sub_where := add_and( sub_where ) || '(PORT_NAME LIKE '''|| replace(r_string,'''','''''') || ''')';
+        ELSE
+          sub_where := add_and( sub_where ) || '(PORT_NAME ='''|| replace(r_string,'''','''''') || ''')';
+        END IF;
+      END;
+    END IF;
+    IF (sub_where IS NOT NULL) THEN
+      def_where := add_and( def_where ) || '((PORT_CD) IN '||'(SELECT PORT_CD '||'FROM SD_PORTS WHERE '|| sub_where || '))';
+    END IF;
+    set_block_property(block_id, DEFAULT_WHERE, def_where);
+  EXCEPTION
+    WHEN VALUE_ERROR THEN
+      Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(33, 'Query criteria too complex - simplify and re-query'), 'E', 'OFG', 33);
+      Des$Form_errors.RAISE_FAILURE;
+  END;
+END;
+
+
+===== VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE =====
+BEGIN
+ :GLOBAL.EXEC_QRY_NOW := 0;
+ :GLOBAL.MFST_NBR := NULL;
+ :GLOBAL.MFST_DT := NULL;
+-- IF:PARAMETER.P_CURR_PORT_CD IS NULL OR :PARAMETER.P_CURR_PORT_CD = '99' THEN
+-- GO_ITEM('VSSL_MFSTS.MFST_NBR');
+-- INTRFACE.MAKE_FIELD_ENTRABLE('VSSL_MFSTS.PORT_CD',TRUE);
+-- GO_ITEM('VSSL_MFSTS.PORT_CD');
+-- ELSE
+  IF :VSSL_MFSTS.PORT_CD IS NULL THEN
+   :VSSL_MFSTS.PORT_CD := :PARAMETER.P_CURR_PORT_CD;
+   SELECT PORT_NAME INTO :VSSL_MFSTS.PORT_NAME FROM SD_PORTS
+   WHERE PORT_CD = :VSSL_MFSTS.PORT_CD;
+  END IF;
+--  INTRFACE.MAKE_FIELD_ENTRABLE('VSSL_MFSTS.PORT_CD',FALSE);
+-- END IF;
+ GO_ITEM('VSSL_MFSTS.MFST_NBR');
+EXCEPTION
+ WHEN NO_DATA_FOUND THEN NULL;
+END;
+
+
+===== VSSL_MFSTS.PORT_CD.KEY-LISTVAL =====
+/* CGAP$OLES_SEQUENCE_BEFORE */
+DECLARE
+	V_DISP_LOV BOOLEAN := FALSE;
+BEGIN
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+	IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+		IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+				IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+					IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+								V_DISP_LOV := TRUE;
+					END IF;
+				END IF;
+		END IF;
+	ELSE
+		IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE'	THEN
+				IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+					IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+								V_DISP_LOV := TRUE;
+					END IF;
+				END IF;
+		END IF;
+	END IF;
+ELSE
+	IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+		IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+					V_DISP_LOV := TRUE;
+		END IF;
+	END IF;
+END IF;
+IF NOT V_DISP_LOV THEN
+	RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+
+
+===== VSSL_MFSTS.PORT_CD.WHEN-VALIDATE-ITEM =====
+DECLARE
+ PORT_COUNT NUMBER := 0;
+BEGIN
+ SELECT COUNT(PORT_CD) INTO PORT_COUNT FROM SD_PORTS WHERE PORT_CD = :VSSL_MFSTS.PORT_CD AND PORT_STATUS = 1;
+ IF PORT_COUNT = 0 THEN
+  --MESSAGE('هذا الجمرك غير موجود. أدخل جمركا موجودا.');
+  --MESSAGE('هذا الجمرك غير موجود. أدخل جمركا موجودا.');
+  STR.DISPARBMSG(18,200,'ERROR');
+  RAISE FORM_TRIGGER_FAILURE;
+ END IF;
+END;
+/* CGFK$VALDIDATE_FK_OVF */
+/* Check that foreign key value exists in referenced table */
+BEGIN
+  IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL AND name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL) THEN
+    BEGIN
+      CGFK$CHK_VSSL_MFSTS_VM_SHP_FK(
+        :VSSL_MFSTS.VSSL_ARBC_NAME2    /* MOD: Value in Item :VSSL_MFSTS.VSSL_ARBC_NAME2.                                                                                                                                                     */
+       ,:VSSL_MFSTS.SHIP_CD2           /* IN : Value in Item :VSSL_MFSTS.SHIP_CD2.                                                                                                                                                            */
+       ,:VSSL_MFSTS.PORT_CD        );  /* IN : Value in Item :VSSL_MFSTS.PORT_CD.                                                                                                                                                             */
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        Des$Form_errors.PUSH('رمز باخرة غير موجود..تأكد من الرمز الصحيح', 'W', 'OFG', 0);
+      WHEN OTHERS THEN
+        CGTE$OTHER_EXCEPTIONS;
+    END;
+  END IF;
+  IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL) THEN
+    BEGIN
+      CGFK$CHK_VSSL_MFSTS_VM_SDP_FK(
+        :VSSL_MFSTS.PORT_NAME    /* MOD: Value in Item :VSSL_MFSTS.PORT_NAME.                                                                                                                                                                 */
+       ,:VSSL_MFSTS.PORT_CD  );  /* IN : Value in Item :VSSL_MFSTS.PORT_CD.                                                                                                                                                                   */
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        Des$Form_errors.PUSH('رمز الجمرك غير صحيح', 'E', 'OFG', 0);
+        Des$Form_errors.RAISE_FAILURE;
+      WHEN OTHERS THEN
+        CGTE$OTHER_EXCEPTIONS;
+    END;
+  END IF;
+END;
+/* CGUV$CHK_KEYS_ON_VAL_FLD */
+/* Check item value against unique or primary key */
+BEGIN
+  IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+  IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+  BEGIN
+    CGUV$CHK_VM_UK(
+      :VSSL_MFSTS.SHIP_CD2     /* IN : Item value                                                                                                                                                                                             */
+     ,:VSSL_MFSTS.MFST_TYPE    /* IN : Value in Item :VSSL_MFSTS.MFST_TYPE.                                                                                                                                                                   */
+     ,:VSSL_MFSTS.MFST_DT      /* IN : Value in Item :VSSL_MFSTS.MFST_DT.                                                                                                                                                                     */
+     ,:VSSL_MFSTS.MFST_NBR     /* IN : Value in Item :VSSL_MFSTS.MFST_NBR.                                                                                                                                                                    */
+     ,:VSSL_MFSTS.PORT_CD      /* IN : Value in Item :VSSL_MFSTS.PORT_CD.                                                                                                                                                                     */
+     ,:SYSTEM.RECORD_STATUS);  /* IN : The ROWID                                                                                                                                                                                              */
+    Des$Form_errors.PUSH('سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات', 'W', 'OFG', 0);
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN NULL;
+    WHEN OTHERS THEN
+      CGTE$OTHER_EXCEPTIONS;
+  END;
+  END IF;
+  END IF;
+  IF (name_in('VSSL_MFSTS.ARRVL_DT') IS NOT NULL OR name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL) THEN
+  BEGIN
+    CGUV$CHK_VM_ARVL_UK(
+      :VSSL_MFSTS.SHIP_CD2     /* IN : Item value                                                                                                                                                                                             */
+     ,:VSSL_MFSTS.ARRVL_DT     /* IN : Item value                                                                                                                                                                                             */
+     ,:VSSL_MFSTS.MFST_TYPE    /* IN : Value in Item :VSSL_MFSTS.MFST_TYPE.                                                                                                                                                                   */
+     ,:VSSL_MFSTS.MFST_DT      /* IN : Value in Item :VSSL_MFSTS.MFST_DT.                                                                                                                                                                     */
+     ,:VSSL_MFSTS.MFST_NBR     /* IN : Value in Item :VSSL_MFSTS.MFST_NBR.                                                                                                                                                                    */
+     ,:VSSL_MFSTS.PORT_CD      /* IN : Value in Item :VSSL_MFSTS.PORT_CD.                                                                                                                                                                     */
+     ,:SYSTEM.RECORD_STATUS);  /* IN : The ROWID                                                                                                                                                                                              */
+    Des$FORM_ERRORS.PUSH('سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات', 'E', 'OFG', 0);
+    Des$FORM_ERRORS.RAISE_FAILURE;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN NULL;
+    WHEN OTHERS THEN
+      CGTE$OTHER_EXCEPTIONS;
+  END;
+  END IF;
+END;
+
+
+===== VSSL_MFSTS.MFST_NBR.KEY-LISTVAL =====
+/* CGAP$OLES_SEQUENCE_BEFORE */
+DECLARE
+	V_DISP_LOV BOOLEAN := FALSE;
+BEGIN
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+	IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+		IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+				IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+					IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+								V_DISP_LOV := TRUE;
+					END IF;
+				END IF;
+		END IF;
+	ELSE
+		IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE'	THEN
+				IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+					IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+								V_DISP_LOV := TRUE;
+					END IF;
+				END IF;
+		END IF;
+	END IF;
+ELSE
+	IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+		IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+					V_DISP_LOV := TRUE;
+		END IF;
+	END IF;
+END IF;
+IF NOT V_DISP_LOV THEN
+	RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+BEGIN
+ CALL_MFSTS_LOV;
+ IF :GLOBAL.MFST_NBR IS NOT NULL THEN
+  :VSSL_MFSTS.MFST_NBR := :GLOBAL.MFST_NBR;
+  :VSSL_MFSTS.MFST_DT  := :GLOBAL.MFST_DT;
+  :GLOBAL.PORT_CD := :VSSL_MFSTS.PORT_CD;
+  :GLOBAL.EXEC_QRY_NOW := 1;
+  EXECUTE_QUERY(NO_VALIDATE);
+ END IF;
+END;
+
+
+===== VSSL_MFSTS.MFST_NBR.WHEN-VALIDATE-ITEM =====
+/* CGUV$CHK_KEYS_ON_VAL_FLD */
+/* Check item value against unique or primary key */
+BEGIN
+      IF (    name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL
+          OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL
+          OR name_in('VSSL_MFSTS.MFST_TYPE') IS NOT NULL
+          OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL
+          OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+  IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+  BEGIN
+    CGUV$CHK_VM_UK(
+      :VSSL_MFSTS.SHIP_CD2     /* IN : Item value                                                                                                                                                                                             */
+     ,:VSSL_MFSTS.MFST_TYPE    /* IN : Value in Item :VSSL_MFSTS.MFST_TYPE.                                                                                                                                                                   */
+     ,:VSSL_MFSTS.MFST_DT      /* IN : Value in Item :VSSL_MFSTS.MFST_DT.                                                                                                                                                                     */
+     ,:VSSL_MFSTS.MFST_NBR     /* IN : Value in Item :VSSL_MFSTS.MFST_NBR.                                                                                                                                                                    */
+     ,:VSSL_MFSTS.PORT_CD      /* IN : Value in Item :VSSL_MFSTS.PORT_CD.                                                                                                                                                                     */
+     ,:SYSTEM.RECORD_STATUS);  /* IN : The ROWID                                                                                                                                                                                              */
+    Des$Form_errors.PUSH('سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات', 'W', 'OFG', 0);
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN NULL;
+    WHEN OTHERS THEN
+      CGTE$OTHER_EXCEPTIONS;
+  END;
+  END IF;
+      END IF;
+END;
+
+
+===== VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM =====
+DECLARE
+ V_COUNT NUMBER;
+BEGIN
+ :GLOBAL.MFST_NBR := NULL;
+ :GLOBAL.MFST_DT := NULL;
+ IF :VSSL_MFSTS.MFST_NBR IS NULL THEN
+  RAISE FORM_TRIGGER_FAILURE;
+ ELSE
+  IF :VSSL_MFSTS.MFST_NBR IS NOT NULL THEN
+   SELECT COUNT(MFST_NBR)
+   INTO V_COUNT
+   FROM VSSL_MFSTS
+   WHERE  PORT_CD   = :VSSL_MFSTS.PORT_CD
+   AND    MFST_NBR = :VSSL_MFSTS.MFST_NBR
+   AND    MFST_TYPE = :VSSL_MFSTS.MFST_TYPE;
+   IF V_COUNT = 0 THEN
+    :GLOBAL.FETCH_COUNTER := 0;
+    --STR.DISPALERT('لا يوجد مانفيست بهذا الرقم..','ERROR');
+    STR.DISPARBMSG(18,570,'ERROR');
+    RAISE FORM_TRIGGER_FAILURE;
+   ELSIF V_COUNT > 1 THEN
+    :GLOBAL.FETCH_COUNTER := 1;
+    :GLOBAL.PORT_CD := :VSSL_MFSTS.PORT_CD;
+    :GLOBAL.EXEC_QRY_NOW := 1;
+    CALL_MFSTS_LOV;
+   ELSIF V_COUNT = 1 THEN
+    :GLOBAL.FETCH_COUNTER := 1;
+    SELECT MFST_DT INTO :VSSL_MFSTS.MFST_DT
+    FROM VSSL_MFSTS
+    WHERE  PORT_CD   = :VSSL_MFSTS.PORT_CD
+    AND    MFST_NBR = :VSSL_MFSTS.MFST_NBR
+    AND    MFST_TYPE = :VSSL_MFSTS.MFST_TYPE;
+    :GLOBAL.PORT_CD := :VSSL_MFSTS.PORT_CD;
+    :GLOBAL.MFST_NBR := :VSSL_MFSTS.MFST_NBR;
+    :GLOBAL.MFST_DT := :VSSL_MFSTS.MFST_DT;
+    :GLOBAL.EXEC_QRY_NOW := 1;
+   END IF;
+  ELSE
+   :GLOBAL.FETCH_COUNTER := 0;
+  END IF;
+  IF :GLOBAL.EXEC_QRY_NOW = 1 AND :GLOBAL.FETCH_COUNTER = 1 THEN
+   CLEAR_BLOCK(NO_VALIDATE);
+   EXECUTE_QUERY;
+  END IF;
+ END IF;
+EXCEPTION
+ WHEN NO_DATA_FOUND THEN
+  :GLOBAL.FETCH_COUNTER := 0;
+  --STR.DISPALERT('لا يوجد مانفيست بهذا الرقم','ERROR');
+  STR.DISPARBMSG(18,570,'ERROR');
+END;
+
+
+===== VSSL_MFSTS.VSSL_BLS_LOV_BUT.WHEN-BUTTON-PRESSED =====
+/* CGAP$OLES_SEQUENCE_BEFORE */
+NULL;
+BEGIN
+ GO_ITEM('VSSL_MFSTS.MFST_NBR');
+ DO_KEY('LIST_VALUES');
+END;
+
+
+===== VSSL_MFSTS.MFST_DT.KEY-LISTVAL =====
+/* CGAP$OLES_SEQUENCE_BEFORE */
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+	IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+		IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+				IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+					IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+								intrface.Disp_Calendar('H', 3, 2, FALSE);
+					END IF;
+				END IF;
+		END IF;
+	ELSE
+		IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE'	THEN
+				IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+					IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+								intrface.Disp_Calendar('H', 3, 2, FALSE);
+					END IF;
+				END IF;
+		END IF;
+	END IF;
+ELSE
+	IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+		IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+				intrface.Disp_Calendar('H', 3, 2, FALSE);
+		END IF;
+	END IF;
+END IF;
+
+
+===== VSSL_MFSTS.MFST_DT.KEY-F4 =====
+/* CGAP$OLES_SEQUENCE_BEFORE */
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+	IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+		IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+				IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+					IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+								intrface.Disp_date_con('H', 2, 1);
+					END IF;
+				END IF;
+		END IF;
+	ELSE
+		IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE'	THEN
+				IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+					IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+								intrface.Disp_date_con('H', 2, 1);
+					END IF;
+				END IF;
+		END IF;
+	END IF;
+ELSE
+	IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+		IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+				intrface.Disp_date_con('H', 2, 1);
+		END IF;
+	END IF;
+END IF;
+
+
+===== VSSL_MFSTS.MFST_DT.WHEN-VALIDATE-ITEM =====
+/* CGAP$OLES_SEQUENCE_BEFORE */
+DECLARE
+	HDATE DATE;
+BEGIN
+	IF :System.TRIGGER_ITEM = :System.CURSOR_ITEM THEN
+		IF :System.Cursor_Value IS NOT NULL THEN
+			HDATE := TO_DATE(:System.Cursor_Value);
+			IF NOT HIJDATE.VALID_HIJ_DATE(HDATE) THEN
+				RAISE FORM_TRIGGER_FAILURE;
+			END IF;
+		END IF;
+	END IF;
+END;
+/* CGUV$CHK_KEYS_ON_VAL_FLD */
+/* Check item value against unique or primary key */
+BEGIN
+    IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+  IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+  BEGIN
+    CGUV$CHK_VM_UK(
+      :VSSL_MFSTS.SHIP_CD2     /* IN : Item value                                                                                                                                                                                             */
+     ,:VSSL_MFSTS.MFST_TYPE    /* IN : Value in Item :VSSL_MFSTS.MFST_TYPE.                                                                                                                                                                   */
+     ,:VSSL_MFSTS.MFST_DT      /* IN : Value in Item :VSSL_MFSTS.MFST_DT.                                                                                                                                                                     */
+     ,:VSSL_MFSTS.MFST_NBR     /* IN : Value in Item :VSSL_MFSTS.MFST_NBR.                                                                                                                                                                    */
+     ,:VSSL_MFSTS.PORT_CD      /* IN : Value in Item :VSSL_MFSTS.PORT_CD.                                                                                                                                                                     */
+     ,:SYSTEM.RECORD_STATUS);  /* IN : The ROWID                                                                                                                                                                                              */
+    Des$Form_errors.PUSH('سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات', 'W', 'OFG', 0);
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN NULL;
+    WHEN OTHERS THEN
+      CGTE$OTHER_EXCEPTIONS;
+  END;
+  END IF;
+    END IF;
+END;
+
+
+===== VSSL_MFSTS.ARRVL_DT.WHEN-VALIDATE-ITEM =====
+/* CGAP$OLES_SEQUENCE_BEFORE */
+DECLARE
+	HDATE DATE;
+BEGIN
+	IF :System.TRIGGER_ITEM = :System.CURSOR_ITEM THEN
+		IF :System.Cursor_Value IS NOT NULL THEN
+			HDATE := TO_DATE(:System.Cursor_Value);
+			IF NOT HIJDATE.VALID_HIJ_DATE(HDATE) THEN
+				RAISE FORM_TRIGGER_FAILURE;
+			END IF;
+		END IF;
+	END IF;
+END;
+
+
+===== VSSL_BLS.POST-QUERY =====
+/* CGFK$QRY_LOOKUP_DATA */
+/* Query lookup data for the foreign key(s) */
+BEGIN
+  IF (name_in('VSSL_BLS.PORT_CD') IS NOT NULL OR name_in('VSSL_BLS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_BLS.MFST_NBR') IS NOT NULL OR name_in('VSSL_BLS.OWNER_NBR2') IS NOT NULL OR name_in('VSSL_BLS.MFST_DT') IS NOT NULL) THEN
+    BEGIN
+      CGFK$QRY_VSSL_BLS_VB_BO_FK(
+        :VSSL_BLS.OWNER_NAME    /* MOD: Value in Item :VSSL_BLS.OWNER_NAME.                                                                                                                                                                   */
+       ,:VSSL_BLS.OWNER_NBR2    /* IN : Value in Item :VSSL_BLS.OWNER_NBR2.                                                                                                                                                                   */
+       ,:VSSL_BLS.MFST_TYPE     /* IN : Value in Item :VSSL_BLS.MFST_TYPE.                                                                                                                                                                    */
+       ,:VSSL_BLS.MFST_DT       /* IN : Value in Item :VSSL_BLS.MFST_DT.                                                                                                                                                                      */
+       ,:VSSL_BLS.MFST_NBR      /* IN : Value in Item :VSSL_BLS.MFST_NBR.                                                                                                                                                                     */
+       ,:VSSL_BLS.PORT_CD   );  /* IN : Value in Item :VSSL_BLS.PORT_CD.                                                                                                                                                                      */
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        Des$Form_errors.PUSH('لا يوجد مالك بوليصة بهذا الرقم ضمن المانفيست الحالي', 'E', 'OFG', 0);
+      WHEN OTHERS THEN
+        CGTE$OTHER_EXCEPTIONS;
+    END;
+    SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'VSSL_BLS', STATUS ,                 QUERY_STATUS);
+  END IF;
+END;
+
+
+===== VSSL_BLS.STRG_LOC_CD2.WHEN-BUTTON-PRESSED =====
+/* CGLY$WHEN_BUTTON_PRESSED */
+/* Replicate default menu functionality */
+BEGIN
+  go_item('VSSL_BLS.STRG_LOC_CD');
+  do_key('List_values');
+END;
+
+
+===== VSSL_BLS.SHPMT_TYPE_CD2.WHEN-BUTTON-PRESSED =====
+/* CGLY$WHEN_BUTTON_PRESSED */
+/* Replicate default menu functionality */
+BEGIN
+  go_item('VSSL_BLS.SHPMT_TYPE_CD');
+  do_key('List_values');
+END;
+
+
+===== BL_ITEMS.POST-QUERY =====
+/* CGFK$QRY_LOOKUP_DATA */
+/* Query lookup data for the foreign key(s) */
+BEGIN
+  IF (name_in('BL_ITEMS.PORT_CD') IS NOT NULL AND  name_in('BL_ITEMS.MFST_TYPE') IS NOT NULL AND name_in('BL_ITEMS.MFST_NBR') IS NOT NULL AND name_in('BL_ITEMS.MFST_DT') IS NOT NULL AND name_in('BL_ITEMS.CNTNR_SEQ') IS NOT NULL) THEN
+    BEGIN
+      CGFK$QRY_BL_ITEMS_VBI_VC_FK(
+        :BL_ITEMS.L_CNTT_CNTNR_TYPE     /* MOD: Value in Item :BL_ITEMS.L_CNTT_CNTNR_TYPE.                                                                                                                                                    */
+       ,:BL_ITEMS.L_VC_CNTNR_MRK        /* MOD: Value in Item :BL_ITEMS.L_VC_CNTNR_MRK.                                                                                                                                                       */
+       ,:BL_ITEMS.L_VC_CNTNR_TYPE_CD    /* MOD: Value in Item :BL_ITEMS.L_VC_CNTNR_TYPE_CD.                                                                                                                                                   */
+       ,:BL_ITEMS.CNTNR_SEQ             /* IN : Value in Item :BL_ITEMS.CNTNR_SEQ.                                                                                                                                                            */
+       ,:BL_ITEMS.MFST_DT               /* IN : Value in Item :BL_ITEMS.MFST_DT.                                                                                                                                                              */
+       ,:BL_ITEMS.MFST_TYPE             /* IN : Value in Item :BL_ITEMS.MFST_TYPE.                                                                                                                                                            */
+       ,:BL_ITEMS.MFST_NBR              /* IN : Value in Item :BL_ITEMS.MFST_NBR.                                                                                                                                                             */
+       ,:BL_ITEMS.PORT_CD           );  /* IN : Value in Item :BL_ITEMS.PORT_CD.                                                                                                                                                              */
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        --Des$Form_errors.PUSH('لا يوجد حاوية بهذا المسلسل', 'E', 'OFG', 0);
+	  STR.DISPARBMSG(18,740,'ERROR');
+      WHEN OTHERS THEN
+        CGTE$OTHER_EXCEPTIONS;
+    END;
+    SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'BL_ITEMS', STATUS ,                 QUERY_STATUS);
+  END IF;
+  IF (name_in('BL_ITEMS.PKG_TYPE_CD') IS NOT NULL) THEN
+    BEGIN
+      CGFK$QRY_BL_ITEMS_VBI_PT_FK(
+        :BL_ITEMS.L_PT_PKG_TYPE_DESC    /* MOD: Value in Item :BL_ITEMS.L_PT_PKG_TYPE_DESC.                                                                                                                                                   */
+       ,:BL_ITEMS.PKG_TYPE_CD       );  /* IN : Value in Item :BL_ITEMS.PKG_TYPE_CD.                                                                                                                                                          */
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        --Des$Form_errors.PUSH('لا يوجد وحدة تعبئة بهذا الرمز', 'E', 'OFG', 0);
+		STR.DISPARBMSG(18,208,'ERROR');
+      WHEN OTHERS THEN
+        CGTE$OTHER_EXCEPTIONS;
+    END;
+    SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'BL_ITEMS', STATUS ,                 QUERY_STATUS);
+  END IF;
+END;
+/* CGFK$RESET_BLOCK_WHERE_CLAUSE */
+/* Resets block where clause */
+BEGIN
+  IF (CG$SPSS3130_GLOBALS.BL_ITEMS_WHERE <> 'first_time') THEN
+    set_block_property('BL_ITEMS', DEFAULT_WHERE, CG$SPSS3130_GLOBALS.BL_ITEMS_WHERE);
+    CG$SPSS3130_GLOBALS.BL_ITEMS_WHERE := 'first_time';
+  END IF;
+END;
+
+
+===== BL_ITEMS.PRE-QUERY =====
+/* CGFK$DEFAULT_WHERE */
+/* Add restrictive query on FK items if value(s) entered in non-table items    */
+/* and/or if there are items which may contain nulls as valid values.  Code to */
+/* restrict the query is added to the default where clause of the block.       */
+BEGIN
+  DECLARE
+    block_id   Block := find_block('BL_ITEMS');
+    sub_where  VARCHAR2(4000) := NULL;
+    def_where  VARCHAR2(4000) := NULL;
+    r_string   VARCHAR2(512) := NULL;
+    FUNCTION add_and(
+      P_WHERE IN VARCHAR2
+    ) RETURN VARCHAR2 IS
+    BEGIN
+      IF (nvl( length(P_WHERE), 0) != 0) THEN
+        RETURN( P_WHERE || ' AND ');
+      ELSE
+        RETURN( P_WHERE );
+      END IF;
+    END;
+  BEGIN
+    IF ( CG$SPSS3130_GLOBALS.BL_ITEMS_WHERE = 'first_time') THEN
+      CG$SPSS3130_GLOBALS.BL_ITEMS_WHERE := get_block_property(block_id, DEFAULT_WHERE);
+    END IF;
+    def_where := CG$SPSS3130_GLOBALS.BL_ITEMS_WHERE;
+    sub_where := NULL;
+    r_string := NAME_IN('BL_ITEMS.L_VC_CNTNR_MRK');
+    IF (r_string IS NOT NULL) THEN
+      BEGIN
+        IF substr(r_string, 1,1) IN ('<','>','=') THEN
+          sub_where := add_and( sub_where ) || '(CNTNR_MRK '|| r_string || ')';
+        ELSIF substr(r_string, 1,1) ='#' THEN
+          sub_where := add_and( sub_where ) || '(CNTNR_MRK '|| substr(r_string,2) || ')';
+        ELSIF instr(r_string, '%') <> 0 THEN
+          sub_where := add_and( sub_where ) || '(CNTNR_MRK LIKE '''|| replace(r_string,'''','''''') || ''')';
+        ELSE
+          sub_where := add_and( sub_where ) || '(CNTNR_MRK ='''|| replace(r_string,'''','''''') || ''')';
+        END IF;
+      END;
+    END IF;
+    IF (sub_where IS NOT NULL) THEN
+      def_where := add_and( def_where ) || '((PORT_CD, MFST_NBR, MFST_TYPE, MFST_DT, nvl(to_char(CNTNR_SEQ), ''CG$NULL'')) IN '||'(SELECT PORT_CD, MFST_NBR, MFST_TYPE, MFST_DT, nvl(to_char(CNTNR_SEQ), ''CG$NULL'') '||'FROM VSSL_CNTNRS
+          WHERE '|| sub_where || '))';
+    END IF;
+    sub_where := NULL;
+    r_string := NAME_IN('BL_ITEMS.L_PT_PKG_TYPE_DESC');
+    IF (r_string IS NOT NULL) THEN
+      BEGIN
+        IF substr(r_string, 1,1) IN ('<','>','=') THEN
+          sub_where := add_and( sub_where ) || '(PKG_TYPE_DESC '|| r_string || ')';
+        ELSIF substr(r_string, 1,1) ='#' THEN
+          sub_where := add_and( sub_where ) || '(PKG_TYPE_DESC '|| substr(r_string,2) || ')';
+        ELSIF instr(r_string, '%') <> 0 THEN
+          sub_where := add_and( sub_where ) || '(PKG_TYPE_DESC LIKE '''|| replace(r_string,'''','''''') || ''')';
+        ELSE
+          sub_where := add_and( sub_where ) || '(PKG_TYPE_DESC ='''|| replace(r_string,'''','''''') || ''')';
+        END IF;
+      END;
+    END IF;
+    IF (sub_where IS NOT NULL) THEN
+      def_where := add_and( def_where ) || '((PKG_TYPE_CD) IN '||'(SELECT PKG_TYPE_CD '||'FROM PKG_TYPES WHERE '|| sub_where || '))';
+    END IF;
+    set_block_property(block_id, DEFAULT_WHERE, def_where);
+  EXCEPTION
+    WHEN VALUE_ERROR THEN
+      Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(33, 'Query criteria too complex - simplify and re-query'), 'E', 'OFG', 33);
+      Des$Form_errors.RAISE_FAILURE;
+  END;
+END;
+
+
+===== BL_ITEMS.MFST_TYPE2.WHEN-BUTTON-PRESSED =====
+/* CGLY$WHEN_BUTTON_PRESSED */
+/* Replicate default menu functionality */
+BEGIN
+  go_item('BL_ITEMS.MFST_TYPE');
+  do_key('List_values');
+END;
+

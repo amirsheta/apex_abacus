@@ -1,8 +1,8 @@
 # SPSS2210 – APEX Page Specification (step 03)
 
-- **Form:** SPSS2210 – رحلات نقل البضائع بين الجمارك البحرية والميناء الجاف, application **203530**, phase **1 of 2**
+- **Form:** SPSS2210 – رحلات نقل البضائع بين الجمارك البحرية والميناء الجاف, application **203530**, phases **1 + 2** (2026-12-01)
 - **Generator:** `scripts/gen_apex_spss2210.py` (the design data of this spec lives there; re-run after a change)
-- **Package:** `SPSS2210` 001 · **LOV_APX** 011 · **FORMS_APX** unchanged · Author Claude Code, 2026-12-01
+- **Package:** `SPSS2210` 002 (001 in `rollback/SPSS2210/v001/`) · **LOV_APX** 011 · **FORMS_APX** unchanged · Author Claude Code, 2026-12-01
 
 ## 1. Pages
 
@@ -13,6 +13,9 @@
 | 221002 | SPSS2210_SHPMTS_TRNFR_MFSTS | modal 1100×640 | transfer manifest (i:u:d) |
 | 221003 | SPSS2210_SHPMTS_TRNFR_ITEMS | modal 1200×700 | BL of the current transfer manifest (create = attach every item, delete = detach) |
 | 221004 | SPSS2210_TRNFR_MTHDS | modal 1000×600 | transport method (i:u:d) |
+| 9011 | LOV_TRNFR_BLS | modal 1100×600 | BLs of the voyage (DSP_BLS / DSP_SHRTG_BLS), read only |
+| 9012 | LOV_TRNFR_CNTNRS | modal 1100×600 | containers of the voyage (DSP_CNTNRS), read only |
+| 9013 | LOV_TRNFR_VEHICLS | modal 1100×600 | vehicles / chassis of the voyage (DSP_CHASIH), read only |
 
 Page ids of the components use the base `8` + page + `0` (822100…, 82210010…) because pages 2210 / 221001 exist in
 202530 (IMPR2210); shared components use the base 82210. Page group SPSS (8110000000010).
@@ -25,7 +28,7 @@ Page ids of the components use the base `8` + page + `0` (822100…, 82210010…
 4. Tabs Container `CG$M_TAB_1` (record only), children in the slot Tabs:
    - **المانفيست** – grid SHPMTS_TRNFR_MFSTS (link VYG_MFST_NBR → 221002; selection = current manifest P2210_VYG_MFST_NBR / _DT);
    - **البوالص** – grid SHPMTS_TRNFR_ITEMS of the current manifest (link PRCSD_ITEM_SEQ → 221003);
-   - **الحاويات** – static region with DUMMY (VAR_CNTNR_MRK, buttons ATTACH_CNTNR / DETACH_CNTNR) and the grid SHPMTS_TRNFR_ITEMS_CNTNR;
+   - **الحاويات** – static region with DUMMY (VAR_CNTNR_MRK + ATTACH_CNTNR; Checkbox Group SELECTED_CNTNRS of the vessel manifest + ATTACH_SELECTED = LOV button / LOV_CNTNRS_MULTI_SEL; DETACH_CNTNR) and the grid SHPMTS_TRNFR_ITEMS_CNTNR;
    - **وسيلة النقل** – grid TRNFR_MTHDS (link MTHD_SEQ → 221004).
 
 ## 3. Header items (region SHPMTS_TRNFR_LETRS)
@@ -44,7 +47,7 @@ Page ids of the components use the base `8` + page + `0` (822100…, 82210010…
 ## 4. Page 0 toolbar
 
 CREATE (new voyage), SAVE (update; validation SHPMTS_TRNFR_LETRS UPDATE), DELETE refused (PRE-DELETE), SEARCH (221001),
-CLEAR, FUNCS drawer (functions: phase 2).
+CLEAR, FUNCS drawer (the functions of §6, filtered by P2210_ADJ_FUNS).
 
 ## 5. Dialogs (221002 – 221004)
 
@@ -52,6 +55,30 @@ Each dialog: CTRL_BLK (حفظ / حفظ التعديل / حذف / إغلاق on t
 with the voyage (or manifest) keys, the Form region; Before Header ROW_ID FROM URL, Initialize form, the context of a new
 row, POST-QUERY, WHEN-NEW-RECORD-INSTANCE; After Header G_LAST_PAGE KEEP; After Submit the PRE-* / ON-* processes,
 Process form (not on 221003), Close Dialog with the success message; page 2210 refreshes its grids on close.
+
+## 6. Functions (side menu, phase 2)
+
+The f345 *Page Functions* list fires a document event named after the function code; the drawer shows the functions of
+the module filtered by `P2210_ADJ_FUNS` (`SPSS2210.ADJ_FUNS`, voyage part of PU ADJ_FUNS). Pattern of SPSS2120 phase 2:
+DA `<code> EXECUTE-FUNCTION` (FOS `CHECK_FUNCTION`: rules, block part of ADJ_FUNS on `P2210_CURRENT_BLOCK` / selected rows,
+confirm text) → one line of JavaScript (confirm) → DA `FUNCTION CONFIRMED` (FOS `CALL_FUNCTION` → `P2210_CALL_URL` /
+`P2210_CALL_TARGET`) → one line of JavaScript (submit `EXECUTE_FUNCTION` / redirect / new tab).
+
+| Code | Kind | Rule (ADJ_FUNS) | APEX |
+|---|---|---|---|
+| TRNFR2REVIEW | data | status 1 / 3 | confirm CHK_MANY_BLS_CNTNRS; status 2 (22 at the destination), activity 18-12-5 |
+| ACCEPT_VYG | data | status 2 (staff), 5 / 25 | 18-243 without items; confirm CHK_MANY_BLS_CNTNRS; 4 (24), 18-12-6 |
+| REJECT_VYG | data | status 2 (staff) | 3 (23), 18-12-7 |
+| BACK4CRRCT | data | status 4 / 24 (staff) | 5 (25), 18-12-9 |
+| TRNFR2DEST | data | status 4 / 24 / 7, staff, source = user port | SET_DEST_PORT_CD, 6, 18-12-8 |
+| ADD_VYG_BLS | data | status 6 | 7 (22), 18-12-11 |
+| RE_OPEN_VYG_BLS | data | status 6, staff, destination = user port | RE_OPEN_VYG_BILLS, 24, 18-12-10 |
+| RE_OPEN_ADD_VYG_BLS | data | destination = user port, staff, status ≠ 6, a BL in status 8 | RE_OPEN_ADD_VYG_BLS, 18-242 |
+| TRNFR2AGNT | data | never enabled (ADJ_FUNS) | 1, 18-12-4 |
+| DSP_BLS / DSP_SHRTG_BLS / DSP_CNTNRS / DSP_CHASIH | list | not from the items / methods grids | dialogs 9011 / 9011 / 9012 / 9013 (manifest filter when the manifests grid is current) |
+| PRINT_VYG / PRINT_VYG_MFST / PRINT_TRNMNF | report | PRINT_TRNMNF: manifests grid with a manifest | ARD link of the FUN_MODULE report (not converted yet) |
+| REVIW_BL | module | agent: only his manifest / BL | module page (SPSS2120: application items P_MFST_*, P_MFST_STAT 4) |
+| CD45_OPEN_JRNLS_FRM / OPEN_VSSL_DTLS | module | items grid with a row | module page with P_MFST_* / P_BL_SEQ |
 
 ## 7. Validations
 
@@ -62,19 +89,22 @@ VYG_UNLD_DT (CREATE / SAVE), VAR_CNTNR_MRK (ATTACH_CNTNR). 221002: VYG_MFST_NBR,
 ## 8. Processes (page 2210)
 
 Before Header: 20 P0_PAGE_PK CHECK · 40 PARAMETERS · 70 P0_PAGE_PK · 80 Initialize form · 82 POST-QUERY (record) · 84
-WHEN-CREATE-RECORD (new) · 86 CHK_USR_STAT · 100 HEADER TITLE. After Submit: 5 EXECUTE-QUERY · 6 VAR_CNTNR_MRK KEY-NEXT-ITEM
-(ATTACH_CNTNR) · 7 SHPMTS_TRNFR_ITEMS_CNTNR KEY-DELREC (DETACH_CNTNR) · 10 PRE-INSERT · 20 PRE-UPDATE · 30 PRE-DELETE · 40
+WHEN-CREATE-RECORD (new) · 86 CHK_USR_STAT · 88 ADJ_FUNS · 100 HEADER TITLE. After Submit: 4 EXECUTE-FUNCTION · 5 EXECUTE-QUERY · 6 VAR_CNTNR_MRK KEY-NEXT-ITEM
+(ATTACH_CNTNR) · 7 SHPMTS_TRNFR_ITEMS_CNTNR KEY-DELREC (DETACH_CNTNR) · 8 ATTACH_BLS_AND_CNTNRS (ATTACH_SELECTED) · 10 PRE-INSERT · 20 PRE-UPDATE · 30 PRE-DELETE · 40
 Process form · 45 POST-UPDATE · 80 P0_PAGE_PK AFTER INSERT. Branch: stay on 2210.
 
 ## 10. Dynamic actions (page 2210)
 
 VYG_NBR / SRCE_PORT_CD / VYG_DT / DEST_PORT_CD / TRNF_LETR_DT / VYG_ARVL_DT / VYG_UNLD_DT / VAR_CNTNR_MRK WHEN-VALIDATE-ITEM
 (FOS), SHPMTS_TRNFR_MFSTS SELECTION CHANGE (current manifest + refresh), SHPMTS_TRNFR_ITEMS_CNTNR SELECTION CHANGE,
-SHPMTS_TRNFR_ITEMS_CNTNR KEY-DELREC (confirm + submit), 3 × `<BLOCK> CREATE-RECORD`, DIALOG CLOSED.
+SHPMTS_TRNFR_ITEMS_CNTNR KEY-DELREC (confirm + submit), SHPMTS_TRNFR_ITEMS SELECTION CHANGE (P2210_ITEM_ROW_ID), 4 ×
+`<BLOCK> CURSOR` (P2210_CURRENT_BLOCK), 3 × `<BLOCK> CREATE-RECORD`, 19 × `<code> EXECUTE-FUNCTION`, FUNCTION CONFIRMED,
+DIALOG CLOSED.
 
 ## 11. Shared components
 
-Application item `P_VYG_OPRTN`; LOVs `LOV_TRNFR_VYG_STATUS`, `LOV_TRNSPORT_METHOD`, `LOV_VSSL_MFSTS`, `LOV_VSSL_BLS` (reused:
+Application item `P_VYG_OPRTN`; LOVs `LOV_TRNFR_VYG_STATUS`, `LOV_TRNSPORT_METHOD`, `LOV_VSSL_MFSTS`, `LOV_VSSL_BLS`,
+`LOV_CNTNRS_MULTI_SEL` (reused:
 LOV_SD_PORTS, LOV_SHPMT_TYPE, LOV_EDI_STAUS_CODES); Text Messages TV_SDP_GO_TO_FK, TV_SDP_FK, TVM_VM_FK, TVM_STL_FK,
 TVM_SDP_FK, SDO_TM_FK, DSD_TM_FK, STI_TVM_FK_02292, STI_VBI_FK, STI_TVM_FK, STI_STL_FK, TM_STL_FK.
 
@@ -85,7 +115,8 @@ TVM_SDP_FK, SDO_TM_FK, DSD_TM_FK, STI_TVM_FK_02292, STI_VBI_FK, STI_TVM_FK, STI_
 ## 13. JavaScript (CLAUDE.md 4c.2)
 
 One-line actions only: open the dialog URL (3), the search dialog (VYG_NBR several), the 18-247 warning, the detach
-confirm + submit, the success message after a dialog (as SPSS2120). No JavaScript file.
+confirm + submit, the success message after a dialog, the function confirm (19) and the function dispatch (as SPSS2120
+phase 2). No JavaScript file.
 
 ## 14. Traceability (Forms object → APEX)
 
@@ -93,7 +124,7 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 |---|---|---|---|---|---|---|---|
 | 1 | `TITLE` | BLOCK | SHPMTS_TRNFR_LETRS_HERO | 2210 | – | MAPPED | OLB title bar -> f345 hero (FORMS_APX.HEADER_TITLE) |
 | 20 | `EDI_MSG` | BLOCK | – | – | – | DROPPED | OLB EDI message ticker - dropped (timers, IMPR1110 decision) |
-| 24 | `LSIDE` | BLOCK | FUNCS (page 0 drawer) | 0 | – | MAPPED | OLB side menu -> page 0 FUNCS; the functions are phase 2 (side-menu functions) |
+| 24 | `LSIDE` | BLOCK | FUNCS (page 0 drawer) | 0 | – | MAPPED | OLB side menu -> page 0 FUNCS (functions of SPSS2210, P2210_ADJ_FUNS) |
 | 225 | `TOOLBAR` | BLOCK | P0_ACTIONS (page 0 toolbar, f345) | 0 | – | MAPPED | OLB toolbar -> f345 page 0 toolbar |
 | 261 | `SHPMTS_TRNFR_LETRS` | BLOCK | SHPMTS_TRNFR_LETRS (Form region, i:u) | 2210 | – | MAPPED | master, single record; Delete Allowed = false; ORDER BY = search page 221001 |
 | 262 | `SHPMTS_TRNFR_LETRS.SRCE_PORT_CD` | ITEM | P2210_SRCE_PORT_CD | 2210 | – | MAPPED |  |
@@ -128,7 +159,7 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 292 | `SHPMTS_TRNFR_LETRS.PRE-DELETE` | TRIGGER | PRE-DELETE | 2210 | SPSS2210.PRE_DELETE | MAPPED | ACTIVITY 18-12-3 never reached (Delete Allowed = false) |
 | 293 | `SHPMTS_TRNFR_LETRS.PRE-INSERT` | TRIGGER | PRE-INSERT | 2210 | SPSS2210.PRE_INSERT | MAPPED | EDI stop date, fiscal year, VYG_NBR MAX + 1, ACTIVITY 18-12-1 |
 | 294 | `SHPMTS_TRNFR_LETRS.PRE-UPDATE` | TRIGGER | PRE-UPDATE | 2210 | SPSS2210.PRE_UPDATE | MAPPED | ACTIVITY 18-12-2, MAFAME |
-| 295 | `SHPMTS_TRNFR_LETRS.WHEN-NEW-BLOCK-INSTANCE` | TRIGGER | FUNCS (page 0 drawer) | 0 | – | MAPPED | ADJ_FUNS phase 2 (side-menu functions) |
+| 295 | `SHPMTS_TRNFR_LETRS.WHEN-NEW-BLOCK-INSTANCE` | TRIGGER | ADJ_FUNS / <BLOCK> CURSOR | 2210 | SPSS2210.ADJ_FUNS | MAPPED | ADJ_FUNS; :GLOBAL.CURSOR_BLOCK = P2210_CURRENT_BLOCK |
 | 296 | `SHPMTS_TRNFR_LETRS.WHEN-NEW-RECORD-INSTANCE` | TRIGGER | WHEN-CREATE-RECORD / CHK_USR_STAT | 2210 | SPSS2210.WHEN_CREATE_RECORD, SPSS2210.CHK_USR_STAT | MAPPED | P_VYG_OPRTN ports, FILL_PORT_FLDS, rights |
 | 298 | `SHPMTS_TRNFR_LETRS.SRCE_PORT_CD.WHEN-VALIDATE-ITEM` | TRIGGER | SRCE_PORT_CD VALIDATION + DA | 2210 | SPSS2210.SRCE_PORT_CD_VALIDATION | MAPPED | active port |
 | 302 | `SHPMTS_TRNFR_LETRS.VYG_NBR.WHEN-VALIDATE-ITEM` | TRIGGER | VYG_NBR WHEN-VALIDATE-ITEM | 2210 | SPSS2210.VYG_NBR_WHEN_VALIDATE_ITEM | MAPPED | 0 / 1 / several |
@@ -174,7 +205,7 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 363 | `SHPMTS_TRNFR_MFSTS.PRE-INSERT` | TRIGGER | SHPMTS_TRNFR_MFSTS PRE-INSERT | 221002 | SPSS2210.SHPMTS_TRNFR_MFSTS_PRE_INSERT | MAPPED | duplicate number; ACTIVITY 18-13-1 |
 | 364 | `SHPMTS_TRNFR_MFSTS.PRE-UPDATE` | TRIGGER | SHPMTS_TRNFR_MFSTS PRE-UPDATE | 221002 | SPSS2210.SHPMTS_TRNFR_MFSTS_PRE_UPDATE | MAPPED | ACTIVITY 18-13-2 |
 | 365 | `SHPMTS_TRNFR_MFSTS.WHEN-CREATE-RECORD` | TRIGGER | P221002_VSSL_MFST_TYPE (default 1) | 221002 | – | MAPPED |  |
-| 366 | `SHPMTS_TRNFR_MFSTS.WHEN-NEW-BLOCK-INSTANCE` | TRIGGER | FUNCS (page 0 drawer) | 0 | – | MAPPED | ADJ_FUNS phase 2 (side-menu functions) |
+| 366 | `SHPMTS_TRNFR_MFSTS.WHEN-NEW-BLOCK-INSTANCE` | TRIGGER | ADJ_FUNS / <BLOCK> CURSOR | 2210 | SPSS2210.ADJ_FUNS | MAPPED | ADJ_FUNS; :GLOBAL.CURSOR_BLOCK = P2210_CURRENT_BLOCK |
 | 367 | `SHPMTS_TRNFR_MFSTS.WHEN-NEW-RECORD-INSTANCE` | TRIGGER | SHPMTS_TRNFR_MFSTS WHEN-NEW-RECORD-INSTANCE | 221002 | SPSS2210.MFSTS_NEW_RECORD_INSTANCE | MAPPED | VSSL_MFST_NBR lock |
 | 369 | `SHPMTS_TRNFR_MFSTS.VYG_MFST_NBR.WHEN-VALIDATE-ITEM` | TRIGGER | VYG_MFST_NBR VALIDATION | 221002 | SPSS2210.VYG_MFST_NBR_VALIDATION | MAPPED | 18-555; an existing number -> PRE-INSERT text (D3) |
 | 370 | `SHPMTS_TRNFR_MFSTS.VYG_MFST_LOV_BUT.WHEN-BUTTON-PRESSED` | TRIGGER | SHPMTS_TRNFR_MFSTS grid | 2210 | – | MAPPED | CALL_TRNFR_MFSTS_LOV -> the manifests list |
@@ -244,7 +275,7 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 448 | `SHPMTS_TRNFR_ITEMS.PRE-DELETE` | TRIGGER | SHPMTS_TRNFR_ITEMS ON-DELETE | 221003 | SPSS2210.SHPMTS_TRNFR_ITEMS_ON_DELETE | MAPPED | ACTIVITY 18-4-33 |
 | 449 | `SHPMTS_TRNFR_ITEMS.PRE-INSERT` | TRIGGER | SHPMTS_TRNFR_ITEMS ON-INSERT | 221003 | SPSS2210.SHPMTS_TRNFR_ITEMS_ON_INSERT | MAPPED | status 6 refused, ACTIVITY 18-4-32 |
 | 450 | `SHPMTS_TRNFR_ITEMS.WHEN-CREATE-RECORD` | TRIGGER | ITEMS CONTEXT | 221003 | SPSS2210.ITEMS_CONTEXT | MAPPED |  |
-| 451 | `SHPMTS_TRNFR_ITEMS.WHEN-NEW-BLOCK-INSTANCE` | TRIGGER | FUNCS (page 0 drawer) | 0 | – | MAPPED | ADJ_FUNS phase 2 (side-menu functions) |
+| 451 | `SHPMTS_TRNFR_ITEMS.WHEN-NEW-BLOCK-INSTANCE` | TRIGGER | ADJ_FUNS / <BLOCK> CURSOR | 2210 | SPSS2210.ADJ_FUNS | MAPPED | ADJ_FUNS; :GLOBAL.CURSOR_BLOCK = P2210_CURRENT_BLOCK |
 | 452 | `SHPMTS_TRNFR_ITEMS.WHEN-NEW-RECORD-INSTANCE` | TRIGGER | ITEMS CONTEXT | 221003 | SPSS2210.ITEMS_CONTEXT | MAPPED |  |
 | 454 | `SHPMTS_TRNFR_ITEMS.PRCSD_ITEM_SEQ.WHEN-VALIDATE-ITEM` | TRIGGER | SHPMTS_TRNFR_ITEMS grid | 2210 | – | MAPPED | query of a typed item -> grid link |
 | 455 | `SHPMTS_TRNFR_ITEMS.TRNFR_ITEMS_LOV_BUT.WHEN-BUTTON-PRESSED` | TRIGGER | SHPMTS_TRNFR_ITEMS grid | 2210 | – | MAPPED | CALL_TRNFR_ITEMS_LOV -> the grid |
@@ -260,8 +291,9 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 505 | `DUMMY.VAR_CNTNR_MRK` | ITEM | P2210_VAR_CNTNR_MRK | 2210 | – | MAPPED |  |
 | 506 | `DUMMY.LOV_BUT` | ITEM | – | – | – | DROPPED | LOV / list button -> Popup LOV / grid |
 | 508 | `DUMMY.VAR_CNTNR_MRK.WHEN-VALIDATE-ITEM` | TRIGGER | VAR_CNTNR_MRK VALIDATION + DA | 2210 | SPSS2210.VAR_CNTNR_MRK_VALIDATION | MAPPED | container mark format |
+| 509 | `DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL` | TRIGGER | P2210_SELECTED_CNTNRS (Checkbox Group LOV_CNTNRS_MULTI_SEL) | 2210 | SPSS2210.ATTACH_BLS_AND_CNTNRS | MAPPED | LOV form LOV_CNTNRS_MULTI_SEL (MISSING SOURCE) -> ATTACH_BLS_AND_CNTNRS |
 | 510 | `DUMMY.VAR_CNTNR_MRK.KEY-NEXT-ITEM` | TRIGGER | VAR_CNTNR_MRK KEY-NEXT-ITEM (button ATTACH_CNTNR) | 2210 | SPSS2210.VAR_CNTNR_MRK_KEY_NEXT_ITEM | MAPPED | attach the BLs of the container |
-| 511 | `DUMMY.LOV_BUT.WHEN-BUTTON-PRESSED` | TRIGGER | – | – | – | DROPPED | the item has no LOV in Forms |
+| 511 | `DUMMY.LOV_BUT.WHEN-BUTTON-PRESSED` | TRIGGER | P2210_SELECTED_CNTNRS + button ATTACH_SELECTED | 2210 | SPSS2210.ATTACH_BLS_AND_CNTNRS | MAPPED | DO_KEY(LIST_VALUES) -> KEY-LISTVAL |
 | 512 | `SHPMTS_TRNFR_ITEMS_CNTNR` | BLOCK | SHPMTS_TRNFR_ITEMS_CNTNR (read-only grid + button DETACH_CNTNR) | 2210 | – | MAPPED | 5 rows, query only + KEY-DELREC |
 | 513 | `SHPMTS_TRNFR_ITEMS_CNTNR.L_VBI_CNTNR_SEQ` | ITEM | SHPMTS_TRNFR_ITEMS_CNTNR column L_VBI_CNTNR_SEQ | 2210 | – | MAPPED |  |
 | 514 | `SHPMTS_TRNFR_ITEMS_CNTNR.L_VCNTS_CNTNR_MRK` | ITEM | SHPMTS_TRNFR_ITEMS_CNTNR column L_VCNTS_CNTNR_MRK | 2210 | – | MAPPED |  |
@@ -305,7 +337,7 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 556 | `TRNFR_MTHDS.REMARKS` | ITEM | P221004_REMARKS | 221004 | – | MAPPED |  |
 | 557 | `TRNFR_MTHDS.ON-ERROR` | TRIGGER | – | – | – | DROPPED | constraint texts -> Text Messages + FORMS_APX.apex_error_handler |
 | 559 | `TRNFR_MTHDS.PRE-INSERT` | TRIGGER | TRNFR_MTHDS PRE-INSERT | 221004 | SPSS2210.TRNFR_MTHDS_PRE_INSERT | MAPPED | MTHD_SEQ |
-| 560 | `TRNFR_MTHDS.WHEN-NEW-BLOCK-INSTANCE` | TRIGGER | FUNCS (page 0 drawer) | 0 | – | MAPPED | ADJ_FUNS phase 2 (side-menu functions) |
+| 560 | `TRNFR_MTHDS.WHEN-NEW-BLOCK-INSTANCE` | TRIGGER | ADJ_FUNS / <BLOCK> CURSOR | 2210 | SPSS2210.ADJ_FUNS | MAPPED | ADJ_FUNS; :GLOBAL.CURSOR_BLOCK = P2210_CURRENT_BLOCK |
 | 568 | `TRNFR_MTHDS.LETR_DATE.WHEN-VALIDATE-ITEM` | TRIGGER | LETR_DATE VALIDATION + DA | 221004 | FORMS_APX.HIJRI_DATE_ERROR | MAPPED | Hijri date |
 | 572 | `CG$CTRL` | BLOCK | – | – | – | DROPPED | Designer control block (canvas management) |
 | 578 | `FORM.PRE-FORM` | TRIGGER | – | – | – | DROPPED | NIB.PRE_FORM / date format -> FORMS_APX.HIJRI_DATE_FORMAT |
@@ -315,9 +347,9 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 584 | `FORM.KEY-CLRBLK` | TRIGGER | CLEAR (page 0) | 0 | – | MAPPED | clear_block -> f345 CLEAR |
 | 585 | `FORM.KEY-DELREC` | TRIGGER | PRE-DELETE / dialog DELETE | 2210 | SPSS2210.PRE_DELETE | MAPPED | delete of the block |
 | 586 | `FORM.KEY-F5` | TRIGGER | Process form (page 0 CREATE / SAVE) | 2210 | – | MAPPED | COMMIT_FORM -> page submit |
-| 594 | `FORM.KEY-PRINT` | TRIGGER | – | – | – | PHASE_2 | PRINT_VYG / PRINT_VYG_MFST reports |
+| 594 | `FORM.KEY-PRINT` | TRIGGER | PRINT_VYG / PRINT_VYG_MFST EXECUTE-FUNCTION | 2210 | SPSS2210.CALL_FUNCTION | MAPPED | reports through the functions drawer (ARD link) |
 | 597 | `FORM.KEY-EXEQRY` | TRIGGER | SPSS2210_SEARCH | 221001 | – | MAPPED | EXECUTE_QUERY -> search page 221001 |
-| 598 | `FORM.KEY-F9` | TRIGGER | FUNCS (page 0 drawer) | 0 | – | MAPPED | side menu; functions phase 2 (side-menu functions) |
+| 598 | `FORM.KEY-F9` | TRIGGER | FUNCS (page 0 drawer) | 0 | – | MAPPED | side menu |
 | 602 | `FORM.ON-CLEAR-DETAILS` | TRIGGER | SHPMTS_TRNFR_MFSTS SELECTION CHANGE | 2210 | – | MAPPED | CGBS$ -> grid refresh |
 | 603 | `FORM.ON-POPULATE-DETAILS` | TRIGGER | SHPMTS_TRNFR_MFSTS SELECTION CHANGE | 2210 | – | MAPPED | CGBS$ block synchronisation -> grid refresh on the selected manifest |
 | 608 | `FORM.KEY-CLRFRM` | TRIGGER | CLEAR (page 0) | 0 | – | MAPPED | clear_form -> f345 CLEAR |
@@ -325,8 +357,8 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 611 | `CHECK_TIMEOUT` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
 | 612 | `MOUSE_CLICK` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
 | 613 | `TOGGEL_WND` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
-| 614 | `PRINT_REPORT` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
-| 615 | `EXECUTE_FUNCTION` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
+| 614 | `PRINT_REPORT` | PROGRAM_UNIT | – | – | – | DROPPED | frame report printing (TMPLT) -> ARD link |
+| 615 | `EXECUTE_FUNCTION` | PROGRAM_UNIT | <code> EXECUTE-FUNCTION / FUNCTION CONFIRMED | 2210 | SPSS2210.CHECK_FUNCTION, CALL_FUNCTION | MAPPED | TMPLT dispatcher (module / report / EXEC_FUNS) |
 | 616 | `TERMINATE_FUN` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
 | 617 | `CHECK_EDI_MSG_LOV` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
 | 618 | `CHECK_EDI_MSG_TIMER` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
@@ -362,18 +394,18 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 648 | `CGBS$TOGGLE` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
 | 649 | `CGBS$SET_QUERY_MODE` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
 | 650 | `CGBS$MESSAGE_QUERY_MODE` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
-| 651 | `SET_DEST_PORT` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
-| 652 | `RE_OPEN_VYG_BLS` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
-| 653 | `RE_OPEN_ADD_VYG_BILLS` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
-| 654 | `OPEN_MFST_DTLS_FRM` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
+| 651 | `SET_DEST_PORT` | PROGRAM_UNIT | EXECUTE-FUNCTION | 2210 | SPSS2210.EXEC_FUNS (TRNFR2DEST) | MAPPED | SET_DEST_PORT_CD (DB, MISSING SOURCE) |
+| 652 | `RE_OPEN_VYG_BLS` | PROGRAM_UNIT | EXECUTE-FUNCTION | 2210 | SPSS2210.EXEC_FUNS | MAPPED | RE_OPEN_VYG_BILLS (DB, MISSING SOURCE) |
+| 653 | `RE_OPEN_ADD_VYG_BILLS` | PROGRAM_UNIT | EXECUTE-FUNCTION | 2210 | SPSS2210.EXEC_FUNS | MAPPED | RE_OPEN_ADD_VYG_BLS (DB, MISSING SOURCE) |
+| 654 | `OPEN_MFST_DTLS_FRM` | PROGRAM_UNIT | REVIW_BL EXECUTE-FUNCTION | 2210 | SPSS2210.CALL_FUNCTION | MAPPED | module call (P_MFST_* items) |
 | 655 | `GET_NEXT_TI_SEQ` | PROGRAM_UNIT | SHPMTS_TRNFR_ITEMS ON-INSERT | 221003 | SPSS2210.GET_NEXT_TI_SEQ (private) | MAPPED |  |
 | 656 | `GET_CNTNR_ATTACHED_VYG_MSG` | PROGRAM_UNIT | VAR_CNTNR_MRK KEY-NEXT-ITEM | 2210 | SPSS2210.GET_CNTNR_ATTACHED_VYG_MSG (private) | MAPPED |  |
 | 657 | `FILL_PORT_FLDS` | PROGRAM_UNIT | WHEN-CREATE-RECORD | 2210 | SPSS2210.WHEN_CREATE_RECORD | MAPPED | port names |
-| 658 | `EXEC_FUNS` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
+| 658 | `EXEC_FUNS` | PROGRAM_UNIT | EXECUTE-FUNCTION | 2210 | SPSS2210.EXEC_FUNS, SPSS2210.CALL_FUNCTION | MAPPED | data functions on submit |
 | 659 | `DSP_TOTALS` | PROGRAM_UNIT | POST-QUERY | 2210 | SPSS2210.DSP_TOTALS (private) | MAPPED |  |
-| 660 | `DSP_CNTNRS` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
-| 661 | `DSP_CHASIH` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
-| 662 | `DSP_BLS` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
+| 660 | `DSP_CNTNRS` | PROGRAM_UNIT | LOV_TRNFR_CNTNRS | 9012 | SPSS2210.CALL_FUNCTION | MAPPED | list dialog |
+| 661 | `DSP_CHASIH` | PROGRAM_UNIT | LOV_TRNFR_VEHICLS | 9013 | SPSS2210.CALL_FUNCTION | MAPPED | list dialog |
+| 662 | `DSP_BLS` | PROGRAM_UNIT | LOV_TRNFR_BLS | 9011 | SPSS2210.CALL_FUNCTION | MAPPED | list dialog |
 | 663 | `DISP_SD_PORTS_LOV` | PROGRAM_UNIT | LOV_SD_PORTS | – | LOV_APX.LOV_SD_PORTS | MAPPED | LOV form PORTS_LOV (P_STATUS 1) |
 | 664 | `DISP_MFST_DATA` | PROGRAM_UNIT | SHPMTS_TRNFR_MFSTS POST-QUERY | 221002 | SPSS2210.DISP_MFST_DATA (private) | MAPPED |  |
 | 665 | `DISP_DEST_PORT_NM` | PROGRAM_UNIT | DEST_PORT_CD WHEN-VALIDATE-ITEM | 2210 | SPSS2210.DEST_PORT_CD_VALIDATE_ITEM | MAPPED |  |
@@ -382,27 +414,27 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 668 | `DISP_BL_DATA` | PROGRAM_UNIT | BL_SEQ WHEN-VALIDATE-ITEM | 221003 | SPSS2210.ITEMS_POST_QUERY | MAPPED |  |
 | 669 | `DETACH_SPECIFIC_BL` | PROGRAM_UNIT | SHPMTS_TRNFR_ITEMS_CNTNR KEY-DELREC | 2210 | SPSS2210.DETACH_SPECIFIC_BL (private) | MAPPED |  |
 | 670 | `DETACH_BL_ITEMS` | PROGRAM_UNIT | SHPMTS_TRNFR_ITEMS ON-DELETE | 221003 | SPSS2210.SHPMTS_TRNFR_ITEMS_ON_DELETE | MAPPED |  |
-| 671 | `CHNG_VYG_STA` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
+| 671 | `CHNG_VYG_STA` | PROGRAM_UNIT | – | – | – | DROPPED | used only by the hidden buttons MOVE2AGNT ... (no canvas) |
 | 672 | `CHNG_BL_STATUS` | PROGRAM_UNIT | SHPMTS_TRNFR_ITEMS ON-INSERT / ON-DELETE | 221003 | SPSS2210.CHNG_BL_STATUS (private) | MAPPED |  |
 | 673 | `CHK_VYG_MFST_DTLS_EXIST` | PROGRAM_UNIT | SHPMTS_TRNFR_MFSTS WHEN-NEW-RECORD-INSTANCE | 221002 | SPSS2210.MFSTS_NEW_RECORD_INSTANCE | MAPPED |  |
 | 674 | `CHK_VYG_HAS_BL_DCLTN_ATCH` | PROGRAM_UNIT | – | – | – | DROPPED | its only call is commented out in CHK_USR_STAT |
-| 675 | `CHK_VYG_DTLS_EXIST` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
+| 675 | `CHK_VYG_DTLS_EXIST` | PROGRAM_UNIT | – | – | – | DROPPED | not called |
 | 676 | `CHK_VALID_BL` | PROGRAM_UNIT | BL_SEQ VALIDATION | 221003 | SPSS2210.BL_SEQ_VALIDATION | MAPPED |  |
 | 677 | `CHK_USR_STAT` | PROGRAM_UNIT | CHK_USR_STAT | 2210 | SPSS2210.CHK_USR_STAT | MAPPED | rights by status / user type |
-| 678 | `CHK_MANY_BLS_CNTNRS` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
+| 678 | `CHK_MANY_BLS_CNTNRS` | PROGRAM_UNIT | TRNFR2REVIEW / ACCEPT_VYG EXECUTE-FUNCTION | 2210 | SPSS2210.CHK_MANY_BLS_CNTNRS (private) | MAPPED | USR_CONFIRM -> confirm text |
 | 679 | `CHK_BL_ATTCHD_VYG` | PROGRAM_UNIT | BL_SEQ VALIDATION | 221003 | SPSS2210.CHK_BL_ATTCHD_VYG (private) | MAPPED |  |
 | 680 | `CHANGE_SPECIFIC_BL_STATUS` | PROGRAM_UNIT | container attach / detach | 2210 | SPSS2210.CHANGE_SPECIFIC_BL_STATUS (private) | MAPPED |  |
 | 681 | `CALL_VSSL_MFSTS_LOV` | PROGRAM_UNIT | LOV_VSSL_MFSTS | – | LOV_APX.VESSEL_MANIFESTS | MAPPED | LOV form LOV_VSSL_MFSTS |
 | 682 | `CALL_TRNFR_VYGS_LOV` | PROGRAM_UNIT | SPSS2210_SEARCH | 221001 | – | MAPPED | LOV form LOV_SEA_TRNFR_VYGS |
 | 683 | `CALL_TRNFR_MFSTS_LOV` | PROGRAM_UNIT | SHPMTS_TRNFR_MFSTS grid | 2210 | – | MAPPED | LOV form LOV_SEA_TRNFR_MFSTS -> the list |
 | 684 | `CALL_TRNFR_ITEMS_LOV` | PROGRAM_UNIT | SHPMTS_TRNFR_ITEMS grid | 2210 | – | MAPPED | LOV form LOV_BL_TRNFR_ITEMS -> the list |
-| 685 | `CALL_REP` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
+| 685 | `CALL_REP` | PROGRAM_UNIT | PRINT_VYG / PRINT_VYG_MFST EXECUTE-FUNCTION | 2210 | SPSS2210.CALL_FUNCTION | MAPPED | ARD link (report not converted) |
 | 686 | `CALL_MFST_BLS_LOV` | PROGRAM_UNIT | LOV_VSSL_BLS | – | LOV_APX.LOV_VSSL_BLS | MAPPED | LOV form LOV_VSSL_BLS (P_DLVRY_PORT_CD) |
 | 687 | `CALL_BL_ITEMS_LOV` | PROGRAM_UNIT | – | – | – | DROPPED | ON-INSERT takes every item of the BL (D4) |
 | 688 | `ATTCH_BL_ITEMS` | PROGRAM_UNIT | SHPMTS_TRNFR_ITEMS ON-INSERT | 221003 | SPSS2210.SHPMTS_TRNFR_ITEMS_ON_INSERT | MAPPED |  |
 | 689 | `ATTACH_SPECIFIC_BILL` | PROGRAM_UNIT | VAR_CNTNR_MRK KEY-NEXT-ITEM | 2210 | SPSS2210.ATTACH_SPECIFIC_BILL (private) | MAPPED |  |
-| 690 | `ATTACH_BLS_AND_CNTNRS` | PROGRAM_UNIT | – | – | – | PHASE_2 | attach of the BLs / containers chosen in the lists DSP_BLS / DSP_CNTNRS (:GLOBAL.SELECTED_*) |
-| 691 | `ADJ_FUNS` | PROGRAM_UNIT | – | – | – | PHASE_2 | side-menu function unit |
+| 690 | `ATTACH_BLS_AND_CNTNRS` | PROGRAM_UNIT | ATTACH_BLS_AND_CNTNRS (request ATTACH_SELECTED) | 2210 | SPSS2210.ATTACH_BLS_AND_CNTNRS | MAPPED | the containers of the Checkbox Group (:GLOBAL.SELECTED_CNTNRS; SELECTED_BLS not offered) |
+| 691 | `ADJ_FUNS` | PROGRAM_UNIT | ADJ_FUNS | 2210 | SPSS2210.ADJ_FUNS, SPSS2210.CHECK_FUNCTION | MAPPED | voyage part / block part |
 | 692 | `CGDV$SHPMTS_TRNFR_ITEMS_CNTNR_` | LOV | – | – | – | DROPPED | Designer LOV -> shared LOVs LOV_SD_PORTS / LOV_VSSL_MFSTS |
 | 693 | `CGFK$SHPMTS_TRNFR_ITEMS_CNTNR_` | LOV | – | – | – | DROPPED | Designer LOV -> shared LOVs LOV_SD_PORTS / LOV_VSSL_MFSTS |
 | 694 | `CGFK$SHPMTS_TRNFR_MFSTS_VSSL_M` | LOV | – | – | – | DROPPED | Designer LOV -> shared LOVs LOV_SD_PORTS / LOV_VSSL_MFSTS |
@@ -443,4 +475,4 @@ confirm + submit, the success message after a dialog (as SPSS2120). No JavaScrip
 | 729 | `CG$STARTUP_MODE` | PARAMETER | – | – | – | DROPPED | frame parameter (f345 session state) |
 | 730 | `P_VYG_OPRTN` | PARAMETER | P_VYG_OPRTN | – | – | MAPPED | new application item (navigation link) |
 
-Totals: 730 objects - DROPPED 520, MAPPED 194, PHASE_2 16 (frame items / triggers / guards are listed only in registry/SPSS2210_registry.sql).
+Totals: 730 objects - DROPPED 520, MAPPED 210 (frame items / triggers / guards are listed only in registry/SPSS2210_registry.sql).

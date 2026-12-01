@@ -1,0 +1,42 @@
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS3120/f345_spss3120.sql 3465 lines
+  create_page                      3
+  create_page_plug                 7
+  create_page_item                 65
+  create_page_button               3
+  create_page_validation           15
+  create_page_process              16
+  create_page_da_event             19
+  create_page_da_action            28
+  create_page_computation          1
+  create_page_branch               1
+  create_region_column             29
+  create_interactive_grid          3
+  create_ig_report_column          27
+  create_list_of_values            3
+  create_flow_item                 0
+  create_message                   2
+  NATIVE_JAVASCRIPT_CODE actions   6
+  FOS actions                      8
+placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
+uncertain parameters (import_notes.md):
+  - DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)
+  - DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)
+  - IG Selection Change DA: p_triggering_element_type REGION + p_bind_event_type 'NATIVE_IG|REGION TYPE|interactivegridselectionchange' (21.2 export form; not in f345)
+  - IG column default from a page item: p_default_type => ITEM + p_default_expression => P3120_ENTRY_LOC_DEFAULT
+  - IG column read-only condition EXPRESSION / PLSQL (p_readonly_for_each_row false: one test for the grid - MAKE_BLOCK_QUERY_ONLY, P_CLASS_CD 19, no container)
+  - IG column static default: p_default_type => STATIC + p_default_expression (Forms Initial Value)
+  - IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog
+  - IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as SPSS1600)
+  - NATIVE_ALERT with the text in p_attribute_01 (as page 1140; not in f345)
+  - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)
+  - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
+  - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+  - button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)
+  - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
+  - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
+  - editable IG with p_edit_operations i:u:d and Select List columns on shared LOVs (static and SQL)
+  - non-editable NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT
+  - page-load DA with a JavaScript-expression condition and NATIVE_ALERT text &P3120_ENTRIES_LOCKED. (substitution at render)
+  - shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)
+  - wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa
+problems: none

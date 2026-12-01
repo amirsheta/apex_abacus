@@ -1,0 +1,597 @@
+FORM SPSS2400 SPSS2400_IN_PORTS
+
+BLOCK {'Name': 'TITLE', 'Comment': 'CG$IGNORE_ON_DESIGN_CAPTURE&#10;CG$IGNORE_ON_DESIGN_CAPTURE'}
+  ITEM {'Name': 'CGSO$CHECK_BOX_U'}
+  ITEM {'Name': 'CGSO$CHAR_ARB_ED'}
+     ITRG KEY-LISTVAL 0
+  ITEM {'Name': 'CGSO$CHAR_ARB_DO_MLINE'}
+  ITEM {'Name': 'CGSO$CHAR_ARB_ORA_LOV'}
+  ITEM {'Name': 'CGSO$CHAR_ARB_DO_ENB_Y'}
+     ITRG KEY-LISTVAL 0
+  ITEM {'Name': 'CGSO$CHAR_ARB_MLINE'}
+     ITRG KEY-LISTVAL 0
+  ITEM {'Name': 'CGSO$CHAR_ARB'}
+     ITRG KEY-LISTVAL 0
+  ITEM {'Name': 'CGSO$CHAR_ARB_DO'}
+     ITRG KEY-LISTVAL 0
+  ITEM {'Name': 'SCREEN_NAME'}
+  ITEM {'Name': 'USER_NAME'}
+  ITEM {'Name': 'SYSTEM_DATE'}
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'VERSION'}
+
+BLOCK {'Name': 'EDI_MSG', 'Comment': 'CG$IGNORE_ON_DESIGN_CAPTURE'}
+  ITEM {'Name': 'EDI_MSG_TXT'}
+  ITEM {'Name': 'EDI_MSG_LOVE_BUT'}
+     ITRG WHEN-BUTTON-PRESSED 0
+
+BLOCK {'Name': 'LSIDE', 'Comment': 'CG$IGNORE_ON_DESIGN_CAPTURE&#10;CG$IGNORE_ON_DESIGN_CAPTURE'}
+  ITEM {'Name': 'FN1'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN50'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN2'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN49'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN3'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN48'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN4'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN47'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN5'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN46'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN6'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN45'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN7'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN44'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN8'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN43'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN9'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN42'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN10'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN41'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN11'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN40'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN12'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN39'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN13'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN38'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN14'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN37'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN15'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN36'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN16'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN17'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN34'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN35'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN18'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN33'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN19'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN32'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN20'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN31'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN21'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN30'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN22'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN29'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN23'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN28'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN24'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN27'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN25'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+  ITEM {'Name': 'FN26'}
+     ITRG WHEN-MOUSE-ENTER 0
+     ITRG WHEN-MOUSE-LEAVE 0
+     ITRG WHEN-MOUSE-CLICK 0
+
+BLOCK {'Name': 'TOOLBAR', 'Comment': 'CG$IGNORE_ON_DESIGN_CAPTURE&#10;CG$IGNORE_ON_DESIGN_CAPTURE'}
+  BTRG KEY-DOWN 1
+  BTRG KEY-UP 1
+  BTRG KEY-NEXT-ITEM 1
+  ITEM {'Name': 'DUMMY'}
+  ITEM {'Name': 'SAVE'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'CLEAR_ALL'}
+     ITRG WHEN-BUTTON-PRESSED 0
+  ITEM {'Name': 'EXIT'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'EXIT1'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'ENTER'}
+     ITRG WHEN-BUTTON-PRESSED 0
+  ITEM {'Name': 'EXECUTE'}
+     ITRG WHEN-BUTTON-PRESSED 0
+  ITEM {'Name': 'REMOVE'}
+     ITRG WHEN-BUTTON-PRESSED 0
+  ITEM {'Name': 'LIST_VALUE'}
+     ITRG WHEN-BUTTON-PRESSED 0
+  ITEM {'Name': 'HELP'}
+     ITRG WHEN-BUTTON-PRESSED 0
+  ITEM {'Name': 'LAST_REC'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'RE_ENTER_QUERY'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'FIRST_REC'}
+     ITRG WHEN-BUTTON-PRESSED 0
+  ITEM {'Name': 'PAGE_UP'}
+     ITRG WHEN-BUTTON-PRESSED 0
+  ITEM {'Name': 'PAGE_DOWN'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'FUN_BUT'}
+     ITRG WHEN-MOUSE-UP 1
+     ITRG WHEN-MOUSE-DOWN 1
+
+BLOCK {'Name': 'VSSL_BLS', 'DeleteAllowed': 'false', 'QueryDataSourceName': 'VSSL_BLS', 'Comment': '*******************************************************************&#10;&#10;BLOCK NAME&#10;  VSSL_BLS&#10;&#10;TABLE COMMENT&#10;&#10;&#10;TABLE USAGE COMMENT&#10;  Autogenerated by App Des Transformer.&#10;&#10;TABLE USAGES&#10;  BASE   VSSL_BLS                      SEL INS&#10;  ...    PORT_CD                       SEL INS&#10;  ...    MFST_NBR                      SEL INS&#10;  ...    MFST_DT                       SEL&#10;  ...    MFST_TYPE                     SEL&#10;  ...    BL_SEQ                        SEL INS&#10;  ...    BL_NBR                        SEL&#10;  ...    BL_SHPMT_GNRL_DESC            SEL&#10;  ...    SHPG_AGNT_NBR                 SEL&#10;  ...    OWNER_NBR                     SEL&#10;  ...    BL_STA_CD                     SEL&#10;  ...    BL_STG_CD                     SEL&#10;  ...    PNLTY_STA                     SEL&#10;  ...    SHPMT_TYPE_CD                 SEL         NUL&#10;  ...    VB_TYPE                       SEL&#10;&#10;TUI DESCRIPTION&#10;&#10;&#10;*******************************************************************', 'UpdateAllowed': 'false'}
+  BTRG ON-ERROR 1
+  BTRG POST-QUERY 1
+  BTRG KEY-HELP 1
+  BTRG KEY-CLRBLK 1
+  BTRG PRE-QUERY 1
+  BTRG WHEN-NEW-RECORD-INSTANCE 1
+  ITEM {'Name': 'PORT_CD2', 'MaximumLength': '4', 'Required': 'true', 'CanvasName': 'CG$PAGE_1', 'Hint': 'رمز الميناء - list of values available', 'Prompt': 'رمـــــــز الجمرك', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Label': 'رمـــــــز الجمرك', 'ColumnName': 'PORT_CD', 'LovName': 'CGFK$VSSL_BLS_PORT_CD2'}
+     ITRG KEY-LISTVAL 1
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'PORT_NAME', 'Hint': 'اسم الميناء', 'TabPageName': '', 'MaximumLength': '40', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'MFST_NBR', 'MaximumLength': '7', 'Required': 'true', 'CanvasName': 'CG$PAGE_1', 'Hint': 'رقم المانفيست', 'Prompt': 'رقـــم المانفيست', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Label': 'رقـــم المانفيست', 'ColumnName': 'MFST_NBR'}
+     ITRG KEY-LISTVAL 1
+     ITRG WHEN-VALIDATE-ITEM 1
+     ITRG WHEN-NEW-ITEM-INSTANCE 1
+  ITEM {'Name': 'MFST_LOV_BUT', 'TabPageName': '', 'MaximumLength': '2', 'InitializeValue': '', 'DatabaseItem': 'false', 'Label': '', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'MFST_DT', 'Hint': 'تاريخ المانفيست', 'Prompt': 'تاريخ المانفيست', 'TabPageName': '', 'InsertAllowed': 'false', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Required': 'false', 'Label': 'تاريخ المانفيست', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'MFST_DT'}
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'MFST_TYPE', 'Hint': 'Enter value for نوعــــــــــــه', 'Prompt': 'نوعــــــــــــه', 'TabPageName': '', 'MaximumLength': '2', 'DataType': 'Number', 'InitializeValue': '1', 'Required': 'false', 'Label': 'نوعــــــــــــه', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'MFST_TYPE'}
+     LIST مانفيست وارد 1
+     LIST مانفيست صادر بضائع 2
+     LIST مانفيست صادر بترول 3
+     LIST مسافنة وارد -مباشر 4
+     LIST مسافنة صادر-مباشر 5
+     LIST صادر ايداع 6
+     LIST وارد من  الايداع/اسواق حرة 7
+  ITEM {'Name': 'BL_SEQ', 'MaximumLength': '10', 'Required': 'true', 'CanvasName': 'CG$PAGE_1', 'Hint': 'مسلسل البوليصة', 'Prompt': 'مسلسـل بوليصة', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Label': 'مسلسـل بوليصة', 'ColumnName': 'BL_SEQ'}
+     ITRG KEY-LISTVAL 1
+     ITRG WHEN-NEW-ITEM-INSTANCE 1
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'BL_LOV_BUT', 'TabPageName': '', 'MaximumLength': '2', 'InitializeValue': '', 'DatabaseItem': 'false', 'Label': '', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'BL_NBR', 'Hint': 'الرقم الأصلي للبوليصة', 'Prompt': 'رقم أصلـــــي', 'TabPageName': '', 'MaximumLength': '25', 'InitializeValue': '', 'Required': 'false', 'Label': 'رقم أصلـــــي', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'BL_NBR'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'BL_SHPMT_GNRL_DESC', 'Hint': 'وصف عام لبضائع البوليصة', 'Prompt': 'وصـف البضاعة', 'TabPageName': '', 'MaximumLength': '200', 'InitializeValue': '', 'Required': 'false', 'Label': 'وصـف البضاعة', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'BL_SHPMT_GNRL_DESC'}
+     ITRG KEY-LISTVAL 1
+     ITRG WHEN-NEW-ITEM-INSTANCE 1
+  ITEM {'Name': 'SHPG_AGNT_NBR2', 'Hint': 'رقم وكيل الشحن', 'Prompt': 'وكيــــــل الشحن', 'TabPageName': '', 'MaximumLength': '5', 'DataType': 'Number', 'InitializeValue': '', 'Required': 'true', 'Label': 'وكيــــــل الشحن', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'SHPG_AGNT_NBR'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'AGNT_ARBC_NAME', 'Hint': 'اسم الوكيل عربي', 'TabPageName': '', 'MaximumLength': '200', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'OWNER_NBR2', 'Hint': 'رقم المالك', 'Prompt': 'المــــــــــــــــالك', 'TabPageName': '', 'MaximumLength': '5', 'DataType': 'Number', 'InitializeValue': '', 'Required': 'false', 'Label': 'المــــــــــــــــالك', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'OWNER_NBR'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'OWNER_NAME', 'Hint': 'اسم مالك البوليصة', 'TabPageName': '', 'MaximumLength': '200', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'BL_STA_CD', 'MaximumLength': '3', 'Required': 'false', 'CanvasName': 'CG$PAGE_1', 'Hint': 'حالة البوليصة', 'Prompt': 'الحالــــــــــــــــة', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '0', 'Label': 'الحالــــــــــــــــة', 'ColumnName': 'BL_STA_CD'}
+     LIST مبدئية 0
+     LIST مفتحة 1
+     LIST متروكة 2
+     LIST مسددة 3
+     LIST مسلمة 4
+     LIST مفسوحة 5
+     LIST مصرح بتحميلها للمسافنة 6
+     LIST مخزنة في منطقة الايداع 7
+     LIST منقولة لجمرك آخر 8
+     LIST محجوزة 9
+     LIST مفـروزة 10
+     LIST لم ترد فعلياً 11
+     LIST مربوطة على قيد ترانزيت 12
+     LIST مغلقة لأسباب أخرى 13
+     LIST مربوطة على بيان احصائي عبور 14
+     LIST مفتحة في جمرك التسليم 21
+     LIST متروكات في جمرك التسليم 22
+     LIST متروكات مسددة في جمرك التسليم 23
+     LIST مسلمه في جمرك التسليم 24
+     LIST مفسوحة في جمرك التسليم 25
+     LIST لم تصل فعليا لجمرك التسليم 26
+     LIST مربوطة على بيان صادر 31
+     LIST ملغاة و منقولة لمانفست آخر 32
+     LIST معروضة على مكتب التعليمات 33
+     LIST تم إعادة تصديرها 34
+     LIST خرجت من الإيداع للمسافنة 35
+     LIST مسددة – منع فسحها 36
+     LIST مسددة – بطاقة خروج سيارة 37
+     LIST ملغاه 38
+     LIST مسددة بحركة سيارة 39
+     LIST مسددة قيد ترانزيت 40
+     LIST مسددة بيان إفصاح 41
+     LIST مسددة تصريح خروج حاويات فارغة 42
+     LIST تم المغادرة جزئيا 46
+     LIST تم المغادرة كليا 47
+     LIST لم تغادر مع الباخرة 48
+     LIST مربوطة على بيان صادر مسافنة 49
+     LIST جاهزة لتنظيف البيانات 99
+  ITEM {'Name': 'BL_STG_CD', 'MaximumLength': '2', 'Required': 'false', 'CanvasName': 'CG$PAGE_1', 'Hint': 'مرحلة البوليصة', 'Prompt': 'المرحلـــــــــة', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '1', 'Label': 'المرحلـــــــــة', 'ColumnName': 'BL_STG_CD'}
+     LIST بوليصة مبدئية 1
+     LIST ادخال بيانات الشحن 2
+     LIST مرفوضه و معاده لوكيل الشحن للتعديل 3
+     LIST معروضة على قسم المانفيست للمراجعة 4
+     LIST مؤكدة و منتهية 5
+     LIST بقسم المانفيست لتصحيح بيانات بعد القبول 6
+     LIST مفسوحة 7
+     LIST تصحيح بيانات مع وجود بيان 8
+     LIST مقدمة للأمن الجمركي 9
+  ITEM {'Name': 'PNLTY_STA', 'MaximumLength': '2', 'Required': 'false', 'CanvasName': 'CG$PAGE_1', 'Hint': 'حالة النقص أو الزيادة', 'Prompt': 'حالــــــة الغرامة', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '0', 'Label': 'حالــــــة الغرامة', 'ColumnName': 'PNLTY_STA'}
+     LIST بوليصة عادية 0
+     LIST زيادة - غير مذكورة مانفيست الوكيل 1
+     LIST نقص - بالمانفيست ولكن لم ترد فعليا 2
+     LIST نقص طرود أو حاويات 3
+  ITEM {'Name': 'SHPMT_TYPE_CD', 'Hint': 'تصنيف الشحنة', 'InsertAllowed': 'false', 'MaximumLength': '3', 'DataType': 'Number', 'InitializeValue': '1', 'UpdateAllowed': 'false', 'Label': 'نوع الارسالية', 'Visible': 'false', 'ColumnName': 'SHPMT_TYPE_CD'}
+     LIST حاوية كاملة (FCL) 1
+     LIST حاوية مفلولة (LCL) 2
+     LIST حاوية مجمعةعدة بوالص لمستفيد واحد (PCL) 3
+     LIST سايب-بدون حاوية 4
+     LIST مشتركة -اكثر من بوليصة في اكثر من حاويه 5
+     LIST سيارات أو شاحنات أو مركبات 6
+     LIST جزء حاويات و جزء فرط 7
+     LIST حاويات فارغة 8
+     LIST صب /شعير /فول صويا /ذره/بترول 9
+     LIST ارسالية مواشي 10
+  ITEM {'Name': 'VB_TYPE', 'Hint': 'نوع البوليصة', 'InsertAllowed': 'false', 'MaximumLength': '2', 'DataType': 'Number', 'InitializeValue': '1', 'UpdateAllowed': 'false', 'Required': 'false', 'Label': 'نوع البوليصة', 'Visible': 'false', 'ColumnName': 'VB_TYPE'}
+     LIST 1 1
+     LIST 2 2
+     LIST 3 3
+     LIST 4 4
+     LIST 5 5
+     LIST 6 6
+
+BLOCK {'Name': 'SEA_BL_ACTN_RPTS', 'QueryDataSourceName': 'SEA_BL_ACTN_RPTS', 'Comment': '*******************************************************************&#10;&#10;BLOCK NAME&#10;  SEA_BL_ACTN_RPTS&#10;&#10;TABLE COMMENT&#10;&#10;&#10;TABLE USAGE COMMENT&#10;  Autogenerated by App Des Transformer.&#10;&#10;TABLE USAGES&#10;  BASE   SEA_BL_ACTN_RPTS              SEL INS UPD DEL&#10;  ...    RPT_NBR                       SEL INS     NUL&#10;  ...    RPT_DT                        SEL INS&#10;  ...    RPT_TYPE_CD                   SEL INS&#10;  ...    RESPONS_COMMTE_CD             SEL INS UPD NUL&#10;  ...    RPT_NOTE                      SEL INS UPD NUL&#10;  ...    PNLTY_FEES                    SEL INS UPD NUL&#10;  ...    RPT_STA                       SEL INS UPD NUL&#10;  ...    RCPT_NBR                      SEL INS UPD NUL&#10;  ...    REV_DT                            INS UPD NUL&#10;  ...    RCPT_TYPE                     SEL INS UPD NUL&#10;  ...    PORT_CD&#10;  ...    BANK_CD                       SEL INS UPD NUL&#10;  ...    BANK_BRNCH_CD                 SEL INS UPD NUL&#10;&#10;TUI DESCRIPTION&#10;&#10;&#10;*******************************************************************'}
+  BTRG ON-ERROR 1
+  BTRG POST-QUERY 1
+  BTRG KEY-DELREC 1
+  BTRG KEY-HELP 1
+  BTRG KEY-CLRBLK 1
+  BTRG POST-INSERT 1
+  BTRG POST-UPDATE 1
+  BTRG PRE-BLOCK 1
+  BTRG PRE-DELETE 1
+  BTRG PRE-INSERT 1
+  BTRG PRE-QUERY 1
+  BTRG PRE-UPDATE 1
+  BTRG WHEN-NEW-RECORD-INSTANCE 1
+  ITEM {'Name': 'RPT_NBR', 'Hint': 'رقم المحضر', 'Prompt': 'رقــــــــم المحضر', 'TabPageName': '', 'InsertAllowed': 'true', 'MaximumLength': '11', 'DataType': 'Number', 'InitializeValue': '', 'Label': 'رقــــــــم المحضر', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'RPT_NBR'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'RPT_DT', 'Hint': 'تاريخ المحضر', 'Prompt': 'تــــاريخ المحضر', 'TabPageName': '', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Required': 'true', 'Label': 'تــــاريخ المحضر', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'RPT_DT'}
+     ITRG KEY-LISTVAL 1
+     ITRG KEY-F4 1
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'L_SRT_RPT_TYPE_DESC', 'Hint': 'Enter value for نوعــــــــــــه', 'Prompt': 'نوعــــــــــــه', 'TabPageName': '', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'Label': 'نوعــــــــــــه', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'RPT_TYPE_CD', 'Hint': 'نوع المحضر', 'InsertAllowed': 'false', 'MaximumLength': '4', 'InitializeValue': '1', 'UpdateAllowed': 'false', 'Required': 'false', 'Label': 'نوع التقرير', 'Visible': 'false', 'ColumnName': 'RPT_TYPE_CD'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'RESPONS_COMMTE_CD', 'MaximumLength': '3', 'CanvasName': 'CG$PAGE_1', 'Hint': 'الجهة المسئولة(لجنة المتروكات / المانفيست)', 'Prompt': 'الجــهة المسئولة', 'TabPageName': '', 'InsertAllowed': 'true', 'ItemType': 'List Item', 'DataType': 'Number', 'InitializeValue': '4', 'UpdateAllowed': 'true', 'Label': 'الجــهة المسئولة', 'ColumnName': 'RESPONS_COMMTE_CD'}
+     ITRG KEY-LISTVAL 1
+     LIST لجنة جرد و تثمين المتروكات 1
+     LIST لجنة بيع المتروكات 2
+     LIST لجنة اتلاف المتروكات 3
+     LIST قسم المانفيست 4
+     LIST قسم الصادر 5
+     LIST قسم المحجوزات 6
+     LIST الميناء 7
+     LIST قسم المتروكات 9
+     LIST قسم السيارات 10
+  ITEM {'Name': 'RPT_NOTE', 'Hint': 'ملاحظات المحضر', 'Prompt': 'ملاحظـــــــــــــات', 'TabPageName': '', 'MaximumLength': '1000', 'InitializeValue': '', 'Label': 'ملاحظـــــــــــــات', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'RPT_NOTE'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'PNLTY_FEES', 'Hint': 'المبلغ المحصل', 'Prompt': 'قـيمــــــة الغرامة', 'TabPageName': '', 'MaximumLength': '18', 'DataType': 'Number', 'InitializeValue': '', 'Label': 'قـيمــــــة الغرامة', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'PNLTY_FEES'}
+     ITRG KEY-LISTVAL 1
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'RPT_STA', 'MaximumLength': '2', 'CanvasName': 'CG$PAGE_1', 'Hint': 'حالة المحضر', 'Prompt': 'حالة المحضر', 'TabPageName': '', 'InsertAllowed': 'true', 'ItemType': 'List Item', 'DataType': 'Number', 'InitializeValue': '1', 'UpdateAllowed': 'true', 'Label': 'حالة المحضر', 'ColumnName': 'RPT_STA'}
+     ITRG KEY-LISTVAL 1
+     LIST مبدئي 1
+     LIST معتمد 2
+     LIST معتمد و مسدد 3
+     LIST ملغي 4
+  ITEM {'Name': 'RCPT_NBR', 'Hint': 'Enter value for ايصـــــال السداد - list of values available', 'Prompt': 'ايصـــــال السداد', 'TabPageName': '', 'MaximumLength': '11', 'DataType': 'Number', 'InitializeValue': '', 'Label': 'ايصـــــال السداد', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'RCPT_NBR', 'LovName': 'CGFK$SEA_BL_ACTN_RPTS_RCPT_NBR'}
+     ITRG KEY-LISTVAL 1
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'REV_DT', 'Hint': 'Enter value for تـــــــاريخ السداد', 'Prompt': 'تـــــــاريخ السداد', 'TabPageName': '', 'InitializeValue': '', 'Label': 'تـــــــاريخ السداد', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'REV_DT'}
+     ITRG KEY-LISTVAL 1
+     ITRG KEY-F4 1
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'RCPT_TYPE', 'Hint': 'نوع الإيصال', 'Prompt': 'نوع الإيصال', 'MaximumLength': '3', 'DataType': 'Number', 'InitializeValue': '', 'Label': 'نوع الإيصال', 'ColumnName': 'RCPT_TYPE'}
+     ITRG WHEN-VALIDATE-ITEM 1
+     LIST فرع البنك 1
+     LIST نقاط البيع 2
+     LIST نظام سداد 3
+     LIST الدفع المؤجل 4
+     LIST الحسابات الافتراضية 7
+     LIST دفع اونلاين 8
+  ITEM {'Name': 'PORT_CD', 'InsertAllowed': 'false', 'MaximumLength': '4', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Required': 'false', 'Label': 'Port Cd', 'Visible': 'false', 'ColumnName': 'PORT_CD'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'BANK_CD', 'Hint': 'Enter value for فــــــــــــــــى بنك', 'Prompt': 'فــــــــــــــــى بنك', 'TabPageName': '', 'MaximumLength': '11', 'DataType': 'Number', 'InitializeValue': '', 'Label': 'فــــــــــــــــى بنك', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'BANK_CD'}
+     ITRG KEY-LISTVAL 1
+     ITRG WHEN-VALIDATE-ITEM 1
+     ITRG WHEN-NEW-ITEM-INSTANCE 1
+  ITEM {'Name': 'NEW_BANK_LOV_BUT', 'TabPageName': '', 'MaximumLength': '2', 'InitializeValue': '', 'DatabaseItem': 'false', 'Label': '', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'BANK_NAME', 'Hint': 'Enter value for ', 'TabPageName': '', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'BANK_BRNCH_CD', 'MaximumLength': '11', 'CanvasName': 'CG$PAGE_1', 'Hint': 'Enter value for فـــــــــــــــرع', 'Prompt': 'فـــــــــــــــرع', 'TabPageName': '', 'InsertAllowed': 'true', 'DataType': 'Number', 'InitializeValue': '', 'UpdateAllowed': 'true', 'Label': 'فـــــــــــــــرع', 'ColumnName': 'BANK_BRNCH_CD'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'L_BBC_BANK_BRNCH_NAME', 'Hint': 'اسم فرع البنك', 'TabPageName': '', 'MaximumLength': '50', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+
+FTRG KEY-EDIT 1
+FTRG KEY-DUPREC 1
+FTRG PRE-FORM 1
+FTRG WHEN-NEW-FORM-INSTANCE 1
+FTRG WHEN-WINDOW-ACTIVATED 1
+FTRG KEY-ENTQRY 1
+FTRG ON-ERROR 1
+FTRG ON-MESSAGE 1
+FTRG KEY-CLRBLK 1
+FTRG KEY-DELREC 1
+FTRG KEY-F5 1
+FTRG KEY-F4 0
+FTRG KEY-NXTREC 1
+FTRG KEY-PRVREC 1
+FTRG KEY-DOWN 1
+FTRG KEY-UP 1
+FTRG KEY-SCRUP 1
+FTRG KEY-SCRDOWN 1
+FTRG KEY-PRINT 1
+FTRG KEY-EXIT 1
+FTRG WHEN-MOUSE-DOWN 1
+FTRG KEY-EXEQRY 1
+FTRG KEY-F9 1
+FTRG WHEN-TIMER-EXPIRED 1
+FTRG KEY-HELP 1
+FTRG KEY-CLRFRM 1
+FTRG POST-FORM 1
+PU CHECK_TIMEOUT Function 1
+PU MOUSE_CLICK Procedure 1
+PU TOGGEL_WND Procedure 1
+PU PRINT_REPORT Procedure 1
+PU EXECUTE_FUNCTION Procedure 1
+PU TERMINATE_FUN Procedure 1
+PU CHECK_EDI_MSG_LOV Function 1
+PU CHECK_EDI_MSG_TIMER Function 1
+PU CHECK_EDI_ROLE_ID Function 1
+PU EDI_MSG_LOV Procedure 1
+PU FOR_EDI_MSG Procedure 1
+PU RETURN_MSG Procedure 1
+PU TURN_MSG Procedure 1
+PU WHEN_TIMER_EXPIRED_MSG Procedure 1
+PU CG$WHEN_NEW_FORM_INSTANCE Procedure 1
+PU CGDV$POPULATE_DYNAMIC_LISTS Procedure 1
+PU CGFK$QRY_VSSL_BLS_VB_VM_FK Procedure 1
+PU CGFK$CHK_VSSL_BLS_VB_VM_FK Procedure 1
+PU CGFK$QRY_VSSL_BLS_VB_SHAG_FK Procedure 1
+PU CGFK$CHK_VSSL_BLS_VB_SHAG_FK Procedure 1
+PU CGFK$QRY_VSSL_BLS_VB_BO_FK Procedure 1
+PU CGFK$CHK_VSSL_BLS_VB_BO_FK Procedure 1
+PU CGUV$CHK_VB_BL_NBR_UK Procedure 1
+PU CGFK$CHK_SEA_BL_ACTN_RPTS_SBAR Procedure 1
+PU CGFK$CHK_SEA_BL_ACTN_RPTS_S2 Procedure 1
+PU CGFK$QRY_SEA_BL_ACTN_RPTS_SBAR Procedure 1
+PU CGFK$CHK_SEA_BL_ACTN_RPTS_S3 Procedure 1
+PU CGRI$CHK_SEA_BL_ACTN_RPTS Procedure 1
+PU CGTE$CHECK_CONSTRAINT_VIO Function 1
+PU UPDT_CNTNR_STA_CD Procedure 1
+PU EXEC_FUNS Procedure 1
+PU CLR_BLK Procedure 1
+PU ADJ_FUNS Procedure 1
+PU CALL_MFST_LOV Procedure 1
+PU CALL_BLS_LOV Procedure 1
+PU ENABLE_PAYMENT_FIELDS Procedure 1
+PU ENABLE_NON_PAYMENT_FIELDS Procedure 1
+PU CALL_BANK_LOV Procedure 1
+LIB OFGTEL OFGTEL
+LIB OFGMES Ofgmes
+LIB OFGHPL OFGHPL
+LIB CIC_AMSG CIC_AMSG
+LIB SEC_LIB SEC_LIB
+LIB CAPTION caption
+LIB OFGBSL OFGBSL
+LIB D2KWUTIL d2kwutil
+LIB CUSTOMDLL CUSTOMDLL
+LIB D2KWUTIL_PDF D2kwutil_PDF
+LIB GETCOMP getcomp
+LIB OFGTAB OFGTAB
+LIB PICKLIST picklist
+LIB POS POS
+LIB SCDLL SCDLL
+LIB VCDLL VCDLL
+LIB CIC_LIB CIC_LIB
+ALERT USR_CONFIRM_B None None None None
+ALERT USR_CONFIRM None None None None
+ALERT USR_WARNING_C None None None None
+ALERT USR_WARNING_B None None None None
+ALERT CFG_WARNING_A None None None None
+ALERT CFG_INFORMATION None None None None
+ALERT CFG_ERROR None None None None
+ALERT CFG_SYSTEM_ERROR None None None None
+ALERT CFG_ASK_COMMIT None None None None
+RG CGFK$VSSL_BLS_PORT_CD2 None SELECT BO.PORT_CD  PORT_CD2  /* CG$FK */&#10;      ,BO.MFST_NBR  MFST_NBR&#10;      ,BO.MFST_DT  MFST_DT&#10;      ,BO.MFST_TYPE  MFST_TYPE&#10;      ,BO.OWNER_NBR  OWNER_NBR2&#10;      ,BO.OWNER_NAME  OWNER_NAME&#10;FROM   BL_OWNERS BO
+RG CGFK$SEA_BL_ACTN_RPTS_RCPT_NBR None SELECT L_BR.RCPT_NBR  RCPT_NBR  /* CG$FK */&#10;      ,L_BR.PORT_CD  PORT_CD&#10;      ,L_BR.REV_DT  REV_DT&#10;      ,L_BR.RCPT_TYPE  RCPT_TYPE&#10;      ,L_BR.BANK_CD  BANK_CD&#10;      ,L_BR.BANK_BRNCH_CD  BANK_BRNCH_CD&#10;      ,L_BBC.BANK_BRNCH_NAME  L_BBC_BANK_BRNCH_NAME&#10;FROM   BANK_RCPTS L_BR&#10;      ,BANK_BRNCHS L_BBC&#10;WHERE  L_BBC.BANK_BRNCH_CD (+) = L_BR.CHECK_BRNCH_CD&#10;AND    L_BBC.BANK_CD (+) = L_BR.CHECK_BANK_CD
+LOV CGFK$VSSL_BLS_PORT_CD2 CGFK$VSSL_BLS_PORT_CD2 Valid values for رمـــــــز الجمرك
+   MAP PORT_CD2 VSSL_BLS.PORT_CD2 رمـــــــز الجمرك 3443
+   MAP MFST_NBR VSSL_BLS.MFST_NBR رقـــم المانفيست 3245
+   MAP MFST_DT VSSL_BLS.MFST_DT تاريخ المانفيست 3047
+   MAP MFST_TYPE VSSL_BLS.MFST_TYPE نوعــــــــــــه 4828
+   MAP OWNER_NBR2 VSSL_BLS.OWNER_NBR2 المــــــــــــــــالك 0
+   MAP OWNER_NAME VSSL_BLS.OWNER_NAME Owner Name 0
+LOV CGFK$SEA_BL_ACTN_RPTS_RCPT_NBR CGFK$SEA_BL_ACTN_RPTS_RCPT_NBR Valid values for ايصـــــال السداد
+   MAP RCPT_NBR SEA_BL_ACTN_RPTS.RCPT_NBR ايصـــــال السداد 3443
+CANVAS LSIDE None None
+CANVAS EDI_MSG None None
+CANVAS TITLE None None
+CANVAS TOOLBAR None None
+CANVAS CG$PAGE_1 None CGSO$WINDOW_1
+WIN CGSO$WINDOW_1 Vssl Bls
+PARAM P_SHPG_AGNT_NBR None None
+PARAM P_CTRL_LAST_EXEC_CD None None
+PARAM P_BANK_CD None None
+PARAM P_BANK_BRNCH_CD None None
+PARAM P_BRKR_PORT_CD None None
+PARAM P_LIC_TYPE None None
+PARAM P_BRKR_NBR None None
+PARAM P_CLASS_CD None None
+PARAM P_JOB_ID None None
+PARAM P_CURRENT_ITEM None None
+PARAM P_GROUP_CD None None
+PARAM P_USER_TYPE None None
+PARAM P_PORT_TYPE None None
+PARAM P_CURR_PORT_CD None None
+PARAM P_MODULE_ID None None
+PARAM P_MODULE_NAME None None
+PARAM P_APPLICATION_NAME None None
+PARAM P_USER_ID None None
+PARAM P_WS_ID None None
+PARAM P_USER_NAME None None
+PARAM CG$STARTUP_MODE None NORMAL
+PARAM P_BL_SEQ None 
+PARAM P_MFST_DT None 
+PARAM P_MFST_TYPE None 
+PARAM P_MFST_NBR None 
+PARAM P_MFST_PORT_CD None 
+REPORT {'Name': 'REPORT', 'ParentModule': 'CIC_OLB', 'ParentModuleType': '25', 'ParentName': 'REPORT', 'ParentFilename': 'CIC_OLB.olb', 'DirtyInfo': 'true', 'ParentType': '33'}

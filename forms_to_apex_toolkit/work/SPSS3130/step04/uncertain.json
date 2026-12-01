@@ -1,0 +1,20 @@
+[
+ "CALL_FUNCTION: APEX_PAGE.GET_URL of a modal page returns javascript:apex.navigation.dialog(...); apex.navigation.redirect runs a javascript: URL (as SPSS2120)",
+ "DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)",
+ "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
+ "IG Selection Change DA on an editable grid (P3130_BL_SEQ from the selected record)",
+ "IG Selection Change DA on the read-only grid BL_ITEMS (P3130_ITEM_SEQ, refresh ENTRS_SUM)",
+ "IG Selection Change DA: p_triggering_element_type REGION + p_bind_event_type 'NATIVE_IG|REGION TYPE|interactivegridselectionchange' (21.2 export form; not in f345)",
+ "IG column read-only condition EXPRESSION / PLSQL (p_readonly_for_each_row false: one test for the grid - FORM.PRE-FORM P_QUERY_ONLY = 1)",
+ "IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog",
+ "IG region display condition EXPRESSION in a Tabs Container (as SPSS2110 VSSL_PSNGR_STATS)",
+ "IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as SPSS1600)",
+ "NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)",
+ "NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)",
+ "NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)",
+ "create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)",
+ "create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)",
+ "editable IG with p_edit_operations u only (no add / delete row) and a Select List column on a shared LOV",
+ "p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)",
+ "query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT"
+]

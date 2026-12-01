@@ -1,0 +1,5 @@
+# SPSS2400 – Inventory & Migration Risk Assessment
+
+- **Form:** SPSS2400 (title `SPSS2400_IN_PORTS`, window «Vssl Bls»): penalty reports of an incoming sea BL (excess / full shortage / partial shortage). The BL header `VSSL_BLS` (table `VSSL_BLS`, chosen by port + manifest number + BL sequence or the LOV forms `LOV_VSSL_MFSTS` / `LOV_VSSL_BLS`) and its action report `SEA_BL_ACTN_RPTS` (table `SEA_BL_ACTN_RPTS`, single record, insert / update / delete, linked through `SEA_BL_ACTNS` action 10 / 11). The side menu (`EXEC_FUNS`) sets the penalty status of the BL (APPLY_EXCESS, APPLY_FULL_SHORT, APPLY_PART_SHORT, CANCEL_PNLTY) and moves the report through its states (CD5_ACCEPT_RPT, CD10_CANCEL_ACCEPT, CD15_PAYMT, CD20_CANCEL_PAYMT); OPEN_ITEMS_FRM / PRNT_PNLTY_RPT open a module / report of the function.
+- **Source:** `forms/SPSS/SPSS2400_fmb.xml` (frmf2xml output, 323 KB); LOV forms `forms/COMMON/lov_forms/LOV_VSSL_MFSTS_fmb.xml`, `LOV_VSSL_BLS_fmb.xml`, `LOV_COLL_DURTNS_fmb.xml`
+- **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345), CLAUDE.md §4b, §4c

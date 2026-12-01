@@ -2,10 +2,10 @@
 
 ## 1. Summary
 
-- **Form:** SPSS2210 (Designer module "PREPARE DATA OF TRANSFERRED SHIPMENTS VOYAGE", supporting function SPSS2210): the voyage / transfer letter `SHPMTS_TRNFR_LETRS` (رحلات نقل البضائع بين الجمارك البحرية والميناء الجاف - train / truck voyages that move BLs and containers from the sea port to another customs office, the dry port), and on the tab canvas `CG$M_TAB_1` its transfer manifests `SHPMTS_TRNFR_MFSTS` (each one tied to a vessel manifest), the BL items transferred on the current manifest `SHPMTS_TRNFR_ITEMS` (a BL is attached with every item: ON-INSERT / ON-DELETE change the BL and item statuses), the container attach / detach (control block `DUMMY` + `SHPMTS_TRNFR_ITEMS_CNTNR`) and the transport methods `TRNFR_MTHDS`. The side menu has 17 functions (status changes of the voyage, BL / container / vehicle lists, reports, module calls) - **phase 2**.
+- **Form:** SPSS2210 (Designer module "PREPARE DATA OF TRANSFERRED SHIPMENTS VOYAGE", supporting function SPSS2210): the voyage / transfer letter `SHPMTS_TRNFR_LETRS` (رحلات نقل البضائع بين الجمارك البحرية والميناء الجاف - train / truck voyages that move BLs and containers from the sea port to another customs office, the dry port), and on the tab canvas `CG$M_TAB_1` its transfer manifests `SHPMTS_TRNFR_MFSTS` (each one tied to a vessel manifest), the BL items transferred on the current manifest `SHPMTS_TRNFR_ITEMS` (a BL is attached with every item: ON-INSERT / ON-DELETE change the BL and item statuses), the container attach / detach (control block `DUMMY` + `SHPMTS_TRNFR_ITEMS_CNTNR`) and the transport methods `TRNFR_MTHDS`. The side menu has 19 functions (status changes of the voyage, BL / container / vehicle lists, reports, module calls) - converted in **phase 2**.
 - **Source:** `forms/SPSS/SPSS2210_fmb.xml` (frmf2xml output, 722 KB); lookups of the LOV forms `LOV_VSSL_MFSTS`, `LOV_VSSL_BLS` (`forms/COMMON/lov_forms`); `INTRFACE.MAKE_BLOCK_FULL_OPERATION` of `forms/COMMON/libraries/CIC_LIB.pld` (insert / update / delete).
 - **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345), CLAUDE.md §4b, §4c
-**Complexity: COMPLEX** · **business logic: COMPLEX** (BL / item status changes, EDI flags, activity log, fiscal-year numbering) · **Effort ESTIMATE: 8–10 developer-days** (phase 1 converted 2026-12-01, not compiled / imported)
+**Complexity: COMPLEX** · **business logic: COMPLEX** (BL / item status changes, EDI flags, activity log, fiscal-year numbering) · **Effort ESTIMATE: 8–10 developer-days** (phases 1 + 2 converted 2026-12-01, not compiled / imported)
 
 ### 1.1 Counts
 
@@ -14822,7 +14822,7 @@ Extracted from active (non-comment) code. Record-group queries are listed in sec
 |---|---|
 | Menu module | `CIC_MENU`; the menu entry passes `P_VYG_OPRTN` (1 = prepare the voyage in the sea port, otherwise maintenance in the destination; Forms default 2) - new application item of 203530 |
 | Callers | none of the converted forms calls SPSS2210 (SPSS8200 is its report) |
-| Functions (TMPLT / EXEC_FUNS) - phase 2 | `TRNFR2AGNT`, `TRNFR2REVIEW`, `ACCEPT_VYG`, `REJECT_VYG`, `BACK4CRRCT`, `TRNFR2DEST` (SET_DEST_PORT_CD), `ADD_VYG_BLS`, `RE_OPEN_VYG_BLS`, `RE_OPEN_ADD_VYG_BLS` (status changes by VYG_STA_CD / user type, ADJ_FUNS), `DSP_BLS` / `DSP_SHRTG_BLS` / `DSP_CNTNRS` / `DSP_CHASIH` (list forms LOV_TRNFR_BLS / CNTNRS / VEHICLS, multi-select attach ATTACH_BLS_AND_CNTNRS), `PRINT_VYG` / `PRINT_VYG_MFST` (CALL_REP), `REVIW_BL` / `CD45_OPEN_JRNLS_FRM` (module calls), `OPEN_VSSL_DTLS` |
+| Functions (TMPLT / EXEC_FUNS) - converted in phase 2 (drawer of page 2210) | `TRNFR2AGNT`, `TRNFR2REVIEW`, `ACCEPT_VYG`, `REJECT_VYG`, `BACK4CRRCT`, `TRNFR2DEST` (SET_DEST_PORT_CD), `ADD_VYG_BLS`, `RE_OPEN_VYG_BLS`, `RE_OPEN_ADD_VYG_BLS` (status changes by VYG_STA_CD / user type, ADJ_FUNS), `DSP_BLS` / `DSP_SHRTG_BLS` / `DSP_CNTNRS` / `DSP_CHASIH` (list forms LOV_TRNFR_BLS / CNTNRS / VEHICLS, multi-select attach ATTACH_BLS_AND_CNTNRS), `PRINT_VYG` / `PRINT_VYG_MFST` (CALL_REP), `REVIW_BL` / `CD45_OPEN_JRNLS_FRM` (module calls), `OPEN_VSSL_DTLS` |
 | Security | rights by status and user type in CHK_USR_STAT (converted, phase 1); function rights from the f345 Page Functions list |
 
 ## 14. Risk Assessment
@@ -14834,7 +14834,8 @@ Extracted from active (non-comment) code. Record-group queries are listed in sec
 | 3 | Blocks coordinated by CGBS$ (no relation) | FORM ON-POPULATE-DETAILS | Medium | – | grid SQL on the voyage keys; items / containers grids on the manifest selected in the manifests grid |
 | 4 | DB packages outside the XML: ACTIVITY_DB, SEA_SHPMT (ENABLE / DISABLE_MAFAME, SET_AME_TRNSFER_DATA), REVENUE.GET_FISCAL_YEAR_START, HIJDATE_DB | PRE-INSERT, CHNG_BL_STATUS | Medium | signatures not in the repository | called as SPSS2110 / SPSS2120 do; SET_AME_TRNSFER_DATA signature unchecked |
 | 5 | Container detach of a whole container is done through KEY-DELREC of a query-only block | SHPMTS_TRNFR_ITEMS_CNTNR | Medium | no delete of the row itself | button DETACH_CNTNR on the selected grid row (confirm text from the package, then submit) |
-| 6 | 17 side-menu functions with commits, lists and reports | EXEC_FUNS / ADJ_FUNS | High | size | **phase 2** (SPSS2120 pattern: drawer + CHECK_FUNCTION / CALL_FUNCTION) |
+| 6 | 17 side-menu functions with commits, lists and reports | EXEC_FUNS / ADJ_FUNS | High | size | **phase 2 done** (SPSS2120 pattern: drawer + CHECK_FUNCTION / CALL_FUNCTION / EXEC_FUNS) |
+| 7 | The LOV button of the container mark opens LOV_CNTNRS_MULTI_SEL, whose source is not in the repository | DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL | Medium | MISSING SOURCE | Checkbox Group LOV_CNTNRS_MULTI_SEL built from the call parameters + ATTACH_BLS_AND_CNTNRS (containers only) |
 
 ## 15. Open Questions / Missing Sources
 
@@ -14843,5 +14844,8 @@ Extracted from active (non-comment) code. Record-group queries are listed in sec
 | 1 | Menu link and value of `P_VYG_OPRTN` (prepare = 1 / maintain = 2) per menu entry | Open | which port is locked (source or destination) | menu owner |
 | 2 | Voyage number: PRE-INSERT numbers per the user's port (P_CURR_PORT_CD), the row keeps SRCE_PORT_CD | Kept as Forms (SUGGESTION) | in maintain mode (2) both differ | business |
 | 3 | SEA_SHPMT.SET_AME_TRNSFER_DATA / ENABLE_MAFAME / DISABLE_MAFAME, REVENUE.GET_FISCAL_YEAR_START signatures | TODO: MISSING SOURCE (DB packages) | compile | DBA |
-| 4 | Side-menu functions (EXEC_FUNS) | Phase 2 | status flow of the voyage | – |
+| 4 | Side-menu functions (EXEC_FUNS) | Converted (phase 2, package 002) | status flow of the voyage | – |
+| 6 | DB procedures SET_DEST_PORT_CD, RE_OPEN_VYG_BILLS, RE_OPEN_ADD_VYG_BLS (TRNFR2DEST, RE_OPEN_*) | TODO: MISSING SOURCE | compile | DBA |
+| 7 | LOV form LOV_CNTNRS_MULTI_SEL (multi-select of containers / BLs) | TODO: MISSING SOURCE – containers-only Checkbox Group | BLs without a container | forms owner |
+| 8 | Reports of PRINT_VYG / PRINT_VYG_MFST / PRINT_TRNMNF (FUN_MODULE; SPSS8210 has the CALL_REP parameters) | Open – ARD packages not converted | printing | business / report conversion |
 | 5 | NIB library (frame triggers) | not converted (f345 page 0 / template) | – | – |

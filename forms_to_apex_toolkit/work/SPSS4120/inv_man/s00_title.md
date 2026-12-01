@@ -1,0 +1,5 @@
+# SPSS4120 – Inventory & Migration Risk Assessment
+
+- **Form:** SPSS4120 (window «بسم الله الرحمن الرحيم»): storage requests of the bonded (deposit) area. The request `BA_STRG_REQS` (table `BA_STRG_REQS`, single record, insert / update / delete, number from PRE-INSERT, found by its number or the LOV form `LOV_BA_STRG_REQS`), its ownership `BA_OWNERSHIPS` (tab page «ملكية الطلب», single record, newest `OWN_SEQ` first; CHANGE_OWNER adds a new one) and the transfer from another customs `EXT_TRNFR_SHPMTS` (tab page «احالة من جمرك آخر», shown for `GOODS_ORIGIN_CD` 3). The side menu (`EXEC_FUNS`) moves the request through its states (TRNFR2REVIEW, REJECT_REQ, ACCEPT_REQ, CRRCT_REQ), starts a change of owner (CHANGE_OWNER) and opens the item modules / the print (OPEN_IN_ITEMS, OPEN_OUT_ITEMS, UPT_ITEMS_Q_WT, PRINT_REQ).
+- **Source:** `forms/SPSS/SPSS4120_fmb.xml` (frmf2xml output, 440 KB); LOV forms `forms/COMMON/lov_forms/LOV_BA_STRG_REQS_fmb.xml`, `LOV_BA_BUILDING_fmb.xml`, `LOV_BA_WHOUSE_fmb.xml`, `LOV_BUS_ID_fmb.xml`, `PORTS_LOV_fmb.xml`
+- **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345), CLAUDE.md §4b, §4c

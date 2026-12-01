@@ -1,49 +1,55 @@
 # SPSS3130 – import notes (step 04)
 
 > ⚠️ **REVIEW BEFORE IMPORT.** Generated `wwv_flow_api` code is not an officially supported way to build APEX
-> applications. Import into a **DEV** workspace first, back up application 203530, inspect pages 3130 / 313001 / 9009 / 9010.
+> applications. Import into a **DEV** workspace first, back up application 203530, inspect pages 3130 / 313001.
 
 | Item | Value |
 |---|---|
-| Form | SPSS3130 (`forms/SPSS/SPSS3130_fmb.xml`) – البوالص المفتوحة والمتروكة (function SPSS6100) |
+| Form | SPSS3130 (`forms/SPSS/SPSS3130_fmb.xml`) – البوالص المفتوحة والمتروكة - الصادر (function SPSS6100, export manifests MFST_TYPE 2) |
 | Component export | `apex/SPSS3130/f345_spss3130.sql` (placeholders; **not imported on its own**) |
-| Full application | `apex/f203530_full.sql` (f345 + SUPPORT_ENTRY + SPSS1100 … 1900 + SPSS2110 + SPSS2120 + SPSS3130), rebuilt by `scripts/build_full_app.py --app-id=203530 --alias=SPSS --shift-ids=921264923435127660 apex/SUPPORT_ENTRY/f345_support_entry.sql apex/SPSS1100/f345_spss1100.sql apex/SPSS1200/f345_spss1200.sql apex/SPSS1300/f345_spss1300.sql apex/SPSS1400/f345_spss1400.sql apex/SPSS1600/f345_spss1600.sql apex/SPSS1700/f345_spss1700.sql apex/SPSS1800/f345_spss1800.sql apex/SPSS1900/f345_spss1900.sql apex/SPSS2110/f345_spss2110.sql apex/SPSS2120/f345_spss2120.sql apex/SPSS3130/f345_spss3130.sql` – 3,802 ids, 38 pages, no duplicate, no undefined id, none shared with `f202530_full.sql`, no duplicate LOV / page alias |
-| Generator | `scripts/gen_apex_spss3130.py` (design data + generator; re-run after a change, never edit the `.sql`). Last run: `work/SPSS3130/step04/generator_output.txt` (`problems: none`) |
+| Full application | `apex/f203530_full.sql`, rebuilt 2026-12-02 by `scripts/build_full_app.py --app-id=203530 --alias=SPSS --shift-ids=921264923435127660` with SUPPORT_ENTRY + every SPSS export up to `apex/SPSS3130/f345_spss3130.sql` (pages added: … 03130, 313001) – 5,441 ids (166 new, none removed), 61 pages, no duplicate, no undefined id, none shared with `f202530_full.sql`, no duplicate page alias / LOV name |
+| Generator | `scripts/gen_apex_spss3130.py` (cloned from `gen_apex_spss2130.py`; design data + generator; re-run after a change, never edit the `.sql`). Last run: `work/SPSS3130/step04/generator_output.txt` (`problems: none`) |
 | Design | `analysis/SPSS3130/SPSS3130_apex_page_spec.md` (§14 from `work/SPSS3130/step03/build_trace.py`) |
-| Package | `LIB_APX_USR.SPSS3130` **002** – NOT COMPILED (002: menu type instead of MFST_TYPE 1; 001 in `rollback/SPSS3130/v001/`) (`plsql/SPSS3130/spss3130_spec.sql`, `_body.sql`) |
-| Registry | `registry/SPSS3130_registry.sql` (472 objects: MAPPED 74, DROPPED 398) |
+| Package | `LIB_APX_USR.SPSS3130` **001** – NOT COMPILED (`plsql/SPSS3130/spss3130_spec.sql`, `_body.sql`) |
+| Registry | `registry/SPSS3130_registry.sql` (485 objects: MAPPED 78, DROPPED 407) |
 | Status | NOT IMPORTED |
 
 ## 1. Contents
 
-4 pages: **3130** (query-only manifest header, editable grid VSSL_BLS – update of BL_STA_CD, BL_CNTNRS_QTY, OPERATION_YARD_IN –
-and the read-only grid BL_ITEMS of the selected BL), **313001** (search = LOV form LOV_VSSL_MFSTS), the read-only list dialogs
-**9009** LOV_VSSL_BL_ITEMS and **9010** LOV_BL_DLVRY. Reuses the page group SPSS, the LOVs `LOV_MFST_TYPES`, `LOV_MFST_STATUS`,
-`LOV_BL_STATUS`, the application items `P_MFST_PORT_CD`, `P_MFST_NBR`, `P_MFST_DT` (SPSS2120) and `P_MFST_TYPE` (SPSS2110), the
-list dialog 9007 LOV_BL_CNTNRS (SPSS2120) and the Text Messages `VB_*` (SPSS2120). No new LOV, message or application item.
+2 pages: **3130** (query-only manifest header of an export manifest, editable grid VSSL_BLS – update of BL_STA_CD,
+BL_CNTNRS_QTY –, read-only grid BL_ITEMS of the selected BL and read-only grid ENTRS_SUM (BL_ITEM_ENTRS_SUM_VW) of the
+selected item) and **313001** (search = LOV form LOV_VSSL_MFSTS). Reuses the page group SPSS, the LOVs `LOV_MFST_TYPES`,
+`LOV_MFST_STATUS`, `LOV_BL_STATUS`, the application items `P_MFST_PORT_CD`, `P_MFST_NBR`, `P_MFST_DT` (SPSS2120), the
+list dialogs 9007 LOV_BL_CNTNRS (SPSS2120), 9009 LOV_VSSL_BL_ITEMS and 9010 LOV_BL_DLVRY (SPSS2130) and the Text Messages
+`VB_*` (SPSS2120). No new LOV, message, application item or list dialog.
 
 ## 2. Before import
 
-1. Compile `plsql/SPSS3130/spss3130_spec.sql` then `spss3130_body.sql` as LIB_APX_USR (grants: SELECT on VSSL_MFSTS, VSSL_BL_ITEMS, PKG_TYPES,
-   VSSL_CNTNRS, CNTNR_TYPES, BL_OWNERS, SHPG_AGNTS, SHIPS, SD_PORTS; SELECT / UPDATE on VSSL_BLS).
-2. The parsing schema reads SEA_DLVY_ITEMS, SEA_DLVY_ORDERS, IMPORTERS (dialog 9010) and VSSL_MFSTS.MFST_YEAR (page 313001).
+1. Compile `plsql/SPSS3130/spss3130_spec.sql` then `spss3130_body.sql` as LIB_APX_USR (grants: SELECT on VSSL_MFSTS,
+   VSSL_BL_ITEMS, PKG_TYPES, VSSL_CNTNRS, CNTNR_TYPES, BL_OWNERS, BL_ITEM_ENTRS_SUM_VW, SHPG_AGNTS, SHIPS, SD_PORTS;
+   SELECT / UPDATE on VSSL_BLS).
+2. The parsing schema reads BL_ITEM_ENTRS_SUM_VW (grid ENTRS_SUM) and calls SPSS3130.IS_QUERY_ONLY in the VSSL_BLS grid SQL.
 3. Import `apex/f203530_full.sql` only (no per-page import file).
 
 ## 3. How to test
 
-- Open 3130: the header shows the user's port and MFST_TYPE NVL(P_MFST_TYPE, 1). Type a manifest number: one manifest → it is
-  queried; none → 18-570; several → the search dialog 313001 opens with the manifests of that number.
-- Select a BL row: the items grid shows its items. Change BL_STA_CD / BL_CNTNRS_QTY / OPERATION_YARD_IN (DD-MM-YYYY HH24:MI:SS)
-  and press SAVE (page 0) or the function TRNFR_TO_LEFT.
+- Open 3130: the header shows the user's port and manifest type 2. Type a manifest number: one export manifest → it is
+  queried; none → 18-570; several → the search dialog 313001 opens with the type-2 manifests of that number.
+- Select a BL row: the items grid shows its items; select an item: the entry totals (date, quantity, weight) appear.
+- Change BL_STA_CD / BL_CNTNRS_QTY and press SAVE (page 0) or the function TRNFR_TO_LEFT.
 - Drawer functions CD5_BL_CNTNRS / CD10_BL_ITEMS / CD20_BL_DLVRY open 9007 / 9009 / 9010 for the selected BL; without a BL:
-  «اختر البوليصة من قائمة البوالص أولاً». The event names assume SC_SYSTEM_OBJECTS.SYS_OS_FILE_NAME = the Forms codes (as SPSS2120).
+  «اختر البوليصة من قائمة البوالص أولاً».
+- Query-only mode: open page 3130 with `APEX_PAGE.GET_URL(p_page => 3130, p_items => 'P3130_P_QUERY_ONLY,P3130_P_BL_SEQ,P0_PAGE_PK',
+  p_values => '1,<bl_seq>,<manifest rowid>')` (page protection C: the URL needs the checksum GET_URL adds) –
+  BL_STA_CD / BL_CNTNRS_QTY are read only, only that BL is listed, the drawer is empty.
 
-## 4. Differences from Forms
+## 4. Differences from Forms (pending business confirmation)
 
-- Deviation (user decision 2026-11-30): the manifest is queried with the menu type (typed number and search page); the
-  Forms PRE-QUERY forced MFST_TYPE 1, so a menu entry with another P_MFST_TYPE never found its manifest.
-- Deviation (user decision 2026-11-30): the unit column (وحدة) of the items is filled from PKG_TYPES; Forms never called
-  CGFK$QRY_BL_ITEMS_VBI_PT_FK, so it was empty there.
+- **D1** – the manifest type is always 2 (block WHERE / PRE-QUERY); the WNFI `NVL(:PARAMETER.P_MFST_TYPE, 1)` and the
+  application item P_MFST_TYPE are not used.
+- **D2** – `P_QUERY_ONLY` / `P_BL_SEQ` are hidden page items set in the caller URL (no caller in the repository); a page 0
+  CLEAR drops them.
+- **D3** – ENTRS_SUM rows are keyed by the entry date (the view has no ROWID).
 - BL_STA_CD accepts any of the 38 statuses (no check in Forms).
 
 ## 5. Parameters not shown by f345 (check in Page Designer)
@@ -52,14 +58,15 @@ list dialog 9007 LOV_BL_CNTNRS (SPSS2120) and the Text Messages `VB_*` (SPSS2120
 - DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)
 - DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)
 - IG Selection Change DA on an editable grid (P3130_BL_SEQ from the selected record)
+- IG Selection Change DA on the read-only grid BL_ITEMS (P3130_ITEM_SEQ, refresh ENTRS_SUM)
 - IG Selection Change DA: p_triggering_element_type REGION + p_bind_event_type 'NATIVE_IG|REGION TYPE|interactivegridselectionchange' (21.2 export form; not in f345)
+- IG column read-only condition EXPRESSION / PLSQL (p_readonly_for_each_row false: one test for the grid - FORM.PRE-FORM P_QUERY_ONLY = 1)
 - IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog
 - IG region display condition EXPRESSION in a Tabs Container (as SPSS2110 VSSL_PSNGR_STATS)
 - IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as SPSS1600)
 - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)
 - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
 - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
-- button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)
 - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
 - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
 - editable IG with p_edit_operations u only (no add / delete row) and a Select List column on a shared LOV

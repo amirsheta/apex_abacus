@@ -1,0 +1,5 @@
+# SPSS3142 – Inventory & Migration Risk Assessment
+
+- **Form:** SPSS3142 (Designer module `SPSS3142_CNTRL`, Form Generator 10-01-2022; the centralised copy of the template – library `CIC_LIB_CNTRL`, function look-ups by `P_CURR_PORT_CD`): requests to take a container out of customs (طلبات إخراج الحاويات من الجمرك – no Forms title, assumption §15 #1). One base-table block `CNTNRS_IN_OUT_REQUEST` (`WHERE CNTNR_REQ_TYPE = 2 AND PORT_CD = :PARAMETER.P_CURR_PORT_CD`, insert / update, Delete Allowed = false): port, request serial (sequence), representative, container mark and type, request type, date and status. A queried request can only change its status, and only while it waits for approval (PRE-RECORD); approving it adds the container movement (`PRE-UPDATE` → `INS_CNTNRS_MOVMENTS` → `SEA_SHPMT.CNTNR_MOVMENT(…, 3, 9, …)`). Exit twin of SPSS3141 (same table and code; SPSS3141: type 1, movement 5 → 8). No side-menu function (EXEC_FUNS / ADJ_FUNS are `NULL`).
+- **Source:** `forms/SPSS/SPSS3142_fmb.xml` (frmf2xml output, 270 KB)
+- **Target:** Oracle APEX 21.2 on Oracle Database 12.1.0.2, application **203530** (SPSS, built from f345), CLAUDE.md §4b, §4c

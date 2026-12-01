@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 012
+-- Version     : 015
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -75,18 +75,30 @@
 --               2026-12-01 Claude Code 012 SPSS2400: new LOV_COLL_DURTNS (LOV form LOV_COLL_DURTNS of CALL_BANK_LOV:
 --                          bank branches with a collection period of a port on a date; R = BANK_CD-BANK_BRNCH_CD).
 --                          Previous version: rollback/LOV_APX/v011/
+--               2026-12-02 Claude Code 013 SPSS3140: new LOV_BA_OUT_REQS (LOV form LOV_BA_OUT_REQS of CALL_OUT_REQ_NBR_LOV:
+--                          approved (status 4) exit requests of a port [/ importer]; R = OUT_REQ_NBR) and LOV_BA_OUT_ITEMS
+--                          (LOV form LOV_BA_OUT_ITEMS of CALL_OUT_ITEMS_LOV - TODO: MISSING SOURCE, built from
+--                          LOV_BA_OUT_ITEMS_LOA: items of an exit request; R = OUT_ITEM_SEQ).
+--                          Previous version: rollback/LOV_APX/v012/
+--               2026-12-02 Claude Code 014 SPSS3141: new LOV_REPS (PU CALL_REP_LOV: representatives REPS of a port,
+--                          every representative while the port item is empty, ORDER BY REP_NBR; R = REP_NBR).
+--                          Previous version: rollback/LOV_APX/v013/
+--               2026-12-02 Claude Code 015 SPSS4120: new LOV_BUS_ID_TYPES (LOV form LOV_BUS_ID with STATUS 1: active
+--                          business id types; R = BUS_ID_TYPE_CD), LOV_BA_BUILDING (LOV form LOV_BA_BUILDING: buildings of
+--                          a port; R = BLDG_CD) and LOV_BA_WHOUSE (LOV form LOV_BA_WHOUSE: warehouses of a port [/ building];
+--                          R = WHSE_CD). Previous version: rollback/LOV_APX/v014/
 --                          Previous version: rollback/LOV_APX/v008/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '015';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '015';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '015';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '01-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '02-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -340,6 +352,46 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         COLLECTION_BL_DECOMP = :GLOBAL.SELECTED_ITEMS of the earlier rounds of BL_PARTATIONS).
     FUNCTION LOV_MULTI_BL_ITEMS (P_MANIFEST_ITEM IN VARCHAR2,
                                  P_BL_SEQ_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS3140 PU CALL_OUT_REQ_NBR_LOV -> LOV form LOV_BA_OUT_REQS (BA_OUT_REQS_VW; PRE-FORM: P_IMPR_NBR ->
+    --         OTRQ_IMPR_NBR, PRE-QUERY: P_REQ_STA_CD 4 -> OTRQ_REQ_STA_CD), ORDER BY OTRQ_OUT_REQ_DT DESC,
+    --         OTRQ_OUT_REQ_NBR DESC. The port filter of the caller's follow-up SELECT (BA_OUT_REQS.PORT_CD) is applied
+    --         here; the importer filter only when the importer item has a value. R = OUT_REQ_NBR.
+    FUNCTION LOV_BA_OUT_REQS (P_PORT_ITEM     IN VARCHAR2,
+                              P_IMPORTER_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS3140 PU CALL_OUT_ITEMS_LOV -> LOV form LOV_BA_OUT_ITEMS (TODO: MISSING SOURCE - built from
+    --         LOV_BA_OUT_ITEMS_LOA: BA_OUT_ITEMS WHERE PORT_CD / OUT_REQ_NBR / OUT_REQ_DT = NVL(parameter, column),
+    --         ORDER BY OUT_ITEM_SEQ; CGFK BA_STRG_REQ_ITEMS.GDS_DESC). The request date item holds the Hijri text.
+    --         R = OUT_ITEM_SEQ.
+    FUNCTION LOV_BA_OUT_ITEMS (P_PORT_ITEM    IN VARCHAR2,
+                               P_REQ_NBR_ITEM IN VARCHAR2,
+                               P_REQ_DT_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS3141 PU CALL_REP_LOV (generic LOV form CALL_GENERAL_LOV on REPS: 'where port_cd = '||:PORT_CD when the
+    --         port is entered, else every row; ORDER BY rep_nbr; columns REP_NBR رقم المفوض, REP_NAME اسم المفوض).
+    --         R = REP_NBR.
+    FUNCTION LOV_REPS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS4120 BA_OWNERSHIPS.BUS_ID_TYPE_CD.KEY-LISTVAL -> LOV form LOV_BUS_ID (BUS_ID_TYPES WHERE
+    --         BUS_ID_TYPE_STATUS = NVL(:PARAMETER.STATUS, BUS_ID_TYPE_STATUS); SPSS4120 passes STATUS 1). R = BUS_ID_TYPE_CD.
+    FUNCTION LOV_BUS_ID_TYPES
+       RETURN VARCHAR2;
+
+    -- Source: SPSS4120 BA_OWNERSHIPS.BLUID_CD.KEY-LISTVAL -> LOV form LOV_BA_BUILDING (BA_BUILDINGS WHERE PORT_CD =
+    --         NVL(:PARAMETER.P_PORT_CD, PORT_CD); columns BLDG_CD رقم المبنى, BLDG_NAME اسم المبنى). R = BLDG_CD.
+    FUNCTION LOV_BA_BUILDING (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS4120 BA_OWNERSHIPS.WHSE_CD2.KEY-LISTVAL -> LOV form LOV_BA_WHOUSE (BA_WAREHOUSES WHERE PORT_CD =
+    --         NVL(:PARAMETER.P_PORT_CD, PORT_CD) AND BLDG_CD = NVL(:PARAMETER.P_BLDG_CD, BLDG_CD); columns WHSE_CD,
+    --         WHSE_NBR, WHSE_NAME). Every warehouse of the port while the building item is empty. R = WHSE_CD.
+    FUNCTION LOV_BA_WHOUSE (P_PORT_ITEM     IN VARCHAR2,
+                            P_BUILDING_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 
 END LOV_APX;
@@ -842,6 +894,83 @@ AS
               || ' AND c.n002 = vbi.item_seq)'
               || ' ORDER BY vbi.bl_seq, vbi.item_seq';
     END LOV_MULTI_BL_ITEMS;
+
+    -- =========================================================================
+    -- BONDED AREA EXIT REQUESTS (SPSS3140, version 013)
+    -- =========================================================================
+    FUNCTION LOV_BA_OUT_REQS (P_PORT_ITEM     IN VARCHAR2,
+                              P_IMPORTER_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_importer VARCHAR2 (200) := BIND_VARIABLE (P_IMPORTER_ITEM);
+    BEGIN
+       RETURN    'SELECT r.otrq_out_req_nbr d, r.otrq_out_req_nbr r, FORMS_APX.HIJRI_TEXT(r.otrq_out_req_dt) out_req_dt,'
+              || ' r.otrq_out_ownr_nm out_ownr_nm, r.otrq_impr_nbr impr_nbr'
+              || ' FROM ba_out_reqs_vw r'
+              || ' WHERE r.otrq_port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND r.otrq_req_sta_cd = 4'
+              || ' AND (' || v_importer || ' IS NULL OR r.otrq_impr_nbr = ' || v_importer || ')'
+              || ' ORDER BY r.otrq_out_req_dt DESC, r.otrq_out_req_nbr DESC';
+    END LOV_BA_OUT_REQS;
+
+    FUNCTION LOV_BA_OUT_ITEMS (P_PORT_ITEM    IN VARCHAR2,
+                               P_REQ_NBR_ITEM IN VARCHAR2,
+                               P_REQ_DT_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT oi.out_item_seq d, oi.out_item_seq r, oi.strg_req_nbr,'
+              || ' FORMS_APX.HIJRI_TEXT(oi.strg_req_dt) strg_req_dt, oi.strd_item_seq, sri.gds_desc'
+              || ' FROM ba_out_items oi, ba_strg_req_items sri'
+              || ' WHERE oi.port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', oi.port_cd)'
+              || ' AND oi.out_req_nbr = NVL(' || BIND_VARIABLE (P_REQ_NBR_ITEM) || ', oi.out_req_nbr)'
+              || ' AND oi.out_req_dt = NVL(FORMS_APX.HIJRI_TEXT_TO_DATE(' || BIND_VARIABLE (P_REQ_DT_ITEM) || '), oi.out_req_dt)'
+              || ' AND sri.port_cd (+) = oi.port_cd AND sri.strg_req_nbr (+) = oi.strg_req_nbr'
+              || ' AND sri.strg_req_dt (+) = oi.strg_req_dt AND sri.strd_item_seq (+) = oi.strd_item_seq'
+              || ' ORDER BY oi.out_item_seq';
+    END LOV_BA_OUT_ITEMS;
+
+    FUNCTION LOV_REPS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_port VARCHAR2 (40) := BIND_VARIABLE (P_PORT_ITEM);
+    BEGIN
+       RETURN    'SELECT rep.rep_nbr d, rep.rep_nbr r, rep.rep_name FROM reps rep'
+              || ' WHERE (' || v_port || ' IS NULL OR rep.port_cd = ' || v_port || ')'
+              || ' ORDER BY rep.rep_nbr';
+    END LOV_REPS;
+
+    -- =========================================================================
+    -- BONDED AREA (SPSS4120 storage requests)
+    -- =========================================================================
+    FUNCTION LOV_BUS_ID_TYPES
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT bit.bus_id_type_cd d, bit.bus_id_type_cd r, bit.bus_id_type_name FROM bus_id_types bit'
+              || ' WHERE bit.bus_id_type_status = 1'
+              || ' ORDER BY bit.bus_id_type_cd';
+    END LOV_BUS_ID_TYPES;
+
+    FUNCTION LOV_BA_BUILDING (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT bb.bldg_cd d, bb.bldg_cd r, bb.bldg_name FROM ba_buildings bb'
+              || ' WHERE bb.port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', bb.port_cd)'
+              || ' ORDER BY bb.bldg_cd';
+    END LOV_BA_BUILDING;
+
+    FUNCTION LOV_BA_WHOUSE (P_PORT_ITEM     IN VARCHAR2,
+                            P_BUILDING_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT bw.whse_cd d, bw.whse_cd r, bw.whse_nbr, bw.whse_name FROM ba_warehouses bw'
+              || ' WHERE bw.port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', bw.port_cd)'
+              || ' AND bw.bldg_cd = NVL(' || BIND_VARIABLE (P_BUILDING_ITEM) || ', bw.bldg_cd)'
+              || ' ORDER BY bw.whse_cd';
+    END LOV_BA_WHOUSE;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

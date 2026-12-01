@@ -1,0 +1,13 @@
+[
+ "DA client-side condition JAVASCRIPT_EXPRESSION this.browserEvent.which === 13 (Enter key; not in f345)",
+ "Display Only items DSP_PORT_NAME / DSP_REP_NAME / DSP_CNTNR_TYPE_NAME (non-database) set by FOS return items and Before Header processes (as SPSS1900 PORT_NAME)",
+ "NATIVE_CLEAR action with p_affected_elements (not in f345)",
+ "NATIVE_DATE_PICKER_JET REQ_DATE with the time mask DD-MM-YYYY HH24:MI:SS (time part of the JET picker taken from the format mask; the 21.2 native Date Picker has a separate Show Time attribute)",
+ "NATIVE_DATE_PICKER_JET page item p_attribute_04 button / 05 N / 07 NONE, p_format_mask DD-MM-YYYY (no date item in f345 / f202604 / the converted pages; f345 has only the plug-in setting)",
+ "NATIVE_FORM region p_edit_operations => i:u (as SPSS2150 u / IMPR1140 i:u:d)",
+ "ROWID primary key of the Form region: p_include_rowid_column, item source ROWID / p_source_data_type ROWID (as IMPR1110 / IMPR1140)",
+ "button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)",
+ "p_item_default with a static value on the Select Lists CNTNR_REQ_TYPE and REQ_STATUS (1)",
+ "p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)",
+ "search IG 314201: p_lazy_loading true, p_show_total_row_count false, toolbar ACTIONS_MENU:RESET (search field removed)"
+]

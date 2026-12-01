@@ -1,0 +1,872 @@
+-- =============================================================================
+-- Owner       : LIB_APX_USR (public synonym LOV_APX; EXECUTE granted to LIB_USR, SECURITY_DEFAULT, SECURITY_PROD, CUSTOMS)
+-- Package     : LOV_APX
+-- Purpose     : The SQL of every shared List of Values, common to all systems (IMPR, SC, ...).
+--               Each APEX shared LOV has the type "PL/SQL Function Body returning SQL Query" and only calls
+--               one function here, for example:
+--                   return LOV_APX.CITIES(P_COUNTRY_ITEM => 'P1110_ADD_CTRY_CD');
+--               so a list (ports, countries, cities ...) is written once and every page of every system uses
+--               the same query.
+-- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
+-- Author      : Claude Code
+-- Created     : 2026-11-24
+-- Version     : 012
+-- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
+--               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
+--               Page or application items are NOT read here: the caller passes the NAME of the item
+--               (P_..._ITEM => 'P1110_CTRY_CD') and the query keeps it as a bind variable (:P1110_CTRY_CD),
+--               so APEX binds the session value, the cursor is shared and cascading LOVs keep working.
+--               Item names are checked with DBMS_ASSERT.SIMPLE_SQL_NAME, literals with DBMS_ASSERT.ENQUOTE_LITERAL
+--               (no SQL injection through the parameters).
+-- Grants      : APEX runs the returned query as the parsing schema (CUSTOMS), not as LIB_APX_USR: the table
+--               names stay unqualified as in the old LOV queries, and LIB_APX_USR needs no grant on the tables.
+-- Names       : full words (CLAUDE.md §4); the Forms LOV / record group is named in each function's Source.
+-- Rules       : every identifier <= 30 bytes (DB 12.1.0.2); no COMMIT / ROLLBACK.
+-- Status      : NOT COMPILED (no database in this session). Install before importing the APEX exports.
+-- History     : 2026-11-24 Claude Code 001 Initial version (user request: LOV type function body returning SQL
+--                          query, code in the common package LOV_APX)
+--               2026-11-24 Claude Code 002 IMPR1140: SINGLE_IMPORTERS (unified importer numbers, by rule type) and
+--                          HARMONIZED_TARIFF (tariff items). Previous version: rollback/LOV_APX/v001/
+--               2026-11-25 Claude Code 003 IMPR2110: IMPORTERS gets the optional P_DEFAULT_PORT_ITEM (port
+--                          item with a fallback item); existing calls unchanged. User decision 2026-11-25: a function
+--                          used by one LOV only is named like that LOV (PORTS -> LOV_SD_PORTS, PORTS_WITH_TYPES ->
+--                          LOV_SD_PORTS_TYPES, COUNTRIES -> LOV_COUNTRIES, IMPORTER_TYPES -> LOV_IMPR_TYPE,
+--                          CITIES_OF_BUSINESS_ID -> LOV_CITIES_IMP_ID, SINGLE_IMPORTERS -> LOV_SINGLE_IMPORTERS,
+--                          HARMONIZED_TARIFF -> LOV_HARMONIZED_TARIFF, SUPPORT_TITLES -> LOV_SUPP_TITLES); functions
+--                          shared by several LOVs keep their generic name (REFERENCE_CODES, CITIES, IMPORTERS,
+--                          BUSINESS_ID_TYPES, GULF_COUNTRIES). Previous version: rollback/LOV_APX/v002/
+--               2026-11-25 Claude Code 004 IMPR1160: IMPORTERS gets the optional P_IMPR_TYPE_CD and
+--                          P_BUS_ID_TYPE_CD filters (LOV form LOV_IMPR_P); existing calls unchanged. New
+--                          LOV_IMPR_DCLTN (declarations / statistical declarations of an importer, LOV form
+--                          LOV_IMPR_DCLTN). Previous version: rollback/LOV_APX/v003/
+--               2026-11-25 Claude Code 005 IMPR2150: LOV_SINGLE_IMPORTERS is now used by two LOVs (LOV_SINGLE_IMPORTERS
+--                          of IMPR1140 and LOV_IMPORT_HQ_NBR of IMPR2150), so it gets the generic name SINGLE_IMPORTERS
+--                          (CLAUDE.md 4d rule 2) and P_RULE_TYPE_ITEM becomes optional: without it only the SINGLE_IMPORTERS
+--                          list is returned (LOV form LOV_IMPORT_HQ_NBR). Previous version: rollback/LOV_APX/v004/
+--               2026-11-25 Claude Code 006 IMPR2180: REFERENCE_CODES gets the optional P_EXCLUDED_VALUE (one low value
+--                          left out of the domain - PU LOAD_LIST: LIC_TYPE without 3); existing calls unchanged.
+--                          Previous version: rollback/LOV_APX/v005/
+--               2026-11-26 Claude Code 007 IMPR3100: new LOV_USER (users of a port, SC_USERS - LOV form LOV_USER,
+--                          MISSING SOURCE: built from USER_ID.WHEN-VALIDATE-ITEM). Previous version: rollback/LOV_APX/v006/
+--               2026-11-29 Claude Code 008 SPSS2110: new LOV_SHPG_AGNTS (LOV form LOV_SHPG_AGNTS, agent type 9 /
+--                          status 2), LOV_SHIPS (LOV form LOV_SHIPS), LOV_SEA_FRGN_PORTS (LOV form LOV_SEA_FRGN_PORTS)
+--                          and LOV_PORT_CONTRACTORS (LOV form LOV_PORT_CONTRACTORS). Previous version: rollback/LOV_APX/v007/
+--               2026-11-30 Claude Code 009 SPSS2120: LOV_SEA_FRGN_PORTS is now used by three LOVs (LOV_SEA_FRGN_PORTS of
+--                          SPSS2110, LOV_BL_FRGN_PORTS and LOV_OWNER_FRGN_PORTS of SPSS2120) and gets the generic name
+--                          SEA_FOREIGN_PORTS (CLAUDE.md 4d rule 2). New LOV_FRAME_AGNTS (LOV form LOV_FRAME_AGNTS),
+--                          LOV_BL_OWNERS (LOV form LOV_BL_OWNERS), LOV_VSSL_CNTNRS (containers of a manifest, CGFK LOV of
+--                          VSSL_BL_ITEMS.CNTNR_SEQ), LOV_OIL_BUYERS (LOV form LOV_OIL_BUYERS), LOV_CNTNR_TYPES (LOV form
+--                          LOV_CNTNR_TYPES), LOV_SEA_GOODS_TYPES and LOV_PKG_TYPES (CGFK LOVs of VSSL_BL_ITEMS). The manifest
+--                          lists take the item that holds the manifest ROWID (P0_PAGE_PK, URL-safe or not).
+--               2026-11-30 Claude Code 010 SPSS2120 phase 2 (functions): LOV_OPEN_MANIFESTS (LOV form LOV_VSSL_MFSTS with
+--                          P_OPEN_ONLY = 1: manifests of a port and type not accepted - target of TRNFR_BL_TO_ANTHR_MFST /
+--                          RE_EXPORT_PAYMENT), LOV_MULTI_CNTNRS (LOV form LOV_MULTI_CNTNRS: containers of the BL agent with
+--                          room for the item weight - CD50_INSRT_CNTNRS_GRP), LOV_MULTI_BL_ITEMS (LOV form LOV_MULTI_BL_ITEMS:
+--                          items of the BL not yet given to a new BL of the split BL_DECOMP, collection COLLECTION_BL_DECOMP).
+--                          Previous version: rollback/LOV_APX/v009/
+--               2026-12-01 Claude Code 011 SPSS2210: LOV_OPEN_MANIFESTS is now used by two LOVs (LOV_OPEN_MANIFESTS of
+--                          SPSS2120 and LOV_VSSL_MFSTS of SPSS2210) and gets the generic name VESSEL_MANIFESTS (CLAUDE.md 4d
+--                          rule 2) with P_OPEN_ONLY ('Y' = the LOV form parameter P_OPEN_ONLY 1, stage 5 left out; default
+--                          'N' = every manifest of the port and type). New LOV_VSSL_BLS (LOV form LOV_VSSL_BLS with
+--                          P_DLVRY_PORT_CD: open BLs (status < 2) of a vessel manifest for a delivery port) and
+--                          LOV_CNTNRS_MULTI_SEL (SPSS2210 phase 2: containers with open BLs of the vessel manifest of a
+--                          transfer manifest for the voyage destination; Checkbox Group - LOV form source missing).
+--                          Previous version: rollback/LOV_APX/v010/
+--               2026-12-01 Claude Code 012 SPSS2400: new LOV_COLL_DURTNS (LOV form LOV_COLL_DURTNS of CALL_BANK_LOV:
+--                          bank branches with a collection period of a port on a date; R = BANK_CD-BANK_BRNCH_CD).
+--                          Previous version: rollback/LOV_APX/v011/
+--                          Previous version: rollback/LOV_APX/v008/
+-- =============================================================================
+SET DEFINE OFF
+
+CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   FUNCTION PKG_VERSION
+      RETURN VARCHAR2;
+   V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '01-12-2026';
+   V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
+   V_INFO              VARCHAR2 (500)
+      :=    'PACKAGE NAME :  '
+         || V_PACKAGE_NAME
+         || CHR (10)
+         || CHR (13)
+         || V_PKG_VERSION
+         || CHR (10)
+         || CHR (13)
+         || 'MODIFIED DATE : '
+         || V_LAST_MODIFY_DT
+         || CHR (10)
+         || CHR (13)
+         || 'MODIFIED BY : '
+         || V_MODIFIED_BY;
+
+    -- =========================================================================
+    -- CODE TABLES (CG_REF_CODES)
+    -- =========================================================================
+    -- Source: CGDV$POPULATE_DYNAMIC_LISTS (list items / pop lists on a CG_REF_CODES domain)
+    -- Columns: D = RV_MEANING, R = RV_LOW_VALUE.  Used as a Select List.
+    -- P_EXCLUDED_VALUE: one RV_LOW_VALUE left out of the list (IMPR2180 PU LOAD_LIST: LIC_TYPE, RV_LOW_VALUE != 3).
+    FUNCTION REFERENCE_CODES (P_DOMAIN         IN VARCHAR2,
+                              P_EXCLUDED_VALUE IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- PORTS (SD_PORTS)
+    -- =========================================================================
+    -- Source: LOV form LOV_SD_PORTS / CGFK$<BLOCK>_PORT_CD
+    -- Columns: D = R = PORT_CD, PORT_NAME.  Active ports of the user's port type (f345 item P_PORT_TYPE).
+    FUNCTION LOV_SD_PORTS (P_PORT_TYPE_ITEM IN VARCHAR2 DEFAULT 'P_PORT_TYPE')
+       RETURN VARCHAR2;
+
+    -- Source: SUPPORT_ENTRY record group LOV_SD_PORTS (SD_PORTS + CG_REF_CODES domain PORT_TYPE_CD)
+    -- Columns: D = R = PORT_CD, RV_MEANING (port type), PORT_NAME.
+    FUNCTION LOV_SD_PORTS_TYPES
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- COUNTRIES AND CITIES
+    -- =========================================================================
+    -- Source: LOV form LOV_COUNTRIES / CGFK$<BLOCK>_<ITEM>_CTRY_CD
+    -- Columns: D = R = CTRY_CD, CRTY_ARBC_NAME.
+    FUNCTION LOV_COUNTRIES
+       RETURN VARCHAR2;
+
+    -- Source: IMPR1110 PU CALL_LOV_COUNTRIES / CALL_LOV_COUN_GULF
+    -- Columns: D = R = CTRY_CD, CRTY_ARBC_NAME.  Importer type 4 with business id type 16: the gulf countries
+    -- only; otherwise every active country.
+    FUNCTION GULF_COUNTRIES (P_IMPORTER_TYPE_ITEM      IN VARCHAR2,
+                             P_BUSINESS_ID_TYPE_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_CITIES / LOV_CITIES_IMP
+    -- Columns: D = R = CITY_CD, CITY_ARB_NAME (+ MINS_COMM_CD when P_WITH_MINISTRY_CODE).
+    -- Active cities of the country in item P_COUNTRY_ITEM (all countries when it is empty).
+    FUNCTION CITIES (P_COUNTRY_ITEM         IN VARCHAR2,
+                     P_WITH_MINISTRY_CODE   IN BOOLEAN DEFAULT FALSE)
+       RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_CITIES_IMP on IMPORTERS.CITY_CODE_OF_ID
+    -- Columns: D = R = CITY_CD, CITY_ARB_NAME, MINS_COMM_CD.  As CITIES, but importer type 3 with business id
+    -- type 2 always uses country 100.
+    FUNCTION LOV_CITIES_IMP_ID (P_COUNTRY_ITEM            IN VARCHAR2,
+                                    P_IMPORTER_TYPE_ITEM      IN VARCHAR2,
+                                    P_BUSINESS_ID_TYPE_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- IMPORTERS
+    -- =========================================================================
+    -- Source: LOV form LOV_Impr_Type (type part) / CGFK$IMPORTERS_IMPR_TYPE_CD
+    -- Columns: D = R = IMPR_TYPE_CD, IMPR_TYPE_NAME.  Item P_ALL_STATUSES_ITEM = '1' (Forms :GLOBAL.CHK_IMP_TYP)
+    -- also lists the inactive types.
+    FUNCTION LOV_IMPR_TYPE (P_ALL_STATUSES_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_Impr_Type (business id type part)
+    -- Columns: D = BUS_ID_TYPE_NAME, R = BUS_ID_TYPE_CD.  Business id types of the importer type in
+    -- P_IMPORTER_TYPE_ITEM.  Used as a Select List.
+    FUNCTION BUSINESS_ID_TYPES (P_IMPORTER_TYPE_ITEM   IN VARCHAR2,
+                                P_ALL_STATUSES_ITEM    IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_IMPR
+    -- Columns: D = R = IMPR_NBR, ARBC_IMPR_NAME, BUS_ID, BUS_ID_BRNCH, IMPR_TEL_NBR.  Importers of the port in
+    -- item P_PORT_ITEM (default: the f345 item P_CURR_PORT_CD, the user's port). When P_DEFAULT_PORT_ITEM is
+    -- given, an empty P_PORT_ITEM falls back to it (IMPR2110 REP_LOV_IMPR: NVL(:P_PORT_CD, :PARAMETER.P_CURR_PORT_CD)).
+    -- P_IMPR_TYPE_CD / P_BUS_ID_TYPE_CD (fixed numbers, optional): only importers of that type / business id type
+    -- (LOV form LOV_IMPR_P with the parameters IMPR_TYPE_CD and BUS_ID_TYPE_CD, IMPR1160 CALL_IMPR_LOV: 4 and 5).
+    FUNCTION IMPORTERS (P_PORT_ITEM         IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD',
+                        P_DEFAULT_PORT_ITEM IN VARCHAR2 DEFAULT NULL,
+                        P_IMPR_TYPE_CD      IN NUMBER   DEFAULT NULL,
+                        P_BUS_ID_TYPE_CD    IN NUMBER   DEFAULT NULL)
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- DECLARATIONS
+    -- =========================================================================
+    -- Source: IMPR1160 PU CALL_IMPR_DCLTN_LOV -> LOV form LOV_IMPR_DCLTN (WHEN-NEW-FORM-INSTANCE cursors CUR_DC /
+    --         CUR_ST): customs declarations (type 1, DECLARATIONS) or statistical declarations (type 2, STATS_DCLTNS)
+    --         of the importer in the port. Other types: no rows (as the LOV form).
+    -- Columns: D = R = declaration number, DCLTN_DT (Hijri text in FORMS_APX.HIJRI_DATE_FORMAT).
+    FUNCTION LOV_IMPR_DCLTN (P_DCLTN_TYPE_ITEM IN VARCHAR2,
+                             P_IMPR_NBR_ITEM   IN VARCHAR2,
+                             P_PORT_ITEM       IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD')
+       RETURN VARCHAR2;
+
+    -- Source: IMPR1140 PU SINGLE_IMP_LOV -> LOV forms LOV_IMPORT_HQ_NBR (SINGLE_IMPORTERS) and LOV_IMPORT_HQ_N12
+    --         (IMPORTERS, used when the rule type is 12); IMPR2150 PU SINGLE_IMP_LOV -> LOV_IMPORT_HQ_NBR only.
+    -- Columns: D = R = HQ_IMPR_NBR, ARBC_IMPR_NAME, BUS_ID.  P_RULE_TYPE_ITEM = item holding the rule type;
+    --          rule type 12 lists the importers of the port in P_PORT_ITEM (default: the user's port).
+    --          Without P_RULE_TYPE_ITEM: the SINGLE_IMPORTERS list only (LOV form LOV_IMPORT_HQ_NBR).
+    -- Used by: LOV_SINGLE_IMPORTERS (IMPR1140), LOV_IMPORT_HQ_NBR (IMPR2150).
+    FUNCTION SINGLE_IMPORTERS (P_RULE_TYPE_ITEM IN VARCHAR2 DEFAULT NULL,
+                               P_PORT_ITEM      IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD')
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- TARIFF
+    -- =========================================================================
+    -- Source: IMPR1140 record group CGFK$IMPR_RULE_TARIFF_HRMNZD_C (LOV form LOV_TRF_ITEMS)
+    -- Columns: D = R = HRMNZD_CODE, ITEM_ARBC_DESC.
+    FUNCTION LOV_HARMONIZED_TARIFF
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- SUPPORT LETTERS
+    -- =========================================================================
+    -- Source: SUPPORT_ENTRY record group LOV_SUPP_TITLES
+    -- Columns: D = R = SUPP_TITLE_CD, SUPP_TITLE_NM.  Active titles.
+    FUNCTION LOV_SUPP_TITLES
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- USERS (SC_USERS)
+    -- =========================================================================
+    -- Source: IMPR3100 PU LOV_USER -> LOV form LOV_USER (CALL_FORM with PORT_CD = :P_PORT_CD, returns
+    --         :GLOBAL.USER_ID2 / USR_ANAME). TODO: MISSING SOURCE LOV_USER.fmb (not in the repository): the query is
+    --         taken from USER_ID.WHEN-VALIDATE-ITEM (SC_USERS WHERE PORT_CD = :P_PORT_CD AND USER_ID = :USER_ID).
+    -- Columns: D = R = USER_ID, USR_ANAME.  Users of the port item, else of the fallback item.
+    FUNCTION LOV_USER (P_PORT_ITEM         IN VARCHAR2,
+                       P_DEFAULT_PORT_ITEM IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2;
+    -- =========================================================================
+    -- SEA MANIFESTS (SPSS2110)
+    -- =========================================================================
+    -- Source: SPSS2110 PU CALL_AGNTS_LOV -> LOV form LOV_SHPG_AGNTS (P_AGENT_TYPE = 9, P_AGENT_STATUS = 2,
+    --         P_SUSPEND / P_CHECK_AGENT not passed = NULL / 0).
+    -- Columns: D = R = SHPG_AGNT_NBR, AGNT_ARBC_NAME.  Agents of every work type except 5, status 2 (never 3).
+    FUNCTION LOV_SHPG_AGNTS
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2110 PU CALL_SHIPS_LOV -> LOV form LOV_SHIPS (P_PORT_CD, P_SHIP_TYPE, P_STATUS = 1).
+    -- Columns: D = R = SHIP_CD, VSSL_ARBC_NAME, NTLY_CTRY_CD, TANKER_OWNER_ARBC_NAME.  Active ships of the port in
+    -- item P_PORT_ITEM (every port when it is empty) of the ship type in item P_SHIP_TYPE_ITEM (every type when empty).
+    FUNCTION LOV_SHIPS (P_PORT_ITEM      IN VARCHAR2,
+                        P_SHIP_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2110 / SPSS2120 PU CALL_FRGN_PORTS_LOV -> LOV form LOV_SEA_FRGN_PORTS (P_PORT_TYPE_CD = 1, P_STATUS = 1);
+    --         used by LOV_SEA_FRGN_PORTS, LOV_BL_FRGN_PORTS, LOV_OWNER_FRGN_PORTS.
+    -- Columns: D = R = PORT_CD, PORT_ENG_NAME, PORT_ARBC_NAME, CTRY_CD.  Active sea ports of the country in item
+    -- P_COUNTRY_ITEM (every country when it is empty).
+    FUNCTION SEA_FOREIGN_PORTS (P_COUNTRY_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2110 MFST_PCS.PORT_CNTRCTR_CD.KEY-LISTVAL -> LOV form LOV_PORT_CONTRACTORS (P_CURR_PORT_CD).
+    -- Columns: D = R = PORT_CNTRCTR_CD, PORT_CNTRCTR_ANAME, PORT_CNTRCTR_ENAME.  Active contractors with a discharge
+    -- area in the port of item P_PORT_ITEM (every port when it is empty).
+    FUNCTION LOV_PORT_CONTRACTORS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+    -- =========================================================================
+    -- SEA MANIFESTS (SPSS2120, version 009)
+    -- =========================================================================
+    -- Source: SPSS2120 PU CALL_AGNTS_LOV -> LOV form LOV_FRAME_AGNTS (the agents of the frames of the manifest).
+    --         P_MANIFEST_ITEM = item with the ROWID of VSSL_MFSTS (P0_PAGE_PK).
+    FUNCTION LOV_FRAME_AGNTS (P_MANIFEST_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2120 PU SHOW_BL_OWNERS -> LOV form LOV_BL_OWNERS (owners of the manifest).
+    FUNCTION LOV_BL_OWNERS (P_MANIFEST_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2120 VSSL_BL_ITEMS.CNTNR_SEQ (CGFK$VSSL_BL_ITEMS_CNTNR_SEQ / LOV form LOV_VSSL_CNTNRS): containers of
+    --         the manifest.
+    FUNCTION LOV_VSSL_CNTNRS (P_MANIFEST_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2120 VSSL_BLS.BUYER_NBR.KEY-LISTVAL -> LOV form LOV_OIL_BUYERS (P_PORT_CD, P_STATUS 1).
+    FUNCTION LOV_OIL_BUYERS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2120 VSSL_CNTNRS.CNTNR_TYPE_CD.KEY-LISTVAL -> LOV form LOV_CNTNR_TYPES (active types).
+    FUNCTION LOV_CNTNR_TYPES
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2120 VSSL_BL_ITEMS.GDS_TYPE_CD (CGFK$VSSL_BL_ITEMS_GDS_TYPE_CD, active goods types).
+    FUNCTION LOV_SEA_GOODS_TYPES
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2120 VSSL_BL_ITEMS.PKG_TYPE_CD (CGFK$VSSL_BL_ITEMS_PKG_TYPE_CD, active package types).
+    FUNCTION LOV_PKG_TYPES
+       RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_VSSL_MFSTS (manifests of P_PORT_CD / P_MFST_TYPE, ORDER BY MFST_DT DESC, MFST_NBR DESC):
+    --         SPSS2120 PU CALL_VSSL_MNFST_LOV(port, type, 1) with P_OPEN_ONLY = 1 (POST-QUERY: MFST_STG_CD = 5 refused) ->
+    --         P_OPEN_ONLY => 'Y'; SPSS2210 PU CALL_VSSL_MFSTS_LOV / CGFK LOV of VSSL_MFST_NBR -> 'N'. R = ROWID.
+    FUNCTION VESSEL_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
+                               P_MFST_TYPE_ITEM IN VARCHAR2,
+                               P_OPEN_ONLY      IN VARCHAR2 DEFAULT 'N')
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2210 PU CALL_MFST_BLS_LOV -> LOV form LOV_VSSL_BLS (P_PORT_CD, P_MFST_TYPE 1, P_MFST_NBR, P_MFST_DT,
+    --         P_DLVRY_PORT_CD: BL_STA_CD < 2 and DLVRY_PORT_CD = P_DLVRY_PORT_CD), ORDER BY BL_SEQ. The manifest date item
+    --         holds the Hijri text (FORMS_APX.HIJRI_DATE_FORMAT). R = BL_SEQ.
+    FUNCTION LOV_VSSL_BLS (P_PORT_ITEM       IN VARCHAR2,
+                           P_MFST_NBR_ITEM   IN VARCHAR2,
+                           P_MFST_DT_ITEM    IN VARCHAR2,
+                           P_DLVRY_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2400 PU CALL_BANK_LOV -> LOV form LOV_COLL_DURTNS (COLL_DURTNS of P_PORT_CD (all ports when empty)
+    --         whose collection period holds P_DATE (every period when empty)). The date item holds the Hijri text.
+    --         R = BANK_CD || '-' || BANK_BRNCH_CD (the caller splits it), D = bank - branch.
+    FUNCTION LOV_COLL_DURTNS (P_PORT_ITEM IN VARCHAR2,
+                              P_DATE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2210 DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL -> LOV form LOV_CNTNRS_MULTI_SEL (TODO: MISSING SOURCE - built from
+    --         its call: P_PORT_CD / P_MFST_TYPE / P_MFST_NBR / P_MFST_DT of the vessel manifest, P_ITEM_STA_CD 1,
+    --         P_DLVRY_PORT_CD; and the cursor CNTNR_BLS of ATTACH_BLS_AND_CNTNRS). The vessel manifest is the one of the
+    --         transfer manifest in the items (port, VYG_MFST_NBR, VYG_MFST_DT Hijri text). R = CNTNR_SEQ.
+    FUNCTION LOV_CNTNRS_MULTI_SEL (P_PORT_ITEM          IN VARCHAR2,
+                                   P_VYG_MFST_NBR_ITEM  IN VARCHAR2,
+                                   P_VYG_MFST_DT_ITEM   IN VARCHAR2,
+                                   P_DLVRY_PORT_ITEM    IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2120 PU CALL_MULTI_CNTNR_LOV -> LOV form LOV_MULTI_CNTNRS (P_PORT_CD .. P_MFST_DT of the manifest,
+    --         P_SHPG_AGNT_NBR of the BL P_BL_SEQ_ITEM, P_ITEM_WT; POST-QUERY: refused when the items weight + P_ITEM_WT
+    --         >= GOODS_WT).
+    FUNCTION LOV_MULTI_CNTNRS (P_MANIFEST_ITEM IN VARCHAR2,
+                               P_BL_SEQ_ITEM   IN VARCHAR2,
+                               P_ITEM_WT_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2120 PU CALL_MULTI_BL_ITEMS_LOV -> LOV form LOV_MULTI_BL_ITEMS (items of the BL P_BL_SEQ, ORDER BY
+    --         BL_SEQ, ITEM_SEQ) without the items already given to a new BL of the split (APEX collection
+    --         COLLECTION_BL_DECOMP = :GLOBAL.SELECTED_ITEMS of the earlier rounds of BL_PARTATIONS).
+    FUNCTION LOV_MULTI_BL_ITEMS (P_MANIFEST_ITEM IN VARCHAR2,
+                                 P_BL_SEQ_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
+END LOV_APX;
+/
+SHOW ERRORS
+
+CREATE OR REPLACE PACKAGE BODY LIB_APX_USR.LOV_APX
+AS
+    -- =========================================================================
+    -- HELPERS
+    -- =========================================================================
+    -- ':<ITEM>' - a bind variable for an APEX page or application item; raises ORA-44003 for anything that is
+    -- not a simple name.
+    FUNCTION BIND_VARIABLE (P_ITEM_NAME IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN ':' || DBMS_ASSERT.SIMPLE_SQL_NAME (UPPER (TRIM (P_ITEM_NAME)));
+    END BIND_VARIABLE;
+
+    -- =========================================================================
+    -- CODE TABLES (CG_REF_CODES)
+    -- =========================================================================
+    FUNCTION REFERENCE_CODES (P_DOMAIN         IN VARCHAR2,
+                              P_EXCLUDED_VALUE IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT rv_meaning d, rv_low_value r FROM cg_ref_codes'
+              || ' WHERE rv_domain = ' || DBMS_ASSERT.ENQUOTE_LITERAL (P_DOMAIN)
+              || CASE
+                    WHEN P_EXCLUDED_VALUE IS NOT NULL
+                    THEN ' AND rv_low_value != ' || DBMS_ASSERT.ENQUOTE_LITERAL (P_EXCLUDED_VALUE)
+                 END
+              || ' ORDER BY 2';
+    END REFERENCE_CODES;
+
+    -- =========================================================================
+    -- PORTS (SD_PORTS)
+    -- =========================================================================
+    FUNCTION LOV_SD_PORTS (P_PORT_TYPE_ITEM IN VARCHAR2 DEFAULT 'P_PORT_TYPE')
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT port_cd d, port_cd r, port_name FROM sd_ports'
+              || ' WHERE port_status = 1'
+              || ' AND port_type = NVL(' || BIND_VARIABLE (P_PORT_TYPE_ITEM) || ', port_type)'
+              || ' ORDER BY port_cd';
+    END LOV_SD_PORTS;
+
+    FUNCTION LOV_SD_PORTS_TYPES
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT sd_ports.port_cd d, sd_ports.port_cd r, cg_ref_codes.rv_meaning, sd_ports.port_name'
+              || ' FROM cg_ref_codes, sd_ports'
+              || ' WHERE cg_ref_codes.rv_low_value = sd_ports.port_type'
+              || ' AND cg_ref_codes.rv_domain = ''PORT_TYPE_CD'''
+              || ' ORDER BY sd_ports.port_cd';
+    END LOV_SD_PORTS_TYPES;
+
+    -- =========================================================================
+    -- COUNTRIES AND CITIES
+    -- =========================================================================
+    FUNCTION LOV_COUNTRIES
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT ctry_cd d, ctry_cd r, crty_arbc_name FROM countries'
+              || ' WHERE ctry_status = 1 AND ctry_cd NOT IN (-1)'
+              || ' ORDER BY ctry_cd';
+    END LOV_COUNTRIES;
+
+    FUNCTION GULF_COUNTRIES (P_IMPORTER_TYPE_ITEM      IN VARCHAR2,
+                             P_BUSINESS_ID_TYPE_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       V_IMPORTER_TYPE      VARCHAR2 (40) := BIND_VARIABLE (P_IMPORTER_TYPE_ITEM);
+       V_BUSINESS_ID_TYPE   VARCHAR2 (40) := BIND_VARIABLE (P_BUSINESS_ID_TYPE_ITEM);
+    BEGIN
+       RETURN    'SELECT ctry_cd d, ctry_cd r, crty_arbc_name FROM countries'
+              || ' WHERE (' || V_IMPORTER_TYPE || ' = 4 AND ' || V_BUSINESS_ID_TYPE || ' = 16'
+              ||        ' AND ctry_cd IN (113, 116, 117, 119, 120, 100))'
+              || ' OR (NOT (NVL(' || V_IMPORTER_TYPE || ', 0) = 4 AND NVL(' || V_BUSINESS_ID_TYPE || ', 0) = 16)'
+              ||        ' AND ctry_status = 1)'
+              || ' ORDER BY ctry_cd';
+    END GULF_COUNTRIES;
+
+    FUNCTION CITIES (P_COUNTRY_ITEM         IN VARCHAR2,
+                     P_WITH_MINISTRY_CODE   IN BOOLEAN DEFAULT FALSE)
+       RETURN VARCHAR2
+    IS
+       V_MINISTRY_CODE   VARCHAR2 (20);
+    BEGIN
+       IF P_WITH_MINISTRY_CODE
+       THEN
+          V_MINISTRY_CODE := ', mins_comm_cd';
+       END IF;
+
+       RETURN    'SELECT city_cd d, city_cd r, city_arb_name' || V_MINISTRY_CODE || ' FROM cities'
+              || ' WHERE city_status = 1'
+              || ' AND ctry_cd = NVL(' || BIND_VARIABLE (P_COUNTRY_ITEM) || ', ctry_cd)'
+              || ' ORDER BY ctry_cd, city_cd';
+    END CITIES;
+
+    FUNCTION LOV_CITIES_IMP_ID (P_COUNTRY_ITEM            IN VARCHAR2,
+                                    P_IMPORTER_TYPE_ITEM      IN VARCHAR2,
+                                    P_BUSINESS_ID_TYPE_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT city_cd d, city_cd r, city_arb_name, mins_comm_cd FROM cities'
+              || ' WHERE city_status = 1'
+              || ' AND ctry_cd = NVL(CASE WHEN ' || BIND_VARIABLE (P_IMPORTER_TYPE_ITEM) || ' = 3'
+              ||                    ' AND ' || BIND_VARIABLE (P_BUSINESS_ID_TYPE_ITEM) || ' = 2 THEN 100'
+              ||                    ' ELSE TO_NUMBER(' || BIND_VARIABLE (P_COUNTRY_ITEM) || ') END, ctry_cd)'
+              || ' ORDER BY ctry_cd, city_cd';
+    END LOV_CITIES_IMP_ID;
+
+    -- =========================================================================
+    -- IMPORTERS
+    -- =========================================================================
+    FUNCTION LOV_IMPR_TYPE (P_ALL_STATUSES_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT DISTINCT itidt.impr_type_cd d, itidt.impr_type_cd r, it.impr_type_name'
+              || ' FROM impr_type_id_types itidt, impr_types it'
+              || ' WHERE it.impr_type_cd = itidt.impr_type_cd'
+              || ' AND itidt.impr_type_cd > 0'
+              || ' AND (' || BIND_VARIABLE (P_ALL_STATUSES_ITEM) || ' = ''1'' OR itidt.status = 1)'
+              || ' ORDER BY 2';
+    END LOV_IMPR_TYPE;
+
+    FUNCTION BUSINESS_ID_TYPES (P_IMPORTER_TYPE_ITEM   IN VARCHAR2,
+                                P_ALL_STATUSES_ITEM    IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT bit.bus_id_type_name d, itidt.bus_id_type_cd r'
+              || ' FROM impr_type_id_types itidt, bus_id_types bit'
+              || ' WHERE bit.bus_id_type_cd = itidt.bus_id_type_cd'
+              || ' AND itidt.impr_type_cd = ' || BIND_VARIABLE (P_IMPORTER_TYPE_ITEM)
+              || ' AND itidt.impr_type_cd > 0'
+              || ' AND (' || BIND_VARIABLE (P_ALL_STATUSES_ITEM) || ' = ''1'' OR itidt.status = 1)'
+              || ' ORDER BY itidt.bus_id_type_cd';
+    END BUSINESS_ID_TYPES;
+
+    FUNCTION IMPORTERS (P_PORT_ITEM         IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD',
+                        P_DEFAULT_PORT_ITEM IN VARCHAR2 DEFAULT NULL,
+                        P_IMPR_TYPE_CD      IN NUMBER   DEFAULT NULL,
+                        P_BUS_ID_TYPE_CD    IN NUMBER   DEFAULT NULL)
+       RETURN VARCHAR2
+    IS
+       v_port  VARCHAR2 (200) := BIND_VARIABLE (P_PORT_ITEM);
+       v_where VARCHAR2 (400);
+    BEGIN
+       IF P_DEFAULT_PORT_ITEM IS NOT NULL THEN
+          v_port := 'NVL(' || v_port || ', ' || BIND_VARIABLE (P_DEFAULT_PORT_ITEM) || ')';
+       END IF;
+       -- numbers only (NUMBER parameters): no text of the caller reaches the SQL
+       IF P_IMPR_TYPE_CD IS NOT NULL THEN
+          v_where := v_where || ' AND impr_type_cd = ' || TO_CHAR (P_IMPR_TYPE_CD, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''');
+       END IF;
+       IF P_BUS_ID_TYPE_CD IS NOT NULL THEN
+          v_where := v_where || ' AND bus_id_type_cd = ' || TO_CHAR (P_BUS_ID_TYPE_CD, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''');
+       END IF;
+       RETURN    'SELECT impr_nbr d, impr_nbr r, arbc_impr_name, bus_id, bus_id_brnch, impr_tel_nbr'
+              || ' FROM importers'
+              || ' WHERE port_cd = ' || v_port
+              || v_where;
+    END IMPORTERS;
+
+    -- =========================================================================
+    -- DECLARATIONS
+    -- =========================================================================
+    FUNCTION LOV_IMPR_DCLTN (P_DCLTN_TYPE_ITEM IN VARCHAR2,
+                             P_IMPR_NBR_ITEM   IN VARCHAR2,
+                             P_PORT_ITEM       IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD')
+       RETURN VARCHAR2
+    IS
+       v_type VARCHAR2 (200) := BIND_VARIABLE (P_DCLTN_TYPE_ITEM);
+       v_impr VARCHAR2 (200) := BIND_VARIABLE (P_IMPR_NBR_ITEM);
+       v_port VARCHAR2 (200) := BIND_VARIABLE (P_PORT_ITEM);
+    BEGIN
+       RETURN    'SELECT TO_CHAR(dcltn_nbr) d, TO_CHAR(dcltn_nbr) r,'
+              || ' TO_CHAR(dcltn_dt, (SELECT FORMS_APX.HIJRI_DATE_FORMAT FROM dual)) dcltn_dt'
+              || ' FROM declarations'
+              || ' WHERE ' || v_type || ' = ''1'''
+              || ' AND port_cd = ' || v_port
+              || ' AND impr_nbr = ' || v_impr
+              || ' UNION ALL'
+              || ' SELECT TO_CHAR(stats_nbr) d, TO_CHAR(stats_nbr) r,'
+              || ' TO_CHAR(stats_dt, (SELECT FORMS_APX.HIJRI_DATE_FORMAT FROM dual)) dcltn_dt'
+              || ' FROM stats_dcltns'
+              || ' WHERE ' || v_type || ' = ''2'''
+              || ' AND port_cd = ' || v_port
+              || ' AND impr_expr_nbr = ' || v_impr;
+    END LOV_IMPR_DCLTN;
+
+    FUNCTION SINGLE_IMPORTERS (P_RULE_TYPE_ITEM IN VARCHAR2 DEFAULT NULL,
+                               P_PORT_ITEM      IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD')
+       RETURN VARCHAR2
+    IS
+       c_single CONSTANT VARCHAR2 (200) := 'SELECT hq_impr_nbr d, hq_impr_nbr r, arbc_impr_name, bus_id FROM single_importers';
+    BEGIN
+       IF P_RULE_TYPE_ITEM IS NULL THEN
+          RETURN c_single;                               -- LOV form LOV_IMPORT_HQ_NBR
+       END IF;
+       RETURN    c_single
+              || ' WHERE NVL(' || BIND_VARIABLE (P_RULE_TYPE_ITEM) || ', 0) <> 12'
+              || ' UNION ALL'
+              || ' SELECT hq_impr_nbr d, hq_impr_nbr r, MAX(arbc_impr_name), MAX(bus_id) FROM importers'
+              || ' WHERE ' || BIND_VARIABLE (P_RULE_TYPE_ITEM) || ' = 12'
+              || ' AND port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND hq_impr_nbr IS NOT NULL'
+              || ' GROUP BY hq_impr_nbr';
+    END SINGLE_IMPORTERS;
+
+    -- =========================================================================
+    -- TARIFF
+    -- =========================================================================
+    FUNCTION LOV_HARMONIZED_TARIFF
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT hrmnzd_code d, hrmnzd_code r, item_arbc_desc FROM harmonized_tariff'
+              || ' ORDER BY hrmnzd_code';
+    END LOV_HARMONIZED_TARIFF;
+
+    -- =========================================================================
+    -- SUPPORT LETTERS
+    -- =========================================================================
+    FUNCTION LOV_SUPP_TITLES
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT supp_title_cd d, supp_title_cd r, supp_title_nm FROM supp_titles'
+              || ' WHERE title_status = 1'
+              || ' ORDER BY supp_title_cd';
+    END LOV_SUPP_TITLES;
+
+    -- =========================================================================
+    -- USERS (SC_USERS)
+    -- =========================================================================
+    FUNCTION LOV_USER (P_PORT_ITEM         IN VARCHAR2,
+                       P_DEFAULT_PORT_ITEM IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2
+    IS
+       v_port VARCHAR2 (200) := BIND_VARIABLE (P_PORT_ITEM);
+    BEGIN
+       IF P_DEFAULT_PORT_ITEM IS NOT NULL THEN
+          v_port := 'NVL(' || v_port || ', ' || BIND_VARIABLE (P_DEFAULT_PORT_ITEM) || ')';
+       END IF;
+       RETURN    'SELECT user_id d, user_id r, usr_aname FROM sc_users'
+              || ' WHERE port_cd = ' || v_port
+              || ' ORDER BY user_id';
+    END LOV_USER;
+
+    -- =========================================================================
+    -- SEA MANIFESTS (SPSS2110)
+    -- =========================================================================
+    FUNCTION LOV_SHPG_AGNTS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT shpg_agnt_nbr d, shpg_agnt_nbr r, agnt_arbc_name FROM shpg_agnts'
+              || ' WHERE agnt_work_type_cd <> 5'
+              || ' AND agnt_status_cd <> 3 AND agnt_status_cd = 2'
+              || ' ORDER BY shpg_agnt_nbr';
+    END LOV_SHPG_AGNTS;
+
+    FUNCTION LOV_SHIPS (P_PORT_ITEM      IN VARCHAR2,
+                        P_SHIP_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT ship_cd d, ship_cd r, vssl_arbc_name, ntly_ctry_cd, tanker_owner_arbc_name FROM ships'
+              || ' WHERE port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', port_cd)'
+              || ' AND ship_status = 1'
+              || ' AND ship_type_cd = NVL(' || BIND_VARIABLE (P_SHIP_TYPE_ITEM) || ', ship_type_cd)'
+              || ' ORDER BY ship_cd DESC';
+    END LOV_SHIPS;
+
+    FUNCTION SEA_FOREIGN_PORTS (P_COUNTRY_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT port_cd d, port_cd r, port_eng_name, port_arbc_name, ctry_cd FROM foriegn_ports'
+              || ' WHERE ctry_cd = NVL(' || BIND_VARIABLE (P_COUNTRY_ITEM) || ', ctry_cd)'
+              || ' AND port_type_cd = 1 AND port_status = 1'
+              || ' ORDER BY port_eng_name';
+    END SEA_FOREIGN_PORTS;
+
+    FUNCTION LOV_PORT_CONTRACTORS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_port VARCHAR2 (200) := BIND_VARIABLE (P_PORT_ITEM);
+    BEGIN
+       RETURN    'SELECT pc.port_cntrctr_cd d, pc.port_cntrctr_cd r, pc.port_cntrctr_aname, pc.port_cntrctr_ename'
+              || ' FROM port_contractors pc'
+              || ' WHERE pc.port_cntrctr_status = 1'
+              || ' AND EXISTS (SELECT 1 FROM port_cntrctr_dschrg_areas pcda'
+              || ' WHERE pcda.port_cntrctr_cd = pc.port_cntrctr_cd'
+              || ' AND (pcda.port_cd = ' || v_port || ' OR ' || v_port || ' IS NULL))'
+              || ' ORDER BY pc.port_cntrctr_cd';
+    END LOV_PORT_CONTRACTORS;
+
+    -- =========================================================================
+    -- SEA MANIFESTS (SPSS2120, version 009)
+    -- =========================================================================
+    -- the manifest of the list: the VSSL_MFSTS row whose ROWID (URL-safe or not) is in the item
+    FUNCTION manifest_join (P_MANIFEST_ITEM IN VARCHAR2, P_ALIAS IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_alias VARCHAR2 (30) := DBMS_ASSERT.SIMPLE_SQL_NAME (P_ALIAS);
+    BEGIN
+       RETURN    ' vm.ROWID = CHARTOROWID(FORMS_APX.ROWID_FROM_URL(' || BIND_VARIABLE (P_MANIFEST_ITEM) || '))'
+              || ' AND ' || v_alias || '.port_cd = vm.port_cd AND ' || v_alias || '.mfst_type = vm.mfst_type'
+              || ' AND ' || v_alias || '.mfst_nbr = vm.mfst_nbr AND ' || v_alias || '.mfst_dt = vm.mfst_dt';
+    END manifest_join;
+
+    FUNCTION LOV_FRAME_AGNTS (P_MANIFEST_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT mf.shpg_agnt_nbr d, mf.shpg_agnt_nbr r, shag.agnt_arbc_name'
+              || ' FROM vssl_mfsts vm, mfst_frames mf, shpg_agnts shag'
+              || ' WHERE' || manifest_join (P_MANIFEST_ITEM, 'mf')
+              || ' AND shag.shpg_agnt_nbr (+) = mf.shpg_agnt_nbr'
+              || ' ORDER BY mf.shpg_agnt_nbr';
+    END LOV_FRAME_AGNTS;
+
+    FUNCTION LOV_BL_OWNERS (P_MANIFEST_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT bo.owner_nbr d, bo.owner_nbr r, NVL(bo.owner_name, bo.owner_eng_name) owner_name, bo.impr_nbr'
+              || ' FROM vssl_mfsts vm, bl_owners bo'
+              || ' WHERE' || manifest_join (P_MANIFEST_ITEM, 'bo')
+              || ' ORDER BY bo.owner_nbr';
+    END LOV_BL_OWNERS;
+
+    FUNCTION LOV_VSSL_CNTNRS (P_MANIFEST_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT vc.cntnr_seq d, vc.cntnr_seq r, vc.cntnr_mrk, ct.cntnr_type, vc.shpg_agnt_nbr'
+              || ' FROM vssl_mfsts vm, vssl_cntnrs vc, cntnr_types ct'
+              || ' WHERE' || manifest_join (P_MANIFEST_ITEM, 'vc')
+              || ' AND ct.cntnr_type_cd (+) = vc.cntnr_type_cd'
+              || ' ORDER BY vc.cntnr_seq';
+    END LOV_VSSL_CNTNRS;
+
+    FUNCTION LOV_OIL_BUYERS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT ob.buyer_nbr d, ob.buyer_nbr r, ob.buyer_arbc_name, ob.buyer_eng_name FROM oil_buyers ob'
+              || ' WHERE ob.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM) || ' AND ob.rec_sta = 1'
+              || ' ORDER BY ob.buyer_nbr';
+    END LOV_OIL_BUYERS;
+
+    FUNCTION LOV_CNTNR_TYPES
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT ct.cntnr_type_cd d, ct.cntnr_type_cd r, ct.cntnr_type, ct.min_tare_wgt FROM cntnr_types ct'
+              || ' WHERE ct.type_status = 1'
+              || ' ORDER BY ct.cntnr_type_cd';
+    END LOV_CNTNR_TYPES;
+
+    FUNCTION LOV_SEA_GOODS_TYPES
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT sgt.gds_type_cd d, sgt.gds_type_cd r, sgt.gds_type_desc FROM sea_goods_types sgt'
+              || ' WHERE sgt.gds_type_stat = 1'
+              || ' ORDER BY sgt.gds_type_cd';
+    END LOV_SEA_GOODS_TYPES;
+
+    FUNCTION LOV_PKG_TYPES
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT pt.pkg_type_cd d, pt.pkg_type_cd r, pt.pkg_type_desc FROM pkg_types pt'
+              || ' WHERE pt.pkg_type_status = 1'
+              || ' ORDER BY pt.pkg_type_cd';
+    END LOV_PKG_TYPES;
+
+    FUNCTION VESSEL_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
+                               P_MFST_TYPE_ITEM IN VARCHAR2,
+                               P_OPEN_ONLY      IN VARCHAR2 DEFAULT 'N')
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT vm.mfst_nbr || '' / '' || FORMS_APX.HIJRI_TEXT(vm.mfst_dt) d, ROWIDTOCHAR(vm.ROWID) r,'
+              || ' vm.mfst_nbr, FORMS_APX.HIJRI_TEXT(vm.mfst_dt) mfst_dt, vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr'
+              || ' FROM vssl_mfsts vm, ships shp'
+              || ' WHERE vm.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND vm.mfst_type = ' || BIND_VARIABLE (P_MFST_TYPE_ITEM)
+              || CASE WHEN P_OPEN_ONLY = 'Y' THEN ' AND NVL(vm.mfst_stg_cd, 0) <> 5' END
+              || ' AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd'
+              || ' ORDER BY vm.mfst_dt DESC, vm.mfst_nbr DESC';
+    END VESSEL_MANIFESTS;
+
+    FUNCTION LOV_VSSL_BLS (P_PORT_ITEM       IN VARCHAR2,
+                           P_MFST_NBR_ITEM   IN VARCHAR2,
+                           P_MFST_DT_ITEM    IN VARCHAR2,
+                           P_DLVRY_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT vb.bl_seq d, vb.bl_seq r, vb.bl_nbr, NVL(bo.owner_name, bo.owner_eng_name) owner_name,'
+              || ' vb.bl_cntnrs_qty, vb.bl_tot_items, shag.agnt_arbc_name'
+              || ' FROM vssl_bls vb, bl_owners bo, shpg_agnts shag'
+              || ' WHERE vb.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM) || ' AND vb.mfst_type = 1'
+              || ' AND vb.mfst_nbr = ' || BIND_VARIABLE (P_MFST_NBR_ITEM)
+              || ' AND vb.mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(' || BIND_VARIABLE (P_MFST_DT_ITEM) || ')'
+              || ' AND vb.bl_sta_cd < 2 AND vb.dlvry_port_cd = ' || BIND_VARIABLE (P_DLVRY_PORT_ITEM)
+              || ' AND bo.port_cd (+) = vb.port_cd AND bo.mfst_type (+) = vb.mfst_type AND bo.mfst_nbr (+) = vb.mfst_nbr'
+              || ' AND bo.mfst_dt (+) = vb.mfst_dt AND bo.owner_nbr (+) = vb.owner_nbr'
+              || ' AND shag.shpg_agnt_nbr (+) = vb.shpg_agnt_nbr'
+              || ' ORDER BY vb.bl_seq';
+    END LOV_VSSL_BLS;
+
+    FUNCTION LOV_COLL_DURTNS (P_PORT_ITEM IN VARCHAR2,
+                              P_DATE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT b.bank_name || '' - '' || bbc.bank_brnch_name d, cd.bank_cd || ''-'' || cd.bank_brnch_cd r,'
+              || ' sdp.port_name, b.bank_name, bbc.bank_brnch_name'
+              || ' FROM coll_durtns cd, banks b, bank_brnchs bbc, sd_ports sdp'
+              || ' WHERE cd.port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', cd.port_cd)'
+              || ' AND (FORMS_APX.HIJRI_TEXT_TO_DATE(' || BIND_VARIABLE (P_DATE_ITEM) || ')'
+              || ' BETWEEN cd.coll_start_dt AND cd.coll_end_dt OR ' || BIND_VARIABLE (P_DATE_ITEM) || ' IS NULL)'
+              || ' AND b.bank_cd (+) = cd.bank_cd AND bbc.bank_cd (+) = cd.bank_cd'
+              || ' AND bbc.bank_brnch_cd (+) = cd.bank_brnch_cd AND sdp.port_cd (+) = cd.port_cd';
+    END LOV_COLL_DURTNS;
+
+    FUNCTION LOV_CNTNRS_MULTI_SEL (P_PORT_ITEM          IN VARCHAR2,
+                                   P_VYG_MFST_NBR_ITEM  IN VARCHAR2,
+                                   P_VYG_MFST_DT_ITEM   IN VARCHAR2,
+                                   P_DLVRY_PORT_ITEM    IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT vc.cntnr_mrk || '' - '' || vc.cntnr_seq d, vc.cntnr_seq r'
+              || ' FROM shpmts_trnfr_mfsts stm, vssl_cntnrs vc'
+              || ' WHERE stm.srce_port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND stm.vyg_mfst_nbr = ' || BIND_VARIABLE (P_VYG_MFST_NBR_ITEM)
+              || ' AND stm.vyg_mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(' || BIND_VARIABLE (P_VYG_MFST_DT_ITEM) || ')'
+              || ' AND vc.port_cd = stm.srce_port_cd AND vc.mfst_type = NVL(stm.vssl_mfst_type, 1)'
+              || ' AND vc.mfst_nbr = stm.vssl_mfst_nbr AND vc.mfst_dt = stm.vssl_mfst_dt'
+              || ' AND EXISTS (SELECT 1 FROM vssl_bl_items vbi, vssl_bls vb'
+              || ' WHERE vbi.port_cd = vc.port_cd AND vbi.mfst_type = vc.mfst_type AND vbi.mfst_nbr = vc.mfst_nbr'
+              || ' AND vbi.mfst_dt = vc.mfst_dt AND vbi.cntnr_seq = vc.cntnr_seq AND vbi.item_sta_cd = 1'
+              || ' AND vb.port_cd = vbi.port_cd AND vb.mfst_type = vbi.mfst_type AND vb.mfst_nbr = vbi.mfst_nbr'
+              || ' AND vb.mfst_dt = vbi.mfst_dt AND vb.bl_seq = vbi.bl_seq'
+              || ' AND vb.dlvry_port_cd = ' || BIND_VARIABLE (P_DLVRY_PORT_ITEM)
+              || ' AND vb.strg_loc_cd = 0 AND vb.bl_stg_cd = 5 AND vb.pnlty_sta <> 2 AND NVL(vb.edi_sta_cd, 0) <> 4)'
+              || ' ORDER BY vc.cntnr_seq';
+    END LOV_CNTNRS_MULTI_SEL;
+
+    FUNCTION LOV_MULTI_CNTNRS (P_MANIFEST_ITEM IN VARCHAR2,
+                               P_BL_SEQ_ITEM   IN VARCHAR2,
+                               P_ITEM_WT_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT vc.cntnr_seq || '' - '' || vc.cntnr_mrk d, vc.cntnr_seq r, vc.cntnr_mrk, ct.cntnr_type,'
+              || ' vc.shpg_agnt_nbr, shag.agnt_arbc_name'
+              || ' FROM vssl_mfsts vm, vssl_cntnrs vc, cntnr_types ct, shpg_agnts shag'
+              || ' WHERE' || manifest_join (P_MANIFEST_ITEM, 'vc')
+              || ' AND vc.shpg_agnt_nbr = NVL((SELECT vb.shpg_agnt_nbr FROM vssl_bls vb WHERE vb.port_cd = vm.port_cd'
+              || ' AND vb.mfst_type = vm.mfst_type AND vb.mfst_nbr = vm.mfst_nbr AND vb.mfst_dt = vm.mfst_dt'
+              || ' AND vb.bl_seq = ' || BIND_VARIABLE (P_BL_SEQ_ITEM) || '), vc.shpg_agnt_nbr)'
+              || ' AND ct.cntnr_type_cd (+) = vc.cntnr_type_cd AND shag.shpg_agnt_nbr (+) = vc.shpg_agnt_nbr'
+              || ' AND NOT (NVL(TO_NUMBER(' || BIND_VARIABLE (P_ITEM_WT_ITEM) || '), 0)'
+              || ' + (SELECT SUM(vbi.actl_wgt) FROM vssl_bl_items vbi WHERE vbi.port_cd = vc.port_cd'
+              || ' AND vbi.mfst_type = vc.mfst_type AND vbi.mfst_nbr = vc.mfst_nbr AND vbi.mfst_dt = vc.mfst_dt'
+              || ' AND vbi.cntnr_seq = vc.cntnr_seq) >= vc.goods_wt)'
+              || ' ORDER BY vc.cntnr_seq';
+    END LOV_MULTI_CNTNRS;
+
+    FUNCTION LOV_MULTI_BL_ITEMS (P_MANIFEST_ITEM IN VARCHAR2,
+                                 P_BL_SEQ_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT vbi.item_seq || '' - '' || SUBSTR(vbi.item_gds_desc, 1, 60) || '' '' || vbi.item_mark d,'
+              || ' vbi.item_seq r, vbi.item_gds_desc, vbi.item_mark, vbi.cntnr_seq, vc.cntnr_mrk'
+              || ' FROM vssl_mfsts vm, vssl_bl_items vbi, vssl_cntnrs vc'
+              || ' WHERE' || manifest_join (P_MANIFEST_ITEM, 'vbi')
+              || ' AND vbi.bl_seq = ' || BIND_VARIABLE (P_BL_SEQ_ITEM)
+              || ' AND vc.port_cd (+) = vbi.port_cd AND vc.mfst_type (+) = vbi.mfst_type'
+              || ' AND vc.mfst_nbr (+) = vbi.mfst_nbr AND vc.mfst_dt (+) = vbi.mfst_dt AND vc.cntnr_seq (+) = vbi.cntnr_seq'
+              || ' AND NOT EXISTS (SELECT 1 FROM apex_collections c WHERE c.collection_name = ''COLLECTION_BL_DECOMP'''
+              || ' AND c.n002 = vbi.item_seq)'
+              || ' ORDER BY vbi.bl_seq, vbi.item_seq';
+    END LOV_MULTI_BL_ITEMS;
+
+    -- =========================================================================
+    -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)
+    -- =========================================================================
+    FUNCTION PKG_VERSION
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN V_INFO;
+    END PKG_VERSION;
+
+END LOV_APX;
+/
+SHOW ERRORS
+
+-- -----------------------------------------------------------------------------
+-- Synonym and grants (run as a user allowed to create public synonyms / grant on LIB_APX_USR).
+-- CUSTOMS = parsing schema of the APEX application: APEX needs the direct grant.
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE PUBLIC SYNONYM LOV_APX FOR LIB_APX_USR.LOV_APX;
+
+GRANT EXECUTE ON LIB_APX_USR.LOV_APX TO LIB_USR;
+
+GRANT EXECUTE ON LIB_APX_USR.LOV_APX TO SECURITY_DEFAULT;
+
+GRANT EXECUTE ON LIB_APX_USR.LOV_APX TO SECURITY_PROD;
+
+GRANT EXECUTE ON LIB_APX_USR.LOV_APX TO CUSTOMS;

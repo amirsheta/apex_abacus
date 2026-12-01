@@ -1,0 +1,426 @@
+FORM SPSS3141 SPSS3141
+
+BLOCK {'Name': 'LSIDE', 'RecordsDisplayCount': '1', 'DatabaseBlock': 'false', 'Comment': 'CG$IGNORE_ON_DESIGN_CAPTURE&#10;CG$IGNORE_ON_DESIGN_CAPTURE'}
+  ITEM {'Name': 'FN1', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN50', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN2', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN49', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN3', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN48', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN4', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN47', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN5', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN46', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN6', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN45', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN7', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN44', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN8', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN43', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN9', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN42', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN10', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN41', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN11', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN40', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN12', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN39', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN13', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN38', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN14', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN37', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN15', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN36', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN16', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN17', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN34', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN35', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN18', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN33', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN19', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN32', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN20', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN31', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN21', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN30', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN22', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN29', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN23', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN28', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN24', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN27', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN25', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+  ITEM {'Name': 'FN26', 'TabPageName': '', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '100', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false', 'DatabaseItem': 'true', 'CanvasName': 'LSIDE'}
+     ITRG WHEN-MOUSE-ENTER 1
+     ITRG WHEN-MOUSE-LEAVE 1
+     ITRG WHEN-MOUSE-CLICK 1
+
+BLOCK {'Name': 'EDI_MSG', 'DeleteAllowed': 'false', 'InsertAllowed': 'false', 'DatabaseBlock': 'false', 'Comment': 'CG$IGNORE_ON_DESIGN_CAPTURE', 'UpdateAllowed': 'false'}
+  ITEM {'Name': 'EDI_MSG_TXT', 'Enabled': 'false', 'MaximumLength': '100', 'DatabaseItem': 'false', 'CanvasName': 'EDI_MSG', 'TabPageName': '', 'InsertAllowed': 'false', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false'}
+  ITEM {'Name': 'EDI_MSG_LOVE_BUT', 'ItemType': 'Push Button', 'Label': 'عرض الرسائل', 'CanvasName': 'EDI_MSG'}
+     ITRG WHEN-BUTTON-PRESSED 1
+
+BLOCK {'Name': 'TITLE', 'Comment': 'CG$IGNORE_ON_DESIGN_CAPTURE&#10;CG$IGNORE_ON_DESIGN_CAPTURE'}
+  ITEM {'Name': 'CGSO$CHECK_BOX_U', 'ItemType': 'Check Box'}
+  ITEM {'Name': 'CGSO$CHAR_ARB_ED', 'MaximumLength': '200'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'CGSO$CHAR_ARB_DO_MLINE', 'Enabled': 'false', 'InsertAllowed': 'false', 'UpdateAllowed': 'false'}
+  ITEM {'Name': 'CGSO$CHAR_ARB_ORA_LOV', 'MaximumLength': '200'}
+  ITEM {'Name': 'CGSO$CHAR_ARB_DO_ENB_Y', 'Enabled': 'true', 'InsertAllowed': 'false', 'MaximumLength': '60', 'UpdateAllowed': 'false'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'CGSO$CHAR_ARB_MLINE', 'MaximumLength': '200'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'CGSO$CHAR_ARB', 'MaximumLength': '200'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'CGSO$CHAR_ARB_DO', 'Enabled': 'false', 'InsertAllowed': 'false', 'MaximumLength': '60', 'UpdateAllowed': 'false'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'SCREEN_NAME', 'MaximumLength': '200', 'ItemType': 'Display Item', 'InitializeValue': ':parameter.P_MODULE_NAME', 'CanvasName': 'TITLE'}
+  ITEM {'Name': 'USER_NAME', 'MaximumLength': '60', 'ItemType': 'Display Item', 'InitializeValue': ':parameter.P_USER_NAME', 'CanvasName': 'TITLE'}
+  ITEM {'Name': 'SYSTEM_DATE', 'DatabaseItem': 'false', 'CanvasName': 'TITLE', 'InsertAllowed': 'false', 'ItemType': 'Display Item', 'InitializeValue': '', 'UpdateAllowed': 'false'}
+     ITRG WHEN-VALIDATE-ITEM 1
+  ITEM {'Name': 'VERSION', 'ItemType': 'Display Item', 'CanvasName': 'TITLE'}
+
+BLOCK {'Name': 'TOOLBAR', 'DatabaseBlock': 'false', 'Comment': 'CG$IGNORE_ON_DESIGN_CAPTURE&#10;CG$IGNORE_ON_DESIGN_CAPTURE'}
+  BTRG KEY-DOWN 1
+  BTRG KEY-UP 1
+  BTRG KEY-NEXT-ITEM 1
+  ITEM {'Name': 'DUMMY', 'TabPageName': '', 'InsertAllowed': 'false', 'UpdateAllowed': 'false', 'DatabaseItem': 'false', 'CanvasName': 'TOOLBAR'}
+  ITEM {'Name': 'SAVE', 'Enabled': 'true', 'CanvasName': 'TOOLBAR', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'تخزين  [F5]'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'CLEAR_ALL', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'مسح  [F3]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'EXIT', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'خروج  [F8]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'EXIT1', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'خروج  [F8]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'ENTER', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'بحث  [F7]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'EXECUTE', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'استعلام  [F7]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'REMOVE', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'حذف  [F6]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'LIST_VALUE', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'قائمة  [F2]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'HELP', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'مساعدة  [F1]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'LAST_REC', 'CanvasName': 'TOOLBAR', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'الأخير [Ctrl+PageD]', 'Visible': 'true'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'RE_ENTER_QUERY', 'CanvasName': 'TOOLBAR', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'اعادة بدء [F3]', 'Visible': 'true'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'FIRST_REC', 'CanvasName': 'TOOLBAR', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'الأول [Ctrl+PageUp]', 'Visible': 'true'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'PAGE_UP', 'CanvasName': 'TOOLBAR', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'صفحة لأعلى [PageUp]', 'Visible': 'true'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'PAGE_DOWN', 'CanvasName': 'TOOLBAR', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'صفحة لأسفل [PageD]', 'Visible': 'true'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'FUN_BUT', 'TabPageName': '', 'ItemType': 'Push Button', 'Label': 'وظائف  [F9]', 'CanvasName': 'TOOLBAR'}
+     ITRG WHEN-MOUSE-UP 1
+     ITRG WHEN-MOUSE-DOWN 1
+
+BLOCK {'Name': 'CNTNRS_IN_OUT_REQUEST', 'DeleteAllowed': 'false', 'QueryDataSourceName': 'CNTNRS_IN_OUT_REQUEST', 'WhereClause': 'WHERE   ( CNTNRS_IN_OUT_REQUEST.CNTNR_REQ_TYPE = 1&#10;)', 'Comment': '*******************************************************************&#10;&#10;BLOCK NAME&#10;  CNTNRS_IN_OUT_REQUEST&#10;&#10;TABLE COMMENT&#10;&#10;&#10;TABLE USAGES&#10;  BASE   CNTNRS_IN_OUT_REQUEST         SEL INS UPD&#10;  ...    PORT_CD                       SEL INS&#10;  ...    CNTNR_IN_OUT_REQ_ISN          SEL&#10;  ...    REP_NBR                       SEL INS&#10;  ...    CNTNR_MRK                     SEL INS&#10;  ...    CNTNER_TYPE_CD                SEL INS&#10;  ...    CNTNR_REQ_TYPE                SEL INS&#10;  ...    REQ_DATE                      SEL INS&#10;  ...    REQ_STATUS                    SEL INS UPD&#10;&#10;TUI DESCRIPTION&#10;&#10;&#10;*******************************************************************'}
+  BTRG ON-ERROR 1
+  BTRG PRE-INSERT 1
+  BTRG KEY-DUPREC 1
+  BTRG KEY-HELP 1
+  BTRG POST-QUERY 1
+  BTRG PRE-RECORD 1
+  BTRG PRE-UPDATE 1
+  ITEM {'Name': 'PORT_CD', 'MaximumLength': '4', 'Required': 'true', 'CanvasName': 'CG$PAGE_1', 'Hint': 'Enter value for رقم الجمرك - list of values available', 'Prompt': 'رقم الجمرك', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Label': 'رقم الجمرك', 'ColumnName': 'PORT_CD', 'LovName': 'CGFK$CNTNRS_IN_OUT_REQUEST_POR'}
+     ITRG KEY-LISTVAL 1
+     ITRG KEY-NEXT-ITEM 1
+  ITEM {'Name': 'BTN_PORT_LOV', 'TabPageName': '', 'MaximumLength': '2', 'InitializeValue': '', 'Required': 'true', 'DatabaseItem': 'false', 'Label': '', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'DSP_PORT_NAME', 'Hint': 'Enter value for ', 'TabPageName': '', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'CNTNR_IN_OUT_REQ_ISN', 'MaximumLength': '11', 'Required': 'false', 'CanvasName': 'CG$PAGE_1', 'Hint': 'Enter value for مسلسل الطلب', 'Prompt': 'مسلسل الطلب', 'TabPageName': '', 'InsertAllowed': 'false', 'DataType': 'Number', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Label': 'مسلسل الطلب', 'ColumnName': 'CNTNR_IN_OUT_REQ_ISN'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'REP_NBR', 'MaximumLength': '11', 'Required': 'true', 'CanvasName': 'CG$PAGE_1', 'Hint': 'Enter value for رقم المعقب', 'Prompt': 'رقم المعقب', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Label': 'رقم المعقب', 'ColumnName': 'REP_NBR'}
+     ITRG KEY-LISTVAL 1
+     ITRG KEY-NEXT-ITEM 1
+  ITEM {'Name': 'BTN_REP_LOV', 'Hint': 'Enter value for ', 'TabPageName': '', 'InsertAllowed': 'false', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'DSP_REP_NAME', 'Hint': 'Enter value for ', 'TabPageName': '', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'CNTNR_MRK', 'Hint': 'Enter value for رقم الحاوية الدولي', 'Prompt': 'رقم الحاوية الدولي', 'TabPageName': '', 'MaximumLength': '25', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Required': 'true', 'Label': 'رقم الحاوية الدولي', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'CNTNR_MRK'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'CNTNER_TYPE_CD', 'MaximumLength': '3', 'Required': 'true', 'CanvasName': 'CG$PAGE_1', 'Hint': 'Enter value for نوع الحاوية - list of values available', 'Prompt': 'نوع الحاوية', 'TabPageName': '', 'DataType': 'Number', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Label': 'نوع الحاوية', 'ColumnName': 'CNTNER_TYPE_CD', 'LovName': 'CGFK$CNTNRS_IN_OUT_REQUEST_CNT'}
+     ITRG KEY-LISTVAL 1
+     ITRG KEY-NEXT-ITEM 1
+  ITEM {'Name': 'BTN_CNTNR_TYPE_LOV', 'TabPageName': '', 'MaximumLength': '2', 'InitializeValue': '', 'Required': 'true', 'DatabaseItem': 'false', 'Label': '', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG WHEN-BUTTON-PRESSED 1
+  ITEM {'Name': 'DSP_CNTNR_TYPE_NAME', 'Hint': 'Enter value for ', 'TabPageName': '', 'InitializeValue': '', 'Required': 'false', 'DatabaseItem': 'false', 'FormatMask': '', 'CanvasName': 'CG$PAGE_1'}
+     ITRG KEY-LISTVAL 1
+  ITEM {'Name': 'CNTNR_REQ_TYPE', 'Hint': 'Enter value for نوع الطلب', 'Prompt': 'نوع الطلب', 'TabPageName': '', 'ItemType': 'List Item', 'DataType': 'Number', 'InitializeValue': '1', 'UpdateAllowed': 'false', 'Required': 'true', 'Label': 'نوع الطلب', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'CNTNR_REQ_TYPE'}
+     ITRG KEY-LISTVAL 1
+     LIST طلب ادخال حاوية الى الجمرك 1
+     LIST طلب اخراج حاوية من الجمرك 2
+  ITEM {'Name': 'REQ_DATE', 'Hint': 'Enter value for تاريخ الطلب', 'Prompt': 'تاريخ الطلب', 'TabPageName': '', 'MaximumLength': '19', 'InitializeValue': '', 'UpdateAllowed': 'false', 'Required': 'true', 'Label': 'تاريخ الطلب', 'FormatMask': 'DD-MM-YYYY HH24:MI:SS', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'REQ_DATE'}
+     ITRG WHEN-VALIDATE-ITEM 1
+     ITRG KEY-LISTVAL 1
+     ITRG KEY-F4 1
+  ITEM {'Name': 'REQ_STATUS', 'Hint': 'Enter value for حالة الطلب', 'Prompt': 'حالة الطلب', 'TabPageName': '', 'MaximumLength': '2', 'ItemType': 'List Item', 'DataType': 'Number', 'InitializeValue': '1', 'Required': 'true', 'Label': 'حالة الطلب', 'CanvasName': 'CG$PAGE_1', 'ColumnName': 'REQ_STATUS'}
+     ITRG KEY-LISTVAL 1
+     LIST انتظار موافقة 1
+     LIST تمت الموافقة 2
+     LIST رفض الطلب 3
+
+FTRG KEY-EDIT 1
+FTRG KEY-DUPREC 1
+FTRG PRE-FORM 1
+FTRG WHEN-NEW-FORM-INSTANCE 1
+FTRG WHEN-WINDOW-ACTIVATED 1
+FTRG KEY-ENTQRY 1
+FTRG ON-ERROR 1
+FTRG ON-MESSAGE 1
+FTRG KEY-CLRBLK 1
+FTRG KEY-DELREC 1
+FTRG KEY-F5 1
+FTRG KEY-F4 1
+FTRG KEY-NXTREC 1
+FTRG KEY-PRVREC 1
+FTRG KEY-DOWN 1
+FTRG KEY-UP 1
+FTRG KEY-SCRUP 1
+FTRG KEY-SCRDOWN 1
+FTRG KEY-PRINT 1
+FTRG KEY-EXIT 1
+FTRG WHEN-MOUSE-DOWN 1
+FTRG KEY-EXEQRY 1
+FTRG KEY-F9 1
+FTRG WHEN-TIMER-EXPIRED 1
+FTRG KEY-HELP 1
+FTRG KEY-CLRFRM 1
+PU KEY_CONTROL Package Body 1
+PU KEY_CONTROL Package Spec 1
+PU CHECK_TIMEOUT Function 1
+PU MOUSE_CLICK Procedure 1
+PU TOGGEL_WND Procedure 1
+PU PRINT_REPORT Procedure 1
+PU EXECUTE_FUNCTION Procedure 1
+PU TERMINATE_FUN Procedure 1
+PU CHECK_EDI_MSG_LOV Function 1
+PU CHECK_EDI_MSG_TIMER Function 1
+PU CHECK_EDI_ROLE_ID Function 1
+PU EDI_MSG_LOV Procedure 1
+PU FOR_EDI_MSG Procedure 1
+PU RETURN_MSG Procedure 1
+PU TURN_MSG Procedure 1
+PU WHEN_TIMER_EXPIRED_MSG Procedure 1
+PU CG$WHEN_NEW_FORM_INSTANCE Procedure 1
+PU CGDV$POPULATE_DYNAMIC_LISTS Procedure 1
+PU CGUI$GET_NEXT_CNTNR_IN_OUT_REQ Procedure 1
+PU CGTE$CHECK_CONSTRAINT_VIO Function 1
+PU INS_CNTNRS_MOVMENTS Procedure 1
+PU EXEC_FUNS Procedure 1
+PU CALL_REP_LOV Procedure 1
+PU CALL_PORTS_LOV Procedure 1
+PU CALL_GENERAL_LOV Procedure 1
+PU CALL_CNTNR_TYPE_LOV Procedure 1
+PU ADJ_FUNS Procedure 1
+LIB OFGTEL OFGTEL
+LIB OFGMES Ofgmes
+LIB OFGHPL OFGHPL
+LIB CIC_AMSG CIC_AMSG
+LIB SEC_LIB SEC_LIB
+LIB CAPTION caption
+LIB OFGBSL OFGBSL
+LIB CIC_LIB CIC_LIB
+LIB D2KWUTIL d2kwutil
+LIB CUSTOMDLL CUSTOMDLL
+LIB D2KWUTIL_PDF D2kwutil_PDF
+LIB GETCOMP getcomp
+LIB OFGTAB OFGTAB
+LIB PICKLIST picklist
+LIB POS POS
+LIB SCDLL SCDLL
+LIB VCDLL VCDLL
+ALERT CFG_ASK_COMMIT Caution هل تريد حفظ التغييرات ؟ نعم لا
+ALERT CFG_SYSTEM_ERROR Stop None موافق 
+ALERT CFG_ERROR Stop None موافق 
+ALERT CFG_INFORMATION Note None موافق 
+ALERT CFG_WARNING_A Caution None موافق 
+ALERT USR_WARNING_B Caution None موافق إلغاء
+ALERT USR_WARNING_C Caution None موافق إلغاء
+ALERT USR_CONFIRM Caution None نعم لا
+ALERT USR_CONFIRM_B Caution None نعم لا
+RG CGFK$CNTNRS_IN_OUT_REQUEST_POR None SELECT PORT_CD  PORT_CD  /* CG$FK */&#10;      ,REP_NBR  REP_NBR&#10;FROM   REPS
+RG CGFK$CNTNRS_IN_OUT_REQUEST_CNT None SELECT CNTNR_TYPE_CD  CNTNER_TYPE_CD  /* CG$FK */&#10;FROM   CNTNR_TYPES
+LOV CGFK$CNTNRS_IN_OUT_REQUEST_POR CGFK$CNTNRS_IN_OUT_REQUEST_POR Valid values for رقم الجمرك
+   MAP PORT_CD CNTNRS_IN_OUT_REQUEST.PORT_CD  2057
+   MAP REP_NBR CNTNRS_IN_OUT_REQUEST.REP_NBR  2057
+LOV CGFK$CNTNRS_IN_OUT_REQUEST_CNT CGFK$CNTNRS_IN_OUT_REQUEST_CNT Valid values for نوع الحاوية
+   MAP CNTNER_TYPE_CD CNTNRS_IN_OUT_REQUEST.CNTNER_TYPE_CD  2255
+CANVAS LSIDE Stacked CGSO$WINDOW_1
+CANVAS EDI_MSG Stacked CGSO$WINDOW_1
+CANVAS TITLE Horizontal Toolbar CGSO$WINDOW_1
+CANVAS TOOLBAR Stacked CGSO$WINDOW_1
+CANVAS CG$PAGE_1 None CGSO$WINDOW_1
+WIN CGSO$WINDOW_1 None
+PARAM P_SHPG_AGNT_NBR Number None
+PARAM P_CTRL_LAST_EXEC_CD None None
+PARAM P_BANK_CD Number None
+PARAM P_BANK_BRNCH_CD Number None
+PARAM P_BRKR_PORT_CD Number 99
+PARAM P_LIC_TYPE Number 2
+PARAM P_BRKR_NBR Number 1365
+PARAM P_CLASS_CD Number 1
+PARAM P_JOB_ID Number None
+PARAM P_CURRENT_ITEM None None
+PARAM P_GROUP_CD Number 1
+PARAM P_USER_TYPE Number 1
+PARAM P_PORT_TYPE Number None
+PARAM P_CURR_PORT_CD Number 30
+PARAM P_MODULE_ID Number 1143
+PARAM P_MODULE_NAME None إسم الشاشة
+PARAM P_APPLICATION_NAME None إسم النظام
+PARAM P_USER_ID None SYSADMIN
+PARAM P_WS_ID None NO_TRM_DEF
+PARAM P_USER_NAME None اسم المستخدم
+PARAM CG$STARTUP_MODE None NORMAL

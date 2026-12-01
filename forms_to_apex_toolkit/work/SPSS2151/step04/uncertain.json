@@ -1,0 +1,6 @@
+[
+ "DATE grid column p_format_mask on a Display Only column (f202604 shows it on ISSUED_DT)",
+ "create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)",
+ "create_interactive_grid p_requires_filter => true (IG attribute Requires Filter: no row before a search / filter; every f345 / f202604 grid has false) - check the message in Page Designer",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)"
+]

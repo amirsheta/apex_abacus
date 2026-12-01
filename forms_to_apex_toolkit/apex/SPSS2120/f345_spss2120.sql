@@ -703,7 +703,7 @@ begin
 wwv_flow_api.create_list_of_values(
  p_id=>wwv_flow_api.id(8212005000230)
 ,p_lov_name=>'LOV_OPEN_MANIFESTS'
-,p_lov_query=>'return LOV_APX.LOV_OPEN_MANIFESTS(P_PORT_ITEM => ''P212002_TARGET_PORT_CD'', P_MFST_TYPE_ITEM => ''P212002_TARGET_MFST_TYPE'');'
+,p_lov_query=>'return LOV_APX.VESSEL_MANIFESTS(P_PORT_ITEM => ''P212002_TARGET_PORT_CD'', P_OPEN_ONLY => ''Y'', P_MFST_TYPE_ITEM => ''P212002_TARGET_MFST_TYPE'');'
 ,p_source_type=>'FUNC_BODY_RETURNING_SQL'
 ,p_location=>'LOCAL'
 ,p_return_column_name=>'R'

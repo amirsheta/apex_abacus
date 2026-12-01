@@ -135,7 +135,7 @@ LOVS = [(n, lov_apx.call('REFERENCE_CODES', P_DOMAIN=d), None, 'CGDV$POPULATE_DY
      [('D', 'رمز الميناء', 'VARCHAR2'), ('PORT_ENG_NAME', 'اسم الميناء', 'VARCHAR2'), ('PORT_ARBC_NAME', 'الاسم العربي', 'VARCHAR2'),
       ('CTRY_CD', 'الدولة', 'NUMBER')],
      'BL_OWNER.FP_PORT_CD.KEY-LISTVAL -> PU CALL_FRGN_PORTS_LOV (LOV form LOV_SEA_FRGN_PORTS, country FP_CTRY_CD)'),
-    ('LOV_OPEN_MANIFESTS', lov_apx.call('LOV_OPEN_MANIFESTS', P_PORT_ITEM='P212002_TARGET_PORT_CD',
+    ('LOV_OPEN_MANIFESTS', lov_apx.call('VESSEL_MANIFESTS', P_PORT_ITEM='P212002_TARGET_PORT_CD', P_OPEN_ONLY='Y',
                                         P_MFST_TYPE_ITEM='P212002_TARGET_MFST_TYPE'),
      [('D', 'المانفيست', 'VARCHAR2'), ('MFST_NBR', 'رقم المانفيست', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
       ('SHIP_CD', 'رمز الباخرة', 'NUMBER'), ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2')],

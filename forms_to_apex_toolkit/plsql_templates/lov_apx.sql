@@ -64,18 +64,24 @@
 --                          room for the item weight - CD50_INSRT_CNTNRS_GRP), LOV_MULTI_BL_ITEMS (LOV form LOV_MULTI_BL_ITEMS:
 --                          items of the BL not yet given to a new BL of the split BL_DECOMP, collection COLLECTION_BL_DECOMP).
 --                          Previous version: rollback/LOV_APX/v009/
+--               2026-12-01 Claude Code 011 SPSS2210: LOV_OPEN_MANIFESTS is now used by two LOVs (LOV_OPEN_MANIFESTS of
+--                          SPSS2120 and LOV_VSSL_MFSTS of SPSS2210) and gets the generic name VESSEL_MANIFESTS (CLAUDE.md 4d
+--                          rule 2) with P_OPEN_ONLY ('Y' = the LOV form parameter P_OPEN_ONLY 1, stage 5 left out; default
+--                          'N' = every manifest of the port and type). New LOV_VSSL_BLS (LOV form LOV_VSSL_BLS with
+--                          P_DLVRY_PORT_CD: open BLs (status < 2) of a vessel manifest for a delivery port).
+--                          Previous version: rollback/LOV_APX/v010/
 --                          Previous version: rollback/LOV_APX/v008/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '011';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '011';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '011';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '30-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '01-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -282,10 +288,21 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     FUNCTION LOV_PKG_TYPES
        RETURN VARCHAR2;
 
-    -- Source: SPSS2120 PU CALL_VSSL_MNFST_LOV(port, type, 1) -> LOV form LOV_VSSL_MFSTS, P_OPEN_ONLY = 1 (POST-QUERY:
-    --         MFST_STG_CD = 5 refused); ORDER BY MFST_DT DESC, MFST_NBR DESC. R = ROWID of the manifest.
-    FUNCTION LOV_OPEN_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
-                                 P_MFST_TYPE_ITEM IN VARCHAR2)
+    -- Source: LOV form LOV_VSSL_MFSTS (manifests of P_PORT_CD / P_MFST_TYPE, ORDER BY MFST_DT DESC, MFST_NBR DESC):
+    --         SPSS2120 PU CALL_VSSL_MNFST_LOV(port, type, 1) with P_OPEN_ONLY = 1 (POST-QUERY: MFST_STG_CD = 5 refused) ->
+    --         P_OPEN_ONLY => 'Y'; SPSS2210 PU CALL_VSSL_MFSTS_LOV / CGFK LOV of VSSL_MFST_NBR -> 'N'. R = ROWID.
+    FUNCTION VESSEL_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
+                               P_MFST_TYPE_ITEM IN VARCHAR2,
+                               P_OPEN_ONLY      IN VARCHAR2 DEFAULT 'N')
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2210 PU CALL_MFST_BLS_LOV -> LOV form LOV_VSSL_BLS (P_PORT_CD, P_MFST_TYPE 1, P_MFST_NBR, P_MFST_DT,
+    --         P_DLVRY_PORT_CD: BL_STA_CD < 2 and DLVRY_PORT_CD = P_DLVRY_PORT_CD), ORDER BY BL_SEQ. The manifest date item
+    --         holds the Hijri text (FORMS_APX.HIJRI_DATE_FORMAT). R = BL_SEQ.
+    FUNCTION LOV_VSSL_BLS (P_PORT_ITEM       IN VARCHAR2,
+                           P_MFST_NBR_ITEM   IN VARCHAR2,
+                           P_MFST_DT_ITEM    IN VARCHAR2,
+                           P_DLVRY_PORT_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: SPSS2120 PU CALL_MULTI_CNTNR_LOV -> LOV form LOV_MULTI_CNTNRS (P_PORT_CD .. P_MFST_DT of the manifest,
@@ -691,8 +708,9 @@ AS
               || ' ORDER BY pt.pkg_type_cd';
     END LOV_PKG_TYPES;
 
-    FUNCTION LOV_OPEN_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
-                                 P_MFST_TYPE_ITEM IN VARCHAR2)
+    FUNCTION VESSEL_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
+                               P_MFST_TYPE_ITEM IN VARCHAR2,
+                               P_OPEN_ONLY      IN VARCHAR2 DEFAULT 'N')
        RETURN VARCHAR2
     IS
     BEGIN
@@ -701,10 +719,30 @@ AS
               || ' FROM vssl_mfsts vm, ships shp'
               || ' WHERE vm.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
               || ' AND vm.mfst_type = ' || BIND_VARIABLE (P_MFST_TYPE_ITEM)
-              || ' AND NVL(vm.mfst_stg_cd, 0) <> 5'
+              || CASE WHEN P_OPEN_ONLY = 'Y' THEN ' AND NVL(vm.mfst_stg_cd, 0) <> 5' END
               || ' AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd'
               || ' ORDER BY vm.mfst_dt DESC, vm.mfst_nbr DESC';
-    END LOV_OPEN_MANIFESTS;
+    END VESSEL_MANIFESTS;
+
+    FUNCTION LOV_VSSL_BLS (P_PORT_ITEM       IN VARCHAR2,
+                           P_MFST_NBR_ITEM   IN VARCHAR2,
+                           P_MFST_DT_ITEM    IN VARCHAR2,
+                           P_DLVRY_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT vb.bl_seq d, vb.bl_seq r, vb.bl_nbr, NVL(bo.owner_name, bo.owner_eng_name) owner_name,'
+              || ' vb.bl_cntnrs_qty, vb.bl_tot_items, shag.agnt_arbc_name'
+              || ' FROM vssl_bls vb, bl_owners bo, shpg_agnts shag'
+              || ' WHERE vb.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM) || ' AND vb.mfst_type = 1'
+              || ' AND vb.mfst_nbr = ' || BIND_VARIABLE (P_MFST_NBR_ITEM)
+              || ' AND vb.mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(' || BIND_VARIABLE (P_MFST_DT_ITEM) || ')'
+              || ' AND vb.bl_sta_cd < 2 AND vb.dlvry_port_cd = ' || BIND_VARIABLE (P_DLVRY_PORT_ITEM)
+              || ' AND bo.port_cd (+) = vb.port_cd AND bo.mfst_type (+) = vb.mfst_type AND bo.mfst_nbr (+) = vb.mfst_nbr'
+              || ' AND bo.mfst_dt (+) = vb.mfst_dt AND bo.owner_nbr (+) = vb.owner_nbr'
+              || ' AND shag.shpg_agnt_nbr (+) = vb.shpg_agnt_nbr'
+              || ' ORDER BY vb.bl_seq';
+    END LOV_VSSL_BLS;
 
     FUNCTION LOV_MULTI_CNTNRS (P_MANIFEST_ITEM IN VARCHAR2,
                                P_BL_SEQ_ITEM   IN VARCHAR2,

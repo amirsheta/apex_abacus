@@ -1,0 +1,26 @@
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2151/f345_spss2151.sql 592 lines
+  create_page                      1
+  create_page_plug                 2
+  create_page_item                 2
+  create_page_button               0
+  create_page_validation           0
+  create_page_process              5
+  create_page_da_event             0
+  create_page_da_action            0
+  create_page_computation          0
+  create_page_branch               1
+  create_region_column             9
+  create_interactive_grid          1
+  create_ig_report_column          9
+  create_list_of_values            2
+  create_flow_item                 0
+  create_message                   0
+  NATIVE_JAVASCRIPT_CODE actions   0
+  FOS actions                      0
+placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
+uncertain parameters (import_notes.md):
+  - DATE grid column p_format_mask on a Display Only column (f202604 shows it on ISSUED_DT)
+  - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
+  - create_interactive_grid p_requires_filter => true (IG attribute Requires Filter: no row before a search / filter; every f345 / f202604 grid has false) - check the message in Page Designer
+  - shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)
+problems: none

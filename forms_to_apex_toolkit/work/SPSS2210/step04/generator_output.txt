@@ -1,0 +1,39 @@
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2210/f345_spss2210.sql 6920 lines
+  create_page                      5
+  create_page_plug                 21
+  create_page_item                 117
+  create_page_button               18
+  create_page_validation           13
+  create_page_process              45
+  create_page_da_event             33
+  create_page_da_action            52
+  create_page_computation          7
+  create_page_branch               1
+  create_region_column             48
+  create_interactive_grid          5
+  create_ig_report_column          48
+  create_list_of_values            4
+  create_flow_item                 1
+  create_message                   12
+  NATIVE_JAVASCRIPT_CODE actions   7
+  FOS actions                      18
+placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
+uncertain parameters (import_notes.md):
+  - DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)
+  - DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)
+  - DA on document apexafterclosedialog (closing a dialog opened by an IG link or an add button)
+  - Form region items in sub-regions (context): p_item_plug_id = sub-region, p_item_source_plug_id = Form region
+  - IG Selection Change DA: p_triggering_element_type REGION + p_bind_event_type 'NATIVE_IG|REGION TYPE|interactivegridselectionchange' (21.2 export form; not in f345)
+  - IG link column to a modal page (p_link_target f?p=...:2120nn:...:P2120nn_ROW_ID:&ROW_ID.): APEX opens it as a dialog
+  - NATIVE_CLOSE_WINDOW process with a success message (shown by the DIALOG CLOSED DA of page 2210)
+  - NATIVE_CONFIRM with the text in p_attribute_01 (as page 1125); &P2110_CONFIRM_372. substitution in it
+  - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
+  - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+  - OPEN_DIALOG: APEX_PAGE.GET_URL of a modal page returns javascript:apex.navigation.dialog(...); apex.navigation.redirect runs a javascript: URL
+  - Tabs Container region (template 11621923018393869712) with IG sub-regions (p_parent_plug_id; as SPSS2110)
+  - button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)
+  - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
+  - dialog buttons CREATE / SAVE with p_button_action SUBMIT (request = button name) and a PL/SQL button condition
+  - p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)
+  - shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)
+problems: none

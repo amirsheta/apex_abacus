@@ -12,8 +12,8 @@
 --               221004 TRNFR_MTHDS
 -- Author      : Claude Code
 -- Created     : 2026-12-01
--- Version     : 001 (phase 1 of 2: header, the four tab blocks, DML and checks; the side-menu functions of
---               PU ADJ_FUNS / EXEC_FUNS are phase 2)
+-- Version     : 002 (phase 2: the side-menu functions of PU ADJ_FUNS / EXEC_FUNS on the f345 functions drawer, the
+--               multi-select container attach of DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL); 001 in rollback/SPSS2210/v001/
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK SHPMTS_TRNFR_LETRS -> BLOCK SHPMTS_TRNFR_MFSTS ->
 --               BLOCK SHPMTS_TRNFR_ITEMS -> BLOCKS DUMMY / SHPMTS_TRNFR_ITEMS_CNTNR -> BLOCK TRNFR_MTHDS
@@ -33,13 +33,16 @@
 --               VSSL_MFSTS, VSSL_CNTNRS, CNTNR_TYPES, BL_OWNERS, SHPG_AGNTS, SHIPS, SD_PORTS, SEA_GOODS_TYPES,
 --               SC_PORT_SETTING; EXECUTE on ACTIVITY_DB, SEA_SHPMT, REVENUE, HIJDATE_DB, FORMS_APX.
 -- History     : 2026-12-01 Claude Code 001 Initial migration (steps 02 - 04), phase 1
+--               2026-12-01 Claude Code 002 Phase 2: ADJ_FUNS, CHECK_FUNCTION, CALL_FUNCTION, EXEC_FUNS,
+--                          ATTACH_BLS_AND_CNTNRS (needs EXECUTE on SET_DEST_PORT_CD, RE_OPEN_VYG_BILLS, RE_OPEN_ADD_VYG_BLS,
+--                          SELECT on SC_SYSTEM_OBJECTS, APEX_APPLICATION_PAGES / _PAGE_ITEMS / _ITEMS)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2210 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -463,6 +466,84 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2210 AS
                                       P_VYG_NBR      IN     NUMBER,
                                       P_VYG_DT       IN     VARCHAR2,
                                       P_MTHD_SEQ        OUT NUMBER);
+
+    -- =========================================================================
+    -- FUNCTIONS (side menu, phase 2) - page 2210 functions drawer (f345 Page Functions, event = function code)
+    -- =========================================================================
+    -- The context of a function = the open voyage (P_PAGE_PK), the transfer manifest selected in its grid
+    -- (P_VYG_MFST_NBR / P_VYG_MFST_DT), the items row selected in the items grid (P_ITEM_ROW_ID, URL-safe ROWID of
+    -- SHPMTS_TRNFR_ITEMS) and the grid clicked last (P_CURRENT_BLOCK = :GLOBAL.CURSOR_BLOCK).
+
+    -- Source: PU ADJ_FUNS, voyage part (TMPLT.ENABLE_FUN / DISABLE_FUN by VYG_STA_CD, user type and ports). The block
+    --         part (cursor block, current manifest / BL) is checked by CHECK_FUNCTION when a function is chosen.
+    -- APEX  : Process "ADJ_FUNS" (Before Header, page 2210) -> P2210_ADJ_FUNS (f345 Page Functions filter).
+    FUNCTION ADJ_FUNS (P_PAGE_PK      IN VARCHAR2,
+                       V_USR_TYPE     IN NUMBER,
+                       P_CURR_PORT_CD IN NUMBER)
+       RETURN VARCHAR2;
+
+    -- Source: TMPLT EXECUTE_FUNCTION + PU ADJ_FUNS block part + the checks of PU EXEC_FUNS that come before a COMMIT
+    --         (ACCEPT_VYG without items -> 18-243) and the CONFIRM of CHK_MANY_BLS_CNTNRS (TRNFR2REVIEW / ACCEPT_VYG).
+    -- APEX  : DA "<code> EXECUTE-FUNCTION" (FOS, page 2210) -> P2210_CONFIRM_TEXT (confirmed by one line of JavaScript).
+    PROCEDURE CHECK_FUNCTION (FUNCTION_CODE     IN     VARCHAR2,
+                              P_PAGE_PK         IN     VARCHAR2,
+                              P_VYG_MFST_NBR    IN     NUMBER,
+                              P_VYG_MFST_DT     IN     VARCHAR2,
+                              P_ITEM_ROW_ID     IN     VARCHAR2,
+                              P_CURRENT_BLOCK   IN     VARCHAR2,
+                              V_USR_TYPE        IN     NUMBER,
+                              P_SHPG_AGNT_NBR   IN     NUMBER,
+                              P_CURR_PORT_CD    IN     NUMBER,
+                              P_CONFIRM_TEXT       OUT VARCHAR2);
+
+    -- Source: TMPLT EXECUTE_FUNCTION: EXEC_FUNS of a data function (P_CALL_TARGET SUBMIT), CALL_FORM of a list form
+    --         (DSP_BLS / DSP_SHRTG_BLS / DSP_CNTNRS / DSP_CHASIH -> list dialogs 9011 - 9013), CALL_FORM of a module
+    --         (REVIW_BL / CD45_OPEN_JRNLS_FRM / OPEN_VSSL_DTLS -> the page named after the module, REDIRECT) or
+    --         REP.Run_Product of a report (PRINT_VYG / PRINT_VYG_MFST / PRINT_TRNMNF -> ARD link, _blank); the module of
+    --         a function = SC_SYSTEM_OBJECTS.FUN_MODULE (SYS_TYPE 5 form, 6 report).
+    -- APEX  : DA "FUNCTION CONFIRMED" (FOS, page 2210) -> P2210_CALL_URL / P2210_CALL_TARGET.
+    PROCEDURE CALL_FUNCTION (FUNCTION_CODE     IN     VARCHAR2,
+                             P_PAGE_PK         IN     VARCHAR2,
+                             P_VYG_MFST_NBR    IN     NUMBER,
+                             P_VYG_MFST_DT     IN     VARCHAR2,
+                             P_ITEM_ROW_ID     IN     VARCHAR2,
+                             P_CURRENT_BLOCK   IN     VARCHAR2,
+                             P_MODULE_ID       IN     NUMBER,
+                             V_USR_TYPE        IN     NUMBER,
+                             P_SHPG_AGNT_NBR   IN     NUMBER,
+                             P_CURR_PORT_CD    IN     NUMBER,
+                             APP_ID            IN     NUMBER,
+                             P_CALL_URL           OUT VARCHAR2,
+                             P_CALL_TARGET        OUT VARCHAR2);
+
+    -- Source: PU EXEC_FUNS, the data functions: TRNFR2AGNT (1), TRNFR2REVIEW (2 / 22), ACCEPT_VYG (4 / 24), REJECT_VYG
+    --         (3 / 23), BACK4CRRCT (5 / 25), ADD_VYG_BLS (7 / 22), TRNFR2DEST (SET_DEST_PORT -> 6), RE_OPEN_VYG_BLS (24),
+    --         RE_OPEN_ADD_VYG_BLS (18-242); each with ACTIVITY 18-12-n (:GLOBAL.FROM_EXEC_FUNS = 1: no 18-12-2) and the
+    --         MAFAME flags of PRE-UPDATE / POST-UPDATE. The page commits. P_MESSAGE = the INFORMATION text.
+    -- APEX  : Process "EXECUTE-FUNCTION" (After Submit, page 2210, request EXECUTE_FUNCTION).
+    PROCEDURE EXEC_FUNS (FUNCTION_CODE    IN     VARCHAR2,
+                         P_PAGE_PK        IN     VARCHAR2,
+                         V_USR_TYPE       IN     NUMBER,
+                         P_CURR_PORT_CD   IN     NUMBER,
+                         SSO_APP_USER     IN     VARCHAR2,
+                         P_GLOBAL_V_WS_ID IN     VARCHAR2,
+                         P_MESSAGE           OUT VARCHAR2);
+
+    -- Source: DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL (LOV button LOV_BUT) -> LOV form LOV_CNTNRS_MULTI_SEL (TODO: MISSING SOURCE:
+    --         the form is not in the repository; its parameters are P_PORT_CD / P_MFST_TYPE / P_MFST_NBR / P_MFST_DT of the
+    --         vessel manifest, P_ITEM_STA_CD 1, P_DLVRY_PORT_CD) + PU ATTACH_BLS_AND_CNTNRS: every open BL of the chosen
+    --         containers (:GLOBAL.SELECTED_CNTNRS; here the Checkbox Group values, separated by ':') is attached once.
+    --         :GLOBAL.SELECTED_BLS (BLs chosen without a container) is not offered (missing source).
+    -- APEX  : Process "ATTACH_BLS_AND_CNTNRS" (After Submit, page 2210, request ATTACH_SELECTED).
+    PROCEDURE ATTACH_BLS_AND_CNTNRS (P_PAGE_PK          IN     VARCHAR2,
+                                     P_VYG_MFST_NBR     IN     NUMBER,
+                                     P_VYG_MFST_DT      IN     VARCHAR2,
+                                     P_SELECTED_CNTNRS  IN     VARCHAR2,
+                                     P_PORT_TYPE        IN     NUMBER,
+                                     P_CURR_PORT_CD     IN     NUMBER,
+                                     SSO_APP_USER       IN     VARCHAR2,
+                                     P_GLOBAL_V_WS_ID   IN     VARCHAR2,
+                                     P_MESSAGE             OUT VARCHAR2);
 
 END SPSS2210;
 /

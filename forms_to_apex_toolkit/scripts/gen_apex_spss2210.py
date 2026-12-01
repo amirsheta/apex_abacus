@@ -2,9 +2,12 @@
 """
 gen_apex_spss2210.py - step 04: APEX 21.2 component export of SPSS2210 (wwv_flow_api) into application 203530
 (SPSS, built from f345), f345 reference standard (CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md).
-Phase 1 of 2 (2026-12-01): the voyage / transfer letter SHPMTS_TRNFR_LETRS and the four tab pages of CG$M_TAB_1
-(transfer manifests, transferred BL items, container attach / detach, transport methods). Phase 2: the side-menu
-functions (PU ADJ_FUNS / EXEC_FUNS: status changes, lists, reports, module calls).
+Phase 1 (2026-12-01): the voyage / transfer letter SHPMTS_TRNFR_LETRS and the four tab pages of CG$M_TAB_1
+(transfer manifests, transferred BL items, container attach / detach, transport methods). Phase 2 (2026-12-01): the
+side-menu functions (PU ADJ_FUNS / EXEC_FUNS: status changes, lists, reports, module calls) on the f345 functions drawer
+of page 2210 (SPSS2120 phase-2 pattern: CHECK_FUNCTION -> confirm -> CALL_FUNCTION dispatch, EXEC_FUNS on submit), the
+list dialogs 9011 LOV_TRNFR_BLS, 9012 LOV_TRNFR_CNTNRS, 9013 LOV_TRNFR_VEHICLS and the multi-select container attach of
+DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL (LOV form LOV_CNTNRS_MULTI_SEL, missing source -> Checkbox Group).
 Layout (SPSS2120 pattern, user decision 2026-11-30 for single-record detail blocks): page 2210 = editable header Form
 region + Tabs Container with read-only grids; a grid link / an add button opens a modal Form dialog per block
 (221002 SHPMTS_TRNFR_MFSTS, 221003 SHPMTS_TRNFR_ITEMS, 221004 TRNFR_MTHDS) that saves one record. The container tab
@@ -101,6 +104,11 @@ LOVS = [   # name, LOV_APX call, list columns (None = Select List / Display Only
      'SHPMTS_TRNFR_ITEMS.BL_SEQ_LOV_BUT -> PU CALL_MFST_BLS_LOV -> LOV form LOV_VSSL_BLS (P_DLVRY_PORT_CD = the voyage '
      'destination; open BLs, status < 2)'),
 ]
+LOVS.append(('LOV_CNTNRS_MULTI_SEL', lov_apx.call('LOV_CNTNRS_MULTI_SEL', P_PORT_ITEM='P2210_SRCE_PORT_CD',
+                                                 P_VYG_MFST_NBR_ITEM='P2210_VYG_MFST_NBR', P_VYG_MFST_DT_ITEM='P2210_VYG_MFST_DT',
+                                                 P_DLVRY_PORT_ITEM='P2210_DEST_PORT_CD'), None,
+              'DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL -> LOV form LOV_CNTNRS_MULTI_SEL (TODO: MISSING SOURCE; Checkbox Group of the '
+              'containers with open BLs of the vessel manifest for the voyage destination)'))
 REUSED_LOVS = ['LOV_SD_PORTS', 'LOV_SHPMT_TYPE', 'LOV_EDI_STAUS_CODES']
 MESSAGES = [   # ON-ERROR texts of the constraints (MSGGETTEXT = CIC_AMSG mess_list) - f345 apex_error_handler
     ('TV_SDP_GO_TO_FK', 'رمز جمرك الوصول غير صحيح', 'SHPMTS_TRNFR_LETRS.ON-ERROR (ORA-02291)'),
@@ -197,11 +205,23 @@ HEADER_HIDDEN = [   # name, column, data type, value protected, default, source
     ('CALL_URL', None, None, 'N', None, 'URL of the dialog of an add button (FOS SPSS2210.OPEN_DIALOG; set by Ajax)'),
     ('CONFIRM_TEXT', None, None, 'N', None, 'SHPMTS_TRNFR_ITEMS_CNTNR.KEY-DELREC STR.DISPALERT CONFIRM text'),
     ('MESSAGE', None, None, 'N', None, 'INFORMATION text of the container attach / detach (success message)'),
+    ('ADJ_FUNS', None, None, 'Y', None,
+     'f345 Page Functions filter (PU ADJ_FUNS, voyage part: SPSS2210.ADJ_FUNS; block part checked by CHECK_FUNCTION)'),
+    ('FUNCTION_CODE', None, None, 'N', None, 'function being executed (FOS CHECK_FUNCTION; process EXECUTE-FUNCTION)'),
+    ('FUNCTION_MESSAGE', None, None, 'N', None, 'INFORMATION text of the function (success message of EXECUTE-FUNCTION)'),
+    ('CALL_TARGET', None, None, 'N', None, 'how to open P2210_CALL_URL (SUBMIT / REDIRECT / _blank)'),
+    ('ITEM_ROW_ID', None, None, 'N', None, 'current record of SHPMTS_TRNFR_ITEMS = row selected in the items grid (functions)'),
+    ('CURRENT_BLOCK', None, None, 'N', 'SHPMTS_TRNFR_LETRS',
+     ':GLOBAL.CURSOR_BLOCK (WHEN-NEW-BLOCK-INSTANCE of the blocks) = the grid clicked last (ADJ_FUNS block part)'),
     ('MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID'),
     ('HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     ('HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'),
 ]
 DUMMY_ITEMS = [
+    (R_DUMMY, 'SELECTED_CNTNRS', None, 'NATIVE_CHECKBOX', 'الحاويات المعدة للنقل على مانفيست الباخرة', None, True, 12,
+     dict(lov='LOV_CNTNRS_MULTI_SEL', lov_null='NO',
+          src='DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL / LOV_BUT -> LOV form LOV_CNTNRS_MULTI_SEL (:GLOBAL.SELECTED_CNTNRS; '
+              'button ATTACH_SELECTED -> ATTACH_BLS_AND_CNTNRS)')),
     (R_DUMMY, 'VAR_CNTNR_MRK', None, 'NATIVE_TEXT_FIELD', 'علامة الحاوية', None, True, 4,
      dict(maxlen=25, src='DUMMY.VAR_CNTNR_MRK (CGSO$CHAR_CNTNR_MRK; WHEN-VALIDATE-ITEM format, KEY-NEXT-ITEM attaches the '
                          'BLs of the container - button ATTACH_CNTNR)')),
@@ -1256,6 +1276,19 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message
     ('BEFORE_HEADER', 100, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P2210_MODULE_ID, P_HERO_TITLE => :P2210_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None),
+    ('BEFORE_HEADER', 88, 'ADJ_FUNS',
+     ':P2210_ADJ_FUNS := SPSS2210.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, V_USR_TYPE => :V_USR_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD);',
+     ':P2210_ROW_ID IS NOT NULL', 'PU ADJ_FUNS (voyage part; the block part is CHECK_FUNCTION)', None),
+    ('AFTER_SUBMIT', 4, 'EXECUTE-FUNCTION',
+     'SPSS2210.EXEC_FUNS(FUNCTION_CODE => :P2210_FUNCTION_CODE, P_PAGE_PK => :P0_PAGE_PK, V_USR_TYPE => :V_USR_TYPE, '
+     '%s, P_MESSAGE => :P2210_FUNCTION_MESSAGE);' % USERS,
+     ":REQUEST = 'EXECUTE_FUNCTION'", 'PU EXEC_FUNS (data functions; TMPLT EXECUTE_FUNCTION of the Page Functions list)',
+     '&P2210_FUNCTION_MESSAGE.'),
+    ('AFTER_SUBMIT', 8, 'ATTACH_BLS_AND_CNTNRS',
+     'SPSS2210.ATTACH_BLS_AND_CNTNRS(P_PAGE_PK => :P0_PAGE_PK, %s, P_SELECTED_CNTNRS => :P2210_SELECTED_CNTNRS, '
+     'P_PORT_TYPE => :P_PORT_TYPE, %s, P_MESSAGE => :P2210_MESSAGE);' % (MFST_KEYS, USERS),
+     ":REQUEST = 'ATTACH_SELECTED'", 'DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL -> LOV_CNTNRS_MULTI_SEL -> PU ATTACH_BLS_AND_CNTNRS (COMMIT)',
+     '&P2210_MESSAGE.'),
     ('AFTER_SUBMIT', 5, 'EXECUTE-QUERY',
      ':P0_PAGE_PK := SPSS2210.PRE_QUERY(P_SRCE_PORT_CD => :P2210_SRCE_PORT_CD, P_VYG_NBR => :P2210_VYG_NBR);',
      ":REQUEST = 'EXECUTE_QUERY'", 'SHPMTS_TRNFR_LETRS.VYG_NBR.WHEN-VALIDATE-ITEM / VYG_DT.WHEN-NEW-ITEM-INSTANCE (EXECUTE_QUERY)',
@@ -1314,6 +1347,19 @@ DETACH_JS = ("if ($v('P2210_CONFIRM_TEXT')) { apex.message.confirm($v('P2210_CON
 def sel(col):
     return "this.data.selectedRecords.length ? this.data.model.getValue(this.data.selectedRecords[0], '%s') : ''" % col
 GRID_KEYS = [g['key'] for g in GRIDS]
+# codes of the side menu (PU ADJ_FUNS / EXEC_FUNS; TMPLT functions of SPSS2210 in SC_SYSTEM_OBJECTS)
+FUNCTIONS = ['TRNFR2AGNT', 'TRNFR2REVIEW', 'ACCEPT_VYG', 'REJECT_VYG', 'BACK4CRRCT', 'TRNFR2DEST', 'ADD_VYG_BLS',
+             'RE_OPEN_VYG_BLS', 'RE_OPEN_ADD_VYG_BLS', 'DSP_BLS', 'DSP_SHRTG_BLS', 'DSP_CNTNRS', 'DSP_CHASIH', 'PRINT_VYG',
+             'PRINT_VYG_MFST', 'PRINT_TRNMNF', 'REVIW_BL', 'CD45_OPEN_JRNLS_FRM', 'OPEN_VSSL_DTLS']
+FUNCTION_CTX = ('P_PAGE_PK => :P0_PAGE_PK, P_VYG_MFST_NBR => :P2210_VYG_MFST_NBR, P_VYG_MFST_DT => :P2210_VYG_MFST_DT, '
+                'P_ITEM_ROW_ID => :P2210_ITEM_ROW_ID, P_CURRENT_BLOCK => :P2210_CURRENT_BLOCK')
+FUNCTION_USER = 'V_USR_TYPE => :V_USR_TYPE, P_SHPG_AGNT_NBR => :P_SHPG_AGNT_NBR, P_CURR_PORT_CD => :P_CURR_PORT_CD'
+FUNCTION_ITEMS_SUBMIT = ['P2210_VYG_MFST_NBR', 'P2210_VYG_MFST_DT', 'P2210_ITEM_ROW_ID', 'P2210_CURRENT_BLOCK']
+CONFIRM_JS = ("if ($v('P2210_CONFIRM_TEXT')) { apex.message.confirm($v('P2210_CONFIRM_TEXT'), function (ok) { if (ok) { "
+              "apex.event.trigger(document, 'FUNCTION_CONFIRMED'); } }); } else { apex.event.trigger(document, 'FUNCTION_CONFIRMED'); }")
+DISPATCH_JS = ("var t = $v('P2210_CALL_TARGET'), u = $v('P2210_CALL_URL'); if (t === 'SUBMIT') { apex.page.submit({request: "
+               "'EXECUTE_FUNCTION', showWait: true}); } else if (t === '_blank') { window.open(u, '_blank'); } else if (u) "
+               "{ apex.navigation.redirect(u); }")
 DAS_2210 = [   # name, event, selection, client condition, fire on init, actions, source
     ('VYG_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P2210_VYG_NBR'), ('NOT_NULL', None), False,
      [fos('SPSS2210.VYG_NBR_WHEN_VALIDATE_ITEM(P_SRCE_PORT_CD => :P2210_SRCE_PORT_CD, P_VYG_NBR => :P2210_VYG_NBR, '
@@ -1369,6 +1415,26 @@ DAS_2210 = [   # name, event, selection, client condition, fire on init, actions
            "P_CALL_URL => :P2210_CALL_URL);" % (blk, MFST_KEYS), I2('VYG_MFST_NBR', 'VYG_MFST_DT'), I2('CALL_URL')),
        dict(action='JS', code=OPEN_JS)], '%s (Forms toolbar INSERT_RECORD in the block)' % s)
      for b, label, icon, blk, cond, s in ADD_BUTTONS] + [
+    ('SHPMTS_TRNFR_ITEMS SELECTION CHANGE', 'NATIVE_IG|REGION TYPE|interactivegridselectionchange',
+     ('REGION', '2210:plug:SHPMTS_TRNFR_ITEMS'), None, False,
+     [dict(action='SET_VALUE', item='P2210_ITEM_ROW_ID', js=sel('ROW_ID'))],
+     'current record of SHPMTS_TRNFR_ITEMS (:SHPMTS_TRNFR_ITEMS.BL_SEQ of the functions)'),
+] + [('%s CURSOR' % g['block'], 'click', ('REGION', g['key']), None, False,
+      [dict(action='SET_VALUE', item='P2210_CURRENT_BLOCK', static=g['block'])],
+      '%s.WHEN-NEW-BLOCK-INSTANCE (:GLOBAL.CURSOR_BLOCK) = the grid clicked last' % g['block'])
+     for g in GRIDS] + [
+    ('%s EXECUTE-FUNCTION' % code, 'custom:' + code, ('DOCUMENT',), None, False,
+     [fos(":P2210_FUNCTION_CODE := '%s';\nSPSS2210.CHECK_FUNCTION(FUNCTION_CODE => '%s', %s, %s, P_CONFIRM_TEXT => :P2210_CONFIRM_TEXT);"
+          % (code, code, FUNCTION_CTX, FUNCTION_USER), FUNCTION_ITEMS_SUBMIT, ['P2210_FUNCTION_CODE', 'P2210_CONFIRM_TEXT']),
+      dict(action='JS', code=CONFIRM_JS)],
+     'TMPLT EXECUTE_FUNCTION (%s): PU ADJ_FUNS rules + the checks of PU EXEC_FUNS, then the CONFIRM of the function' % code)
+    for code in FUNCTIONS] + [
+    ('FUNCTION CONFIRMED', 'custom:FUNCTION_CONFIRMED', ('DOCUMENT',), None, False,
+     [fos('SPSS2210.CALL_FUNCTION(FUNCTION_CODE => :P2210_FUNCTION_CODE, %s, P_MODULE_ID => :P2210_MODULE_ID, %s, APP_ID => :APP_ID, '
+          'P_CALL_URL => :P2210_CALL_URL, P_CALL_TARGET => :P2210_CALL_TARGET);' % (FUNCTION_CTX, FUNCTION_USER),
+          ['P2210_FUNCTION_CODE', 'P2210_MODULE_ID'] + FUNCTION_ITEMS_SUBMIT, ['P2210_CALL_URL', 'P2210_CALL_TARGET']),
+      dict(action='JS', code=DISPATCH_JS)],
+     'TMPLT EXECUTE_FUNCTION: EXEC_FUNS of a data function (submit), CALL_FORM of a list / module, REP.Run_Product of a report'),
     ('DIALOG CLOSED', 'apexafterclosedialog', ('DOCUMENT',), None, False,
      [dict(action='NATIVE_REFRESH', region=g) for g in GRID_KEYS] + [dict(action='JS', code=CLOSED_JS)],
      'COMMIT of a detail block: the block lists are queried again (Forms keeps the blocks in step)'),
@@ -1381,16 +1447,17 @@ def header():
 -- REVIEW BEFORE IMPORT
 -- File        : apex/SPSS2210/f345_spss2210.sql
 -- Generated by: Claude Code (scripts/gen_apex_spss2210.py, step 04) from
---               analysis/SPSS2210/SPSS2210_apex_page_spec.md, %s, form SPSS2210 (%s), phase 1 of 2
+--               analysis/SPSS2210/SPSS2210_apex_page_spec.md, %s, form SPSS2210 (%s), phase 2 (functions)
 -- Target      : Oracle APEX 21.2 (export version 2021.10.15), Oracle Database 12.1.0.2,
 --               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: native Form region on SHPMTS_TRNFR_LETRS
 --               (key ROWID, insert / update), read-only Interactive Grids in a Tabs Container, one modal Form dialog
 --               per single-record detail block, shared LOVs on LOV_APX, FOS + native dynamic actions, one-line calls
---               into package SPSS2210 (version 001) and FORMS_APX.
+--               into package SPSS2210 (version 002) and FORMS_APX.
 -- Contents    : component export INTO application 203530: %d application items, %d LOVs, %d Text Messages,
 --               pages 2210 (main), 221001 (search), 221002 SHPMTS_TRNFR_MFSTS, 221003 SHPMTS_TRNFR_ITEMS,
---               221004 TRNFR_MTHDS. Reuses the page group SPSS (SPSS1100) and the LOVs %s.
+--               221004 TRNFR_MTHDS, list dialogs 9011 LOV_TRNFR_BLS, 9012 LOV_TRNFR_CNTNRS,
+--               9013 LOV_TRNFR_VEHICLS. Reuses the page group SPSS (SPSS1100) and the LOVs %s.
 --               Imported through the full application apex/f203530_full.sql only.
 -- Placeholders: __WORKSPACE_ID__, __APP_ID__, __SCHEMA_NAME__, __ID_OFFSET__ (filled by scripts/build_full_app.py)
 -- WARNING     : generated wwv_flow_api code is not an officially supported way to build APEX
@@ -1500,6 +1567,8 @@ def main_page():
     P_.extend(list_grid(PG, GRIDS[3], R_MTABS, GRIDS[3]['page']))
     A(button(PG, '2210:btn:ATTACH_CNTNR', R_DUMMY, 10, 'ATTACH_CNTNR', 'إضافة البوالص المربوطة على الحاوية', 'fa-plus', 'cg-b-save',
              'SUBMIT', 'SPSS2210.DUMMY.VAR_CNTNR_MRK.KEY-NEXT-ITEM (Enter in the container mark) / spec 5'))
+    A(button(PG, '2210:btn:ATTACH_SELECTED', R_DUMMY, 15, 'ATTACH_SELECTED', 'إضافة بوالص الحاويات المختارة', 'fa-check-square-o',
+             'cg-b-save', 'SUBMIT', 'SPSS2210.DUMMY.LOV_BUT / KEY-LISTVAL (LOV_CNTNRS_MULTI_SEL -> ATTACH_BLS_AND_CNTNRS) / spec 5'))
     A(button(PG, '2210:btn:DETACH_CNTNR', R_DUMMY, 20, 'DETACH_CNTNR', 'فصل الحاوية / البوليصة المختارة', 'fa-chain-broken',
              'cg-b-delete', 'DEFINED_BY_DA', 'SPSS2210.SHPMTS_TRNFR_ITEMS_CNTNR.KEY-DELREC (row selected in the grid) / spec 5',
              ":P2210_DETAILS_CHANGE = 'Y'"))
@@ -1514,7 +1583,13 @@ def main_page():
         seq += 10
         it = dict(name=PI + name, kind=kind, label=label, newline=newline, span=span, column=col, data_type=dt,
                   region=region, comment='Source: %s.%s' % (FORM, x['src']), **{a: v for a, v in x.items() if a != 'src'})
-        A(page_item(PG, R_FORM, seq, it, form_region=True))
+        c = page_item(PG, R_FORM, seq, it, form_region=True)
+        if name == 'SELECTED_CNTNRS':   # the list follows the transfer manifest selected in the grid
+            c = c.replace(",p_lov_display_null=>'NO'", ",p_lov_display_null=>'NO'\n,p_lov_cascade_parent_items=>"
+                          "'P2210_VYG_MFST_NBR,P2210_VYG_MFST_DT'\n,p_ajax_optimize_refresh=>'Y'")
+            UNCERTAIN.add('Checkbox Group P2210_SELECTED_CNTNRS: p_lov_cascade_parent_items (refreshed when the Set Value of the '
+                          'manifest selection fires change)')
+        A(c)
     seq = 1000
     set_by_da = {a.get('item') for d in DAS_2210 for a in d[5] if a['action'] == 'SET_VALUE'} | \
                 {r for d in DAS_2210 for a in d[5] for r in a.get('ret', [])}
@@ -1603,6 +1678,115 @@ def search_page_block():
     A(hide_toolbar(pg, 20))
     return block('application/pages/page_%d' % pg, '\n'.join(P_))
 
+LIST_KEYS = ['P_SRCE_PORT_CD', 'P_VYG_NBR', 'P_VYG_DT', 'P_VYG_MFST_NBR', 'P_VYG_MFST_DT']
+def list_where(page):
+    """LOV forms LOV_TRNFR_*: the items of the voyage (P_SRCE_PORT_CD / P_VYG_NBR / P_VYG_DT), of one transfer manifest
+       when P_VYG_MFST_NBR / _DT are given (cursor in SHPMTS_TRNFR_MFSTS)"""
+    return '\n'.join([
+        ' WHERE x.srce_port_cd = :P%d_P_SRCE_PORT_CD' % page,
+        '   AND x.vyg_mfst_nbr = NVL(:P%d_P_VYG_MFST_NBR, x.vyg_mfst_nbr)' % page,
+        '   AND x.vyg_mfst_dt = NVL(FORMS_APX.HIJRI_TEXT_TO_DATE(:P%d_P_VYG_MFST_DT), x.vyg_mfst_dt)' % page,
+        '   AND EXISTS (SELECT 1 FROM shpmts_trnfr_mfsts l_tvm',
+        '                WHERE l_tvm.srce_port_cd = x.srce_port_cd AND l_tvm.vyg_mfst_nbr = x.vyg_mfst_nbr',
+        '                  AND l_tvm.vyg_mfst_dt = x.vyg_mfst_dt AND l_tvm.vyg_nbr = :P%d_P_VYG_NBR' % page,
+        '                  AND l_tvm.vyg_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(:P%d_P_VYG_DT))' % page])
+LIST_DIALOGS = [
+    dict(page=9011, form='LOV_TRNFR_BLS', title='قائمة البوالص', width=1100, keys=LIST_KEYS,
+         caller='PU DSP_BLS (DSP_BLS / DSP_SHRTG_BLS)', block='TRNFR_ITEMS', uid='901100000201',
+         src='LOV_TRNFR_BLS.TRNFR_ITEMS (SHPMTS_TRNFR_ITEMS of the voyage, ORDER BY VYG_MFST_NBR; POST-QUERY one row per BL; '
+             'CGFK$QRY_TRNFR_ITEMS_STI_VBI_F; P_SHRTG_BLS of DSP_SHRTG_BLS is not a parameter of the form)',
+         sql='\n'.join([
+             'SELECT MIN(ROWIDTOCHAR(x.ROWID)) AS row_id, x.vyg_mfst_nbr, x.vssl_mfst_nbr, x.bl_seq, vb.bl_nbr AS l_vb_bl_nbr,',
+             '       shag.agnt_arbc_name AS l_shag_agnt_arbc_name, vb.owner_nbr AS l_vb_owner_nbr, bo.owner_name AS l_bo_owner_name',
+             '  FROM shpmts_trnfr_items x, vssl_bls vb, shpg_agnts shag, bl_owners bo',
+             list_where(9011),
+             '   AND vb.port_cd (+) = x.srce_port_cd AND vb.mfst_type (+) = x.mfst_type AND vb.mfst_nbr (+) = x.vssl_mfst_nbr',
+             '   AND vb.mfst_dt (+) = x.vssl_mfst_dt AND vb.bl_seq (+) = x.bl_seq AND shag.shpg_agnt_nbr (+) = vb.shpg_agnt_nbr',
+             '   AND bo.port_cd (+) = vb.port_cd AND bo.mfst_type (+) = vb.mfst_type AND bo.mfst_nbr (+) = vb.mfst_nbr',
+             '   AND bo.mfst_dt (+) = vb.mfst_dt AND bo.owner_nbr (+) = vb.owner_nbr',
+             ' GROUP BY x.srce_port_cd, x.mfst_type, x.vssl_mfst_dt, x.vyg_mfst_nbr, x.vssl_mfst_nbr, x.bl_seq, vb.bl_nbr,',
+             '          shag.agnt_arbc_name, vb.owner_nbr, bo.owner_name',
+             ' ORDER BY x.vyg_mfst_nbr']),
+         cols=[('ROW_ID', None, 'VARCHAR2', 'pk'), ('VYG_MFST_NBR', 'مانفيست النقل', 'NUMBER', 'text'),
+               ('VSSL_MFST_NBR', 'مانفيست الباخرة', 'NUMBER', 'text'), ('BL_SEQ', 'مسلسل البوليصة', 'NUMBER', 'text'),
+               ('L_VB_BL_NBR', 'الرقم الأصلي', 'VARCHAR2', 'text'), ('L_SHAG_AGNT_ARBC_NAME', 'وكيل الشحن', 'VARCHAR2', 'text'),
+               ('L_VB_OWNER_NBR', 'رقم المالك', 'NUMBER', 'text'), ('L_BO_OWNER_NAME', 'اسم مالك البوليصة', 'VARCHAR2', 'text')]),
+    dict(page=9012, form='LOV_TRNFR_CNTNRS', title='قائمة الحاويات', width=1100, keys=LIST_KEYS,
+         caller='PU DSP_CNTNRS', block='TRNFR_ITEMS', uid='901200000201',
+         src='LOV_TRNFR_CNTNRS.TRNFR_ITEMS (SHPMTS_TRNFR_ITEMS of the voyage with a container; one row per container - '
+             ':GLOBAL.CNTNR; CGFK$QRY_TRNFR_ITEMS_STI_VBI_F)',
+         sql='\n'.join([
+             'SELECT MIN(ROWIDTOCHAR(x.ROWID)) AS row_id, x.vyg_mfst_nbr, x.vssl_mfst_nbr, vbi.cntnr_seq,',
+             '       ct.cntnr_type AS l_cntt_cntnr_type, vc.cntnr_mrk AS l_vc_cntnr_mrk, vc.shpg_agnt_nbr AS l_vc_shpg_agnt_nbr,',
+             '       shag.agnt_arbc_name AS l_shag_agnt_arbc_name',
+             '  FROM shpmts_trnfr_items x, vssl_bl_items vbi, vssl_cntnrs vc, cntnr_types ct, shpg_agnts shag',
+             list_where(9012),
+             '   AND vbi.port_cd = x.srce_port_cd AND vbi.mfst_type = x.mfst_type AND vbi.mfst_nbr = x.vssl_mfst_nbr',
+             '   AND vbi.mfst_dt = x.vssl_mfst_dt AND vbi.bl_seq = x.bl_seq AND vbi.item_seq = x.bl_item_seq',
+             '   AND vbi.cntnr_seq IS NOT NULL',
+             '   AND vc.port_cd (+) = vbi.port_cd AND vc.mfst_type (+) = vbi.mfst_type AND vc.mfst_nbr (+) = vbi.mfst_nbr',
+             '   AND vc.mfst_dt (+) = vbi.mfst_dt AND vc.cntnr_seq (+) = vbi.cntnr_seq',
+             '   AND ct.cntnr_type_cd (+) = vc.cntnr_type_cd AND shag.shpg_agnt_nbr (+) = vc.shpg_agnt_nbr',
+             ' GROUP BY x.vyg_mfst_nbr, x.vssl_mfst_nbr, x.vssl_mfst_dt, vbi.cntnr_seq, ct.cntnr_type, vc.cntnr_mrk,',
+             '          vc.shpg_agnt_nbr, shag.agnt_arbc_name']),
+         cols=[('ROW_ID', None, 'VARCHAR2', 'pk'), ('VYG_MFST_NBR', 'مانفيست النقل', 'NUMBER', 'text'),
+               ('VSSL_MFST_NBR', 'مانفيست الباخرة', 'NUMBER', 'text'), ('CNTNR_SEQ', 'مسلسل الحاوية', 'NUMBER', 'text'),
+               ('L_CNTT_CNTNR_TYPE', 'نوع الحاوية', 'VARCHAR2', 'text'), ('L_VC_CNTNR_MRK', 'علامة الحاوية', 'VARCHAR2', 'text'),
+               ('L_VC_SHPG_AGNT_NBR', 'رقم وكيل الشحن', 'NUMBER', 'text'),
+               ('L_SHAG_AGNT_ARBC_NAME', 'وكيل الشحن', 'VARCHAR2', 'text')]),
+    dict(page=9013, form='LOV_TRNFR_VEHICLS', title='قائمة السيارات', width=1100, keys=LIST_KEYS,
+         caller='PU DSP_CHASIH', block='TRNFR_ITEMS', uid='901300000201',
+         src='LOV_TRNFR_VEHICLS.TRNFR_ITEMS (SHPMTS_TRNFR_ITEMS of the voyage whose goods type needs a mark - SEA_GOODS_TYPES '
+             'MARK_REQ = 1; CGFK$QRY_TRNFR_ITEMS_STI_VBI_F)',
+         sql='\n'.join([
+             'SELECT ROWIDTOCHAR(x.ROWID) AS row_id, x.vyg_mfst_nbr, x.vssl_mfst_nbr, x.bl_seq, vb.bl_nbr AS l_vb_bl_nbr,',
+             '       vbi.item_gds_desc AS l_vbi_item_gds_desc, vbi.item_mark AS l_vbi_item_mark',
+             '  FROM shpmts_trnfr_items x, vssl_bl_items vbi, sea_goods_types sgt, vssl_bls vb',
+             list_where(9013),
+             '   AND vbi.port_cd = x.srce_port_cd AND vbi.mfst_type = x.mfst_type AND vbi.mfst_nbr = x.vssl_mfst_nbr',
+             '   AND vbi.mfst_dt = x.vssl_mfst_dt AND vbi.bl_seq = x.bl_seq AND vbi.item_seq = x.bl_item_seq',
+             '   AND sgt.gds_type_cd = vbi.gds_type_cd AND sgt.mark_req = 1',
+             '   AND vb.port_cd = vbi.port_cd AND vb.mfst_type = vbi.mfst_type AND vb.mfst_nbr = vbi.mfst_nbr',
+             '   AND vb.mfst_dt = vbi.mfst_dt AND vb.bl_seq = vbi.bl_seq']),
+         cols=[('ROW_ID', None, 'VARCHAR2', 'pk'), ('VYG_MFST_NBR', 'مانفيست النقل', 'NUMBER', 'text'),
+               ('VSSL_MFST_NBR', 'مانفيست الباخرة', 'NUMBER', 'text'), ('BL_SEQ', 'مسلسل البوليصة', 'NUMBER', 'text'),
+               ('L_VB_BL_NBR', 'الرقم الأصلي للبوليصة', 'VARCHAR2', 'text'),
+               ('L_VBI_ITEM_GDS_DESC', 'وصف الصنف', 'VARCHAR2', 'text'),
+               ('L_VBI_ITEM_MARK', 'العلامة المميزة/الشاسيه', 'VARCHAR2', 'text')]),
+]
+
+def list_dialog_page(d):
+    """read-only list dialog named after the LOV form (as 9002 - 9005 of SPSS2110): CTRL_BLK + PB_CANCEL, the grid"""
+    pg = d['page']
+    P_ = []
+    A = P_.append
+    A('wwv_flow_api.remove_page (p_flow_id=>wwv_flow.g_flow_id, p_page_id=>%d);' % pg)
+    A(call('create_page', [
+        ('p_id', str(pg)), ('p_user_interface_id', fid('UI')), ('p_name', q(d['form'])), ('p_alias', q(d['form'].replace('_', '-'))),
+        ('p_page_mode', q('MODAL')), ('p_step_title', q(d['title'])), ('p_warn_on_unsaved_changes', q('N')),
+        ('p_autocomplete_on_off', q('OFF')), ('p_group_id', 'wwv_flow_api.id(%s)' % PAGE_GROUP_SPSS),
+        ('p_page_css_classes', q('zf')), ('p_page_template_options', q('#DEFAULT#')), ('p_dialog_height', q('600')),
+        ('p_dialog_width', q(str(d['width']))), ('p_protection_level', q('C')),
+        ('p_page_comment', src('%s.fmb (LOV form, display only) called by SPSS2210 %s / spec 2' % (d['form'], d['caller']))),
+        ('p_last_upd_yyyymmddhh24miss', q(STAMP))], 'Source: %s (CALL_FORM from SPSS2210)' % d['form']))
+    ck = k(pg, 'CTRL_BLK')
+    A(hero_region(ck, d['title'], 'CTRL_BLK', 10, '%s.CTRL_BLK (window title, PB_CANCEL; the parameters of the form) / spec 3'
+                  % d['form']))
+    g = dict(key=k(pg, 'IG'), block=d['block'], title=d['title'], seq=20, sql=d['sql'], uid=d['uid'],
+             items=','.join('P%d_%s' % (pg, x) for x in d['keys']), cols=d['cols'],
+             src='%s (display only; the OK button COPY_SELECTED_VALUES is not used by SPSS2210)' % d['src'])
+    P_.extend(list_grid(pg, g, None, None))
+    for i, x in enumerate(d['keys'], 1):
+        A(page_item(pg, ck, i * 10, dict(name='P%d_%s' % (pg, x), kind='NATIVE_HIDDEN', value_protected='Y', protect='S',
+                                          comment='Source: %s :PARAMETER.%s (Add_Parameter of SPSS2210 %s)'
+                                                  % (d['form'], x, d['caller']))))
+    A(button(pg, '%d:btn:CANCEL' % pg, ck, 10, 'CANCEL', 'إغلاق', 'fa-times', 'cg-b-clear', 'DEFINED_BY_DA',
+             '%s.CTRL_BLK.PB_CANCEL (EXIT_FORM) / spec 5' % d['form']))
+    A(da(pg, 1, 'PB_CANCEL WHEN-BUTTON-PRESSED', 'click', ('BUTTON', '%d:btn:CANCEL' % pg), None, False,
+         [dict(action='NATIVE_DIALOG_CANCEL')], '%s.CTRL_BLK.PB_CANCEL.WHEN-BUTTON-PRESSED (EXIT_FORM)' % d['form']))
+    A(hide_toolbar(pg, 20))
+    return block('application/pages/page_%05d' % pg, '\n'.join(P_))
+
 def gen():
     out = [header()]
     W = out.append
@@ -1611,6 +1795,8 @@ def gen():
     W(search_page_block())
     for d in DIALOGS:
         W(dialog_page(d))
+    for d in LIST_DIALOGS:
+        W(list_dialog_page(d))
     W('''prompt --application/end_environment
 begin
 wwv_flow_api.component_end;

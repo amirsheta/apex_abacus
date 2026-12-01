@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2210   (matches spss2210_spec.sql - f345 standard)
--- Source form : SPSS2210.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001 (phase 1 of 2)
+-- Source form : SPSS2210.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002 (phase 2: functions)
 -- Author      : Claude Code     Created: 2026-12-01
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -43,6 +43,20 @@ AS
     c_msg_no_delete    CONSTANT VARCHAR2(200) := 'لا يمكن حذف هذا السجل';
     c_msg_vssl_list    CONSTANT VARCHAR2(200) := 'يوجد أكثر من مانفيست باخرة بهذا الرقم، اختر المانفيست من القائمة';
     c_msg_vssl_req     CONSTANT VARCHAR2(200) := 'يجب تسجيل رقم مانفيست الباخرة';
+    -- phase 2 (functions)
+    c_page_trnfr_bls     CONSTANT NUMBER := 9011;   -- LOV form LOV_TRNFR_BLS (this export)
+    c_page_trnfr_cntnrs  CONSTANT NUMBER := 9012;   -- LOV form LOV_TRNFR_CNTNRS
+    c_page_trnfr_vehicls CONSTANT NUMBER := 9013;   -- LOV form LOV_TRNFR_VEHICLS
+    c_msg_module_unknown CONSTANT VARCHAR2(200) := 'الشاشة المطلوبة غير معرفة داخل نظام الأمن او انها غير فعالة';
+    c_msg_unknown_fun    CONSTANT VARCHAR2(200) := 'خطأ داخلي في أكواد الوظائف - إتصل بالمساندة الفنية';  -- EXECUTE_FUNCTION
+    c_msg_attached_sel   CONSTANT VARCHAR2(200) := 'تم إضافة جميع البوالص المربوطة على الحاويات المختارة إلى الرحلة بنجاح';
+    c_msg_not_converted  CONSTANT VARCHAR2(200) := ' لم يتم تحويلها إلى APEX بعد';                 -- APEX only
+    c_msg_ard_setting    CONSTANT VARCHAR2(200) := 'إعداد خادم التقارير غير معرف: ';               -- APEX only
+    c_msg_fun_disabled   CONSTANT VARCHAR2(200) := 'هذه الوظيفة غير متاحة للرحلة في حالتها الحالية';  -- APEX only (disabled)
+    c_msg_fun_block      CONSTANT VARCHAR2(200) := 'هذه الوظيفة غير متاحة من هذا الجزء من الشاشة';   -- APEX only (ADJ_FUNS block)
+    c_msg_choose_item    CONSTANT VARCHAR2(200) := 'اختر الصنف من قائمة البوالص أولاً';            -- APEX only
+    c_msg_no_selection   CONSTANT VARCHAR2(200) := 'اختر الحاويات من القائمة أولاً';               -- APEX only
+    c_msg_function_done  CONSTANT VARCHAR2(200) := 'تم الحفظ بنجاح';                               -- Forms commit message
 
     -- =========================================================================
     -- PRIVATE HELPERS
@@ -1344,6 +1358,493 @@ AS
          WHERE tm.vyg_nbr = v_nbr AND tm.vyg_dt = v_dt AND tm.srce_port_cd = v_port;
         P_MTHD_SEQ := v_seq;
     END TRNFR_MTHDS_PRE_INSERT;
+
+    -- =========================================================================
+    -- FUNCTIONS (side menu, phase 2)  -  private helpers
+    -- =========================================================================
+    -- PU ADJ_FUNS, voyage part: the codes TMPLT.ENABLE_FUN would leave enabled (the block-dependent codes are listed
+    -- and checked by check_block when chosen; TRNFR2AGNT is disabled in every case, as Forms)
+    FUNCTION allowed_functions (p_letter       IN shpmts_trnfr_letrs%ROWTYPE,
+                                p_usr_type     IN NUMBER,
+                                p_curr_port_cd IN NUMBER) RETURN VARCHAR2
+    IS
+        v_list  VARCHAR2(4000);
+        v_staff BOOLEAN := NVL(p_usr_type, 0) != 3;            -- manifest employee (not a shipping agent)
+        v_sta   NUMBER := p_letter.vyg_sta_cd;
+        v_count NUMBER;
+        PROCEDURE add (p_code IN VARCHAR2, p_ok IN BOOLEAN DEFAULT TRUE) IS
+        BEGIN
+            IF p_ok THEN
+                v_list := v_list || CASE WHEN v_list IS NOT NULL THEN ',' END || p_code;
+            END IF;
+        END add;
+    BEGIN
+        -- never disabled (no ENABLE / DISABLE_FUN) or block-dependent (check_block)
+        FOR r IN (SELECT COLUMN_VALUE code FROM TABLE(apex_t_varchar2('DSP_BLS', 'DSP_SHRTG_BLS', 'DSP_CNTNRS', 'DSP_CHASIH',
+                      'PRINT_VYG', 'PRINT_VYG_MFST', 'PRINT_TRNMNF', 'OPEN_VSSL_DTLS', 'CD45_OPEN_JRNLS_FRM', 'REVIW_BL'))) LOOP
+            add(r.code);
+        END LOOP;
+        IF v_sta IN (1, 3) THEN
+            add('TRNFR2REVIEW');
+        ELSIF v_sta = 2 THEN
+            add('ACCEPT_VYG', v_staff);
+            add('REJECT_VYG', v_staff);
+        ELSIF v_sta IN (5, 25) THEN
+            add('ACCEPT_VYG');
+        ELSIF v_sta IN (4, 24) THEN
+            add('BACK4CRRCT', v_staff);
+            add('TRNFR2DEST', v_staff AND p_letter.srce_port_cd = p_curr_port_cd);
+        ELSIF v_sta = 7 THEN
+            add('TRNFR2DEST', v_staff AND p_letter.srce_port_cd = p_curr_port_cd);
+        ELSIF v_sta = 6 THEN
+            add('RE_OPEN_VYG_BLS', v_staff AND p_letter.dest_port_cd = p_curr_port_cd);
+            add('ADD_VYG_BLS');
+        END IF;
+        IF p_letter.dest_port_cd = p_curr_port_cd AND v_staff AND v_sta <> 6 THEN
+            SELECT COUNT(1) INTO v_count FROM dual WHERE EXISTS
+              (SELECT 1 FROM vssl_bls vb, shpmts_trnfr_items sti, shpmts_trnfr_mfsts stm
+                WHERE vb.port_cd = sti.srce_port_cd AND vb.mfst_type = sti.mfst_type AND vb.mfst_nbr = sti.vssl_mfst_nbr
+                  AND vb.mfst_dt = sti.vssl_mfst_dt AND vb.bl_seq = sti.bl_seq
+                  AND sti.srce_port_cd = stm.srce_port_cd AND sti.vyg_mfst_nbr = stm.vyg_mfst_nbr
+                  AND sti.vyg_mfst_dt = stm.vyg_mfst_dt AND stm.srce_port_cd = p_letter.srce_port_cd
+                  AND stm.vyg_nbr = p_letter.vyg_nbr AND stm.vyg_dt = p_letter.vyg_dt AND vb.bl_sta_cd = 8);
+            add('RE_OPEN_ADD_VYG_BLS', v_count > 0);
+        END IF;
+        RETURN v_list;
+    END allowed_functions;
+
+    FUNCTION in_list (p_list IN VARCHAR2, p_code IN VARCHAR2) RETURN BOOLEAN
+    IS
+    BEGIN
+        RETURN INSTR(',' || p_list || ',', ',' || p_code || ',') > 0;
+    END in_list;
+
+    -- the SHPMTS_TRNFR_ITEMS row selected in the items grid (URL-safe ROWID), an empty record when none
+    FUNCTION item_row (p_item_row_id IN VARCHAR2) RETURN shpmts_trnfr_items%ROWTYPE
+    IS
+        v_row   shpmts_trnfr_items%ROWTYPE;
+        v_rowid VARCHAR2(30) := FORMS_APX.ROWID_FROM_URL(p_item_row_id);
+    BEGIN
+        IF v_rowid IS NOT NULL THEN
+            SELECT * INTO v_row FROM shpmts_trnfr_items sti WHERE sti.ROWID = CHARTOROWID(v_rowid);
+        END IF;
+        RETURN v_row;
+    EXCEPTION
+        WHEN NO_DATA_FOUND OR VALUE_ERROR OR SYS_INVALID_ROWID THEN
+            RETURN v_row;
+    END item_row;
+
+    -- PU ADJ_FUNS, block part (:GLOBAL.CURSOR_BLOCK, current manifest / BL)
+    PROCEDURE check_block (p_code IN VARCHAR2, p_block IN VARCHAR2, p_vyg_mfst_nbr IN NUMBER,
+                           p_item IN shpmts_trnfr_items%ROWTYPE)
+    IS
+    BEGIN
+        IF p_code IN ('DSP_BLS', 'DSP_CNTNRS', 'DSP_CHASIH', 'PRINT_VYG')
+           AND NVL(p_block, 'SHPMTS_TRNFR_LETRS') IN ('TRNFR_MTHDS', 'SHPMTS_TRNFR_ITEMS') THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_fun_block);
+        ELSIF p_code = 'PRINT_TRNMNF' AND (NVL(p_block, '-') <> 'SHPMTS_TRNFR_MFSTS' OR p_vyg_mfst_nbr IS NULL) THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_choose_mfst);
+        ELSIF p_code IN ('OPEN_VSSL_DTLS', 'CD45_OPEN_JRNLS_FRM')
+              AND (NVL(p_block, '-') <> 'SHPMTS_TRNFR_ITEMS' OR p_item.bl_seq IS NULL) THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_choose_item);
+        END IF;
+    END check_block;
+
+    -- PU CHK_MANY_BLS_CNTNRS: a shared container (shipment type 2 / 3 / 5) of the voyage with BLs for the destination
+    -- that are not in the voyage -> the USR_CONFIRM text (Forms asks once per container; here one text for all)
+    FUNCTION CHK_MANY_BLS_CNTNRS (p_letter IN shpmts_trnfr_letrs%ROWTYPE) RETURN VARCHAR2
+    IS
+        v_text    VARCHAR2(4000);
+        v_in_vssl NUMBER;
+        v_in_vyg  NUMBER;
+    BEGIN
+        -- SUGGESTION: DISTINCT containers (the Forms cursor returns one row per voyage item, so the same container could
+        --             be asked more than once)
+        FOR r IN (SELECT DISTINCT vc.port_cd, vc.mfst_type, vc.mfst_nbr, vc.mfst_dt, vc.cntnr_seq, vc.shpmt_type_cd
+                    FROM vssl_cntnrs vc, vssl_bl_items vbi, shpmts_trnfr_items sti
+                   WHERE sti.srce_port_cd = p_letter.srce_port_cd AND sti.vyg_nbr = p_letter.vyg_nbr
+                     AND sti.vyg_dt = p_letter.vyg_dt
+                     AND vbi.port_cd = sti.srce_port_cd AND vbi.mfst_type = sti.mfst_type AND vbi.mfst_nbr = sti.vssl_mfst_nbr
+                     AND vbi.mfst_dt = sti.vssl_mfst_dt AND vbi.bl_seq = sti.bl_seq AND vbi.item_seq = sti.bl_item_seq
+                     AND vc.port_cd = vbi.port_cd AND vc.mfst_type = vbi.mfst_type AND vc.mfst_nbr = vbi.mfst_nbr
+                     AND vc.mfst_dt = vbi.mfst_dt AND vc.cntnr_seq = vbi.cntnr_seq
+                     AND vc.shpmt_type_cd IN (2, 3, 5)) LOOP
+            SELECT COUNT(*) INTO v_in_vssl FROM
+              (SELECT DISTINCT vb.bl_seq FROM vssl_bl_items vbi, vssl_bls vb
+                WHERE vbi.port_cd = r.port_cd AND vbi.mfst_type = r.mfst_type AND vbi.mfst_nbr = r.mfst_nbr
+                  AND vbi.mfst_dt = r.mfst_dt AND vbi.cntnr_seq = r.cntnr_seq
+                  AND vb.port_cd = vbi.port_cd AND vb.mfst_type = vbi.mfst_type AND vb.mfst_nbr = vbi.mfst_nbr
+                  AND vb.mfst_dt = vbi.mfst_dt AND vb.bl_seq = vbi.bl_seq
+                  AND vb.dlvry_port_cd = p_letter.dest_port_cd AND vb.bl_sta_cd IN (1, 21) AND vb.bl_stg_cd = 5);
+            SELECT COUNT(*) INTO v_in_vyg FROM
+              (SELECT DISTINCT vbi.bl_seq FROM vssl_bl_items vbi, shpmts_trnfr_items sti
+                WHERE sti.srce_port_cd = p_letter.srce_port_cd AND sti.vyg_nbr = p_letter.vyg_nbr
+                  AND sti.vyg_dt = p_letter.vyg_dt
+                  AND vbi.port_cd = sti.srce_port_cd AND vbi.mfst_type = sti.mfst_type AND vbi.mfst_nbr = sti.vssl_mfst_nbr
+                  AND vbi.mfst_dt = sti.vssl_mfst_dt AND vbi.bl_seq = sti.bl_seq AND vbi.item_seq = sti.bl_item_seq
+                  AND vbi.port_cd = r.port_cd AND vbi.mfst_type = r.mfst_type AND vbi.mfst_nbr = r.mfst_nbr
+                  AND vbi.mfst_dt = r.mfst_dt AND vbi.cntnr_seq = r.cntnr_seq);
+            IF v_in_vyg < v_in_vssl THEN
+                v_text := v_text || CASE WHEN v_text IS NOT NULL THEN CHR(10) END
+                          || '  هل تريد الاستمرار؟ ' || '  بالحاوية رقم  ' || r.cntnr_seq
+                          || '  يوجد بوالص مرتبطة بالحاوية و لم يتم ربطها على الرحلة  ';
+            END IF;
+        END LOOP;
+        RETURN v_text;
+    END CHK_MANY_BLS_CNTNRS;
+
+    -- TMPLT EXECUTE_FUNCTION: the module of the function (SC_SYSTEM_OBJECTS.FUN_MODULE, SYS_TYPE 5 form / 6 report)
+    PROCEDURE called_module (p_code IN VARCHAR2, p_module_id IN NUMBER, p_sysobj_id OUT NUMBER, p_file OUT VARCHAR2,
+                             p_name OUT VARCHAR2, p_seq_no OUT NUMBER, p_sys_type OUT NUMBER)
+    IS
+    BEGIN
+        SELECT t.sysobj_id, UPPER(REGEXP_REPLACE(TRIM(t.sys_os_file_name), '\..*$', '')), t.sys_aname, t.seq_no, t.sys_type
+          INTO p_sysobj_id, p_file, p_name, p_seq_no, p_sys_type
+          FROM sc_system_objects f, sc_system_objects t
+         WHERE UPPER(TRIM(f.sys_os_file_name)) = p_code AND f.mainsysobj_id = p_module_id AND f.sys_status = 1
+           AND t.sysobj_id = f.fun_module AND t.sys_type IN (5, 6) AND t.sys_status = 1 AND ROWNUM = 1;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_module_unknown);
+    END called_module;
+
+    -- URL of an APEX page with the page items that exist on it (P<page>_<name> = value), as SPSS2120.page_url
+    -- SUGGESTION: page_url / called_module / ard_link are the same in SPSS2110 / SPSS2120: a FORMS_APX member would serve all
+    FUNCTION page_url (p_app_id IN NUMBER, p_page IN NUMBER, p_names IN apex_t_varchar2, p_values IN apex_t_varchar2)
+       RETURN VARCHAR2
+    IS
+        v_items  VARCHAR2(4000);
+        v_values VARCHAR2(4000);
+        v_cnt    NUMBER;
+    BEGIN
+        FOR i IN 1 .. p_names.COUNT LOOP
+            SELECT COUNT(*) INTO v_cnt FROM apex_application_page_items api
+             WHERE api.application_id = p_app_id AND api.page_id = p_page
+               AND api.item_name = 'P' || p_page || '_' || p_names(i);
+            IF v_cnt > 0 AND p_values(i) IS NOT NULL THEN
+                v_items  := v_items || CASE WHEN v_items IS NOT NULL THEN ',' END || 'P' || p_page || '_' || p_names(i);
+                v_values := v_values || CASE WHEN v_values IS NOT NULL THEN ',' END || REPLACE(p_values(i), ',', '');
+            END IF;
+        END LOOP;
+        RETURN APEX_PAGE.GET_URL(p_application => p_app_id, p_page => p_page, p_clear_cache => TO_CHAR(p_page),
+                                 p_items => v_items, p_values => v_values, p_triggering_element => 'apex.jQuery(document)');
+    END page_url;
+
+    -- REP.Run_Product of TMPLT EXECUTE_FUNCTION -> ardpdf link of <REPORT>_ARD.ARD_<REPORT> (standard 13-b / 13-c)
+    FUNCTION ard_link (p_report IN VARCHAR2, p_values IN apex_t_varchar2) RETURN VARCHAR2
+    IS
+        v_url VARCHAR2(4000);
+        FUNCTION setting (p_name IN VARCHAR2) RETURN VARCHAR2 IS
+            v_value sc_port_setting.var_value%TYPE;
+        BEGIN
+            SELECT MAX(s.var_value) INTO v_value FROM sc_port_setting s
+             WHERE s.port_cd = 99 AND s.sysobj_id = 999 AND s.var_name = p_name;
+            IF v_value IS NULL THEN
+                FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_ard_setting || p_name);
+            END IF;
+            RETURN v_value;
+        END setting;
+    BEGIN
+        v_url := setting('ARD_URL');
+        v_url := v_url || CASE WHEN INSTR(v_url, '?') > 0 THEN CHR(38) ELSE '?' END
+                 || 'func_name=LIB_APX_USR.' || p_report || '_ARD.ARD_' || p_report;
+        FOR i IN 1 .. p_values.COUNT LOOP
+            v_url := v_url || CHR(38) || 'P_PARAMETER' || i || '=' || UTL_URL.ESCAPE(p_values(i), TRUE, 'UTF-8');
+        END LOOP;
+        RETURN v_url || CHR(38) || 'DsName=' || UTL_URL.ESCAPE(setting('ARD_DSNAME'), TRUE, 'UTF-8');
+    END ard_link;
+
+    -- EXEC_FUNS: the new VYG_STA_CD with :GLOBAL.FROM_EXEC_FUNS = 1 (PRE-UPDATE: no activity 18-12-2, EDI voyage ->
+    -- ENABLE_MAFAME; POST-UPDATE: DISABLE_MAFAME) and ACTIVITY 18-12-<type>
+    PROCEDURE set_voyage_status (p_letter IN shpmts_trnfr_letrs%ROWTYPE, p_status IN NUMBER, p_type IN NUMBER,
+                                 p_curr_port_cd IN NUMBER, p_user_id IN VARCHAR2, p_ws_id IN VARCHAR2)
+    IS
+    BEGIN
+        IF p_letter.edi_account_id IS NOT NULL THEN
+            sea_shpmt.enable_mafame;
+        END IF;
+        UPDATE shpmts_trnfr_letrs stl SET stl.vyg_sta_cd = p_status
+         WHERE stl.srce_port_cd = p_letter.srce_port_cd AND stl.vyg_nbr = p_letter.vyg_nbr AND stl.vyg_dt = p_letter.vyg_dt;
+        sea_shpmt.disable_mafame;
+        add_activity(c_subject_voyage, p_type, activity_key(p_letter.srce_port_cd, p_letter.vyg_nbr, p_letter.vyg_dt),
+                     p_curr_port_cd, p_user_id, p_ws_id);
+    END set_voyage_status;
+
+    -- =========================================================================
+    -- FUNCTIONS  -  public members (page 2210 functions drawer)
+    -- =========================================================================
+    FUNCTION ADJ_FUNS (P_PAGE_PK      IN VARCHAR2,
+                       V_USR_TYPE     IN NUMBER,
+                       P_CURR_PORT_CD IN NUMBER)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+        IF P_PAGE_PK IS NULL THEN
+            RETURN NULL;                                       -- new record: TMPLT.ENB_DIS_FUN_BUT, nothing enabled
+        END IF;
+        RETURN allowed_functions(letter(P_PAGE_PK), V_USR_TYPE, P_CURR_PORT_CD);
+    END ADJ_FUNS;
+
+    PROCEDURE CHECK_FUNCTION (FUNCTION_CODE     IN     VARCHAR2,
+                              P_PAGE_PK         IN     VARCHAR2,
+                              P_VYG_MFST_NBR    IN     NUMBER,
+                              P_VYG_MFST_DT     IN     VARCHAR2,
+                              P_ITEM_ROW_ID     IN     VARCHAR2,
+                              P_CURRENT_BLOCK   IN     VARCHAR2,
+                              V_USR_TYPE        IN     NUMBER,
+                              P_SHPG_AGNT_NBR   IN     NUMBER,
+                              P_CURR_PORT_CD    IN     NUMBER,
+                              P_CONFIRM_TEXT       OUT VARCHAR2)
+    IS
+        v_code   VARCHAR2(50) := UPPER(TRIM(FUNCTION_CODE));
+        v_letter shpmts_trnfr_letrs%ROWTYPE := letter(P_PAGE_PK);
+        v_item   shpmts_trnfr_items%ROWTYPE := item_row(P_ITEM_ROW_ID);
+        v_mfst   shpmts_trnfr_mfsts%ROWTYPE;
+        v_vm_agt NUMBER;
+        v_bl_agt NUMBER;
+        v_count  NUMBER;
+    BEGIN
+        IF NOT in_list(allowed_functions(v_letter, V_USR_TYPE, P_CURR_PORT_CD), v_code) THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_fun_disabled);
+        END IF;
+        check_block(v_code, P_CURRENT_BLOCK, P_VYG_MFST_NBR, v_item);
+        IF v_code = 'REVIW_BL' AND V_USR_TYPE = 3 THEN
+            -- ADJ_FUNS: an agent may review only the BLs of his manifest (VM_SHPG_AGNT_NBR) or of his BL (VB_SHPG_AGNT_NBR)
+            IF P_VYG_MFST_NBR IS NOT NULL THEN
+                v_mfst := trnfr_manifest(v_letter, P_VYG_MFST_NBR, P_VYG_MFST_DT);
+                SELECT MAX(vm.shpg_agnt_nbr) INTO v_vm_agt FROM vssl_mfsts vm
+                 WHERE vm.port_cd = v_mfst.srce_port_cd AND vm.mfst_type = NVL(v_mfst.vssl_mfst_type, 1)
+                   AND vm.mfst_nbr = v_mfst.vssl_mfst_nbr AND vm.mfst_dt = v_mfst.vssl_mfst_dt;
+            END IF;
+            SELECT MAX(vb.shpg_agnt_nbr) INTO v_bl_agt FROM vssl_bls vb
+             WHERE vb.port_cd = v_item.srce_port_cd AND vb.mfst_type = v_item.mfst_type AND vb.mfst_nbr = v_item.vssl_mfst_nbr
+               AND vb.mfst_dt = v_item.vssl_mfst_dt AND vb.bl_seq = v_item.bl_seq;
+            IF P_SHPG_AGNT_NBR <> v_vm_agt AND P_SHPG_AGNT_NBR <> v_bl_agt THEN
+                FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_fun_disabled);
+            END IF;
+        ELSIF v_code = 'ACCEPT_VYG' THEN
+            SELECT COUNT(*) INTO v_count FROM dual WHERE EXISTS
+              (SELECT 1 FROM shpmts_trnfr_mfsts stm, shpmts_trnfr_items sti
+                WHERE stm.srce_port_cd = sti.srce_port_cd AND stm.vyg_mfst_nbr = sti.vyg_mfst_nbr
+                  AND stm.vyg_mfst_dt = sti.vyg_mfst_dt AND stm.srce_port_cd = v_letter.srce_port_cd
+                  AND stm.vyg_nbr = v_letter.vyg_nbr AND stm.vyg_dt = v_letter.vyg_dt);
+            IF v_count = 0 THEN
+                FORMS_APX.DISPLAY_ARABIC_ERROR(18, 243);       -- لا يمكن قبول الرحلة. لا يوجد بوالص مربوطة
+            END IF;
+            P_CONFIRM_TEXT := CHK_MANY_BLS_CNTNRS(v_letter);
+        ELSIF v_code = 'TRNFR2REVIEW' THEN
+            P_CONFIRM_TEXT := CHK_MANY_BLS_CNTNRS(v_letter);
+        END IF;
+    END CHECK_FUNCTION;
+
+    PROCEDURE CALL_FUNCTION (FUNCTION_CODE     IN     VARCHAR2,
+                             P_PAGE_PK         IN     VARCHAR2,
+                             P_VYG_MFST_NBR    IN     NUMBER,
+                             P_VYG_MFST_DT     IN     VARCHAR2,
+                             P_ITEM_ROW_ID     IN     VARCHAR2,
+                             P_CURRENT_BLOCK   IN     VARCHAR2,
+                             P_MODULE_ID       IN     NUMBER,
+                             V_USR_TYPE        IN     NUMBER,
+                             P_SHPG_AGNT_NBR   IN     NUMBER,
+                             P_CURR_PORT_CD    IN     NUMBER,
+                             APP_ID            IN     NUMBER,
+                             P_CALL_URL           OUT VARCHAR2,
+                             P_CALL_TARGET        OUT VARCHAR2)
+    IS
+        v_code    VARCHAR2(50) := UPPER(TRIM(FUNCTION_CODE));
+        v_letter  shpmts_trnfr_letrs%ROWTYPE := letter(P_PAGE_PK);
+        v_item    shpmts_trnfr_items%ROWTYPE := item_row(P_ITEM_ROW_ID);
+        v_mfst    shpmts_trnfr_mfsts%ROWTYPE;
+        v_confirm VARCHAR2(4000);
+        v_page    NUMBER;
+        v_obj     NUMBER;
+        v_file    VARCHAR2(200);
+        v_name    sc_system_objects.sys_aname%TYPE;
+        v_seq     NUMBER;
+        v_type    NUMBER;
+        v_mfst_on NUMBER := CASE WHEN P_CURRENT_BLOCK = 'SHPMTS_TRNFR_MFSTS' AND P_VYG_MFST_NBR IS NOT NULL THEN 1 ELSE 0 END;
+        v_vals    apex_t_varchar2;
+    BEGIN
+        CHECK_FUNCTION(v_code, P_PAGE_PK, P_VYG_MFST_NBR, P_VYG_MFST_DT, P_ITEM_ROW_ID, P_CURRENT_BLOCK, V_USR_TYPE,
+                       P_SHPG_AGNT_NBR, P_CURR_PORT_CD, v_confirm);
+        IF P_VYG_MFST_NBR IS NOT NULL THEN
+            v_mfst := trnfr_manifest(v_letter, P_VYG_MFST_NBR, P_VYG_MFST_DT);
+        END IF;
+        P_CALL_TARGET := 'REDIRECT';
+        IF v_code IN ('TRNFR2DEST', 'TRNFR2AGNT', 'TRNFR2REVIEW', 'ADD_VYG_BLS', 'RE_OPEN_VYG_BLS', 'RE_OPEN_ADD_VYG_BLS',
+                      'BACK4CRRCT', 'ACCEPT_VYG', 'REJECT_VYG') THEN
+            P_CALL_TARGET := 'SUBMIT';                         -- EXEC_FUNS on submit (request EXECUTE_FUNCTION)
+        ELSIF v_code IN ('DSP_BLS', 'DSP_SHRTG_BLS', 'DSP_CNTNRS', 'DSP_CHASIH') THEN
+            -- DSP_BLS(0 / 1) / DSP_CNTNRS / DSP_CHASIH: CALL_FORM of the list form; the transfer manifest only when the
+            -- cursor is in SHPMTS_TRNFR_MFSTS (Forms passes :SHPMTS_TRNFR_ITEMS.VYG_MFST_DT: the manifest date is used)
+            v_page := CASE v_code WHEN 'DSP_CNTNRS' THEN c_page_trnfr_cntnrs WHEN 'DSP_CHASIH' THEN c_page_trnfr_vehicls
+                                  ELSE c_page_trnfr_bls END;
+            P_CALL_URL := page_url(APP_ID, v_page,
+                                   apex_t_varchar2('P_SRCE_PORT_CD', 'P_VYG_NBR', 'P_VYG_DT', 'P_VYG_MFST_NBR', 'P_VYG_MFST_DT'),
+                                   apex_t_varchar2(TO_CHAR(v_letter.srce_port_cd), TO_CHAR(v_letter.vyg_nbr),
+                                                   FORMS_APX.HIJRI_TEXT(v_letter.vyg_dt),
+                                                   CASE WHEN v_mfst_on = 1 THEN TO_CHAR(v_mfst.vyg_mfst_nbr) END,
+                                                   CASE WHEN v_mfst_on = 1 THEN FORMS_APX.HIJRI_TEXT(v_mfst.vyg_mfst_dt) END));
+        ELSE                                                   -- a module (SYS_TYPE 5) or a report (6) of SC_SYSTEM_OBJECTS
+            called_module(v_code, P_MODULE_ID, v_obj, v_file, v_name, v_seq, v_type);
+            IF v_type = 6 THEN
+                -- CALL_REP(1 / 2) parameters in their Add_Parameter order + the TMPLT report parameters
+                -- TODO: MISSING SOURCE the report of the function is not converted yet: <REPORT>_ARD expected (SPSS8210?)
+                IF v_code = 'PRINT_VYG_MFST' THEN
+                    v_vals := apex_t_varchar2(TO_CHAR(v_mfst.vyg_mfst_nbr), TO_CHAR(v_mfst.vyg_mfst_dt, 'MI-MM-YYYY'),
+                                              TO_CHAR(v_letter.srce_port_cd), TO_CHAR(v_letter.vyg_nbr),
+                                              TO_CHAR(v_letter.vyg_dt, 'MI-MM-YYYY'));
+                ELSIF v_code = 'PRINT_VYG' THEN
+                    v_vals := apex_t_varchar2(TO_CHAR(v_letter.srce_port_cd), TO_CHAR(v_letter.vyg_nbr),
+                                              TO_CHAR(v_letter.vyg_dt, 'MI-MM-YYYY'));
+                ELSE
+                    v_vals := apex_t_varchar2();                -- PRINT_TRNMNF: no parameter in EXEC_FUNS
+                END IF;
+                v_vals.EXTEND(3);
+                v_vals(v_vals.COUNT - 2) := TO_CHAR(P_CURR_PORT_CD);
+                v_vals(v_vals.COUNT - 1) := v_name;
+                v_vals(v_vals.COUNT) := NVL(FORMS_APX.GET_GLOBAL('SYSTEM_OBJ'), '0') || '-' || v_seq;
+                P_CALL_URL := ard_link(v_file, v_vals);
+                P_CALL_TARGET := '_blank';
+            ELSE
+                SELECT MIN(ap.page_id) INTO v_page FROM apex_application_pages ap
+                 WHERE ap.application_id = CALL_FUNCTION.APP_ID AND ap.page_name = v_file;
+                IF v_page IS NULL THEN
+                    FORMS_APX.FORM_TRIGGER_FAILURE('الشاشة «' || v_name || '»' || c_msg_not_converted);
+                END IF;
+                IF v_code = 'REVIW_BL' AND v_file = 'SPSS2120' AND v_mfst.vssl_mfst_nbr IS NOT NULL THEN
+                    -- OPEN_MFST_DTLS_FRM (P_MFST_STAT 4): page 2120 reads its caller parameters from the application
+                    -- items P_MFST_* (process PARAMETERS ENTRY, as SPSS2110 003 open_module)
+                    APEX_UTIL.SET_SESSION_STATE('P_MFST_PORT_CD', TO_CHAR(v_letter.srce_port_cd));
+                    APEX_UTIL.SET_SESSION_STATE('P_MFST_NBR', TO_CHAR(v_mfst.vssl_mfst_nbr));
+                    APEX_UTIL.SET_SESSION_STATE('P_MFST_DT', FORMS_APX.HIJRI_TEXT(v_mfst.vssl_mfst_dt));
+                    APEX_UTIL.SET_SESSION_STATE('P_MFST_STAT', '4');
+                END IF;
+                IF v_code = 'REVIW_BL' THEN                    -- PU OPEN_MFST_DTLS_FRM
+                    v_vals := apex_t_varchar2(TO_CHAR(v_obj), TO_CHAR(v_letter.srce_port_cd), TO_CHAR(v_mfst.vssl_mfst_nbr),
+                                              FORMS_APX.HIJRI_TEXT(v_mfst.vssl_mfst_dt), NULL, '4', TO_CHAR(v_item.bl_seq));
+                ELSIF v_code = 'CD45_OPEN_JRNLS_FRM' THEN      -- EXEC_FUNS CD45_OPEN_JRNLS_FRM
+                    v_vals := apex_t_varchar2(TO_CHAR(v_obj), TO_CHAR(v_item.srce_port_cd), TO_CHAR(v_item.vssl_mfst_nbr),
+                                              FORMS_APX.HIJRI_TEXT(v_item.vssl_mfst_dt), TO_CHAR(v_item.mfst_type), NULL,
+                                              TO_CHAR(v_item.bl_seq));
+                ELSE                                           -- OPEN_VSSL_DTLS: the TMPLT parameters only
+                    v_vals := apex_t_varchar2(TO_CHAR(v_obj), NULL, NULL, NULL, NULL, NULL, NULL);
+                END IF;
+                P_CALL_URL := page_url(APP_ID, v_page,
+                                       apex_t_varchar2('MODULE_ID', 'P_MFST_PORT_CD', 'P_MFST_NBR', 'P_MFST_DT', 'P_MFST_TYPE',
+                                                       'P_MFST_STAT', 'P_BL_SEQ'), v_vals);
+            END IF;
+        END IF;
+    END CALL_FUNCTION;
+
+    PROCEDURE EXEC_FUNS (FUNCTION_CODE    IN     VARCHAR2,
+                         P_PAGE_PK        IN     VARCHAR2,
+                         V_USR_TYPE       IN     NUMBER,
+                         P_CURR_PORT_CD   IN     NUMBER,
+                         SSO_APP_USER     IN     VARCHAR2,
+                         P_GLOBAL_V_WS_ID IN     VARCHAR2,
+                         P_MESSAGE           OUT VARCHAR2)
+    IS
+        v_code   VARCHAR2(50) := UPPER(TRIM(FUNCTION_CODE));
+        v_letter shpmts_trnfr_letrs%ROWTYPE := letter(P_PAGE_PK);
+        v_here   NUMBER := CASE WHEN v_letter.dest_port_cd = P_CURR_PORT_CD THEN 1 ELSE 0 END;
+        v_count  NUMBER;
+        PROCEDURE status (p_status IN NUMBER, p_type IN NUMBER) IS
+        BEGIN
+            set_voyage_status(v_letter, p_status, p_type, P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
+        END status;
+    BEGIN
+        IF NOT in_list(allowed_functions(v_letter, V_USR_TYPE, P_CURR_PORT_CD), v_code) THEN   -- the submit is rechecked
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_fun_disabled);
+        END IF;
+        P_MESSAGE := c_msg_function_done;
+        IF v_code = 'TRNFR2DEST' THEN
+            -- PU SET_DEST_PORT -> SET_DEST_PORT_CD (TODO: MISSING SOURCE: DB procedure; Forms showed 'others' + the error
+            -- and kept the status, here the error stops the function)
+            set_dest_port_cd(v_letter.srce_port_cd, v_letter.vyg_nbr, v_letter.vyg_dt, v_letter.dest_port_cd);
+            status(6, 8);
+        ELSIF v_code = 'TRNFR2AGNT' THEN
+            status(1, 4);
+        ELSIF v_code = 'TRNFR2REVIEW' THEN                     -- CHK_MANY_BLS_CNTNRS confirmed by the page
+            status(CASE WHEN v_here = 1 THEN 22 ELSE 2 END, 5);
+        ELSIF v_code = 'ADD_VYG_BLS' THEN
+            status(CASE WHEN v_here = 1 THEN 22 ELSE 7 END, 11);
+        ELSIF v_code = 'RE_OPEN_VYG_BLS' THEN
+            BEGIN
+                re_open_vyg_bills(v_letter.srce_port_cd, v_letter.vyg_nbr, v_letter.vyg_dt);   -- TODO: MISSING SOURCE (DB)
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    FORMS_APX.DISPLAY_ARABIC_ERROR(18, 241);
+            END;
+            status(24, 10);
+        ELSIF v_code = 'RE_OPEN_ADD_VYG_BLS' THEN
+            BEGIN
+                re_open_add_vyg_bls(v_letter.srce_port_cd, v_letter.vyg_nbr, v_letter.vyg_dt);   -- TODO: MISSING SOURCE (DB)
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    FORMS_APX.DISPLAY_ARABIC_ERROR(18, 241);
+            END;
+            P_MESSAGE := FORMS_APX.ARABIC_MESSAGE(18, 242);    -- تم استلام البوالص الملحقة بالرحلة
+        ELSIF v_code = 'BACK4CRRCT' THEN
+            status(CASE WHEN v_here = 1 THEN 25 ELSE 5 END, 9);
+        ELSIF v_code = 'ACCEPT_VYG' THEN
+            SELECT COUNT(*) INTO v_count FROM dual WHERE EXISTS
+              (SELECT 1 FROM shpmts_trnfr_mfsts stm, shpmts_trnfr_items sti
+                WHERE stm.srce_port_cd = sti.srce_port_cd AND stm.vyg_mfst_nbr = sti.vyg_mfst_nbr
+                  AND stm.vyg_mfst_dt = sti.vyg_mfst_dt AND stm.srce_port_cd = v_letter.srce_port_cd
+                  AND stm.vyg_nbr = v_letter.vyg_nbr AND stm.vyg_dt = v_letter.vyg_dt);
+            IF v_count = 0 THEN
+                FORMS_APX.DISPLAY_ARABIC_ERROR(18, 243);
+            END IF;
+            status(CASE WHEN v_here = 1 THEN 24 ELSE 4 END, 6);
+        ELSIF v_code = 'REJECT_VYG' THEN
+            status(CASE WHEN v_here = 1 THEN 23 ELSE 3 END, 7);
+        ELSE
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_unknown_fun);
+        END IF;
+    END EXEC_FUNS;
+
+    PROCEDURE ATTACH_BLS_AND_CNTNRS (P_PAGE_PK          IN     VARCHAR2,
+                                     P_VYG_MFST_NBR     IN     NUMBER,
+                                     P_VYG_MFST_DT      IN     VARCHAR2,
+                                     P_SELECTED_CNTNRS  IN     VARCHAR2,
+                                     P_PORT_TYPE        IN     NUMBER,
+                                     P_CURR_PORT_CD     IN     NUMBER,
+                                     SSO_APP_USER       IN     VARCHAR2,
+                                     P_GLOBAL_V_WS_ID   IN     VARCHAR2,
+                                     P_MESSAGE             OUT VARCHAR2)
+    IS
+        v_letter shpmts_trnfr_letrs%ROWTYPE := letter(P_PAGE_PK);
+        v_mfst   shpmts_trnfr_mfsts%ROWTYPE;
+        v_list   VARCHAR2(4000) := P_SELECTED_CNTNRS;
+        v_type   NUMBER;
+        v_added  VARCHAR2(32767) := '#';
+    BEGIN
+        IF v_letter.vyg_sta_cd = 6 THEN                        -- KEY-LISTVAL
+            FORMS_APX.DISPLAY_ARABIC_ERROR(18, 246);
+        END IF;
+        IF v_list IS NULL THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_no_selection);
+        END IF;
+        v_mfst := trnfr_manifest(v_letter, P_VYG_MFST_NBR, P_VYG_MFST_DT);
+        v_type := NVL(v_mfst.vssl_mfst_type, 1);
+        -- cursor CNTNR_BLS of every chosen container; a BL is attached once (V_ADDED_BLS)
+        FOR r IN (SELECT DISTINCT vbi.bl_seq
+                    FROM TABLE(apex_string.split(v_list, ':')) s, vssl_bl_items vbi, vssl_bls vb
+                   WHERE vbi.port_cd = v_letter.srce_port_cd AND vbi.mfst_type = v_type
+                     AND vbi.mfst_nbr = v_mfst.vssl_mfst_nbr AND vbi.mfst_dt = v_mfst.vssl_mfst_dt
+                     AND vbi.cntnr_seq = TO_NUMBER(s.COLUMN_VALUE) AND vbi.item_sta_cd = 1
+                     AND vbi.port_cd = vb.port_cd AND vbi.mfst_type = vb.mfst_type AND vbi.mfst_nbr = vb.mfst_nbr
+                     AND vbi.mfst_dt = vb.mfst_dt AND vbi.bl_seq = vb.bl_seq AND vb.dlvry_port_cd = v_letter.dest_port_cd
+                     AND vb.strg_loc_cd = 0 AND vb.bl_stg_cd = 5 AND vb.pnlty_sta <> 2 AND NVL(vb.edi_sta_cd, 0) <> 4) LOOP
+            IF INSTR(v_added, '#' || r.bl_seq || '#') = 0 THEN
+                v_added := v_added || r.bl_seq || '#';
+                ATTACH_SPECIFIC_BILL(v_letter, v_mfst, r.bl_seq, NULL, P_PORT_TYPE, P_CURR_PORT_CD, SSO_APP_USER,
+                                     P_GLOBAL_V_WS_ID);
+            END IF;
+        END LOOP;
+        P_MESSAGE := c_msg_attached_sel;                       -- Forms shows it in every case (V_ADDED_BLS is never NULL)
+    END ATTACH_BLS_AND_CNTNRS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT SPSS2210.PKG_VERSION FROM dual;)

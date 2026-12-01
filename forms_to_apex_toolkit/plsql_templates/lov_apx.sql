@@ -68,7 +68,9 @@
 --                          SPSS2120 and LOV_VSSL_MFSTS of SPSS2210) and gets the generic name VESSEL_MANIFESTS (CLAUDE.md 4d
 --                          rule 2) with P_OPEN_ONLY ('Y' = the LOV form parameter P_OPEN_ONLY 1, stage 5 left out; default
 --                          'N' = every manifest of the port and type). New LOV_VSSL_BLS (LOV form LOV_VSSL_BLS with
---                          P_DLVRY_PORT_CD: open BLs (status < 2) of a vessel manifest for a delivery port).
+--                          P_DLVRY_PORT_CD: open BLs (status < 2) of a vessel manifest for a delivery port) and
+--                          LOV_CNTNRS_MULTI_SEL (SPSS2210 phase 2: containers with open BLs of the vessel manifest of a
+--                          transfer manifest for the voyage destination; Checkbox Group - LOV form source missing).
 --                          Previous version: rollback/LOV_APX/v010/
 --                          Previous version: rollback/LOV_APX/v008/
 -- =============================================================================
@@ -303,6 +305,16 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
                            P_MFST_NBR_ITEM   IN VARCHAR2,
                            P_MFST_DT_ITEM    IN VARCHAR2,
                            P_DLVRY_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS2210 DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL -> LOV form LOV_CNTNRS_MULTI_SEL (TODO: MISSING SOURCE - built from
+    --         its call: P_PORT_CD / P_MFST_TYPE / P_MFST_NBR / P_MFST_DT of the vessel manifest, P_ITEM_STA_CD 1,
+    --         P_DLVRY_PORT_CD; and the cursor CNTNR_BLS of ATTACH_BLS_AND_CNTNRS). The vessel manifest is the one of the
+    --         transfer manifest in the items (port, VYG_MFST_NBR, VYG_MFST_DT Hijri text). R = CNTNR_SEQ.
+    FUNCTION LOV_CNTNRS_MULTI_SEL (P_PORT_ITEM          IN VARCHAR2,
+                                   P_VYG_MFST_NBR_ITEM  IN VARCHAR2,
+                                   P_VYG_MFST_DT_ITEM   IN VARCHAR2,
+                                   P_DLVRY_PORT_ITEM    IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: SPSS2120 PU CALL_MULTI_CNTNR_LOV -> LOV form LOV_MULTI_CNTNRS (P_PORT_CD .. P_MFST_DT of the manifest,
@@ -743,6 +755,30 @@ AS
               || ' AND shag.shpg_agnt_nbr (+) = vb.shpg_agnt_nbr'
               || ' ORDER BY vb.bl_seq';
     END LOV_VSSL_BLS;
+
+    FUNCTION LOV_CNTNRS_MULTI_SEL (P_PORT_ITEM          IN VARCHAR2,
+                                   P_VYG_MFST_NBR_ITEM  IN VARCHAR2,
+                                   P_VYG_MFST_DT_ITEM   IN VARCHAR2,
+                                   P_DLVRY_PORT_ITEM    IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT vc.cntnr_mrk || '' - '' || vc.cntnr_seq d, vc.cntnr_seq r'
+              || ' FROM shpmts_trnfr_mfsts stm, vssl_cntnrs vc'
+              || ' WHERE stm.srce_port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND stm.vyg_mfst_nbr = ' || BIND_VARIABLE (P_VYG_MFST_NBR_ITEM)
+              || ' AND stm.vyg_mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(' || BIND_VARIABLE (P_VYG_MFST_DT_ITEM) || ')'
+              || ' AND vc.port_cd = stm.srce_port_cd AND vc.mfst_type = NVL(stm.vssl_mfst_type, 1)'
+              || ' AND vc.mfst_nbr = stm.vssl_mfst_nbr AND vc.mfst_dt = stm.vssl_mfst_dt'
+              || ' AND EXISTS (SELECT 1 FROM vssl_bl_items vbi, vssl_bls vb'
+              || ' WHERE vbi.port_cd = vc.port_cd AND vbi.mfst_type = vc.mfst_type AND vbi.mfst_nbr = vc.mfst_nbr'
+              || ' AND vbi.mfst_dt = vc.mfst_dt AND vbi.cntnr_seq = vc.cntnr_seq AND vbi.item_sta_cd = 1'
+              || ' AND vb.port_cd = vbi.port_cd AND vb.mfst_type = vbi.mfst_type AND vb.mfst_nbr = vbi.mfst_nbr'
+              || ' AND vb.mfst_dt = vbi.mfst_dt AND vb.bl_seq = vbi.bl_seq'
+              || ' AND vb.dlvry_port_cd = ' || BIND_VARIABLE (P_DLVRY_PORT_ITEM)
+              || ' AND vb.strg_loc_cd = 0 AND vb.bl_stg_cd = 5 AND vb.pnlty_sta <> 2 AND NVL(vb.edi_sta_cd, 0) <> 4)'
+              || ' ORDER BY vc.cntnr_seq';
+    END LOV_CNTNRS_MULTI_SEL;
 
     FUNCTION LOV_MULTI_CNTNRS (P_MANIFEST_ITEM IN VARCHAR2,
                                P_BL_SEQ_ITEM   IN VARCHAR2,

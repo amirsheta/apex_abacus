@@ -9,7 +9,7 @@
 | Page | Name / alias | Mode | Source |
 |---|---|---|---|
 | 2410 | SPSS2410 | normal (template Zatca-Minimal_No_Navigation, class `zf`) | SPSS2410.fmb (window CGSO$WINDOW_1, canvas CG$PAGE_1) |
-| 241001 | SPSS2410_SEARCH / SPSS2410-SEARCH | modal 1800×800 (page 0 SEARCH, button BLI_LOV_BUT) | LOV form LOV_VSSL_BL_ITEMS (ITEM_SEQ.KEY-LISTVAL) |
+| 241001 | SPSS2410_SEARCH / SPSS2410-SEARCH | modal 1800×800 (page 0 SEARCH) | LOV form LOV_VSSL_BL_ITEMS (ITEM_SEQ.KEY-LISTVAL) |
 
 Caller: SPSS2400 function `OPEN_ITEMS_FRM` (`SPSS2400.CALL_FUNCTION` → `page_url` of the page named SPSS2410: `P2410_MODULE_ID`, `P2410_P_MFST_PORT_CD`, `P2410_P_MFST_TYPE`, `P2410_P_MFST_NBR`, `P2410_P_MFST_DT` (Hijri text), `P2410_P_BL_SEQ`) – no change needed in SPSS2400.
 
@@ -23,7 +23,7 @@ Caller: SPSS2400 function `OPEN_ITEMS_FRM` (`SPSS2400.CALL_FUNCTION` → `page_u
 ## 3. Items
 
 BL (display, the caller BL): `PORT_CD`, `L_SDP_PORT_NAME`, `MFST_TYPE` (display LOV `LOV_MFST_TYPES`), `MFST_NBR`, `MFST_DT` (Hijri), `L_SHP_VSSL_ARBC_NAME`, `BL_SEQ`, `L_VB_BL_NBR`.
-Item: `ITEM_SEQ` (Number Field, entrable while no item is open → DA → EXECUTE_QUERY), button `BLI_LOV_BUT` (search dialog, no item open), `ITEM_GDS_DESC`, `GDS_TYPE_CD` + `L_SGT_GDS_TYPE_DESC`, `ITEM_MARK`, `CNTNR_SEQ` + `L_VC_CNTNR_MRK`, `L_CNTT_CNTNR_TYPE`, `ACTL_QTY`, `L_PT_PKG_TYPE_DESC`, `ACTL_WGT`.
+Item: `ITEM_SEQ` (Popup LOV `SPSS2410_MANIFEST_BL_ITEMS` = LOV form LOV_VSSL_BL_ITEMS, manual entry, entrable while no item is open → DA → EXECUTE_QUERY; the LOV form returns only :GLOBAL.ITEM_SEQ, so no Additional Output; its button replaces `BLI_LOV_BUT`), `ITEM_GDS_DESC`, `GDS_TYPE_CD` + `L_SGT_GDS_TYPE_DESC`, `ITEM_MARK`, `CNTNR_SEQ` + `L_VC_CNTNR_MRK`, `L_CNTT_CNTNR_TYPE`, `ACTL_QTY`, `L_PT_PKG_TYPE_DESC`, `ACTL_WGT`.
 Variance (entrable once an item is open): `VARIANCE_STA_CD` (Select List `LOV_BL_ITEM_VARIANCE_STATUS`), `VARIANCE_QTY`, `VARIANCE_WT` (decimal Number Fields; locked for types 1 / 3).
 
 Database items not editable = readonly Text Field (CLAUDE.md 4c.3b). Hidden: `ROW_ID`, `PKG_TYPE_CD`, `BL_PNLTY_STA`, `L_VM_SHIP_CD`, `L_VB_BL_STG_CD`, `L_SGT_MARK_REQ`, `L_VC_CNTNR_TYPE_CD`, `ITEM_EXISTS` (N), `MODULE_ID`, `HERO_TITLE`, `HIJRI_DATE_FORMAT`, caller parameters `P_MFST_PORT_CD`, `P_MFST_TYPE`, `P_MFST_NBR`, `P_MFST_DT`, `P_BL_SEQ`.
@@ -40,7 +40,7 @@ None (PU `EXEC_FUNS` / `ADJ_FUNS` are `NULL`). The drawer shows what SC_SYSTEM_O
 
 ## 6. Shared components (new)
 
-LOV `LOV_BL_ITEM_VARIANCE_STATUS` (`LOV_APX.REFERENCE_CODES(P_DOMAIN => 'BL_ITEM_VARIANCE_STATUS')`). Reused: `LOV_MFST_TYPES` (SPSS2110), page group SPSS. No application item, no Text Message.
+LOVs `LOV_BL_ITEM_VARIANCE_STATUS` (`LOV_APX.REFERENCE_CODES(P_DOMAIN => 'BL_ITEM_VARIANCE_STATUS')`), `SPSS2410_MANIFEST_BL_ITEMS` (2026-12-02, Popup LOV of ITEM_SEQ: `LOV_APX.LOV_MANIFEST_BL_ITEMS` of SPSS3120 on the page-2410 items with `P_STORED_ONLY => 'N'` (LOV_APX 019): every item of the BL, as the re-query WHERE of the LOV form and page 241001). Reused: `LOV_MFST_TYPES` (SPSS2110), page group SPSS. No application item, no Text Message.
 
 ## 7. Validations
 
@@ -72,7 +72,6 @@ Computation: `P2410_HIJRI_DATE_FORMAT := FORMS_APX.HIJRI_DATE_FORMAT`. Page 2410
 | Name | Event | Actions |
 |---|---|---|
 | ITEM_SEQ WHEN-VALIDATE-ITEM | change (not null) | FOS → ITEM_EXISTS; Submit EXECUTE_QUERY when Y |
-| BLI_LOV_BUT WHEN-BUTTON-PRESSED | click | search dialog 241001 (one-line JS, as SPSS2400) |
 | VARIANCE_STA_CD WHEN-VALIDATE-ITEM | change (not null) | FOS → VARIANCE_QTY, VARIANCE_WT (18-221; copy for 1 / 3) |
 | VARIANCE_STA_CD LOCK | change + page load | lock QTY / WT for 1 / 3, unlock otherwise (one-line JS of `lock_items.py`, JavaScript client conditions) |
 | VARIANCE_QTY / VARIANCE_WT WHEN-VALIDATE-ITEM | change (not null) | FOS `FORMS_APX.CHECK_ERROR(...)` |

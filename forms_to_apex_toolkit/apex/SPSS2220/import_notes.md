@@ -16,6 +16,8 @@
 
 ## 1. Contents
 
+**2026-12-02:** the detail grids TRNFR_MFSTS / TRNFR_ITEMS are the tabs of a Region Display Selector with Show All (template Tabs Container, region `TRNF_LTRS_DETAILS`), user rule 2026-12-02 (CLAUDE.md 4c.3g); no other change, no id renumbered.
+
 2 pages: **2220** (query-only voyage header on SHPMTS_TRNFR_LETRS, read-only grid TRNFR_MFSTS of the voyage, read-only grid
 TRNFR_ITEMS of the selected manifest) and **222001** (search = LOV form LOV_SEA_TRNFR_VYGS). Reuses the page group SPSS, the LOV
 `LOV_SD_PORTS` (SPSS1900) and the list dialogs 9007 LOV_BL_CNTNRS (SPSS2120), 9009 LOV_VSSL_BL_ITEMS and 9010 LOV_BL_DLVRY
@@ -58,3 +60,4 @@ literal 30, also as the fallback of the voyage list; pending business confirmati
 - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
 - p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)
 - query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT
+- Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / 03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345

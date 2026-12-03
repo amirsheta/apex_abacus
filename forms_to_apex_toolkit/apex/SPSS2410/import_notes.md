@@ -35,7 +35,8 @@ form LOV_VSSL_BL_ITEMS: the items of the BL). New LOV `LOV_BL_ITEM_VARIANCE_STAT
 - From SPSS2400, open a penalty BL and run the function OPEN_ITEMS_FRM: page 2410 shows the BL (port, manifest, vessel, BL number)
   and an empty item; the variance fields are read only.
 - Type an item sequence: not in the BL → 18-219; else the item is queried (names of goods type, container, package type).
-- BLI_LOV_BUT / page 0 SEARCH: the items of the BL; the sequence link opens the item.
+- Item sequence Popup LOV (replaces BLI_LOV_BUT, 2026-12-02): every item of the BL (LOV_APX 019, P_STORED_ONLY N); choosing one opens the item.
+  Page 0 SEARCH: every item of the BL; the sequence link opens the item.
 - Variance type against the BL penalty status (excess BL → 3 / 4, full shortage → 1, partial shortage → 2, else 18-221). Types 1 / 3
   copy the actual quantity / weight and lock them; types 2 / 4 unlock them: a value ≥ the actual one → 18-223 / 18-226.
 - SAVE → «تم الحفظ بنجاح»; re-open the item: the values are stored. CREATE → refused (D1).
@@ -52,6 +53,7 @@ Deviations D1–D5 of the page spec §13, pending business confirmation (D2 chan
 - DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)
 - IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog
 - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+- Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows 04 N / 05 Y; the Forms key item is also typed)
 - button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)
 - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
 - non-editable NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT; the save is a package call (only the three variance columns), not NATIVE_FORM_DML

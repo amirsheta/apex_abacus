@@ -22,6 +22,7 @@ Component ids: page-based `8` + page + `0` (822200…, 82220010…), shared base
 |---|---|---|---|
 | 5 | TRNF_LTRS_HERO | f345 hero | module title (FORMS_APX.HEADER_TITLE, default الاستعلام عن رحلات النقل) |
 | 10 | TRNF_LTRS | Form (SHPMTS_TRNFR_LETRS, ROWID, not editable) | header items (section 3) |
+| 15 | TRNF_LTRS_DETAILS | Region Display Selector with Show All (template Tabs Container, `cg-rds`), shown when P0_PAGE_PK is set | tabs TRNFR_MFSTS / TRNFR_ITEMS (2 detail blocks, no tab canvas – CLAUDE.md 4c.3g, user rule 2026-12-02; added 2026-12-02) |
 | 20 | TRNFR_MFSTS | read-only IG, shown when P0_PAGE_PK is set | VYG_MFST_NBR, VYG_MFST_DT, VSSL_MFST_NBR, VSSL_MFST_DT, VSSL_ARBC_NAME2, VYG_NBR, SHPG_AGNT_NBR2, AGNT_ARBC_NAME; VSSL_MFST_TYPE = 1; sort VYG_MFST_NBR |
 | 30 | TRNFR_ITEMS | read-only IG, shown when P0_PAGE_PK is set | BL_SEQ, BL_NBR, L_VC_CNTNR_MRK, L_VBI_ITEM_GDS_DESC, L_VBI_ITEM_MARK, OWNER_NAME, SHPG_AGNT_NBR of the selected manifest; sort BL_SEQ |
 

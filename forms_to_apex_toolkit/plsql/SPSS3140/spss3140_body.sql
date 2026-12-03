@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS3140   (matches spss3140_spec.sql - f345 standard)
--- Source form : SPSS3140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS3140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002 (EXIT_REQ_NBR_VALIDATE_ITEM: chosen date)
 -- Author      : Claude Code     Created: 2026-12-02
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -49,7 +49,6 @@ AS
     c_msg_no_records    CONSTANT VARCHAR2(200) := 'لا توجد حاوية صادر مفتوحة بهذا الرقم';                 -- FRM-40350
     c_msg_choose_item   CONSTANT VARCHAR2(200) := 'لا توجد أصناف بوالص على هذه الحاوية';                  -- :VBI.BL_SEQ2 NULL
     c_msg_no_delete     CONSTANT VARCHAR2(200) := 'لا يمكن حذف هذا السجل';                                -- FRM-41049
-    c_msg_no_exit_req   CONSTANT VARCHAR2(200) := 'لا يوجد طلب إخراج معتمد بهذا الرقم';                   -- LOV_BA_OUT_REQS
 
     -- =========================================================================
     -- PRIVATE HELPERS
@@ -639,31 +638,21 @@ AS
     END ENTRY_DT_VALIDATION;
 
     PROCEDURE EXIT_REQ_NBR_VALIDATE_ITEM (P_PAGE_PK            IN     VARCHAR2,
-                                          P_DCLTN_AGENT_NBR    IN     NUMBER,
                                           P_EXIT_REQ_NBR       IN OUT NUMBER,
-                                          P_EXIT_REQ_DT           OUT VARCHAR2,
+                                          P_EXIT_REQ_DT        IN OUT VARCHAR2,
                                           P_OUT_ITEM_SEQ          OUT NUMBER,
                                           P_EXIT_REQ_MESSAGE      OUT VARCHAR2)
     IS
         v_cntnr  vssl_cntnrs%ROWTYPE;
-        v_dt     DATE;
+        v_dt     DATE := FORMS_APX.HIJRI_TEXT_TO_DATE(P_EXIT_REQ_DT);
         v_do_nbr NUMBER;
     BEGIN
-        IF P_EXIT_REQ_NBR IS NULL THEN
+        P_OUT_ITEM_SEQ := NULL;      -- CALL_OUT_ITEMS_LOV: the item of the request = Popup LOV LOV_BA_OUT_ITEMS (D4)
+        IF P_EXIT_REQ_NBR IS NULL OR v_dt IS NULL THEN
             RETURN;
         END IF;
         v_cntnr := container(P_PAGE_PK);
-        -- LOV form LOV_BA_OUT_REQS (P_IMPR_NBR = :VBI.DCLTN_AGENT_NBR, P_REQ_STA_CD 4): the newest date of the number (D3)
-        SELECT MAX(r.otrq_out_req_dt) INTO v_dt FROM ba_out_reqs_vw r
-         WHERE r.otrq_port_cd = v_cntnr.port_cd AND r.otrq_out_req_nbr = EXIT_REQ_NBR_VALIDATE_ITEM.P_EXIT_REQ_NBR
-           AND r.otrq_req_sta_cd = 4
-           AND (EXIT_REQ_NBR_VALIDATE_ITEM.P_DCLTN_AGENT_NBR IS NULL
-                OR r.otrq_impr_nbr = EXIT_REQ_NBR_VALIDATE_ITEM.P_DCLTN_AGENT_NBR);
-        IF v_dt IS NULL THEN
-            P_EXIT_REQ_MESSAGE := c_msg_no_exit_req;
-            P_EXIT_REQ_NBR := NULL;
-            RETURN;
-        END IF;
+        -- :GLOBAL.OUT_REQ_NBR / OUT_REQ_DT of LOV_BA_OUT_REQS = the Additional Outputs (number and date of the chosen row).
         -- CALL_OUT_REQ_NBR_LOV: a request already given to a delivery order -> alert (the items are not filled)
         BEGIN
             SELECT sdi.do_nbr INTO v_do_nbr FROM sea_dlvy_items sdi
@@ -676,18 +665,10 @@ AS
         IF v_do_nbr IS NOT NULL THEN
             P_EXIT_REQ_MESSAGE := c_msg_exit_linked || v_do_nbr;
             P_EXIT_REQ_NBR := NULL;
-            RETURN;
+            P_EXIT_REQ_DT := NULL;
         END IF;
-        -- SELECT OUT_REQ_NBR, OUT_REQ_DT INTO :BL_ITEM_ENT.EXIT_REQ_NBR, :BL_ITEM_ENT.EXIT_REQ_DT FROM BA_OUT_REQS
-        SELECT bor.out_req_dt INTO v_dt FROM ba_out_reqs bor
-         WHERE bor.out_req_nbr = EXIT_REQ_NBR_VALIDATE_ITEM.P_EXIT_REQ_NBR AND bor.out_req_dt = v_dt
-           AND bor.port_cd = v_cntnr.port_cd;
-        P_EXIT_REQ_DT := FORMS_APX.HIJRI_TEXT(v_dt);
-        P_OUT_ITEM_SEQ := NULL;      -- CALL_OUT_ITEMS_LOV: the item of the request = Popup LOV LOV_BA_OUT_ITEMS (D4)
-    EXCEPTION
-        WHEN NO_DATA_FOUND THEN
-            P_EXIT_REQ_MESSAGE := c_msg_no_exit_req;
-            P_EXIT_REQ_NBR := NULL;
+        -- SELECT OUT_REQ_NBR, OUT_REQ_DT INTO :BL_ITEM_ENT.EXIT_REQ_NBR, :BL_ITEM_ENT.EXIT_REQ_DT FROM BA_OUT_REQS: the
+        -- values are already the chosen row (Additional Outputs) - no second look-up.
     END EXIT_REQ_NBR_VALIDATE_ITEM;
 
     -- =========================================================================
@@ -778,11 +759,14 @@ AS
     -- -- APEX-DA: the current VBI record = the row selected in the grid VBI (DA "VBI SELECTION CHANGE" sets
     --    P3140_BL_SEQ / P3140_ITEM_SEQ / P3140_DCLTN_AGENT_NBR); the grid selects its first row on load (Forms: the
     --    first record after EXECUTE_QUERY).
-    -- -- APEX-DA: BL_ITEM_ENT.ENTRY_LOC_CD.WHEN-LIST-CHANGED (= 4: show EXIT_REQ_NBR / EXIT_REQ_DT / OUT_ITEM_SEQ; else
+    -- -- APEX-DA: BL_ITEM_ENT.ENTRY_LOC_CD.WHEN-LIST-CHANGED (= 4: show EXIT_REQ_NBR_PK / EXIT_REQ_DT / OUT_ITEM_SEQ; else
     --    hide and clear them) -> DA "ENTRY_LOC_CD WHEN-LIST-CHANGED" (also on page load = WHEN-NEW-FORM-INSTANCE
     --    SET_ITEM_PROPERTY VISIBLE FALSE). MAKE_FIELD_ENTRABLE(EXIT_REQ_DT / OUT_ITEM_SEQ, FALSE): EXIT_REQ_DT is a
     --    readonly Text Field; OUT_ITEM_SEQ is the Popup LOV of the request items (D4).
     -- -- APEX-DA: BL_ITEM_ENT.BTN_LOV.WHEN-BUTTON-PRESSED (GO_ITEM EXIT_REQ_NBR; LIST_VALUES) = the button of the Popup LOV.
+    -- -- APEX-DA: EXIT_REQ_NBR.KEY-LISTVAL (CALL_OUT_REQ_NBR_LOV) = Popup LOV P3140_EXIT_REQ_NBR_PK (R = number-Hijri date):
+    --    Additional Outputs fill P3140_EXIT_REQ_NBR / P3140_EXIT_REQ_DT; DA "EXIT_REQ_NBR WHEN-VALIDATE-ITEM" runs
+    --    EXIT_REQ_NBR_VALIDATE_ITEM (delivery-order check), then opens the Popup LOV P3140_OUT_ITEM_SEQ (CALL_OUT_ITEMS_LOV).
     -- -- APEX-DA: OPERATION_YARD_IN / OUT KEY-LISTVAL / KEY-F4 (Gregorian calendar) and the Hijri calendars of
     --    MFST_DT3 / DCLTN_DCLTN_DT / EXIT_REQ_DT belong to items that are not entered here - none.
 END SPSS3140;

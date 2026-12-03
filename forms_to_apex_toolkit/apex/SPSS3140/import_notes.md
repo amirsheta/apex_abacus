@@ -23,7 +23,7 @@ BL_ITEM_ENT) and **314001** (search = the open export containers of the typed nu
 
 ## 2. Before import
 
-1. Compile `plsql_templates/lov_apx.sql` (LOV_APX 013) and grant the parsing schema SELECT on `BA_OUT_REQS_VW`,
+1. Compile `plsql_templates/lov_apx.sql` (LOV_APX 020; 013 created the SPSS3140 lists) and grant the parsing schema SELECT on `BA_OUT_REQS_VW`,
    `BA_OUT_ITEMS`, `BA_STRG_REQ_ITEMS` (the Popup LOV queries run there).
 2. Compile `plsql/SPSS3140/spss3140_spec.sql` then `spss3140_body.sql` as LIB_APX_USR (grants: see the spec header –
    SELECT / UPDATE on VSSL_CNTNRS, SELECT / INSERT / DELETE on BL_ITEM_ENTRIES, EXECUTE on ACTIVITY_DB, GNRL, SEA_SHPMT,
@@ -40,8 +40,8 @@ BL_ITEM_ENT) and **314001** (search = the open export containers of the typed nu
   SEARCH lists every container of that number (D1).
 - A container that already has an entry: page-load alert «هذه الحاوية تم تسجيل خروجها من البوابة من قبل».
 - ENTRY_DT defaults to today (Hijri); ENTRY_LOC_CD 4 (منطقة الايداع) shows the exit request items: choose a request in
-  the Popup LOV → its date is filled (a request already on a delivery order → alert, the number is cleared), then the
-  item in the OUT_ITEM_SEQ Popup LOV.
+  the Popup LOV → number and date are filled from the row (Additional Outputs; a request already on a delivery order →
+  alert, the request is cleared), then the OUT_ITEM_SEQ Popup LOV opens by itself to choose the item.
 - Drawer ALLOW_CNTNR_ENTRY: the checks (24HOURSEXP, 18-218 / 995 / 996 / 997, entry fields, already entered, delivery
   order release) then one BL_ITEM_ENTRIES row per item, activities 18-5-40 / 18-24-1, «تمت العملية بنجاح» (+ X-ray notice).
   Running it again → «لا يمكن إستخدام هذه الوظيفة حيث تم خروج الحاوية من قبل».
@@ -60,3 +60,4 @@ on 314001, POST-QUERY alerts at every page load.
 See `work/SPSS3140/step04/uncertain.json` – notably the IG Selection Change DA, the action client condition NOT_NULL
 of the JS alert, NATIVE_SHOW / HIDE / CLEAR on items, the Popup LOV items on function-body LOVs with column definitions,
 the query-only Form region.
+- Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)

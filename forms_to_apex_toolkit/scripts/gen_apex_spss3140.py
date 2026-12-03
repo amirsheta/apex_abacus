@@ -75,10 +75,11 @@ SAVED = 'تم الحفظ بنجاح'
 
 # ============================================================================= design data (spec sections 4-12)
 APP_ITEMS = []      # P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID are f345 items
-LOVS = [   # name, LOV_APX call, list columns (Popup LOV), source
+LOVS = [   # name, LOV_APX call, list columns (Popup LOV; 4th value = hidden column, only an Additional Output), source
     ('LOV_BA_OUT_REQS', lov_apx.call('LOV_BA_OUT_REQS', P_PORT_ITEM='P3140_PORT_CD3', P_IMPORTER_ITEM='P3140_DCLTN_AGENT_NBR'),
      [('D', 'رقم طلب الأخراج', 'NUMBER'), ('OUT_REQ_DT', 'تاريخ طلب الإخراج', 'VARCHAR2'),
-      ('OUT_OWNR_NM', 'مالك البضاعة المخرجة', 'VARCHAR2'), ('IMPR_NBR', 'المستورد', 'NUMBER')],
+      ('OUT_OWNR_NM', 'مالك البضاعة المخرجة', 'VARCHAR2'), ('IMPR_NBR', 'المستورد', 'NUMBER'),
+      ('OUT_REQ_NBR', 'رقم طلب الأخراج', 'NUMBER', 'hidden')],
      'PU CALL_OUT_REQ_NBR_LOV -> LOV form LOV_BA_OUT_REQS (P_PORT_CD = VC.PORT_CD3, P_IMPR_NBR = VBI.DCLTN_AGENT_NBR, '
      'P_REQ_STA_CD 4; window title قائمة طلبات إخراج بضائع من منطقة الإيداع)'),
     ('LOV_BA_OUT_ITEMS', lov_apx.call('LOV_BA_OUT_ITEMS', P_PORT_ITEM='P3140_PORT_CD3', P_REQ_NBR_ITEM='P3140_EXIT_REQ_NBR',
@@ -98,7 +99,8 @@ USERS = 'P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLO
 R_SEARCH, R_VC, R_VBI, R_ENT = '3140:plug:SEARCH_BLK', '3140:plug:VC', '3140:plug:VBI', '3140:plug:BL_ITEM_ENT'
 RECORD = ':P0_PAGE_PK IS NOT NULL'
 HIJRI = '&P3140_HIJRI_DATE_FORMAT.'
-EXIT_ITEMS = 'P3140_EXIT_REQ_NBR,P3140_EXIT_REQ_DT,P3140_OUT_ITEM_SEQ'
+EXIT_ITEMS = 'P3140_EXIT_REQ_NBR_PK,P3140_EXIT_REQ_DT,P3140_OUT_ITEM_SEQ'
+EXIT_VALUES = EXIT_ITEMS + ',P3140_EXIT_REQ_NBR'   # + the hidden request number (cleared with them)
 # items in canvas order: region, name, column, type, label, data type, newline, span, extra
 ITEMS = [
     (R_SEARCH, 'SEARCH_CNTNR', None, 'NATIVE_TEXT_FIELD', 'رقم الحاوية', None, True, 4,
@@ -125,12 +127,14 @@ ITEMS = [
               'WHEN-LIST-CHANGED shows the exit request items for 4)')),
     (R_ENT, 'ENTRY_RMRKS', None, 'NATIVE_TEXT_FIELD', 'ملاحظــــــــــــات', None, False, 8,
      dict(maxlen=200, src='BL_ITEM_ENT.ENTRY_RMRKS (BL_ITEM_ENTRIES.ENTRY_RMRKS)')),
-    (R_ENT, 'EXIT_REQ_NBR', None, 'NATIVE_POPUP_LOV', 'طلب الاخراج', None, True, 3,
-     dict(lov='LOV_BA_OUT_REQS', src='BL_ITEM_ENT.EXIT_REQ_NBR (shown for ENTRY_LOC_CD 4; KEY-LISTVAL / BTN_LOV -> '
-                                     'CALL_OUT_REQ_NBR_LOV = Popup LOV LOV_BA_OUT_REQS)')),
+    (R_ENT, 'EXIT_REQ_NBR_PK', None, 'NATIVE_POPUP_LOV', 'طلب الاخراج', None, True, 3,
+     dict(lov='LOV_BA_OUT_REQS', outputs='OUT_REQ_NBR:P3140_EXIT_REQ_NBR,OUT_REQ_DT:P3140_EXIT_REQ_DT',
+          src='BL_ITEM_ENT.EXIT_REQ_NBR (shown for ENTRY_LOC_CD 4; KEY-LISTVAL / BTN_LOV -> CALL_OUT_REQ_NBR_LOV = Popup '
+              'LOV LOV_BA_OUT_REQS; the number repeats -> R = number-Hijri date, UI-LOV-003; :GLOBAL.OUT_REQ_NBR / '
+              'OUT_REQ_DT = Additional Outputs)')),
     (R_ENT, 'EXIT_REQ_DT', None, 'NATIVE_TEXT_FIELD', 'تاريخ الاخراج', None, False, 2,
-     dict(tag='readonly tabindex="-1"', src='BL_ITEM_ENT.EXIT_REQ_DT (Hijri; MAKE_FIELD_ENTRABLE FALSE; set by '
-                                             'CALL_OUT_REQ_NBR_LOV = FOS EXIT_REQ_NBR_VALIDATE_ITEM)')),
+     dict(tag='readonly tabindex="-1"', src='BL_ITEM_ENT.EXIT_REQ_DT (Hijri; MAKE_FIELD_ENTRABLE FALSE; :GLOBAL.'
+                                             'OUT_REQ_DT = Additional Output of P3140_EXIT_REQ_NBR_PK)')),
     (R_ENT, 'OUT_ITEM_SEQ', None, 'NATIVE_POPUP_LOV', 'مسلسل الصنف', None, False, 3,
      dict(lov='LOV_BA_OUT_ITEMS', src='BL_ITEM_ENT.OUT_ITEM_SEQ (MAKE_FIELD_ENTRABLE FALSE, set by CALL_OUT_ITEMS_LOV = '
                                       'Popup LOV LOV_BA_OUT_ITEMS, spec D4)')),
@@ -154,6 +158,8 @@ HIDDEN = [   # name, column, data type, value protected, default, source
      'BL_ITEM_ENT.OPERATION_YARD_OUT (not on a canvas; VC.POST-QUERY CNTNR_TIME, DD-MM-RRRR HH24:MI:SS)'),
     ('ENTRY_TYPE_CD', None, None, 'Y', '1',
      'BL_ITEM_ENT.ENTRY_TYPE_CD (not on a canvas; WHEN-NEW-FORM-INSTANCE := 1, CG_REF_CODES ENTRY_TYPES 1 حاوية كاملة)'),
+    ('EXIT_REQ_NBR', None, None, 'N', None,
+     'BL_ITEM_ENT.EXIT_REQ_NBR (the number itself: Additional Output of P3140_EXIT_REQ_NBR_PK, UI-LOV-003)'),
     ('EXIT_REQ_MESSAGE', None, None, 'N', None, 'alert of CALL_OUT_REQ_NBR_LOV (FOS EXIT_REQ_NBR_VALIDATE_ITEM)'),
     ('FUNCTION_CODE', None, None, 'N', None, 'function being executed (drawer DA; process EXECUTE-FUNCTION)'),
     ('FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS (STR.DISPALERT INFORMATION)'),
@@ -300,17 +306,21 @@ DAS_3140 = [   # name, event, selection, client condition, fire on init, actions
     ('ENTRY_LOC_CD WHEN-LIST-CHANGED', 'change', ('ITEM', 'P3140_ENTRY_LOC_CD'), ('EQUALS', '4'), True,
      [dict(action='NATIVE_SHOW', items=EXIT_ITEMS),
       dict(action='NATIVE_HIDE', items=EXIT_ITEMS, result='FALSE'),
-      dict(action='NATIVE_CLEAR', items=EXIT_ITEMS, result='FALSE')],
+      dict(action='NATIVE_CLEAR', items=EXIT_VALUES, result='FALSE')],
      'BL_ITEM_ENT.ENTRY_LOC_CD.WHEN-LIST-CHANGED (4: exit request items visible; else hidden and cleared) + '
      'FORM.WHEN-NEW-FORM-INSTANCE (hidden)'),
-    ('EXIT_REQ_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P3140_EXIT_REQ_NBR'), ('NOT_NULL', None), False,
-     [fos('SPSS3140.EXIT_REQ_NBR_VALIDATE_ITEM(P_PAGE_PK => :P0_PAGE_PK, P_DCLTN_AGENT_NBR => :P3140_DCLTN_AGENT_NBR, '
-          'P_EXIT_REQ_NBR => :P3140_EXIT_REQ_NBR, P_EXIT_REQ_DT => :P3140_EXIT_REQ_DT, P_OUT_ITEM_SEQ => :P3140_OUT_ITEM_SEQ, '
+    ('EXIT_REQ_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P3140_EXIT_REQ_NBR_PK'), ('NOT_NULL', None), False,
+     [fos('SPSS3140.EXIT_REQ_NBR_VALIDATE_ITEM(P_PAGE_PK => :P0_PAGE_PK, P_EXIT_REQ_NBR => :P3140_EXIT_REQ_NBR, '
+          'P_EXIT_REQ_DT => :P3140_EXIT_REQ_DT, P_OUT_ITEM_SEQ => :P3140_OUT_ITEM_SEQ, '
           'P_EXIT_REQ_MESSAGE => :P3140_EXIT_REQ_MESSAGE);',
-          ['P3140_DCLTN_AGENT_NBR', 'P3140_EXIT_REQ_NBR'],
+          ['P3140_EXIT_REQ_NBR', 'P3140_EXIT_REQ_DT'],
           ['P3140_EXIT_REQ_NBR', 'P3140_EXIT_REQ_DT', 'P3140_OUT_ITEM_SEQ', 'P3140_EXIT_REQ_MESSAGE']),
-      dict(action='JS', code=ALERT_JS, when=('NOT_NULL', 'P3140_EXIT_REQ_MESSAGE', None))],
-     'BL_ITEM_ENT.EXIT_REQ_NBR.KEY-LISTVAL -> CALL_OUT_REQ_NBR_LOV (request date, delivery-order check)'),
+      dict(action='JS', code=ALERT_JS, when=('NOT_NULL', 'P3140_EXIT_REQ_MESSAGE', None)),
+      dict(action='NATIVE_CLEAR', items='P3140_EXIT_REQ_NBR_PK', when=('NOT_NULL', 'P3140_EXIT_REQ_MESSAGE', None)),
+      dict(action='JS', code="$('#P3140_OUT_ITEM_SEQ_lov_btn').trigger('click');",
+           when=('NULL', 'P3140_EXIT_REQ_MESSAGE', None))],
+     'BL_ITEM_ENT.EXIT_REQ_NBR.KEY-LISTVAL -> CALL_OUT_REQ_NBR_LOV (:GLOBAL.OUT_REQ_NBR / OUT_REQ_DT = Additional Outputs; '
+     'delivery-order check; then CALL_OUT_ITEMS_LOV = the Popup LOV P3140_OUT_ITEM_SEQ opens)'),
 ] + [('%s EXECUTE-FUNCTION' % code, 'custom:' + code, ('DOCUMENT',), None, False,
       [dict(action='SET_VALUE', item='P3140_FUNCTION_CODE', static=code),
        dict(action='SUBMIT', request='EXECUTE_FUNCTION')],
@@ -451,6 +461,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):   # the :GLOBAL values of the LOV form: no second lookup (UI-LOV-003)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 '
+                          'confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)')
     elif k == 'NATIVE_RADIOGROUP':
         p += [('p_attribute_01', q('2')), ('p_attribute_02', q('NONE'))]
     elif k == 'NATIVE_CHECKBOX':     # Checkbox Group of a multi-select LOV form (values separated by ':')
@@ -932,7 +946,7 @@ def header():
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: static region SEARCH_BLK, query-only
 --               native Form region on VSSL_CNTNRS (key ROWID), read-only Interactive Grid VBI (selected row = the
 --               current record), static region BL_ITEM_ENT, FOS + native dynamic actions, one-line calls into
---               package SPSS3140 (version 001) and FORMS_APX.
+--               package SPSS3140 (version 002) and FORMS_APX.
 -- Contents    : component export INTO application 203530: LOVs LOV_BA_OUT_REQS, LOV_BA_OUT_ITEMS (LOV_APX 013),
 --               pages 3140 (main), 314001 (search = open export containers). Reuses the page group SPSS (SPSS1100)
 --               and the LOVs %s. Imported through the full application apex/f203530_full.sql only.
@@ -969,7 +983,9 @@ def shared_components():
         nid(key, 5)
         b = [call('create_list_of_values', [('p_id', ref(key)), ('p_lov_name', q(name))] + lov_apx.lov_attributes(sql, q),
                   'Source: SPSS3140 ' + s + ' / spec 6')]
-        for i, (c, h, dt, visible) in enumerate(lov_apx.column_definitions(cols)):
+        definitions = (lov_apx.column_definitions([c for c in cols if len(c) == 3])
+                       + [(c[0], c[1], c[2], False) for c in cols if len(c) == 4])
+        for i, (c, h, dt, visible) in enumerate(definitions):
             ck = '%d:lovc:%s:%s' % (SHARED_BASE, name, c)
             nid(ck, 6)
             b.append(call('create_list_of_values_cols', [
@@ -1045,7 +1061,7 @@ def main_page():
             A(process(key, seq, point, name, code, cond, 'SPSS3140 ' + s + ' / spec 8', success=row[6] if len(row) > 6 else None))
     for n, d in enumerate(DAS_3140, 1):
         A(da(PG, n, *d))
-    UNCERTAIN.add('Popup LOV items EXIT_REQ_NBR / OUT_ITEM_SEQ on shared LOVs with column definitions (as SPSS2400 '
+    UNCERTAIN.add('Popup LOV items EXIT_REQ_NBR_PK / OUT_ITEM_SEQ on shared LOVs with column definitions (as SPSS2400 '
                   'NEW_BANK_LOV_BUT); OUT_ITEM_SEQ reads EXIT_REQ_NBR / EXIT_REQ_DT (Items to Submit)')
     return block('application/pages/page_03140', '\n'.join(P_))
 

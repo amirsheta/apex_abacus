@@ -271,6 +271,14 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    POST-CHANGE) is `NATIVE_EXECUTE_PLSQL_CODE` (`p_attribute_01` code, `02` submit, `03` return, `04` suppress change
    event, `05` `'PLSQL'`); its error text comes from `FORMS_APX.apex_error_handler`. Every generator runs
    `scripts/ig_column_action.py` (`fix` before writing, `check` in the self-check). Page-item actions stay FOS.
+3g. **More than one detail block → Region Display Selector (user rule 2026-12-02).** When a page has two or more detail
+   blocks (regions after the master block), they are the tabs of a **Region Display Selector**: one region
+   `NATIVE_DISPLAY_SELECTOR` (class `cg-rds`, shown when `P0_PAGE_PK` is set, as the real 21.2 export f202604 page
+   DCLN2150, but with **Show All** and the region template **Tabs Container** `11621923018393869712` (user request
+   2026-12-02): `p_attribute_01` `STANDARD` (Mode), `02` `Y` (Include Show All), `03` `N` (Remember Last Selection)), and every
+   detail region has `p_include_in_reg_disp_sel_yn => 'Y'`. Only when the Forms XML has a **tab canvas** are the blocks
+   the tabs of a *Tabs Container* instead (rule 3e). One detail block stays a plain region. Every generator runs
+   `scripts/region_display_selector.py` (`check` in the self-check).
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

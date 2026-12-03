@@ -36,6 +36,7 @@ import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
 import never_process    # no disabled (condition Never) page process (user request 2026-11-30)
+import region_display_selector  # 2+ detail blocks -> Region Display Selector (user rule 2026-12-02)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
 import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort          # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
@@ -121,7 +122,7 @@ KEYS_SUBMIT = 'P2220_L_STL_SRCE_PORT_CD,P2220_L_STL_VYG_NBR,P2220_L_STL_VYG_DT'
 
 # read-only grid TRNFR_MFSTS (block sync: TRNFR_MFSTS.SRCE_PORT_CD / VYG_DT / VYG_NBR2 = TRNF_LTRS.L_STL_*)
 MFSTS_GRID = dict(
-    key=R_MFSTS, block='TRNFR_MFSTS', title='مانفيستات النقل', seq=20, uid='222000000210', display=RECORD,
+    key=R_MFSTS, block='TRNFR_MFSTS', title='مانفيستات النقل', seq=20, uid='222000000210', display=RECORD, rds=True,
     src='SPSS2220.TRNFR_MFSTS (base table SHPMTS_TRNFR_MFSTS, 5 rows, query only; manifests of the voyage - CGBS$ join '
         'SRCE_PORT_CD / VYG_DT / VYG_NBR of TRNF_LTRS)',
     sql='\n'.join([
@@ -150,7 +151,7 @@ MFSTS_GRID = dict(
 
 # read-only grid TRNFR_ITEMS (block sync: TRNFR_ITEMS.SRCE_PORT_CD / VYG_MFST_NBR / VYG_MFST_DT = TRNFR_MFSTS.*)
 ITEMS_GRID = dict(
-    key=R_ITEMS, block='TRNFR_ITEMS', title='الأصناف المنقولة', seq=30, uid='222000000310', display=RECORD,
+    key=R_ITEMS, block='TRNFR_ITEMS', title='الأصناف المنقولة', seq=30, uid='222000000310', display=RECORD, rds=True,
     src='SPSS2220.TRNFR_ITEMS (base table SHPMTS_TRNFR_ITEMS, 8 rows, query only; items of the current manifest - CGBS$ '
         'join SRCE_PORT_CD / VYG_MFST_NBR / VYG_MFST_DT of TRNFR_MFSTS)',
     sql='\n'.join([
@@ -715,7 +716,10 @@ def list_grid(pg, g, parent, link_page, search=False):
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
     p += [('p_region_css_classes', q('cg-card cg-grid')), ('p_region_template_options', q('#DEFAULT#:t-Region--noPadding')),
-          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(g['seq'])), ('p_query_type', q('SQL')),
+          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(g['seq']))]
+    if g.get('rds'):      # a tab of the Region Display Selector of the page (user rule 2026-12-02)
+        p.append(('p_include_in_reg_disp_sel_yn', q('Y')))
+    p += [('p_query_type', q('SQL')),
           ('p_plug_source', lit(g['sql'])), ('p_plug_source_type', q('NATIVE_IG')),
           ('p_ajax_items_to_submit', q(g['items'])), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS'))]
     if g.get('display'):
@@ -957,6 +961,22 @@ def main_page():
     UNCERTAIN.add('query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT')
     P_.extend(list_grid(PG, MFSTS_GRID, None, None))
     P_.extend(list_grid(PG, ITEMS_GRID, None, None))
+    # Region Display Selector of the detail blocks (user rule 2026-12-02: more than one detail block -> Region Display
+    # Selector with Show All, template Tabs Container; a Forms tab canvas -> Tabs Container). Created after the grids so
+    # the ids of the existing components stay the same; display sequence 15 puts it above them.
+    nid('2220:plug:DETAILS', 1)
+    A(call('create_page_plug', [
+        ('p_id', ref('2220:plug:DETAILS')), ('p_plug_name', q('التفاصيل')), ('p_region_name', q('TRNF_LTRS_DETAILS')),
+        ('p_region_css_classes', q('cg-rds')), ('p_region_template_options', q('#DEFAULT#')),
+        ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '15'),
+        ('p_plug_source_type', q('NATIVE_DISPLAY_SELECTOR')), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
+        ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P0_PAGE_PK')),
+        ('p_attribute_01', q('STANDARD')), ('p_attribute_02', q('Y')), ('p_attribute_03', q('N')),
+        ('p_plug_comment', src('SPSS2220 detail blocks TRNFR_MFSTS / TRNFR_ITEMS of canvas CG$PAGE_1 (2 details, no tab canvas) -> Region '
+                               'Display Selector with Show All (template Tabs Container) / spec 2'))]))
+    UNCERTAIN.add('Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / '
+                  '03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a '
+                  'selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345')
     UNCERTAIN.add('IG Selection Change DA on a read-only grid (P2220_TRNFR_MFSTS_ROW_ID / _ITEMS_ROW_ID from the selected record)')
     nid('2220:branch:STAY', 3)
     A(call('create_page_branch', [
@@ -1092,7 +1112,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = (tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
+    problems = (region_display_selector.check(text) + tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
                 + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
                 + cic_amsg.check_export(text) + (lock_items.check(text) if hasattr(lock_items, 'check') else []))
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()

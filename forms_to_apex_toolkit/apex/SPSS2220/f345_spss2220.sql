@@ -93,6 +93,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>20
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block TRNFR_MFSTS: transfer manifests of the open voyage, ORDER BY VYG_MFST_NBR;',
@@ -475,6 +476,7 @@ wwv_flow_api.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>30
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block TRNFR_ITEMS: transferred BL items of the manifest selected in the grid TRNFR_MFSTS (none while no manifest',
@@ -817,6 +819,23 @@ wwv_flow_api.create_ig_report_column(
 ,p_column_id=>wwv_flow_api.id(82220002000170)
 ,p_is_visible=>true
 ,p_is_frozen=>false
+);
+wwv_flow_api.create_page_plug(
+ p_id=>wwv_flow_api.id(82220001000050)
+,p_plug_name=>unistr('\0627\0644\062A\0641\0627\0635\064A\0644')
+,p_region_name=>'TRNF_LTRS_DETAILS'
+,p_region_css_classes=>'cg-rds'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>wwv_flow_api.id(11621923018393869712)
+,p_plug_display_sequence=>15
+,p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'
+,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P0_PAGE_PK'
+,p_attribute_01=>'STANDARD'
+,p_attribute_02=>'Y'
+,p_attribute_03=>'N'
+,p_plug_comment=>'Source: SPSS2220 detail blocks TRNFR_MFSTS / TRNFR_ITEMS of canvas CG$PAGE_1 (2 details, no tab canvas) -> Region Display Selector with Show All (template Tabs Container) / spec 2'
 );
 wwv_flow_api.create_page_branch(
  p_id=>wwv_flow_api.id(82220003000240)

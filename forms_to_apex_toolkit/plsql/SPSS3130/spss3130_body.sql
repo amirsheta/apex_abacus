@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS3130   (matches spss3130_spec.sql - f345 standard)
--- Source form : SPSS3130.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001 (cloned from SPSS2130 002)
+-- Source form : SPSS3130.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002 (001 cloned from SPSS2130 002; 002 PRE_QUERY P_MFST_DT)
 -- Author      : Claude Code     Created: 2026-12-01
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -207,21 +207,25 @@ AS
         ELSIF v_count = 1 THEN
             P_MFST_EXISTS := 'Y';                               -- EXECUTE_QUERY
         ELSE
-            P_MFST_EXISTS := 'M';                               -- CALL_MFSTS_LOV -> search page 313001
+            P_MFST_EXISTS := 'M';                               -- CALL_MFSTS_LOV -> the Popup LOV opens
         END IF;
     END MFST_NBR_WHEN_VALIDATE_ITEM;
 
     FUNCTION PRE_QUERY (P_PORT_CD  IN NUMBER,
-                        P_MFST_NBR IN NUMBER)
+                        P_MFST_NBR IN NUMBER,
+                        P_MFST_DT  IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2
     IS
-        v_dt    DATE;
+        v_dt    DATE := FORMS_APX.HIJRI_TEXT_TO_DATE(P_MFST_DT);
         v_rowid VARCHAR2(30);
     BEGIN
-        -- MFST_NBR.KEY-NEXT-ITEM (V_COUNT = 1): SELECT MFST_DT ... WHERE PORT_CD, MFST_NBR, MFST_TYPE of the items
-        SELECT vm.mfst_dt INTO v_dt FROM vssl_mfsts vm
-         WHERE vm.port_cd = PRE_QUERY.P_PORT_CD AND vm.mfst_nbr = PRE_QUERY.P_MFST_NBR
-           AND vm.mfst_type = c_mfst_type;
+        IF v_dt IS NULL THEN
+            -- MFST_NBR.KEY-NEXT-ITEM (V_COUNT = 1): SELECT MFST_DT ... WHERE PORT_CD, MFST_NBR, MFST_TYPE of the items.
+            -- KEY-LISTVAL: the date is :GLOBAL.MFST_DT of the chosen row (Additional Output) - no look-up.
+            SELECT vm.mfst_dt INTO v_dt FROM vssl_mfsts vm
+             WHERE vm.port_cd = PRE_QUERY.P_PORT_CD AND vm.mfst_nbr = PRE_QUERY.P_MFST_NBR
+               AND vm.mfst_type = c_mfst_type;
+        END IF;
         -- PRE-QUERY (:GLOBAL.EXEC_QRY_NOW = 1): PORT_CD, MFST_NBR, MFST_DT of the globals, MFST_TYPE := 2;
         -- block WHERE MFST_TYPE = 2.
         SELECT ROWIDTOCHAR(vm.ROWID) INTO v_rowid FROM vssl_mfsts vm
@@ -401,8 +405,12 @@ AS
     -- UI LOGIC FOR APEX DYNAMIC ACTIONS (comments only)
     -- =========================================================================
     -- -- APEX-DA: VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM -> DA "MFST_NBR WHEN-VALIDATE-ITEM": FOS MFST_NBR_WHEN_VALIDATE_ITEM,
-    --    then Submit EXECUTE_QUERY (P3130_MFST_EXISTS = Y) or the search dialog 313001 (M).
-    -- -- APEX-DA: VSSL_MFSTS.VSSL_BLS_LOV_BUT / MFST_NBR.KEY-LISTVAL (CALL_MFSTS_LOV) = page 0 SEARCH (page 313001).
+    --    for a typed number (P3130_MFST_NBR_PK without '-'), then Submit EXECUTE_QUERY (P3130_MFST_EXISTS = Y) or the
+    --    Popup LOV P3130_MFST_NBR_PK opens (M).
+    -- -- APEX-DA: VSSL_MFSTS.VSSL_BLS_LOV_BUT / MFST_NBR.KEY-LISTVAL (CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS) = Popup
+    --    LOV P3130_MFST_NBR_PK (SPSS3130_MANIFEST_NUMBERS, R = number-Hijri date): the chosen row fills P3130_MFST_NBR /
+    --    P3130_MFST_DT by Additional Outputs (:GLOBAL.MFST_NBR / MFST_DT), DA "MFST_NBR LOV RETURN" submits
+    --    EXECUTE_QUERY (PRE_QUERY with the date, no second lookup). Page 0 SEARCH = page 313001 (same list).
     -- -- APEX-DA: the current BL (:VSSL_BLS.BL_SEQ) = the row selected in the grid VSSL_BLS (DA "VSSL_BLS SELECTION
     --    CHANGE" sets P3130_BL_SEQ, clears P3130_ITEM_SEQ and refreshes BL_ITEMS / ENTRS_SUM); the current item
     --    (:BL_ITEMS.ITEM_SEQ) = the row selected in BL_ITEMS (DA "BL_ITEMS SELECTION CHANGE" sets P3130_ITEM_SEQ and

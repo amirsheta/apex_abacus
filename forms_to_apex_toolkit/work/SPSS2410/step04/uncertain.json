@@ -3,7 +3,7 @@
  "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
  "IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog",
  "NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)",
- "button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)",
+ "Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows 04 N / 05 Y; the Forms key item ITEM_SEQ is also typed)",
  "create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)",
  "non-editable NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT; the save is a package call (only the three variance columns), not NATIVE_FORM_DML",
  "p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)",

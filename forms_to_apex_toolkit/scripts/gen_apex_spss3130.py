@@ -8,7 +8,8 @@ the query-only manifest header VSSL_MFSTS, the multi-record block VSSL_BLS (4 ro
 the read-only items BL_ITEMS of the current BL and the read-only entry totals ENTRS_SUM (view BL_ITEM_ENTRS_SUM_VW) of the
 current item. Layout: page 3130 = header Form region + editable Interactive Grid VSSL_BLS (row save in
 SPSS3130.VSSL_BLS_SAVE_ROW) + read-only grids BL_ITEMS (selected BL) and ENTRS_SUM (selected item); search page 313001 =
-LOV form LOV_VSSL_MFSTS; the functions of PU EXEC_FUNS on the f345 functions drawer: CD5_BL_CNTNRS -> 9007 LOV_BL_CNTNRS
+LOV form LOV_VSSL_MFSTS; the same LOV form on MFST_NBR (KEY-LISTVAL) = Popup LOV P3130_MFST_NBR_PK with Additional Outputs
+MFST_NBR / MFST_DT (R = number-Hijri date, UI-LOV-003; user 2026-12-02); the functions of PU EXEC_FUNS on the f345 functions drawer: CD5_BL_CNTNRS -> 9007 LOV_BL_CNTNRS
 (SPSS2120 export), CD10_BL_ITEMS -> 9009 LOV_VSSL_BL_ITEMS, CD20_BL_DLVRY -> 9010 LOV_BL_DLVRY (SPSS2130 export),
 TRNFR_TO_LEFT -> page submit SAVE. The caller parameters P_QUERY_ONLY / P_BL_SEQ (FORM.PRE-FORM) are the page items
 P3130_P_QUERY_ONLY / P3130_P_BL_SEQ.
@@ -39,6 +40,7 @@ import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
 import never_process    # no disabled (condition Never) page process (user request 2026-11-30)
+import region_display_selector  # 2+ detail blocks -> Region Display Selector (user rule 2026-12-02)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
 import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort          # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
@@ -76,7 +78,15 @@ SAVED = 'تم الحفظ بنجاح'
 
 # ============================================================================= design data (spec sections 4-12)
 APP_ITEMS = []      # P_MFST_PORT_CD / P_MFST_NBR / P_MFST_DT (SPSS2120 export) exist; P_MFST_TYPE not used (type 2, D1)
-LOVS = []           # every list exists in 203530
+LOVS = [   # name, LOV_APX call, list columns (Popup LOV; 4th value = hidden column, only an Additional Output), source
+    ('SPSS3130_MANIFEST_NUMBERS', lov_apx.call('LOV_MANIFEST_NUMBERS', P_PORT_ITEM='P3130_PORT_CD',
+                                               P_MFST_TYPE_ITEM='P3130_MFST_TYPE', P_KEY_WITH_DATE='Y'),
+     [('D', 'رقم المانفيست', 'NUMBER'), ('MFST_YEAR', 'لسنة', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
+      ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2'), ('ARRVL_DT', 'تاريخ الوصول', 'VARCHAR2'),
+      ('MFST_NBR', 'رقم المانفيست', 'NUMBER', 'hidden')],
+     'MFST_NBR.KEY-LISTVAL / VSSL_BLS_LOV_BUT -> PU CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS (:GLOBAL.MFST_NBR / MFST_DT; '
+     'the function of SPSS3120 bound to the items of page 3130)'),
+]
 REUSED_LOVS = ['LOV_MFST_TYPES', 'LOV_MFST_STATUS', 'LOV_BL_STATUS']
 MESSAGES = []       # VSSL_BLS.ON-ERROR constraints VB_*: Text Messages of the SPSS2120 export (same constraints)
 DECIMAL_ITEMS = ()
@@ -84,6 +94,7 @@ USERS = 'P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLO
 
 # ----------------------------------------------------------------------------- page 3130
 R_FORM, R_BLS, R_ITEMS, R_ENTRS = '3130:plug:VSSL_MFSTS', '3130:plug:VSSL_BLS', '3130:plug:BL_ITEMS', '3130:plug:ENTRS_SUM'
+R_RDS = '3130:plug:DETAILS'   # Region Display Selector of the three detail blocks
 RECORD = ':P0_PAGE_PK IS NOT NULL'
 HIJRI = '&P3130_HIJRI_DATE_FORMAT.'
 # items in canvas order: region, name, column, type, label, data type, newline, span, extra
@@ -99,12 +110,16 @@ HEADER_ITEMS = [
               'parameter default 2, PRE-QUERY := 2, block WHERE MFST_TYPE = 2 -> always 2)')),
     (R_FORM, 'MFST_STG_CD', 'MFST_STG_CD', 'NATIVE_DISPLAY_ONLY', 'حالة المانفيست', 'NUMBER', False, 4,
      dict(lov='LOV_MFST_STATUS', send=True, src='VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, display only)')),
-    (R_FORM, 'MFST_NBR', 'MFST_NBR', 'NATIVE_NUMBER_FIELD', 'رقم المانفيست', 'NUMBER', True, 2,
-     dict(maxlen=7, read_only=RECORD, req=False,
+    (R_FORM, 'MFST_NBR_PK', None, 'NATIVE_POPUP_LOV', 'رقم المانفيست', None, True, 2,
+     dict(maxlen=30, read_only=RECORD, req=False, lov='SPSS3130_MANIFEST_NUMBERS', manual=True,
+          outputs='MFST_NBR:P3130_MFST_NBR,MFST_DT:P3130_MFST_DT',
           src='VSSL_MFSTS.MFST_NBR (CGSO$CHAR_ARB Required, Update Allowed = false; KEY-NEXT-ITEM queries the manifest; '
-              'KEY-LISTVAL / VSSL_BLS_LOV_BUT -> CALL_MFSTS_LOV = page 0 SEARCH)')),
+              'KEY-LISTVAL / VSSL_BLS_LOV_BUT -> CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS = Popup LOV, typing allowed; '
+              'the number repeats every year -> R = number-Hijri date, UI-LOV-003; :GLOBAL.MFST_NBR / MFST_DT = '
+              'Additional Outputs)')),
     (R_FORM, 'MFST_DT', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ المانفيست', 'DATE', False, 2,
-     dict(mask=HIJRI, send=True, src='VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB Required, Hijri; set by KEY-NEXT-ITEM / the LOV)')),
+     dict(mask=HIJRI, send=True, src='VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB Required, Hijri; :GLOBAL.MFST_DT of the LOV form '
+                                     '= Additional Output of P3130_MFST_NBR_PK; KEY-NEXT-ITEM of a typed number)')),
     (R_FORM, 'VYG_NBR', 'VYG_NBR', 'NATIVE_DISPLAY_ONLY', 'رقم الرحلة', 'VARCHAR2', False, 2,
      dict(send=True, src='VSSL_MFSTS.VYG_NBR (Insert / Update Allowed = false)')),
     (R_FORM, 'SHIP_CD2', 'SHIP_CD', 'NATIVE_DISPLAY_ONLY', 'الباخرة', 'NUMBER', True, 2,
@@ -122,8 +137,10 @@ HEADER_ITEMS = [
 ]
 HEADER_HIDDEN = [   # name, column, data type, value protected, default, source
     ('ROW_ID', 'ROWID', 'ROWID', 'Y', None, 'VSSL_MFSTS ROWID (Form region primary key, = P0_PAGE_PK)'),
+    ('MFST_NBR', 'MFST_NBR', 'NUMBER', 'N', None,
+     'VSSL_MFSTS.MFST_NBR (the number itself: Additional Output of P3130_MFST_NBR_PK / typed number, UI-LOV-003)'),
     ('MFST_EXISTS', None, None, 'N', 'N',
-     'MFST_NBR.KEY-NEXT-ITEM: Y = one manifest with the typed number, M = several (search page 313001); default N '
+     'MFST_NBR.KEY-NEXT-ITEM: Y = one manifest with the typed number, M = several (the Popup LOV P3130_MFST_NBR_PK opens); default N '
      '(user rule 2026-11-26: tested by the client conditions of DA MFST_NBR WHEN-VALIDATE-ITEM)'),
     ('BL_SEQ', None, None, 'N', None,
      ':VSSL_BLS.BL_SEQ of the current BL = row selected in the grid VSSL_BLS (BL_ITEMS of the BL, the functions)'),
@@ -194,7 +211,7 @@ GRID_SAVE = ('SPSS3130.VSSL_BLS_SAVE_ROW(APEX$ROW_STATUS => :APEX$ROW_STATUS, RO
 
 # read-only grid BL_ITEMS (block sync: BL_ITEMS.* = VSSL_BLS.* of the current BL)
 ITEMS_GRID = dict(
-    key=R_ITEMS, block='BL_ITEMS', title='أصناف البوليصة', seq=30, uid='313000000310', display=RECORD,
+    key=R_ITEMS, block='BL_ITEMS', title='أصناف البوليصة', seq=30, uid='313000000310', display=RECORD, rds=True,
     src='SPSS3130.BL_ITEMS (base table VSSL_BL_ITEMS, 3 rows, query only; items of the current BL - CGBS$ join on '
         'PORT_CD / MFST_TYPE / MFST_NBR / MFST_DT / BL_SEQ of VSSL_BLS)',
     sql='\n'.join([
@@ -222,7 +239,7 @@ ITEMS_GRID = dict(
 
 # read-only grid ENTRS_SUM (block sync: ENTRS_SUM.* = BL_ITEMS.* of the current item)
 ENTRS_GRID = dict(
-    key=R_ENTRS, block='ENTRS_SUM', title='إجمالي الإدخالات', seq=40, uid='313000000410', display=RECORD,
+    key=R_ENTRS, block='ENTRS_SUM', title='إجمالي الإدخالات', seq=40, uid='313000000410', display=RECORD, rds=True,
     src='SPSS3130.ENTRS_SUM (view BL_ITEM_ENTRS_SUM_VW, 4 rows, query only; entry totals of the current item - CGBS$ join on '
         'PORT_CD / MFST_TYPE / MFST_NBR / MFST_DT / BL_SEQ / ITEM_SEQ of BL_ITEMS)',
     sql='\n'.join([
@@ -284,6 +301,10 @@ PROCESSES = [   # point, seq, name, code, condition, source[, success]
      'SPSS3130.POST_QUERY(P_PORT_CD => :P3130_PORT_CD, P_SHIP_CD2 => :P3130_SHIP_CD2, P_SHPG_AGNT_NBR2 => :P3130_SHPG_AGNT_NBR2, '
      'P_PORT_NAME => :P3130_PORT_NAME, P_VSSL_ARBC_NAME2 => :P3130_VSSL_ARBC_NAME2, P_AGNT_ARBC_NAME => :P3130_AGNT_ARBC_NAME);',
      ':P3130_ROW_ID IS NOT NULL', 'VSSL_MFSTS.POST-QUERY'),
+    ('BEFORE_HEADER', 83, 'MFST_NBR_PK',
+     ":P3130_MFST_NBR_PK := CASE WHEN :P3130_MFST_NBR IS NOT NULL THEN :P3130_MFST_NBR || '-' || :P3130_MFST_DT END;",
+     ':P3130_ROW_ID IS NOT NULL', 'return value of the P3130_MFST_NBR_PK Popup LOV (SPSS3130_MANIFEST_NUMBERS R = '
+     'number-Hijri date, UI-LOV-003)'),
     ('BEFORE_HEADER', 84, 'WHEN-CREATE-RECORD',
      'SPSS3130.WHEN_CREATE_RECORD(P_CURR_PORT_CD => :P_CURR_PORT_CD, '
      'P_PORT_CD => :P3130_PORT_CD, P_PORT_NAME => :P3130_PORT_NAME, P_MFST_TYPE => :P3130_MFST_TYPE);',
@@ -295,9 +316,11 @@ PROCESSES = [   # point, seq, name, code, condition, source[, success]
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P3130_MODULE_ID, P_HERO_TITLE => :P3130_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)'),
     ('AFTER_SUBMIT', 5, 'EXECUTE-QUERY',
-     ':P0_PAGE_PK := SPSS3130.PRE_QUERY(P_PORT_CD => :P3130_PORT_CD, P_MFST_NBR => :P3130_MFST_NBR);\n'
+     ':P0_PAGE_PK := SPSS3130.PRE_QUERY(P_PORT_CD => :P3130_PORT_CD, P_MFST_NBR => :P3130_MFST_NBR, '
+     'P_MFST_DT => :P3130_MFST_DT);\n'
      ':P3130_BL_SEQ := NULL;\n:P3130_ITEM_SEQ := NULL;',
-     ":REQUEST = 'EXECUTE_QUERY'", 'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM + PRE-QUERY (EXECUTE_QUERY of the manifest; MFST_TYPE 2)'),
+     ":REQUEST = 'EXECUTE_QUERY'", 'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL + PRE-QUERY (EXECUTE_QUERY of the manifest; MFST_TYPE 2; the date '
+     'of the chosen row - no look-up)'),
     ('AFTER_SUBMIT', 30, 'PRE-DELETE', 'SPSS3130.PRE_DELETE;', ":REQUEST = 'DELETE'",
      'block VSSL_MFSTS Delete Allowed = false (page 0 DELETE)'),
     ('AFTER_SUBMIT', 110, 'VSSL_BLS - Save Interactive Grid Data', "'IG'", ":P0_PAGE_PK IS NOT NULL AND :REQUEST = 'SAVE'",
@@ -313,8 +336,6 @@ VALIDATIONS = [   # name, item, code, condition, source
 COMPUTATIONS_3130 = [
     ('HIJRI_DATE_FORMAT', 'FORMS_APX.HIJRI_DATE_FORMAT', 'format of the Hijri items (default YYYY-MM-MI)'),
 ]
-SEARCH_DIALOG_JS = ("apex.navigation.dialog($v('P0_SEARCH_URL'), {title: 'بحث', height: '800', width: '1800', "
-                    "maxWidth: '100%', modal: true}, 't-Dialog-page--standard', apex.jQuery(document));")
 FUNCTIONS = [   # code, source
     ('CD5_BL_CNTNRS', 'PU EXEC_FUNS CD5_BL_CNTNRS -> CALL_BL_CNTNRS_LOV (LOV form LOV_BL_CNTNRS, dialog 9007)'),
     ('CD10_BL_ITEMS', 'PU EXEC_FUNS CD10_BL_ITEMS -> CALL_BL_ITEMS_LOV (LOV form LOV_VSSL_BL_ITEMS, dialog 9009)'),
@@ -326,13 +347,21 @@ DAS_3130 = [   # name, event, selection, client condition, fire on init, actions
      [fos('SPSS3130.PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3130_PORT_CD, P_PORT_NAME => :P3130_PORT_NAME);',
           ['P3130_PORT_CD'], ['P3130_PORT_NAME'])],
      'VSSL_MFSTS.PORT_CD.WHEN-VALIDATE-ITEM (SD_PORTS PORT_STATUS 1 -> 18-200; PORT_NAME)'),
-    ('MFST_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P3130_MFST_NBR'), ('NOT_NULL', None), False,
-     [fos('SPSS3130.MFST_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3130_PORT_CD, P_MFST_TYPE => :P3130_MFST_TYPE, '
+    ('MFST_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P3130_MFST_NBR_PK'),
+     ('JAVASCRIPT_EXPRESSION', "$v('P3130_MFST_NBR_PK') !== '' && $v('P3130_MFST_NBR_PK').indexOf('-') === -1"), False,
+     [fos(':P3130_MFST_NBR := :P3130_MFST_NBR_PK;\n:P3130_MFST_DT := NULL;\n'
+          'SPSS3130.MFST_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3130_PORT_CD, P_MFST_TYPE => :P3130_MFST_TYPE, '
           'P_MFST_NBR => :P3130_MFST_NBR, P_MFST_EXISTS => :P3130_MFST_EXISTS);',
-          ['P3130_PORT_CD', 'P3130_MFST_TYPE', 'P3130_MFST_NBR'], ['P3130_MFST_EXISTS']),
+          ['P3130_PORT_CD', 'P3130_MFST_TYPE', 'P3130_MFST_NBR_PK'], ['P3130_MFST_NBR', 'P3130_MFST_DT', 'P3130_MFST_EXISTS']),
       dict(action='SUBMIT', request='EXECUTE_QUERY', when=('EQUALS', 'P3130_MFST_EXISTS', 'Y')),
-      dict(action='JS', code=SEARCH_DIALOG_JS, when=('EQUALS', 'P3130_MFST_EXISTS', 'M'))],
-     'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (COUNT = 1 -> EXECUTE_QUERY; 0 -> 18-570; > 1 -> CALL_MFSTS_LOV = page 313001)'),
+      dict(action='JS', code="$('#P3130_MFST_NBR_PK_lov_btn').trigger('click');", when=('EQUALS', 'P3130_MFST_EXISTS', 'M'))],
+     'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM for a typed number (COUNT = 1 -> EXECUTE_QUERY; 0 -> 18-570; > 1 -> '
+     'CALL_MFSTS_LOV = the Popup LOV opens)'),
+    ('MFST_NBR LOV RETURN', 'change', ('ITEM', 'P3130_MFST_NBR_PK'),
+     ('JAVASCRIPT_EXPRESSION', "$v('P3130_MFST_NBR_PK').indexOf('-') > 0"), False,
+     [dict(action='SUBMIT', request='EXECUTE_QUERY')],
+     'VSSL_MFSTS.MFST_NBR.KEY-LISTVAL (CALL_MFSTS_LOV; :GLOBAL.MFST_NBR / MFST_DT = Additional Outputs -> EXECUTE_QUERY, '
+     'no second lookup)'),
     ('VSSL_BLS SELECTION CHANGE', 'NATIVE_IG|REGION TYPE|interactivegridselectionchange', ('REGION', R_BLS), None, False,
      [dict(action='SET_VALUE', item='P3130_BL_SEQ',
            js="this.data.selectedRecords.length ? this.data.model.getValue(this.data.selectedRecords[0], 'BL_SEQ') : ''"),
@@ -490,6 +519,14 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('manual'):   # the Forms key item is typed too: Manual Entry Y, Search As You Type Y
+            p += [('p_attribute_04', q('Y')), ('p_attribute_05', q('Y'))]
+            UNCERTAIN.add('Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows '
+                          '04 N / 05 Y; the Forms key item MFST_NBR is also typed)')
+        if it.get('outputs'):   # the :GLOBAL values of the LOV form: no second lookup (UI-LOV-003)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 '
+                          'confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)')
     elif k == 'NATIVE_RADIOGROUP':
         p += [('p_attribute_01', q('2')), ('p_attribute_02', q('NONE'))]
     elif k == 'NATIVE_CHECKBOX':     # Checkbox Group of a multi-select LOV form (values separated by ':')
@@ -779,7 +816,10 @@ def list_grid(pg, g, parent, link_page, search=False):
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
     p += [('p_region_css_classes', q('cg-card cg-grid')), ('p_region_template_options', q('#DEFAULT#:t-Region--noPadding')),
-          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(g['seq'])), ('p_query_type', q('SQL')),
+          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(g['seq']))]
+    if g.get('rds'):      # a tab of the Region Display Selector of the page
+        p.append(('p_include_in_reg_disp_sel_yn', q('Y')))
+    p += [('p_query_type', q('SQL')),
           ('p_plug_source', lit(g['sql'])), ('p_plug_source_type', q('NATIVE_IG')),
           ('p_ajax_items_to_submit', q(g['items'])), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS'))]
     if g.get('display'):
@@ -869,6 +909,7 @@ def validation(pg, n, name, item, code, cond, s):
          ('p_validation', lit(code)), ('p_validation2', q('PLSQL')), ('p_validation_type', q('FUNC_BODY_RETURNING_ERR_TEXT')),
          ('p_validation_condition', q(cond)), ('p_validation_condition2', q('PLSQL')), ('p_validation_condition_type', q('EXPRESSION'))]
     if item:
+        item = {'MFST_NBR': 'MFST_NBR_PK'}.get(item, item)   # the number is hidden: the error goes on the Popup LOV
         p.append(('p_associated_item', 'wwv_flow_api.id(%s)' % _ids['%d:item:P%d_%s' % (pg, pg, item)]))
     p += [('p_error_display_location', q('INLINE_WITH_FIELD_AND_NOTIFICATION')), ('p_validation_comment', src('%s.%s / spec 7' % (FORM, s)))]
     return call('create_page_validation', p)
@@ -969,9 +1010,9 @@ def header():
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: query-only native Form region on
 --               VSSL_MFSTS (key ROWID), editable Interactive Grid VSSL_BLS (update only, PL/SQL row save), read-only
 --               grids BL_ITEMS of the selected BL and ENTRS_SUM of the selected item, FOS + native dynamic actions,
---               one-line calls into package SPSS3130 (version 001) and FORMS_APX.
+--               one-line calls into package SPSS3130 (version 002) and FORMS_APX.
 -- Contents    : component export INTO application 203530: pages 3130 (main), 313001 (search = LOV_VSSL_MFSTS),
---               no new shared component. Reuses the page group SPSS (SPSS1100), the application items
+--               LOV SPSS3130_MANIFEST_NUMBERS (Popup LOV of MFST_NBR, LOV_APX.LOV_MANIFEST_NUMBERS). Reuses the page group SPSS (SPSS1100), the application items
 --               P_MFST_PORT_CD / P_MFST_NBR / P_MFST_DT (SPSS2120), the list dialogs 9007 LOV_BL_CNTNRS (SPSS2120),
 --               9009 LOV_VSSL_BL_ITEMS / 9010 LOV_BL_DLVRY (SPSS2130) and the LOVs %s.
 --               Imported through the full application apex/f203530_full.sql only.
@@ -999,6 +1040,28 @@ end;
 ''' % (DATE, TITLE, ', '.join(REUSED_LOVS))
 
 
+def shared_components():
+    """shared LOVs of this export (as gen_apex_spss2410.py; a 4-value list column = hidden Additional Output)"""
+    out = []
+    UNCERTAIN.add(lov_apx.UNCERTAIN)
+    for name, sql, cols, s in LOVS:
+        key = '%d:lov:%s' % (SHARED_BASE, name)
+        nid(key, 5)
+        b = [call('create_list_of_values', [('p_id', ref(key)), ('p_lov_name', q(name))] + lov_apx.lov_attributes(sql, q),
+                  'Source: SPSS3130 ' + s + ' / spec 6')]
+        definitions = (lov_apx.column_definitions([c for c in cols if len(c) == 3])
+                       + [(c[0], c[1], c[2], False) for c in cols if len(c) == 4])
+        for i, (c, h, dt, visible) in enumerate(definitions):
+            ck = '%d:lovc:%s:%s' % (SHARED_BASE, name, c)
+            nid(ck, 6)
+            b.append(call('create_list_of_values_cols', [
+                ('p_id', ref(ck)), ('p_lov_id', ref(key)), ('p_query_column_name', q(c)),
+                ('p_heading', q(h)), ('p_display_sequence', str((i + 1) * 10)), ('p_data_type', q(dt))]
+                + lov_apx.column_attributes(visible)))
+        out.append(block('application/shared_components/user_interface/lovs/' + name.lower(), '\n'.join(b)))
+    return out
+
+
 def main_page():
     P_ = []
     A = P_.append
@@ -1023,13 +1086,26 @@ def main_page():
                   'SPSS3130.VSSL_MFSTS (master, single record, query only: Update / Delete Allowed = false, Insert impossible '
                   '(required SHPG_AGNT_NBR2 not insertable); WHERE NVL(:PARAMETER.P_MFST_*), MFST_TYPE = 2; key mode ROWID) / spec 3'))
     UNCERTAIN.add('query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT')
+    # Region Display Selector of the detail blocks (user rule 2026-12-02: more than one detail block -> Region Display
+    # Selector; a Forms tab canvas -> Tabs Container). As the real 21.2 export f202604 page DCLN2150, but (user request
+    # 2026-12-02) with "Show All" (p_attribute_02 Y) and the region template Tabs Container.
+    nid(R_RDS, 1)
+    A(call('create_page_plug', [
+        ('p_id', ref(R_RDS)), ('p_plug_name', q('التفاصيل')), ('p_region_name', q('VSSL_MFSTS_DETAILS')),
+        ('p_region_css_classes', q('cg-rds')), ('p_region_template_options', q('#DEFAULT#')),
+        ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '15'),
+        ('p_plug_source_type', q('NATIVE_DISPLAY_SELECTOR')), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
+        ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P0_PAGE_PK')),
+        ('p_attribute_01', q('STANDARD')), ('p_attribute_02', q('Y')), ('p_attribute_03', q('N')),
+        ('p_plug_comment', src('SPSS3130 detail blocks VSSL_BLS / BL_ITEMS / ENTRS_SUM of canvas CG$PAGE_1 (3 details, no tab '
+                               'canvas) -> Region Display Selector with Show All (template Tabs Container) / spec 2'))]))
     # editable grid VSSL_BLS
     nid(R_BLS, 1)
     A(call('create_page_plug', [
         ('p_id', ref(R_BLS)), ('p_plug_name', q('البوالص')), ('p_region_name', q('VSSL_BLS')),
         ('p_region_css_classes', q('cg-card cg-grid')), ('p_region_template_options', q('#DEFAULT#:t-Region--noPadding')),
-        ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', '20'), ('p_query_type', q('SQL')),
-        ('p_plug_source', lit(BLS_SQL)), ('p_plug_source_type', q('NATIVE_IG')), ('p_ajax_items_to_submit', q(KEYS_SUBMIT)),
+        ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', '20'), ('p_include_in_reg_disp_sel_yn', q('Y')),
+        ('p_query_type', q('SQL')), ('p_plug_source', lit(BLS_SQL)), ('p_plug_source_type', q('NATIVE_IG')), ('p_ajax_items_to_submit', q(KEYS_SUBMIT)),
         ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
         ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P0_PAGE_PK')),
         ('p_plug_comment', src('SPSS3130.VSSL_BLS (base table VSSL_BLS, 4 rows displayed, Insert / Delete Allowed = false, '
@@ -1044,6 +1120,9 @@ def main_page():
     UNCERTAIN.add('IG Selection Change DA on an editable grid (P3130_BL_SEQ from the selected record)')
     P_.extend(list_grid(PG, ITEMS_GRID, None, None))
     P_.extend(list_grid(PG, ENTRS_GRID, None, None))
+    UNCERTAIN.add('Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / '
+                  '03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a '
+                  'selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345')
     UNCERTAIN.add('IG Selection Change DA on the read-only grid BL_ITEMS (P3130_ITEM_SEQ, refresh ENTRS_SUM)')
     nid('3130:branch:STAY', 3)
     A(call('create_page_branch', [
@@ -1202,6 +1281,7 @@ def list_dialog_page(d):
 def gen():
     out = [header()]
     W = out.append
+    out.extend(shared_components())
     W(main_page())
     W(search_page_block())
     for d in LIST_DIALOGS:
@@ -1234,7 +1314,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = (tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
+    problems = (region_display_selector.check(text) + tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
                 + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
                 + cic_amsg.check_export(text) + (lock_items.check(text) if hasattr(lock_items, 'check') else []))
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()

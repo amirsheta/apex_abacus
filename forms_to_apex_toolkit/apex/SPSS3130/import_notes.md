@@ -7,7 +7,7 @@
 |---|---|
 | Form | SPSS3130 (`forms/SPSS/SPSS3130_fmb.xml`) – البوالص المفتوحة والمتروكة - الصادر (function SPSS6100, export manifests MFST_TYPE 2) |
 | Component export | `apex/SPSS3130/f345_spss3130.sql` (placeholders; **not imported on its own**) |
-| Full application | `apex/f203530_full.sql`, rebuilt 2026-12-02 by `scripts/build_full_app.py --app-id=203530 --alias=SPSS --shift-ids=921264923435127660` with SUPPORT_ENTRY + every SPSS export up to `apex/SPSS3130/f345_spss3130.sql` (pages added: … 03130, 313001) – 5,441 ids (166 new, none removed), 61 pages, no duplicate, no undefined id, none shared with `f202530_full.sql`, no duplicate page alias / LOV name |
+| Full application | `apex/f203530_full.sql`, rebuilt 2026-12-02 (after the Region Display Selector change) by `scripts/build_full_app.py --app-id=203530 --alias=SPSS --shift-ids=921264923435127660` with SUPPORT_ENTRY + every SPSS export up to `apex/SPSS3130/f345_spss3130.sql` (pages added: … 03130, 313001) – 6,301 ids, 74 pages (with the SPSS3140 … 4130 exports), no duplicate, no undefined id, none shared with `f202530_full.sql`, no duplicate page alias / LOV name |
 | Generator | `scripts/gen_apex_spss3130.py` (cloned from `gen_apex_spss2130.py`; design data + generator; re-run after a change, never edit the `.sql`). Last run: `work/SPSS3130/step04/generator_output.txt` (`problems: none`) |
 | Design | `analysis/SPSS3130/SPSS3130_apex_page_spec.md` (§14 from `work/SPSS3130/step03/build_trace.py`) |
 | Package | `LIB_APX_USR.SPSS3130` **001** – NOT COMPILED (`plsql/SPSS3130/spss3130_spec.sql`, `_body.sql`) |
@@ -18,10 +18,12 @@
 
 2 pages: **3130** (query-only manifest header of an export manifest, editable grid VSSL_BLS – update of BL_STA_CD,
 BL_CNTNRS_QTY –, read-only grid BL_ITEMS of the selected BL and read-only grid ENTRS_SUM (BL_ITEM_ENTRS_SUM_VW) of the
-selected item) and **313001** (search = LOV form LOV_VSSL_MFSTS). Reuses the page group SPSS, the LOVs `LOV_MFST_TYPES`,
+selected item), the three grids shown as the tabs of a Region Display Selector with Show All, template Tabs Container) and **313001** (search = LOV form LOV_VSSL_MFSTS). Reuses the page group SPSS, the LOVs `LOV_MFST_TYPES`,
 `LOV_MFST_STATUS`, `LOV_BL_STATUS`, the application items `P_MFST_PORT_CD`, `P_MFST_NBR`, `P_MFST_DT` (SPSS2120), the
 list dialogs 9007 LOV_BL_CNTNRS (SPSS2120), 9009 LOV_VSSL_BL_ITEMS and 9010 LOV_BL_DLVRY (SPSS2130) and the Text Messages
-`VB_*` (SPSS2120). No new LOV, message, application item or list dialog.
+`VB_*` (SPSS2120). New LOV `SPSS3130_MANIFEST_NUMBERS` (2026-12-02: Popup LOV of the manifest number = LOV form
+LOV_VSSL_MFSTS, `LOV_APX.LOV_MANIFEST_NUMBERS` of SPSS3120 on the page-3130 items, Additional Outputs); package SPSS3130 002
+(PRE_QUERY takes the chosen date). No new message, application item or list dialog.
 
 ## 2. Before import
 
@@ -33,9 +35,11 @@ list dialogs 9007 LOV_BL_CNTNRS (SPSS2120), 9009 LOV_VSSL_BL_ITEMS and 9010 LOV_
 
 ## 3. How to test
 
-- Open 3130: the header shows the user's port and manifest type 2. Type a manifest number: one export manifest → it is
-  queried; none → 18-570; several → the search dialog 313001 opens with the type-2 manifests of that number.
-- Select a BL row: the items grid shows its items; select an item: the entry totals (date, quantity, weight) appear.
+- Open 3130: the header shows the user's port and manifest type 2. Pick a manifest in the manifest-number Popup LOV: the
+  number and date are filled from the row (Additional Outputs) and the manifest is queried at once. Type a number: one export
+  manifest → it is queried; none → 18-570; several → the Popup LOV opens to choose the manifest.
+- The details are three tabs (البوالص / أصناف البوليصة / إجمالي الإدخالات). Select a BL row: the items tab shows its items;
+  select an item: the entry-totals tab shows date, quantity, weight.
 - Change BL_STA_CD / BL_CNTNRS_QTY and press SAVE (page 0) or the function TRNFR_TO_LEFT.
 - Drawer functions CD5_BL_CNTNRS / CD10_BL_ITEMS / CD20_BL_DLVRY open 9007 / 9009 / 9010 for the selected BL; without a BL:
   «اختر البوليصة من قائمة البوالص أولاً».
@@ -67,8 +71,10 @@ list dialogs 9007 LOV_BL_CNTNRS (SPSS2120), 9009 LOV_VSSL_BL_ITEMS and 9010 LOV_
 - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)
 - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
 - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+- Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows 04 N / 05 Y; the Forms key item is also typed)
 - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
 - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
 - editable IG with p_edit_operations u only (no add / delete row) and a Select List column on a shared LOV
 - p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)
 - query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT
+- Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / 03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345

@@ -1,6 +1,6 @@
-written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2220/f345_spss2220.sql 2150 lines
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2220/f345_spss2220.sql 2169 lines
   create_page                      2
-  create_page_plug                 6
+  create_page_plug                 7
   create_page_item                 19
   create_page_button               2
   create_page_validation           3
@@ -28,6 +28,7 @@ uncertain parameters (import_notes.md):
   - IG region display condition EXPRESSION in a Tabs Container (as SPSS2110 VSSL_PSNGR_STATS)
   - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
   - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+  - Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / 03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345
   - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
   - p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)
   - query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT

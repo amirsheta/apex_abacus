@@ -8,11 +8,15 @@ the keys port / manifest type 2 or 6 / manifest number / BL sequence / item sequ
 BL_ITEM_ENTRIES (relation CGFK$BIN_VBI_FK, insert / update / delete: the quantity and weight entered for the item).
 Layout: page 3120 = native Form region VSSL_BL_ITEMS (key ROWID = P0_PAGE_PK, fetch only; typed keys -> DAs -> Submit
 EXECUTE_QUERY) + editable Interactive Grid BL_ITEM_ENTRIES (PL/SQL row save SPSS3120.BL_ITEM_ENTRIES_SAVE_ROW, keys from
-the open item); search page 312001 = LOV forms LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS (the BL items of the
-export manifests of the port); list dialog 9014 = LOV form LOV_BL_ENTRD_ITEMS (functions DSP_ITEM_ENTRS / DSP_DT_ENTRS /
+the open item); LOV forms LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS = Popup LOVs on the column items MFST_NBR / BL_SEQ /
+ITEM_SEQ with Additional Outputs = the :GLOBAL values and cascading parents MFST_TYPE -> MFST_NBR / MFST_DT -> BL_SEQ ->
+ITEM_SEQ (LOV_APX 021; no _PK item: MFST_NBR repeats, so its Popup LOV has no manual entry - typing opens the list
+already searched; user 2026-12-02); search page
+312001 = page 0 SEARCH (the BL items of the export manifests of the port); list dialog 9014 = LOV form LOV_BL_ENTRD_ITEMS (functions DSP_ITEM_ENTRS / DSP_DT_ENTRS /
 DSP_BL_ENTRS); function ENTR_ALL_BL_ITEMS on submit (SPSS2400 pattern CHECK_FUNCTION -> confirm -> CALL_FUNCTION).
-New LOVs LOV_EXPORT_MFST_TYPES (static), LOV_ENTRY_TYPES, LOV_BL_ITEM_ENTRY_LOC (LOV_APX.REFERENCE_CODES, no LOV_APX
-change); Text Messages BIN_PK, BIN_VBI_FK.
+New LOVs LOV_EXPORT_MFST_TYPES (static), LOV_ENTRY_TYPES, LOV_BL_ITEM_ENTRY_LOC (LOV_APX.REFERENCE_CODES),
+LOV_MANIFEST_NUMBERS, LOV_MANIFEST_BLS, LOV_MANIFEST_BL_ITEMS (LOV_APX 017); Text Messages BIN_PK,
+BIN_VBI_FK.
 Model: scripts/gen_apex_spss2410.py (helpers, checks, Form region VSSL_BL_ITEMS), grid from gen_apex_spss2140.py, list
 dialog from gen_apex_spss2130.py, functions from gen_apex_spss2400.py.
 
@@ -88,7 +92,27 @@ LOVS = [   # name, LOV_APX call (None = static), static values, source
     ('LOV_BL_ITEM_ENTRY_LOC', lov_apx.call('REFERENCE_CODES', P_DOMAIN='BL_ITEM_ENTRY_LOC'), None,
      'CGDV$POPULATE_DYNAMIC_LISTS BL_ITEM_ENTRIES.ENTRY_LOC_CD (CG_REF_CODES BL_ITEM_ENTRY_LOC; XML list 1 البوابة الجمركية, '
      '2 المتروكات, 3 الساحة الجمركية, 4 منطقة الايداع; the class filter of WHEN-NEW-FORM-INSTANCE = validation, D3)'),
+    # LOV forms of the typed keys as Popup LOVs (user request 2026-12-02): name, LOV_APX call, list columns (4th value =
+    # hidden column, only an Additional Output), source
+    ('LOV_MANIFEST_NUMBERS', lov_apx.call('LOV_MANIFEST_NUMBERS', P_PORT_ITEM='P3120_PORT_CD', P_MFST_TYPE_ITEM='P3120_MFST_TYPE'),
+     [('D', 'رقم المانفيست', 'NUMBER'), ('MFST_YEAR', 'لسنة', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
+      ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2'), ('ARRVL_DT', 'تاريخ الوصول', 'VARCHAR2')],
+     'MFST_NBR.KEY-LISTVAL / MF_LOV_BUT -> PU CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS (:GLOBAL.MFST_NBR)'),
+    ('LOV_MANIFEST_BLS', lov_apx.call('LOV_MANIFEST_BLS', P_PORT_ITEM='P3120_PORT_CD', P_MFST_TYPE_ITEM='P3120_MFST_TYPE',
+                                      P_MFST_NBR_ITEM='P3120_MFST_NBR', P_MFST_DT_ITEM='P3120_MFST_DT'),
+     [('D', 'مسلسل البوليصة', 'NUMBER'), ('BL_NBR', 'الرقم الأصلي', 'VARCHAR2'), ('OWNER_NAME', 'مالك البوليصة', 'VARCHAR2'),
+      ('OWNER_ENG_NAME', 'مالك انجليزى', 'VARCHAR2'), ('BL_CNTNRS_QTY', 'عدد الحاويات', 'NUMBER'),
+      ('BL_TOT_ITEMS', 'عدد الأصناف', 'NUMBER'), ('AGNT_ARBC_NAME', 'وكيل الشحن', 'VARCHAR2')],
+     'BL_SEQ.KEY-LISTVAL / BL_LOV_BUT -> PU CALL_MFST_BLS_LOV -> LOV form LOV_VSSL_BLS (:GLOBAL.BL_SEQ)'),
+    ('LOV_MANIFEST_BL_ITEMS', lov_apx.call('LOV_MANIFEST_BL_ITEMS', P_PORT_ITEM='P3120_PORT_CD', P_MFST_TYPE_ITEM='P3120_MFST_TYPE',
+                                           P_MFST_NBR_ITEM='P3120_MFST_NBR', P_MFST_DT_ITEM='P3120_MFST_DT',
+                                           P_BL_SEQ_ITEM='P3120_BL_SEQ'),
+     [('D', 'مسلسل الصنف', 'NUMBER'), ('ITEM_GDS_DESC', 'وصف الصنف', 'VARCHAR2'), ('ITEM_MARK', 'علامة الصنف/الشاسيه', 'VARCHAR2'),
+      ('CNTNR_SEQ', 'مسلسل الحاوية', 'NUMBER'), ('CNTNR_MRK', 'علامة الحاوية', 'VARCHAR2')],
+     'ITEM_SEQ.KEY-LISTVAL / BLI_LOV_BUT -> PU CALL_BL_ITEMS_LOV -> LOV form LOV_VSSL_BL_ITEMS (:GLOBAL.ITEM_SEQ)'),
 ]
+POPUP_LOVS = LOVS[-3:]
+LOVS = LOVS[:-3]
 REUSED_LOVS = []
 MESSAGES = [   # BL_ITEM_ENTRIES.ON-ERROR / CGTE$CHECK_CONSTRAINT_VIO texts (MSGGETTEXT = CIC_AMSG mess_list) - apex_error_handler
     ('BIN_PK', 'يوجد سجل سابق بنفس البيانات الرئيسية', 'CGTE$CHECK_CONSTRAINT_VIO (ORA-00001, BIN_PK; Forms text)'),
@@ -112,21 +136,27 @@ ITEMS = [
     (R, 'L_SDP_PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الجمرك', None, False, 3,
      dict(src='VSSL_BL_ITEMS.L_SDP_PORT_NAME (non-database; WHEN-CREATE-RECORD SD_PORTS / POST-QUERY)')),
     (R, 'MFST_TYPE', 'MFST_TYPE', 'NATIVE_SELECT_LIST', 'نوع المانفيست', 'NUMBER', False, 3,
-     dict(lov='LOV_EXPORT_MFST_TYPES', lov_null='NO', default='2', req_label=True,
-          src='VSSL_BL_ITEMS.MFST_TYPE (list item, InitializeValue 2; WHEN-NEW-FORM-INSTANCE list MFST_TYPES 2 / 6; '
+     dict(lov='LOV_EXPORT_MFST_TYPES', lov_null='NO', default='2', req_label=True, read_only=RECORD,
+          src='VSSL_BL_ITEMS.MFST_TYPE (list item, InitializeValue 2; Update Allowed = false: read-only when a record is open; WHEN-NEW-FORM-INSTANCE list MFST_TYPES 2 / 6; '
               'WHEN-VALIDATE-ITEM = Designer FK check)')),
-    (R, 'MFST_NBR', 'MFST_NBR', 'NATIVE_NUMBER_FIELD', 'رقم المانفيست', 'NUMBER', False, 2,
-     dict(maxlen=7, req_label=True,
-          src='VSSL_BL_ITEMS.MFST_NBR (WHEN-VALIDATE-ITEM 18-570 / date / vessel; KEY-LISTVAL / MF_LOV_BUT -> LOV form '
-              'LOV_VSSL_MFSTS = search page 312001)')),
+    (R, 'MFST_NBR', 'MFST_NBR', 'NATIVE_POPUP_LOV', 'رقم المانفيست', 'NUMBER', False, 2,
+     dict(maxlen=7, req_label=True, lov='LOV_MANIFEST_NUMBERS', cascade='P3120_MFST_TYPE', read_only=RECORD,
+          outputs='MFST_DT:P3120_MFST_DT,VSSL_ARBC_NAME:P3120_L_SHP_VSSL_ARBC_NAME',
+          src='VSSL_BL_ITEMS.MFST_NBR (Update Allowed = false: read-only when a record is open, CLEAR for new keys; WHEN-VALIDATE-ITEM 18-570 / date / vessel; KEY-LISTVAL / MF_LOV_BUT -> LOV form '
+              'LOV_VSSL_MFSTS = Popup LOV; the number repeats every year: no manual entry (a typed number opens the list '
+              'searched by it, the user picks the manifest) so the chosen row gives :GLOBAL.MFST_DT / vessel = Additional '
+              'Outputs, no look-up; cascading parent MFST_TYPE)')),
     (R, 'MFST_DT', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ المانفيست', 'DATE', False, 2,
-     dict(mask=HIJRI, send=True, src='VSSL_BL_ITEMS.MFST_DT (Hijri, Required; set by MFST_NBR.WHEN-VALIDATE-ITEM / the LOV form)')),
+     dict(mask=HIJRI, send=True,
+          src='VSSL_BL_ITEMS.MFST_DT (Hijri, Required; :GLOBAL.MFST_DT of the LOV form = Additional Output of the '
+              'P3120_MFST_NBR Popup LOV)')),
     (R, 'L_SHP_VSSL_ARBC_NAME', None, 'NATIVE_DISPLAY_ONLY', 'الباخرة', None, True, 4,
      dict(src='VSSL_BL_ITEMS.L_SHP_VSSL_ARBC_NAME (non-database; MFST_NBR.WHEN-VALIDATE-ITEM / POST-QUERY SHIPS)')),
-    (R, 'BL_SEQ', 'BL_SEQ', 'NATIVE_NUMBER_FIELD', 'مسلسل البوليصة', 'NUMBER', False, 2,
-     dict(maxlen=10, req_label=True,
-          src='VSSL_BL_ITEMS.BL_SEQ (WHEN-VALIDATE-ITEM -> DISP_BL_DATA, 18-440; KEY-LISTVAL / BL_LOV_BUT -> LOV form '
-              'LOV_VSSL_BLS = search page 312001)')),
+    (R, 'BL_SEQ', 'BL_SEQ', 'NATIVE_POPUP_LOV', 'مسلسل البوليصة', 'NUMBER', False, 2,
+     dict(maxlen=10, req_label=True, lov='LOV_MANIFEST_BLS', manual=True, outputs='BL_NBR:P3120_L_VB_BL_NBR', read_only=RECORD,
+          cascade='P3120_MFST_TYPE,P3120_MFST_NBR,P3120_MFST_DT',
+          src='VSSL_BL_ITEMS.BL_SEQ (Update Allowed = false: read-only when a record is open; WHEN-VALIDATE-ITEM -> DISP_BL_DATA, 18-440; KEY-LISTVAL / BL_LOV_BUT -> LOV form '
+              'LOV_VSSL_BLS = Popup LOV, typing allowed)')),
     (R, 'L_VB_BL_NBR', None, 'NATIVE_DISPLAY_ONLY', 'رقم البوليصة', None, False, 3,
      dict(src='VSSL_BL_ITEMS.L_VB_BL_NBR (non-database; DISP_BL_DATA / POST-QUERY VSSL_BLS)')),
     (R, 'L_DCLTN_DCLTN_NBR', None, 'NATIVE_DISPLAY_ONLY', 'رقم البيان', None, True, 3,
@@ -137,10 +167,12 @@ ITEMS = [
      dict(src='VSSL_BL_ITEMS.L_DCLTN_DCLTN_STA_CD (non-database; POST-QUERY)')),
     (R, 'L_DCLTN_ST_STA_DESC', None, 'NATIVE_DISPLAY_ONLY', 'وصف حالة البيان', None, False, 5,
      dict(src='VSSL_BL_ITEMS.L_DCLTN_ST_DCLTN_STA_DESC (page item name > 30 bytes: DCLTN_ dropped; non-database; POST-QUERY DCLTN_STATUS / CG_REF_CODES STATS_STATUS)')),
-    (R, 'ITEM_SEQ', 'ITEM_SEQ', 'NATIVE_NUMBER_FIELD', 'مسلسل الصنف', 'NUMBER', True, 2,
-     dict(maxlen=5, req_label=True,
-          src='VSSL_BL_ITEMS.ITEM_SEQ (WHEN-VALIDATE-ITEM: BL / declaration checks + DISP_ITEM_DATA; KEY-LISTVAL / '
-              'BLI_LOV_BUT -> LOV form LOV_VSSL_BL_ITEMS = search page 312001)')),
+    (R, 'ITEM_SEQ', 'ITEM_SEQ', 'NATIVE_POPUP_LOV', 'مسلسل الصنف', 'NUMBER', True, 2,
+     dict(maxlen=5, req_label=True, lov='LOV_MANIFEST_BL_ITEMS', manual=True, cascade='P3120_BL_SEQ', read_only=RECORD,
+          outputs='ITEM_GDS_DESC:P3120_ITEM_GDS_DESC,ITEM_MARK:P3120_ITEM_MARK,CNTNR_SEQ:P3120_CNTNR_SEQ,'
+                  'CNTNR_MRK:P3120_L_VC_CNTNR_MRK',
+          src='VSSL_BL_ITEMS.ITEM_SEQ (Update Allowed = false: read-only when a record is open; WHEN-VALIDATE-ITEM: BL / declaration checks + DISP_ITEM_DATA; KEY-LISTVAL / '
+              'BLI_LOV_BUT -> LOV form LOV_VSSL_BL_ITEMS = Popup LOV, typing allowed)')),
     (R, 'ITEM_GDS_DESC', 'ITEM_GDS_DESC', 'NATIVE_DISPLAY_ONLY', 'وصف الصنف', 'VARCHAR2', False, 6,
      D_('VSSL_BL_ITEMS.ITEM_GDS_DESC (DISP_ITEM_DATA)')),
     (R, 'GDS_TYPE_CD', 'GDS_TYPE_CD', 'NATIVE_DISPLAY_ONLY', 'نوع البضاعة', 'NUMBER', False, 1,
@@ -182,8 +214,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R, 'L_VB_DCLTN_ISN', None, None, 'Y', None, 'VSSL_BL_ITEMS.L_VB_DCLTN_ISN (non-database, Visible = false; POST-QUERY / DISP_BL_DATA)'),
     (R, 'PRINT_CNT', None, None, 'Y', None, 'VSSL_BL_ITEMS.PRINT_CNT (non-database, Visible = false; declaration print count)'),
     (R, 'L_DCLTN_EDI_STA_CD', None, None, 'Y', None, 'VSSL_BL_ITEMS.L_DCLTN_EDI_STA_CD (non-database, Visible = false; POST-QUERY)'),
-    (R, 'MFST_EXISTS', None, None, 'N', 'N',
-     'MFST_NBR.WHEN-VALIDATE-ITEM: Y one manifest, M several (CALL_MFSTS_LOV -> search dialog); default N (user rule 2026-11-26)'),
     (R, 'BL_EXISTS', None, None, 'N', 'N', 'BL_SEQ.WHEN-VALIDATE-ITEM: Y = the BL has items -> EXECUTE_QUERY; default N'),
     (R, 'ITEM_EXISTS', None, None, 'N', 'N', 'ITEM_SEQ.WHEN-VALIDATE-ITEM: Y = the item may be opened -> EXECUTE_QUERY; default N'),
     (R, 'ENTRIES_LOCKED', None, None, 'Y', None,
@@ -207,9 +237,8 @@ KEYS = ('P_PORT_CD => :P3120_PORT_CD, P_MFST_TYPE => :P3120_MFST_TYPE, P_MFST_NB
 
 SEARCH_SQL = '\n'.join([
     '-- one search text over every shown column; every row while the search text is empty (user request 2026-11-26).',
-    '-- LOV forms LOV_VSSL_MFSTS (manifests of the port and type), LOV_VSSL_BLS (BLs of the manifest) and LOV_VSSL_BL_ITEMS',
-    '-- (items of the BL) as one list of the BL items of the export manifests of the port, narrowed by the header keys',
-    '-- already typed (D1). No ORDER BY (search page rule).',
+    '-- page 0 SEARCH (f345 search page <page>01; Forms: query mode of VSSL_BL_ITEMS): the BL items of the export',
+    '-- manifests of the port, narrowed by the header keys already typed (D1). No ORDER BY (search page rule).',
     'SELECT x.*',
     "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(vbi.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
     '               vbi.mfst_nbr, FORMS_APX.HIJRI_TEXT(vbi.mfst_dt) AS mfst_dt, shp.vssl_arbc_name AS l_shp_vssl_arbc_name,',
@@ -230,7 +259,7 @@ SEARCH_SQL = '\n'.join([
     " WHERE (:P312001_SEARCH IS NULL OR INSTR(UPPER(x.mfst_nbr || '|' || x.mfst_dt || '|' || x.l_shp_vssl_arbc_name || '|' ||",
     "                   x.bl_seq || '|' || x.l_vb_bl_nbr || '|' || x.item_seq || '|' || x.item_gds_desc || '|' ||",
     "                   x.item_mark || '|' || x.l_vc_cntnr_mrk), UPPER(TRIM(:P312001_SEARCH))) > 0)"])
-SEARCH_COLUMNS = [   # LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS columns
+SEARCH_COLUMNS = [   # page 0 SEARCH: the BL items with their manifest / BL columns
     ('ROW_ID', None, 'VARCHAR2', 'pk'), ('MFST_NBR', 'رقم المانفيست', 'NUMBER', 'text'),
     ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2', 'text'), ('L_SHP_VSSL_ARBC_NAME', 'الباخرة', 'VARCHAR2', 'text'),
     ('BL_SEQ', 'مسلسل البوليصة', 'NUMBER', 'text'), ('L_VB_BL_NBR', 'رقم البوليصة', 'VARCHAR2', 'text'),
@@ -238,13 +267,14 @@ SEARCH_COLUMNS = [   # LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS columns
     ('ITEM_MARK', 'علامة الصنف/الشاسيه', 'VARCHAR2', 'text'), ('CNTNR_SEQ', 'مسلسل الحاوية', 'NUMBER', 'text'),
     ('L_VC_CNTNR_MRK', 'علامة الحاوية', 'VARCHAR2', 'text')]
 SEARCH_PARAMETER_NAMES = ['P_PORT_CD', 'P_MFST_TYPE', 'P_MFST_NBR', 'P_MFST_DT', 'P_BL_SEQ']
-SEARCH_PARAMETERS = ('-- CALL_MFSTS_LOV / CALL_MFST_BLS_LOV / CALL_BL_ITEMS_LOV: Add_Parameter P_PORT_CD / P_MFST_TYPE / '
-                     'P_MFST_NBR / P_MFST_DT / P_BL_SEQ\n'
-                     ':P312001_P_PORT_CD := :P3120_PORT_CD;\n'
-                     ':P312001_P_MFST_TYPE := :P3120_MFST_TYPE;\n'
-                     ':P312001_P_MFST_NBR := :P3120_MFST_NBR;\n'
-                     ':P312001_P_MFST_DT := :P3120_MFST_DT;\n'
-                     ':P312001_P_BL_SEQ := :P3120_BL_SEQ;')
+SEARCH_PARAMETERS = ('-- page 0 SEARCH narrowed by the header keys already typed (session state of page 3120). The select list\n'
+                     '-- MFST_TYPE default 2 is not in session state before a submit: NVL, else mfst_type = NULL = no rows.\n'
+                     '-- The typed manifest / BL narrow only while no record is open (an open item would show only its BL).\n'
+                     ':P312001_P_PORT_CD := NVL(:P3120_PORT_CD, :P_CURR_PORT_CD);\n'
+                     ':P312001_P_MFST_TYPE := NVL(:P3120_MFST_TYPE, 2);\n'
+                     ':P312001_P_MFST_NBR := CASE WHEN :P0_PAGE_PK IS NULL THEN :P3120_MFST_NBR END;\n'
+                     ':P312001_P_MFST_DT := CASE WHEN :P0_PAGE_PK IS NULL THEN :P3120_MFST_DT END;\n'
+                     ':P312001_P_BL_SEQ := CASE WHEN :P0_PAGE_PK IS NULL THEN :P3120_BL_SEQ END;')
 
 # editable grid BL_ITEM_ENTRIES (entries of the open item; keys from P0_PAGE_PK = CopyValueFrom VSSL_BL_ITEMS.*)
 ENTRIES_SQL = '\n'.join([
@@ -283,6 +313,7 @@ GRID_COLUMNS = [
 ]
 GRID_HIDDEN = ['ROW_ID']
 SAVE_REQUEST = ":REQUEST IN ('CREATE', 'SAVE')"
+SAVE_RECORD = SAVE_REQUEST + ' AND ' + RECORD   # no open item (P0_PAGE_PK null): the grid is not shown, nothing to save, no 'saved' message
 GRID_ROW = SAVE_REQUEST + " AND :APEX$ROW_STATUS IN ('C', 'U')"
 ROW = 'P_PAGE_PK => :P0_PAGE_PK, ROW_ID => :ROW_ID'
 GRID_VALIDATIONS = [   # name, column, code, condition (per row), source
@@ -400,12 +431,12 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      ":REQUEST = 'EXECUTE_QUERY'", 'EXECUTE_QUERY of the typed keys (DISP_BL_DATA / DISP_ITEM_DATA)', None, None),
     ('AFTER_SUBMIT', 10, 'KEY-DELREC', 'SPSS3120.KEY_DELREC;', DELETE_,
      'KEY-DELREC on VSSL_BL_ITEMS (Delete Allowed = false; an entry is deleted in the grid)', None, None),
-    ('AFTER_SUBMIT', 110, 'BL_ITEM_ENTRIES - Save Interactive Grid Data', IG_DML, SAVE_REQUEST,
+    ('AFTER_SUBMIT', 110, 'BL_ITEM_ENTRIES - Save Interactive Grid Data', IG_DML, SAVE_RECORD,
      'block BL_ITEM_ENTRIES DML (insert / update / delete + PRE-INSERT / PRE-UPDATE / PRE-DELETE; TOOLBAR.SAVE / KEY-F5 '
      'COMMIT = page 0 CREATE / SAVE)', SAVED, R_ENTRIES),
     ('AFTER_SUBMIT', 120, 'BL_ITEM_ENTRIES POST-INSERT',
      'SPSS3120.BL_ITEM_ENTRIES_POST_INSERT(P_PAGE_PK => :P0_PAGE_PK, %s, P_MESSAGE => :P3120_ENTRY_MESSAGE);' % USERS,
-     SAVE_REQUEST, 'BL_ITEM_ENTRIES.POST-INSERT (SADR_INI Tabadul DECINI + X-ray notice) after the grid save',
+     SAVE_RECORD, 'BL_ITEM_ENTRIES.POST-INSERT (SADR_INI Tabadul DECINI + X-ray notice) after the grid save',
      '&P3120_ENTRY_MESSAGE.', None),
 ]
 REQUIRED = [('MFST_NBR', 'رقم المانفيست'), ('BL_SEQ', 'مسلسل البوليصة'), ('ITEM_SEQ', 'مسلسل الصنف')]
@@ -425,8 +456,6 @@ VALIDATIONS = [   # name, item, code, condition, source
 COMPUTATIONS_3120 = [
     ('HIJRI_DATE_FORMAT', 'FORMS_APX.HIJRI_DATE_FORMAT', 'format of the Hijri items (default YYYY-MM-MI)'),
 ]
-SEARCH_DIALOG_JS = ("apex.navigation.dialog($v('P0_SEARCH_URL'), {title: 'بحث', height: '800', width: '1800', "
-                    "maxWidth: '100%', modal: true}, 't-Dialog-page--standard', apex.jQuery(document));")
 # codes of the side menu (PU EXEC_FUNS; TMPLT functions of SPSS3120 in SC_SYSTEM_OBJECTS)
 FUNCTIONS = ['DSP_ITEM_ENTRS', 'DSP_DT_ENTRS', 'DSP_BL_ENTRS', 'ENTR_ALL_BL_ITEMS']
 CONFIRM_JS = ("if ($v('P3120_CONFIRM_TEXT')) { apex.message.confirm($v('P3120_CONFIRM_TEXT'), function (ok) { if (ok) { "
@@ -436,13 +465,6 @@ DISPATCH_JS = ("var t = $v('P3120_CALL_TARGET'), u = $v('P3120_CALL_URL'); if (t
 SELECTED_ROW_ID = "this.data.selectedRecords.length ? this.data.model.getValue(this.data.selectedRecords[0], 'ROW_ID') : ''"
 I = lambda *names: [PI + n for n in names]
 DAS_3120 = [   # name, event, selection, client condition, fire on init, actions, source
-    ('MFST_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P3120_MFST_NBR'), ('NOT_NULL', None), False,
-     [fos('SPSS3120.MFST_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3120_PORT_CD, P_MFST_TYPE => :P3120_MFST_TYPE, '
-          'P_MFST_NBR => :P3120_MFST_NBR, P_MFST_DT => :P3120_MFST_DT, P_L_SHP_VSSL_ARBC_NAME => :P3120_L_SHP_VSSL_ARBC_NAME, '
-          'P_MFST_EXISTS => :P3120_MFST_EXISTS);',
-          I('PORT_CD', 'MFST_TYPE', 'MFST_NBR', 'MFST_DT'), I('MFST_DT', 'L_SHP_VSSL_ARBC_NAME', 'MFST_EXISTS')),
-      dict(action='JS', code=SEARCH_DIALOG_JS, when=('EQUALS', 'P3120_MFST_EXISTS', 'M'))],
-     'VSSL_BL_ITEMS.MFST_NBR.WHEN-VALIDATE-ITEM (0 -> 18-570; 1 -> MFST_DT + vessel; > 1 -> CALL_MFSTS_LOV = search page 312001)'),
     ('BL_SEQ WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P3120_BL_SEQ'), ('NOT_NULL', None), False,
      [fos('SPSS3120.BL_SEQ_WHEN_VALIDATE_ITEM(%s, P_ITEM_SEQ => :P3120_ITEM_SEQ, P_BL_EXISTS => :P3120_BL_EXISTS);' % KEYS,
           KEYS_SUBMIT, I('ITEM_SEQ', 'BL_EXISTS')),
@@ -570,6 +592,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
     p.append(('p_display_as', q(k)))
     if it.get('lov'):
         p += [('p_named_lov', q(it['lov'])), ('p_lov_display_null', q(it.get('lov_null', 'YES')))]
+        if it.get('cascade'):   # LOV filtered by other items: refreshed / cleared when they change (as f202604 page 2210)
+            p += [('p_lov_cascade_parent_items', q(it['cascade'])), ('p_ajax_optimize_refresh', q('Y'))]
+            UNCERTAIN.add('Popup LOV p_lov_cascade_parent_items + p_ajax_optimize_refresh Y (as the real 21.2 export '
+                          'f202604, page 2210 DCLTN_STA_CD)')
         if it.get('lov_null', 'YES') == 'YES' and k == 'NATIVE_SELECT_LIST':
             p.append(('p_lov_null_text', q('-')))
     if it.get('static'):
@@ -621,6 +647,16 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('manual'):   # unique typed keys: Manual Entry Y (APEX fetches the outputs of the typed value itself)
+            p += [('p_attribute_04', q('Y')), ('p_attribute_05', q('Y'))]
+            UNCERTAIN.add('Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows '
+                          '04 N / 05 Y; the unique Forms keys BL_SEQ / ITEM_SEQ are also typed)')
+        else:                  # as f202604: typing opens the list searched by the typed text
+            p += [('p_attribute_04', q('N')), ('p_attribute_05', q('Y'))]
+        if it.get('outputs'):   # the :GLOBAL values of the LOV form: no second lookup (UI-LOV-003)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 '
+                          'confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)')
     elif k == 'NATIVE_RADIOGROUP':
         p += [('p_attribute_01', q('2')), ('p_attribute_02', q('NONE'))]
     elif k == 'NATIVE_CHECKBOX':     # Checkbox Group of a multi-select LOV form (values separated by ':')
@@ -1131,10 +1167,11 @@ def header():
 --               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: native Form region on VSSL_BL_ITEMS
 --               (key ROWID, fetch only) + editable grid BL_ITEM_ENTRIES (PL/SQL row save), FOS + native dynamic
---               actions, one-line calls into package SPSS3120 (version 001) and FORMS_APX.
+--               actions, one-line calls into package SPSS3120 (version 003) and FORMS_APX.
 -- Contents    : component export INTO application 203530: LOVs LOV_EXPORT_MFST_TYPES, LOV_ENTRY_TYPES,
---               LOV_BL_ITEM_ENTRY_LOC, Text Messages BIN_PK, BIN_VBI_FK, pages 3120 (main), 312001 (search = LOV forms
---               LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS), 9014 (list dialog LOV_BL_ENTRD_ITEMS).
+--               LOV_BL_ITEM_ENTRY_LOC, LOV_MANIFEST_NUMBERS, LOV_MANIFEST_BLS, LOV_MANIFEST_BL_ITEMS
+--               (Popup LOVs with Additional Outputs = LOV forms LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS), Text Messages BIN_PK,
+--               BIN_VBI_FK, pages 3120 (main), 312001 (search = page 0 SEARCH), 9014 (list dialog LOV_BL_ENTRD_ITEMS).
 --               Reuses the page group SPSS (SPSS1100). Imported through the full application apex/f203530_full.sql only.
 -- Placeholders: __WORKSPACE_ID__, __APP_ID__, __SCHEMA_NAME__, __ID_OFFSET__ (filled by scripts/build_full_app.py)
 -- WARNING     : generated wwv_flow_api code is not an officially supported way to build APEX
@@ -1196,6 +1233,21 @@ def shared_components():
                 nid(dk, 6)
                 b.append(call('create_static_lov_data', [('p_id', ref(dk)), ('p_lov_disp_sequence', str(i)),
                                                          ('p_lov_disp_value', q(d)), ('p_lov_return_value', q(r))]))
+        out.append(block('application/shared_components/user_interface/lovs/' + name.lower(), '\n'.join(b)))
+    for name, sql, cols, s in POPUP_LOVS:
+        key = '%d:lov:%s' % (SHARED_BASE, name)
+        nid(key, 5)
+        b = [call('create_list_of_values', [('p_id', ref(key)), ('p_lov_name', q(name))] + lov_apx.lov_attributes(sql, q),
+                  'Source: SPSS3120 ' + s + ' / spec 6')]
+        definitions = (lov_apx.column_definitions([c for c in cols if len(c) == 3])
+                       + [(c[0], c[1], c[2], False) for c in cols if len(c) == 4])
+        for i, (c, h, dt, visible) in enumerate(definitions):
+            ck = '%d:lovc:%s:%s' % (SHARED_BASE, name, c)
+            nid(ck, 6)
+            b.append(call('create_list_of_values_cols', [
+                ('p_id', ref(ck)), ('p_lov_id', ref(key)), ('p_query_column_name', q(c)),
+                ('p_heading', q(h)), ('p_display_sequence', str((i + 1) * 10)), ('p_data_type', q(dt))]
+                + lov_apx.column_attributes(visible)))
         out.append(block('application/shared_components/user_interface/lovs/' + name.lower(), '\n'.join(b)))
     taken = other_message_names()
     for name, text, s in MESSAGES:
@@ -1319,9 +1371,8 @@ def search_page_block():
         ('p_autocomplete_on_off', q('OFF')), ('p_group_id', 'wwv_flow_api.id(%s)' % PAGE_GROUP_SPSS),
         ('p_page_css_classes', q('zf')), ('p_page_template_options', q('#DEFAULT#')), ('p_dialog_height', q('800')),
         ('p_dialog_width', q('1800')), ('p_protection_level', q('C')), ('p_first_item', q('AUTO_FIRST_ITEM')),
-        ('p_page_comment', src('SPSS3120 MF_LOV_BUT / BL_LOV_BUT / BLI_LOV_BUT and the KEY-LISTVAL triggers -> LOV forms '
-                               'LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS (one list of BL items; the chosen item opens) '
-                               '/ spec 2, 3')),
+        ('p_page_comment', src('SPSS3120 page 0 SEARCH (f345 search page; Forms: query mode of VSSL_BL_ITEMS): one list of '
+                               'the BL items with their manifest / BL columns; the chosen item opens (D1) / spec 2, 3')),
         ('p_last_upd_yyyymmddhh24miss', q(STAMP))], 'Source: f345 search page <page>01 (page 0 SEARCH)'))
     crit = '%d:plug:CRIT' % pg
     nid(crit, 1)
@@ -1330,42 +1381,40 @@ def search_page_block():
         ('p_region_css_classes', q('zatca-forms cg-form')), ('p_region_template_options', q('#DEFAULT#')),
         ('p_plug_template', fid('REGION_HERO')), ('p_plug_display_sequence', '10'), ('p_attribute_01', q('N')),
         ('p_attribute_02', q('TEXT')), ('p_attribute_03', q('Y')),
-        ('p_plug_comment', src('LOV forms window titles (قائمة المنافيستات / البوالــص / أصناف البوالــص) + query criteria as one '
-                               'search text over all columns / spec 3'))]))
+        ('p_plug_comment', src('page 0 SEARCH (f345 search page) - VSSL_BL_ITEMS query criteria as one search text over all columns '
+                               '/ spec 3'))]))
     g = dict(key='%d:plug:IG' % pg, block='VSSL_BL_ITEMS_SEARCH', title='أصناف البوالص', seq=20, uid='312001000201',
              empty='لا توجد نتائج', sql=SEARCH_SQL,
              items=','.join(['P312001_SEARCH'] + ['P312001_' + x for x in SEARCH_PARAMETER_NAMES]), cols=SEARCH_COLUMNS,
-             src='LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS (BL items of the export manifests of the port, narrowed by '
+             src='page 0 SEARCH (BL items of the export manifests of the port, narrowed by '
                  'the typed manifest / BL); one search text over all columns, every row until a search narrows it')
     P_.extend(list_grid(pg, g, None, 'f?p=&APP_ID.:3120:&SESSION.::&DEBUG.:3120:P0_PAGE_PK:&ROW_ID.', search=True))
     A(page_item(pg, crit, 10, dict(
         name='P312001_SEARCH', kind='NATIVE_TEXT_FIELD', label='بحث في كل الأعمدة', maxlen=200, span=6,
-        comment='Source: LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS query criteria (QBE) as one text')))
+        comment='Source: VSSL_BL_ITEMS query criteria (QBE of ENTER_QUERY) as one text')))
     for i, x in enumerate(SEARCH_PARAMETER_NAMES, 2):
         A(page_item(pg, crit, i * 10, dict(name='P312001_' + x, kind='NATIVE_HIDDEN', value_protected='Y',
-                                            comment='Source: LOV forms :PARAMETER.%s (Add_Parameter of SPSS3120 CALL_MFSTS_LOV / '
-                                                    'CALL_MFST_BLS_LOV / CALL_BL_ITEMS_LOV; process PARAMETERS)' % x)))
+                                            comment='Source: SPSS3120 header key %s already typed (P3120_%s; process PARAMETERS)' % (x, x[2:]))))
     A(process('%d:proc:PARAMETERS' % pg, 20, 'BEFORE_HEADER', 'PARAMETERS', SEARCH_PARAMETERS, None,
-              'SPSS3120 CALL_MFSTS_LOV / CALL_MFST_BLS_LOV / CALL_BL_ITEMS_LOV (Add_Parameter of the header keys; after '
-              'CLEAR SEARCH) / spec 8'))
-    for b, seq, label, icon, css, s in [('SEARCH', 20, 'بحث', 'fa-search', 'cg-b-search', 'EXECUTE_QUERY of the LOV forms'),
+              'SPSS3120 page 0 SEARCH narrowed by the header keys already typed (after CLEAR SEARCH) / spec 8'))
+    for b, seq, label, icon, css, s in [('SEARCH', 20, 'بحث', 'fa-search', 'cg-b-search', 'EXECUTE_QUERY of VSSL_BL_ITEMS'),
                                         ('CLEAR', 30, 'مسح البحث', 'fa-eraser', 'cg-b-clear', 'TOOLBAR.CLEAR_ALL for the search')]:
         A(button(pg, '%d:btn:%s' % (pg, b), crit, seq, b, label, icon, css, 'DEFINED_BY_DA', 'SPSS3120 %s / spec 3' % s))
     refresh = [('p_action', q('NATIVE_REFRESH')), ('p_affected_elements_type', q('REGION')), ('p_affected_region_id', ref(g['key']))]
     for ek, name, seq, trig, extra, acts, s in [
             ('%d:da:SEARCH' % pg, 'SEARCH', 10,
              [('p_triggering_element_type', q('BUTTON')), ('p_triggering_button_id', ref('%d:btn:SEARCH' % pg))],
-             [('p_bind_type', q('bind')), ('p_bind_event_type', q('click'))], [refresh], 'LOV forms EXECUTE_QUERY / spec 3'),
+             [('p_bind_type', q('bind')), ('p_bind_event_type', q('click'))], [refresh], 'VSSL_BL_ITEMS EXECUTE_QUERY / spec 3'),
             ('%d:da:SEARCH KEY-ENTER' % pg, 'SEARCH KEY-ENTER', 12,
              [('p_triggering_element_type', q('ITEM')), ('p_triggering_element', q('P312001_SEARCH')),
               ('p_triggering_condition_type', q('JAVASCRIPT_EXPRESSION')), ('p_triggering_expression', q('this.browserEvent.which === 13'))],
              [('p_bind_type', q('bind')), ('p_bind_event_type', q('keyup'))], [refresh],
-             'LOV forms KEY-EXEQRY (Enter in the search text; f345 AGR1100_SEARCH keyup pattern) / spec 3'),
+             'KEY-EXEQRY (Enter in the search text; f345 AGR1100_SEARCH keyup pattern) / spec 3'),
             ('%d:da:CLEAR' % pg, 'CLEAR WHEN-BUTTON-PRESSED', 15,
              [('p_triggering_element_type', q('BUTTON')), ('p_triggering_button_id', ref('%d:btn:CLEAR' % pg))],
              [('p_bind_type', q('bind')), ('p_bind_event_type', q('click'))],
              [[('p_action', q('NATIVE_CLEAR')), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q('P312001_SEARCH'))], refresh],
-             'LOV forms new search criteria / spec 3')]:
+             'new search criteria / spec 3')]:
         nid(ek, 8)
         A(call('create_page_da_event', [('p_id', ref(ek)), ('p_name', q(name)), ('p_event_sequence', str(seq))] + trig + extra
                + [('p_da_event_comment', src(s))]))

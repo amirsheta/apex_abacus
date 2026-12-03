@@ -16,6 +16,8 @@
 
 ## 1. Contents
 
+**2026-12-02:** the detail grids VSSL_BLS / BL_ITEMS are the tabs of a Region Display Selector with Show All (template Tabs Container, region `VSSL_MFSTS_DETAILS`), user rule 2026-12-02 (CLAUDE.md 4c.3g); no other change, no id renumbered.
+
 4 pages: **2130** (query-only manifest header, editable grid VSSL_BLS – update of BL_STA_CD, BL_CNTNRS_QTY, OPERATION_YARD_IN –
 and the read-only grid BL_ITEMS of the selected BL), **213001** (search = LOV form LOV_VSSL_MFSTS), the read-only list dialogs
 **9009** LOV_VSSL_BL_ITEMS and **9010** LOV_BL_DLVRY. Reuses the page group SPSS, the LOVs `LOV_MFST_TYPES`, `LOV_MFST_STATUS`,
@@ -65,3 +67,4 @@ list dialog 9007 LOV_BL_CNTNRS (SPSS2120) and the Text Messages `VB_*` (SPSS2120
 - editable IG with p_edit_operations u only (no add / delete row) and a Select List column on a shared LOV
 - p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)
 - query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT
+- Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / 03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345

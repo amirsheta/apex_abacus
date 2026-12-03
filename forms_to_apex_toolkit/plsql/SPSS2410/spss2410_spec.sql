@@ -10,7 +10,7 @@
 --               search page 241001 (LOV form LOV_VSSL_BL_ITEMS: the items of the BL)
 -- Author      : Claude Code
 -- Created     : 2026-12-01
--- Version     : 001
+-- Version     : 002 (2026-12-02: ITEM_SEQ LOV form = Popup LOV, comments only)
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> BLOCK VSSL_BL_ITEMS (query, record, items, DML) (docs/f345_reference_standard.md
 --               §10). No UI state, no session-state reads: every value comes in as a parameter. The open BL item is
@@ -31,13 +31,15 @@
 --               SELECT, UPDATE on VSSL_BL_ITEMS;
 --               EXECUTE on FORMS_APX.
 -- History     : 2026-12-01 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-02 Claude Code 002 ITEM_SEQ.KEY-LISTVAL / BLI_LOV_BUT (LOV form LOV_VSSL_BL_ITEMS) = Popup LOV
+--               P2410_ITEM_SEQ (SPSS2410_MANIFEST_BL_ITEMS); comments only. Previous: rollback/SPSS2410/v001/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2410 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

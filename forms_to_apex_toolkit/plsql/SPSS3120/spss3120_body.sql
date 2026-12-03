@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS3120   (matches spss3120_spec.sql - f345 standard)
--- Source form : SPSS3120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS3120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003 (2026-12-02, comments)
 -- Author      : Claude Code     Created: 2026-12-01
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -491,7 +491,7 @@ AS
            AND vm.mfst_type = MFST_NBR_WHEN_VALIDATE_ITEM.P_MFST_TYPE
            AND vm.mfst_nbr = MFST_NBR_WHEN_VALIDATE_ITEM.P_MFST_NBR;
         IF v_count > 1 AND P_MFST_DT IS NULL THEN
-            P_MFST_EXISTS := 'M';                               -- CALL_MFSTS_LOV -> search page 312001 (D1)
+            P_MFST_EXISTS := 'M';                               -- CALL_MFSTS_LOV (not called since 003)
             RETURN;
         ELSIF v_count = 1 THEN
             P_MFST_DT := FORMS_APX.HIJRI_TEXT(v_date);          -- SELECT MFST_DT INTO :VSSL_BL_ITEMS.MFST_DT
@@ -973,12 +973,14 @@ AS
     -- =========================================================================
     -- UI LOGIC FOR APEX DYNAMIC ACTIONS (comments only)
     -- =========================================================================
-    -- -- APEX-DA: VSSL_BL_ITEMS.MFST_NBR.WHEN-VALIDATE-ITEM -> DA "MFST_NBR WHEN-VALIDATE-ITEM": FOS
-    --    MFST_NBR_WHEN_VALIDATE_ITEM (P3120_MFST_DT, P3120_L_SHP_VSSL_ARBC_NAME, P3120_MFST_EXISTS); M -> the search
-    --    dialog 312001 (CALL_MFSTS_LOV).
+    -- -- APEX-DA: VSSL_BL_ITEMS.MFST_NBR.WHEN-VALIDATE-ITEM / KEY-LISTVAL (CALL_MFSTS_LOV) -> no DA: the Popup LOV
+    --    P3120_MFST_NBR has no manual entry (a typed number opens the list searched by it); the chosen row fills
+    --    MFST_DT / L_SHP_VSSL_ARBC_NAME by Additional Outputs (:GLOBAL.MFST_DT / vessel), no second lookup. Cascading
+    --    LOVs: MFST_TYPE -> MFST_NBR -> BL_SEQ (MFST_NBR, MFST_DT) -> ITEM_SEQ (BL_SEQ) - a changed parent clears the child.
     -- -- APEX-DA: BL_SEQ / ITEM_SEQ WHEN-VALIDATE-ITEM -> FOS, then Submit EXECUTE_QUERY (P3120_BL_EXISTS / ITEM_EXISTS = Y).
     --    MF_LOV_BUT / BL_LOV_BUT / BLI_LOV_BUT and the KEY-LISTVAL triggers (CALL_MFSTS_LOV / CALL_MFST_BLS_LOV /
-    --    CALL_BL_ITEMS_LOV) = page 0 SEARCH (page 312001).
+    --    CALL_BL_ITEMS_LOV) = Popup LOVs MFST_NBR / BL_SEQ / ITEM_SEQ (LOV_APX.LOV_MANIFEST_NUMBERS / _BLS / _BL_ITEMS,
+    --    manual entry for BL_SEQ / ITEM_SEQ); Additional Outputs = the :GLOBAL values (BL number; item description / mark / container). Page 0 SEARCH = page 312001.
     -- -- APEX-DA: BL_ITEM_ENTRIES ENTRY_TYPE_CD / ENTRD_QTY / ENTRD_WT WHEN-VALIDATE-ITEM -> native Execute Server-side
     --    Code on the grid column (ENTRY_TYPE_CD_VALIDATE_ITEM, ENTRD_QTY_WHEN_VALIDATE_ITEM, ENTRD_WT_WHEN_VALIDATE_ITEM).
     -- -- APEX-DA: MAKE_BLOCK_QUERY_ONLY('BL_ITEM_ENTRIES') -> P3120_ENTRIES_LOCKED: Read Only condition of the grid

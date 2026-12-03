@@ -20,6 +20,7 @@
 |---|---|---|---|
 | 5 | VSSL_MFSTS_HERO | f345 hero | module title (FORMS_APX.HEADER_TITLE) |
 | 10 | VSSL_MFSTS | Form (VSSL_MFSTS, ROWID, not editable) | header items (section 3) |
+| 15 | VSSL_MFSTS_DETAILS | Region Display Selector with Show All (template Tabs Container, `cg-rds`), shown when P0_PAGE_PK is set | tabs VSSL_BLS / BL_ITEMS (2 detail blocks, no tab canvas – CLAUDE.md 4c.3g, user rule 2026-12-02; added 2026-12-02) |
 | 20 | VSSL_BLS | editable IG, operations `u`, 7 rows | BL_SEQ, BL_NBR, OWNER_NBR2, OWNER_NAME, BL_SHPMT_GNRL_DESC, BL_TOT_ITEMS (display) · BL_CNTNRS_QTY (text, number), BL_STA_CD (Select List LOV_BL_STATUS, required), OPERATION_YARD_IN (text DD-MM-YYYY HH24:MI:SS); sort BL_SEQ; shown when P0_PAGE_PK is set |
 | 30 | BL_ITEMS | read-only IG | ITEM_SEQ, ITEM_MARK, ACTL_QTY, L_PT_PKG_TYPE_DESC (PKG_TYPES), ACTL_WGT, CNTNR_SEQ, L_VC_CNTNR_MRK, L_CNTT_CNTNR_TYPE of the selected BL; sort ITEM_SEQ |
 

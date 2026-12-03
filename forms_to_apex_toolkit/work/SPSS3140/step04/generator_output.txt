@@ -1,12 +1,12 @@
-written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS3140/f345_spss3140.sql 2153 lines
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS3140/f345_spss3140.sql 2196 lines
   create_page                      2
   create_page_plug                 7
-  create_page_item                 36
+  create_page_item                 37
   create_page_button               2
   create_page_validation           2
   create_page_process              14
   create_page_da_event             12
-  create_page_da_action            20
+  create_page_da_action            22
   create_page_computation          1
   create_page_branch               1
   create_region_column             17
@@ -15,7 +15,7 @@ written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS3140/f345_s
   create_list_of_values            2
   create_flow_item                 0
   create_message                   0
-  NATIVE_JAVASCRIPT_CODE actions   1
+  NATIVE_JAVASCRIPT_CODE actions   2
   FOS actions                      2
 placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
 uncertain parameters (import_notes.md):
@@ -29,7 +29,8 @@ uncertain parameters (import_notes.md):
   - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
   - NATIVE_SHOW / NATIVE_HIDE / NATIVE_SET_FOCUS with p_affected_elements items (f345 hides a region only)
   - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
-  - Popup LOV items EXIT_REQ_NBR / OUT_ITEM_SEQ on shared LOVs with column definitions (as SPSS2400 NEW_BANK_LOV_BUT); OUT_ITEM_SEQ reads EXIT_REQ_NBR / EXIT_REQ_DT (Items to Submit)
+  - Popup LOV items EXIT_REQ_NBR_PK / OUT_ITEM_SEQ on shared LOVs with column definitions (as SPSS2400 NEW_BANK_LOV_BUT); OUT_ITEM_SEQ reads EXIT_REQ_NBR / EXIT_REQ_DT (Items to Submit)
+  - Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)
   - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
   - query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT
   - region display condition EXPRESSION + p_plug_display_when_cond2 PLSQL (tab pages of SPSS2110)

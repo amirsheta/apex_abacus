@@ -11,7 +11,8 @@
 --               9009 LOV_VSSL_BL_ITEMS, 9010 LOV_BL_DLVRY (SPSS2130 export)
 -- Author      : Claude Code
 -- Created     : 2026-12-01
--- Version     : 001 (2026-12-01) initial migration, cloned from SPSS2130 002 (same Designer function SPSS6100)
+-- Version     : 002 (2026-12-02) MFST_NBR.KEY-LISTVAL / CALL_MFSTS_LOV = Popup LOV with Additional Outputs; PRE_QUERY
+--               takes the chosen MFST_DT (001: cloned from SPSS2130 002, same Designer function SPSS6100)
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK VSSL_MFSTS -> BLOCK VSSL_BLS -> FUNCTIONS
 --               (docs/f345_reference_standard.md §10). No UI state, no session-state reads: every value comes in as a
@@ -29,13 +30,16 @@
 --               BL_ITEM_ENTRS_SUM_VW, SHPG_AGNTS, SHIPS, SD_PORTS; SELECT / UPDATE on VSSL_BLS; SELECT on
 --               APEX_APPLICATION_PAGE_ITEMS (APEX view, public).
 -- History     : 2026-12-01 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-02 Claude Code 002 LOV form LOV_VSSL_MFSTS of MFST_NBR = Popup LOV P3130_MFST_NBR_PK (shared LOV
+--               SPSS3130_MANIFEST_NUMBERS, R = number-Hijri date; :GLOBAL.MFST_NBR / MFST_DT = Additional Outputs);
+--               PRE_QUERY gets P_MFST_DT (the chosen manifest, no second lookup). Previous: rollback/SPSS3130/v001/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS3130 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -107,19 +111,20 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS3130 AS
                                           P_PORT_NAME    OUT VARCHAR2);
 
     -- Source: VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (COUNT of the manifests with the number: 0 -> 18-570,
-    --         1 -> EXECUTE_QUERY (P_MFST_EXISTS = Y), > 1 -> CALL_MFSTS_LOV (P_MFST_EXISTS = M, search page 313001)).
-    -- APEX  : DA "MFST_NBR WHEN-VALIDATE-ITEM" (FOS, then Submit EXECUTE_QUERY / search dialog).
+    --         1 -> EXECUTE_QUERY (P_MFST_EXISTS = Y), > 1 -> CALL_MFSTS_LOV (P_MFST_EXISTS = M, the Popup LOV P3130_MFST_NBR_PK opens)).
+    -- APEX  : DA "MFST_NBR WHEN-VALIDATE-ITEM" (FOS for a typed number, then Submit EXECUTE_QUERY / open the Popup LOV).
     PROCEDURE MFST_NBR_WHEN_VALIDATE_ITEM (P_PORT_CD     IN     NUMBER,
                                            P_MFST_TYPE   IN     NUMBER,
                                            P_MFST_NBR    IN     NUMBER,
                                            P_MFST_EXISTS    OUT VARCHAR2);
 
-    -- Source: VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (V_COUNT = 1: MFST_DT of the manifest) + VSSL_MFSTS.PRE-QUERY
-    --         (:VSSL_MFSTS.MFST_TYPE := 2) + block WHERE (MFST_TYPE = 2). Returns the ROWID of the manifest
-    --         (the new P0_PAGE_PK).
+    -- Source: VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (V_COUNT = 1: MFST_DT of the manifest) / KEY-LISTVAL (:GLOBAL.MFST_DT
+    --         of the LOV form = P_MFST_DT, Hijri text) + VSSL_MFSTS.PRE-QUERY (:VSSL_MFSTS.MFST_TYPE := 2) + block
+    --         WHERE (MFST_TYPE = 2). Returns the ROWID of the manifest (the new P0_PAGE_PK).
     -- APEX  : Process "EXECUTE-QUERY" (After Submit, request EXECUTE_QUERY).
     FUNCTION PRE_QUERY (P_PORT_CD  IN NUMBER,
-                        P_MFST_NBR IN NUMBER)
+                        P_MFST_NBR IN NUMBER,
+                        P_MFST_DT  IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2;
 
     -- Source: VSSL_MFSTS.POST-QUERY (CGFK$QRY_VSSL_MFSTS_VM_SHP_FK, _VM_SHAG_FK, _VM_SDP_FK look-ups).

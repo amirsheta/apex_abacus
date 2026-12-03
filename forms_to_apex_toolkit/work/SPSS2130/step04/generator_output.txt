@@ -1,6 +1,6 @@
-written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2130/f345_spss2130.sql 3397 lines
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2130/f345_spss2130.sql 3416 lines
   create_page                      4
-  create_page_plug                 10
+  create_page_plug                 11
   create_page_item                 38
   create_page_button               4
   create_page_validation           5
@@ -30,6 +30,7 @@ uncertain parameters (import_notes.md):
   - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)
   - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
   - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+  - Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / 03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345
   - button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)
   - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
   - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)

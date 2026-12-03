@@ -5,11 +5,12 @@ gen_apex_spss2410.py - step 04: APEX 21.2 component export of SPSS2410 (wwv_flow
 
 Form SPSS2410: shortage / excess (variance) of the items of an incoming sea BL - one base-table block VSSL_BL_ITEMS
 (single record). The BL comes from the caller parameters P_MFST_PORT_CD, P_MFST_TYPE, P_MFST_NBR, P_MFST_DT, P_BL_SEQ
-(SPSS2400 OPEN_ITEMS_FRM -> page items P2410_P_*); the user picks a BL item (ITEM_SEQ typed -> EXECUTE_QUERY, or the
-LOV form LOV_VSSL_BL_ITEMS = search page 241001) and records VARIANCE_STA_CD / VARIANCE_QTY / VARIANCE_WT.
+(SPSS2400 OPEN_ITEMS_FRM -> page items P2410_P_*); the user picks a BL item (ITEM_SEQ typed or chosen in its Popup
+LOV = LOV form LOV_VSSL_BL_ITEMS (user 2026-12-02) -> EXECUTE_QUERY; page 0 SEARCH = page 241001) and records VARIANCE_STA_CD / VARIANCE_QTY / VARIANCE_WT.
 Layout: page 2410 = native Form region VSSL_BL_ITEMS (key ROWID, not editable: SAVE = SPSS2410.SAVE_ROW of the three
 variance columns, DELETE = KEY_DELREC + ON_DELETE); search page 241001 = items of the BL. No side-menu function
-(EXEC_FUNS / ADJ_FUNS are NULL). New LOV LOV_BL_ITEM_VARIANCE_STATUS (LOV_APX.REFERENCE_CODES, no LOV_APX change).
+(EXEC_FUNS / ADJ_FUNS are NULL). New LOVs LOV_BL_ITEM_VARIANCE_STATUS (LOV_APX.REFERENCE_CODES)
+and SPSS2410_MANIFEST_BL_ITEMS (LOV_APX.LOV_MANIFEST_BL_ITEMS of SPSS3120 bound to page 2410).
 Helpers and checks copied from scripts/gen_apex_spss2400.py (q, lit, nid, ref, call, page_item, da, process, list_grid ...),
 with the DA action types LOCK / UNLOCK (scripts/lock_items.py JavaScript, one line).
 
@@ -78,6 +79,14 @@ LOVS = [   # name, LOV_APX call, list columns (Popup LOV) or None, source
     ('LOV_BL_ITEM_VARIANCE_STATUS', lov_apx.call('REFERENCE_CODES', P_DOMAIN='BL_ITEM_VARIANCE_STATUS'), None,
      'CGDV$POPULATE_DYNAMIC_LISTS VSSL_BL_ITEMS.VARIANCE_STA_CD (CG_REF_CODES BL_ITEM_VARIANCE_STATUS; XML list '
      '1 نقص كامل, 2 نقص طرود, 3 زيادة بالكامل, 4 زيادة طرود)'),
+    ('SPSS2410_MANIFEST_BL_ITEMS', lov_apx.call('LOV_MANIFEST_BL_ITEMS', P_PORT_ITEM='P2410_PORT_CD',
+                                                P_MFST_TYPE_ITEM='P2410_MFST_TYPE', P_MFST_NBR_ITEM='P2410_MFST_NBR',
+                                                P_MFST_DT_ITEM='P2410_MFST_DT', P_BL_SEQ_ITEM='P2410_BL_SEQ',
+                                                P_STORED_ONLY='N'),
+     [('D', 'مسلسل الصنف', 'NUMBER'), ('ITEM_GDS_DESC', 'وصف الصنف', 'VARCHAR2'), ('ITEM_MARK', 'علامة الصنف/الشاسيه', 'VARCHAR2'),
+      ('CNTNR_SEQ', 'مسلسل الحاوية', 'NUMBER'), ('CNTNR_MRK', 'علامة الحاوية', 'VARCHAR2')],
+     'ITEM_SEQ.KEY-LISTVAL / BLI_LOV_BUT -> LOV form LOV_VSSL_BL_ITEMS (:GLOBAL.ITEM_SEQ only; the function of SPSS3120 '
+     'bound to the items of page 2410; P_STORED_ONLY N = every item of the BL, the re-query WHERE - user 2026-12-02, LOV_APX 019)'),
 ]
 REUSED_LOVS = ['LOV_MFST_TYPES']
 MESSAGES = []   # VSSL_BL_ITEMS.ON-ERROR texts concern FK columns / deletes this page never posts (spec 11)
@@ -110,10 +119,11 @@ ITEMS = [
      D_('VSSL_BL_ITEMS.BL_SEQ (display only; := :PARAMETER.P_BL_SEQ)')),
     (R, 'L_VB_BL_NBR', None, 'NATIVE_DISPLAY_ONLY', 'رقم البوليصة', None, False, 3,
      dict(src='VSSL_BL_ITEMS.L_VB_BL_NBR (non-database; POST-QUERY / WHEN-NEW-RECORD-INSTANCE VSSL_BLS)')),
-    (R, 'ITEM_SEQ', 'ITEM_SEQ', 'NATIVE_NUMBER_FIELD', 'مسلسل الصنف', 'NUMBER', False, 2,
-     dict(maxlen=5, read_only=RECORD,
+    (R, 'ITEM_SEQ', 'ITEM_SEQ', 'NATIVE_POPUP_LOV', 'مسلسل الصنف', 'NUMBER', False, 2,
+     dict(maxlen=5, read_only=RECORD, lov='SPSS2410_MANIFEST_BL_ITEMS', manual=True,
           src='VSSL_BL_ITEMS.ITEM_SEQ (Update Allowed = false; WHEN-VALIDATE-ITEM -> :GLOBAL.ITEM_SEQ + EXECUTE_QUERY; '
-              'KEY-LISTVAL / BLI_LOV_BUT -> LOV form LOV_VSSL_BL_ITEMS = search page 241001)')),
+              'KEY-LISTVAL / BLI_LOV_BUT -> LOV form LOV_VSSL_BL_ITEMS = Popup LOV, typing allowed; the LOV form returns '
+              'only :GLOBAL.ITEM_SEQ, the item is then fetched: no Additional Output)')),
     (R, 'ITEM_GDS_DESC', 'ITEM_GDS_DESC', 'NATIVE_DISPLAY_ONLY', 'وصف الصنف', 'VARCHAR2', True, 6,
      D_('VSSL_BL_ITEMS.ITEM_GDS_DESC (display only)')),
     (R, 'GDS_TYPE_CD', 'GDS_TYPE_CD', 'NATIVE_DISPLAY_ONLY', 'نوع البضاعة', 'NUMBER', False, 2,
@@ -187,9 +197,9 @@ SEARCH_SQL = '\n'.join([
     '               vbi.cntnr_seq, vc.cntnr_mrk AS l_vc_cntnr_mrk',
     '          FROM vssl_bl_items vbi, vssl_bls vb, vssl_cntnrs vc',
     '         WHERE vbi.port_cd = :P241001_P_PORT_CD AND vbi.mfst_type = :P241001_P_MFST_TYPE',
-    '           AND vbi.mfst_nbr = :P241001_P_MFST_NBR',
-    '           AND vbi.mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(:P241001_P_MFST_DT)',
-    '           AND vbi.bl_seq = :P241001_P_BL_SEQ',
+    '           AND (:P241001_P_MFST_NBR IS NULL OR vbi.mfst_nbr = :P241001_P_MFST_NBR)',
+    '           AND (:P241001_P_MFST_DT IS NULL OR vbi.mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(:P241001_P_MFST_DT))',
+    '           AND (:P241001_P_BL_SEQ IS NULL OR vbi.bl_seq = :P241001_P_BL_SEQ)',
     '           AND vb.port_cd (+) = vbi.port_cd AND vb.mfst_type (+) = vbi.mfst_type AND vb.mfst_nbr (+) = vbi.mfst_nbr',
     '           AND vb.mfst_dt (+) = vbi.mfst_dt AND vb.bl_seq (+) = vbi.bl_seq',
     '           AND vc.port_cd (+) = vbi.port_cd AND vc.mfst_type (+) = vbi.mfst_type AND vc.mfst_nbr (+) = vbi.mfst_nbr',
@@ -203,8 +213,10 @@ SEARCH_COLUMNS = [   # LOV_VSSL_BL_ITEMS.VSSBLITEMS items in canvas order (as di
     ('CNTNR_SEQ', 'مسلسل الحاوية', 'NUMBER', 'text'), ('L_VC_CNTNR_MRK', 'علامة الحاوية', 'VARCHAR2', 'text')]
 SEARCH_PARAMETER_NAMES = ['P_PORT_CD', 'P_MFST_TYPE', 'P_MFST_NBR', 'P_MFST_DT', 'P_BL_SEQ']
 SEARCH_PARAMETERS = ('-- ITEM_SEQ.KEY-LISTVAL: Add_Parameter P_PORT_CD / P_MFST_TYPE / P_MFST_NBR / P_MFST_DT / P_BL_SEQ\n'
-                     ':P241001_P_PORT_CD := :P2410_PORT_CD;\n'
-                     ':P241001_P_MFST_TYPE := :P2410_MFST_TYPE;\n'
+                     '-- page opened without caller parameters (menu): port / type empty in session -> NVL to the\n'
+                     '-- defaults (P_CURR_PORT_CD, MFST_TYPE InitializeValue 1), else port_cd / mfst_type = NULL = no rows.\n'
+                     ':P241001_P_PORT_CD := NVL(:P2410_PORT_CD, :P_CURR_PORT_CD);\n'
+                     ':P241001_P_MFST_TYPE := NVL(:P2410_MFST_TYPE, 1);\n'
                      ':P241001_P_MFST_NBR := :P2410_MFST_NBR;\n'
                      ':P241001_P_MFST_DT := :P2410_MFST_DT;\n'
                      ':P241001_P_BL_SEQ := :P2410_BL_SEQ;')
@@ -274,8 +286,6 @@ VALIDATIONS = [   # name, item, code, condition, source
 COMPUTATIONS_2410 = [
     ('HIJRI_DATE_FORMAT', 'FORMS_APX.HIJRI_DATE_FORMAT', 'format of the Hijri items (default YYYY-MM-MI)'),
 ]
-SEARCH_DIALOG_JS = ("apex.navigation.dialog($v('P0_SEARCH_URL'), {title: 'بحث', height: '800', width: '1800', "
-                    "maxWidth: '100%', modal: true}, 't-Dialog-page--standard', apex.jQuery(document));")
 FULL_VARIANCE = "['1', '3'].indexOf($v('P2410_VARIANCE_STA_CD')) >= 0"
 I = lambda *names: [PI + n for n in names]
 DAS_2410 = [   # name, event, selection, client condition, fire on init, actions, source
@@ -285,10 +295,6 @@ DAS_2410 = [   # name, event, selection, client condition, fire on init, actions
       dict(action='SUBMIT', request='EXECUTE_QUERY', when=('EQUALS', 'P2410_ITEM_EXISTS', 'Y'))],
      'VSSL_BL_ITEMS.ITEM_SEQ.WHEN-VALIDATE-ITEM (:GLOBAL.ITEM_SEQ) + VARIANCE_STA_CD.WHEN-NEW-ITEM-INSTANCE '
      '(CLEAR_BLOCK + EXECUTE_QUERY)'),
-    ('BLI_LOV_BUT WHEN-BUTTON-PRESSED', 'click', ('BUTTON', '2410:btn:BLI_LOV_BUT'), None, False,
-     [dict(action='JS', code=SEARCH_DIALOG_JS)],
-     'VSSL_BL_ITEMS.BLI_LOV_BUT.WHEN-BUTTON-PRESSED (GO_ITEM ITEM_SEQ + LIST_VALUES -> LOV form LOV_VSSL_BL_ITEMS = '
-     'search page 241001)'),
     ('VARIANCE_STA_CD WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P2410_VARIANCE_STA_CD'), ('NOT_NULL', None), False,
      [fos('SPSS2410.VARIANCE_STA_CD_VALIDATE_ITEM(P_BL_PNLTY_STA => :P2410_BL_PNLTY_STA, '
           'P_VARIANCE_STA_CD => :P2410_VARIANCE_STA_CD, P_ACTL_QTY => :P2410_ACTL_QTY, P_ACTL_WGT => :P2410_ACTL_WGT, '
@@ -443,6 +449,14 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('manual'):   # the Forms key item is typed too: Manual Entry Y, Search As You Type Y
+            p += [('p_attribute_04', q('Y')), ('p_attribute_05', q('Y'))]
+            UNCERTAIN.add('Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows '
+                          '04 N / 05 Y; the Forms key item ITEM_SEQ is also typed)')
+        if it.get('outputs'):   # the :GLOBAL values of the LOV form: no second lookup (UI-LOV-003)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 '
+                          'confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)')
     elif k == 'NATIVE_RADIOGROUP':
         p += [('p_attribute_01', q('2')), ('p_attribute_02', q('NONE'))]
     elif k == 'NATIVE_CHECKBOX':     # Checkbox Group of a multi-select LOV form (values separated by ':')
@@ -938,8 +952,9 @@ def header():
 --               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: native Form region on VSSL_BL_ITEMS
 --               (key ROWID, fetch only; saved by SPSS2410.SAVE_ROW / ON_DELETE), FOS + native dynamic actions,
---               one-line calls into package SPSS2410 (version 001) and FORMS_APX.
--- Contents    : component export INTO application 203530: LOV LOV_BL_ITEM_VARIANCE_STATUS, pages 2410 (main),
+--               one-line calls into package SPSS2410 (version 002) and FORMS_APX.
+-- Contents    : component export INTO application 203530: LOVs LOV_BL_ITEM_VARIANCE_STATUS, SPSS2410_MANIFEST_BL_ITEMS
+--               (Popup LOV of ITEM_SEQ = LOV form LOV_VSSL_BL_ITEMS), pages 2410 (main),
 --               241001 (search = LOV form LOV_VSSL_BL_ITEMS). Reuses the page group SPSS (SPSS1100) and the LOVs %s.
 --               Imported through the full application apex/f203530_full.sql only.
 -- Placeholders: __WORKSPACE_ID__, __APP_ID__, __SCHEMA_NAME__, __ID_OFFSET__ (filled by scripts/build_full_app.py)
@@ -1011,9 +1026,6 @@ def main_page():
                         'QTY / WT only - saved by SPSS2410.SAVE_ROW, not by a Process form; key mode ROWID) / spec 3'))
     UNCERTAIN.add('non-editable NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT; the save is a '
                   'package call (only the three variance columns), not NATIVE_FORM_DML')
-    A(button(PG, '2410:btn:BLI_LOV_BUT', R, 10, 'BLI_LOV_BUT', 'قائمة أصناف البوليصة', 'fa-list', 'cg-b-search', 'DEFINED_BY_DA',
-             'SPSS2410.VSSL_BL_ITEMS.BLI_LOV_BUT (LOV button of ITEM_SEQ; KEY-LISTVAL guard: new record only) / spec 3',
-             NO_RECORD))
     nid('2410:branch:STAY', 3)
     A(call('create_page_branch', [
         ('p_id', ref('2410:branch:STAY')), ('p_branch_name', q('SPSS2410 - stay in the form')),

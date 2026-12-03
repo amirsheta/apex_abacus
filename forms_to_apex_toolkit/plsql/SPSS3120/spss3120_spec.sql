@@ -9,11 +9,12 @@
 --               ENTR_ALL_BL_ITEMS (automatic entry of every item of the BL).
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2, application 203530 (SPSS, built from f345)
 --               page 3120 (SPSS3120: Form region VSSL_BL_ITEMS, key ROWID, fetch only + editable grid BL_ITEM_ENTRIES),
---               search page 312001 (LOV forms LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS: the BL items),
+--               search page 312001 (page 0 SEARCH: the BL items); LOV forms LOV_VSSL_MFSTS / LOV_VSSL_BLS /
+--               LOV_VSSL_BL_ITEMS = Popup LOVs (LOV_APX.LOV_MANIFEST_*),
 --               list dialog 9014 (LOV form LOV_BL_ENTRD_ITEMS)
 -- Author      : Claude Code
 -- Created     : 2026-12-01
--- Version     : 001
+-- Version     : 003
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM -> BLOCK VSSL_BL_ITEMS (query, record, items, DML) -> BLOCK
 --               BL_ITEM_ENTRIES (record, items, DML) -> FUNCTIONS (docs/f345_reference_standard.md §10).
@@ -34,19 +35,26 @@
 --               MSG_HDRS, VSSL_BL_ITEMS; SELECT, INSERT, UPDATE, DELETE on BL_ITEM_ENTRIES;
 --               EXECUTE on FORMS_APX, ACTIVITY_DB, GNRL, EDI_TRG, LIB_USR.PRTL_NEBRAS_SERVICES.
 -- History     : 2026-12-01 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-02 Claude Code 002 LOV forms LOV_VSSL_MFSTS / LOV_VSSL_BLS / LOV_VSSL_BL_ITEMS = Popup LOVs on
+--               MFST_NBR_PK / BL_SEQ / ITEM_SEQ with Additional Outputs (LOV_APX 017; user request): several
+--               manifests of a typed number -> the MFST_NBR_PK Popup LOV opens
+--               2026-12-02 Claude Code 003 comments only (user: no _PK item): MFST_NBR is the Popup LOV itself (R = number,
+--               no manual entry: a typed number opens the list searched by it; outputs MFST_DT / vessel; cascading
+--               MFST_TYPE -> MFST_NBR -> BL_SEQ -> ITEM_SEQ, LOV_APX 021); MFST_NBR_WHEN_VALIDATE_ITEM is not called
+--               any more. Previous: rollback/SPSS3120/v002/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS3120 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS3120';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '01-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '02-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -161,8 +169,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS3120 AS
        RETURN VARCHAR2;
 
     -- Source: VSSL_BL_ITEMS.MFST_NBR.WHEN-VALIDATE-ITEM (one manifest -> MFST_DT + vessel name; several and no date ->
-    --         CALL_MFSTS_LOV = search page 312001, P_MFST_EXISTS = M; D1)
-    -- APEX  : DA "MFST_NBR WHEN-VALIDATE-ITEM" (FOS)
+    --         CALL_MFSTS_LOV, P_MFST_EXISTS = M)
+    -- APEX  : not called since version 003 - the Popup LOV P3120_MFST_NBR has no manual entry (the number repeats), so
+    --         the manifest is always a chosen row whose date / vessel are Additional Outputs. Kept as the trace of the
+    --         Forms trigger (the 18-570 check runs in MFST_NBR_VALIDATION).
     PROCEDURE MFST_NBR_WHEN_VALIDATE_ITEM (P_PORT_CD              IN     NUMBER,
                                            P_MFST_TYPE            IN     NUMBER,
                                            P_MFST_NBR             IN     NUMBER,

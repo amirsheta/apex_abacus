@@ -1,0 +1,29 @@
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS4121/f345_spss4121.sql 905 lines
+  create_page                      1
+  create_page_plug                 3
+  create_page_item                 14
+  create_page_button               0
+  create_page_validation           8
+  create_page_process              9
+  create_page_da_event             0
+  create_page_da_action            0
+  create_page_computation          1
+  create_page_branch               1
+  create_region_column             8
+  create_interactive_grid          1
+  create_ig_report_column          6
+  create_list_of_values            0
+  create_flow_item                 0
+  create_message                   0
+  NATIVE_JAVASCRIPT_CODE actions   0
+  FOS actions                      0
+placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
+uncertain parameters (import_notes.md):
+  - IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as SPSS1600)
+  - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)
+  - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
+  - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
+  - decimal grid columns (4 decimals): Text Field on NUMBER data without the number_only class (the page 0 handler keeps digits only), as the decimal page item MIN_TARE_WGT of SPSS1300
+  - editable IG with p_edit_operations u only (no add / delete row)
+  - query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT
+problems: none

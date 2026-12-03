@@ -1,22 +1,22 @@
-written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS3120/f345_spss3120.sql 3465 lines
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS3120/f345_spss3120.sql 3658 lines
   create_page                      3
   create_page_plug                 7
-  create_page_item                 65
+  create_page_item                 64
   create_page_button               3
   create_page_validation           15
   create_page_process              16
-  create_page_da_event             19
-  create_page_da_action            28
+  create_page_da_event             18
+  create_page_da_action            26
   create_page_computation          1
   create_page_branch               1
   create_region_column             29
   create_interactive_grid          3
   create_ig_report_column          27
-  create_list_of_values            3
+  create_list_of_values            6
   create_flow_item                 0
   create_message                   2
-  NATIVE_JAVASCRIPT_CODE actions   6
-  FOS actions                      8
+  NATIVE_JAVASCRIPT_CODE actions   5
+  FOS actions                      7
 placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
 uncertain parameters (import_notes.md):
   - DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)
@@ -31,6 +31,9 @@ uncertain parameters (import_notes.md):
   - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)
   - NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)
   - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+  - Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows 04 N / 05 Y; the unique Forms keys BL_SEQ / ITEM_SEQ are also typed)
+  - Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)
+  - Popup LOV p_lov_cascade_parent_items + p_ajax_optimize_refresh Y (as the real 21.2 export f202604, page 2210 DCLTN_STA_CD)
   - button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)
   - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
   - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)

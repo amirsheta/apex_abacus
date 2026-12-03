@@ -47,10 +47,12 @@ MAP = {
     ('TRIGGER', 'VSSL_BL_ITEMS.ITEM_SEQ.WHEN-VALIDATE-ITEM'): ('VALIDATION', 'ITEM_SEQ VALIDATION + DA ITEM_SEQ WHEN-VALIDATE-ITEM', P,
                                                               'SPSS2410.ITEM_SEQ_VALIDATION / ITEM_SEQ_WHEN_VALIDATE_ITEM', 'MAPPED',
                                                               '18-219 (D3); Submit EXECUTE_QUERY'),
-    ('TRIGGER', 'VSSL_BL_ITEMS.ITEM_SEQ.KEY-LISTVAL'): ('PAGE', 'SPSS2410_SEARCH (241001)', S, None, 'MAPPED',
-                                                       'LOV form LOV_VSSL_BL_ITEMS (page 0 SEARCH)'),
-    ('TRIGGER', 'VSSL_BL_ITEMS.BLI_LOV_BUT.WHEN-BUTTON-PRESSED'): ('DA', 'BLI_LOV_BUT WHEN-BUTTON-PRESSED', P, None, 'MAPPED',
-                                                                  'opens page 241001'),
+    ('TRIGGER', 'VSSL_BL_ITEMS.ITEM_SEQ.KEY-LISTVAL'): ('LOV', 'Popup LOV P2410_ITEM_SEQ', P, 'LOV_APX.LOV_MANIFEST_BL_ITEMS',
+                                                       'MAPPED', 'LOV form LOV_VSSL_BL_ITEMS (:GLOBAL.ITEM_SEQ only); '
+                                                       'page 0 SEARCH = 241001'),
+    ('TRIGGER', 'VSSL_BL_ITEMS.BLI_LOV_BUT.WHEN-BUTTON-PRESSED'): ('LOV', 'Popup LOV P2410_ITEM_SEQ', P,
+                                                                  'LOV_APX.LOV_MANIFEST_BL_ITEMS', 'MAPPED',
+                                                                  'button of the Popup LOV'),
     ('TRIGGER', 'VSSL_BL_ITEMS.VARIANCE_STA_CD.WHEN-VALIDATE-ITEM'): (
         'VALIDATION', 'VARIANCE_STA_CD VALIDATION + DA VARIANCE_STA_CD WHEN-VALIDATE-ITEM / LOCK', P,
         'SPSS2410.VARIANCE_STA_CD_VALIDATION / VARIANCE_STA_CD_VALIDATE_ITEM', 'MAPPED', '18-221; full variance copies ACTL_*'),
@@ -81,7 +83,7 @@ ITEM_MAP = {'VSSL_BL_ITEMS.%s' % n: 'P2410_%s' % n for n in (
     'L_SHP_VSSL_ARBC_NAME', 'BL_SEQ', 'L_VB_BL_NBR', 'ITEM_SEQ', 'ITEM_GDS_DESC', 'BL_PNLTY_STA', 'GDS_TYPE_CD',
     'L_SGT_GDS_TYPE_DESC', 'ITEM_MARK', 'CNTNR_SEQ', 'L_VC_CNTNR_MRK', 'L_CNTT_CNTNR_TYPE', 'L_VC_CNTNR_TYPE_CD', 'ACTL_QTY',
     'L_PT_PKG_TYPE_DESC', 'ACTL_WGT', 'VARIANCE_STA_CD', 'VARIANCE_QTY', 'VARIANCE_WT', 'PKG_TYPE_CD')}
-ITEM_MAP['VSSL_BL_ITEMS.BLI_LOV_BUT'] = 'button BLI_LOV_BUT (page 241001)'
+ITEM_MAP['VSSL_BL_ITEMS.BLI_LOV_BUT'] = 'button of the Popup LOV P2410_ITEM_SEQ'
 PARAMS = {'P_CURR_PORT_CD': ('APP_ITEM', 'P_CURR_PORT_CD'), 'P_MODULE_ID': ('ITEM', 'P2410_MODULE_ID')}
 PARAMS.update({x: ('ITEM', 'P2410_' + x) for x in ('P_MFST_PORT_CD', 'P_MFST_TYPE', 'P_MFST_NBR', 'P_MFST_DT', 'P_BL_SEQ')})
 

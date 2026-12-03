@@ -11,7 +11,7 @@
 --               static region), search page 314001 (open export containers)
 -- Author      : Claude Code
 -- Created     : 2026-12-02
--- Version     : 001 (2026-12-02) initial migration
+-- Version     : 002 (2026-12-02) exit request = Popup LOV with Additional Outputs (001: initial migration)
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK SEARCH_BLK -> BLOCK VC -> BLOCK BL_ITEM_ENT -> FUNCTIONS
 --               (docs/f345_reference_standard.md §10). No UI state, no session-state reads: every value comes in as a
@@ -30,13 +30,17 @@
 --               BA_OUT_REQS_VW; SELECT / UPDATE on VSSL_CNTNRS; SELECT / INSERT / DELETE on BL_ITEM_ENTRIES;
 --               EXECUTE on FORMS_APX, ACTIVITY_DB, GNRL, SEA_SHPMT, EDI_TRG, LIB_USR.PRTL_NEBRAS_SERVICES.
 -- History     : 2026-12-02 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-02 Claude Code 002 LOV form LOV_BA_OUT_REQS = Popup LOV P3140_EXIT_REQ_NBR_PK (R = number-Hijri
+--               date, LOV_APX 020): :GLOBAL.OUT_REQ_NBR / OUT_REQ_DT = Additional Outputs; EXIT_REQ_NBR_VALIDATE_ITEM
+--               takes the chosen date (no MAX date look-up, D3 closed; no BA_OUT_REQS re-read; P_DCLTN_AGENT_NBR
+--               dropped). Previous: rollback/SPSS3140/v001/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS3140 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -123,16 +127,15 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS3140 AS
        RETURN VARCHAR2;
 
     -- Source: BL_ITEM_ENT.EXIT_REQ_NBR.KEY-LISTVAL -> PU CALL_OUT_REQ_NBR_LOV (LOV form LOV_BA_OUT_REQS: P_PORT_CD,
-    --         P_IMPR_NBR = :VBI.DCLTN_AGENT_NBR, P_REQ_STA_CD 4; returned :GLOBAL.OUT_REQ_NBR / OUT_REQ_DT; a request
-    --         already given to a delivery order -> alert; else EXIT_REQ_NBR / EXIT_REQ_DT from BA_OUT_REQS) and
-    --         CALL_OUT_ITEMS_LOV (OUT_ITEM_SEQ = the Popup LOV LOV_BA_OUT_ITEMS, spec D4). The request date is the
-    --         newest date of the chosen number (spec D3). P_EXIT_REQ_MESSAGE = the alert (the number is then cleared).
-    -- APEX  : DA "EXIT_REQ_NBR WHEN-VALIDATE-ITEM" (FOS, Popup LOV LOV_BA_OUT_REQS). Name: EXIT_REQ_NBR_WHEN_VALIDATE_ITEM
+    --         P_IMPR_NBR = :VBI.DCLTN_AGENT_NBR, P_REQ_STA_CD 4; returned :GLOBAL.OUT_REQ_NBR / OUT_REQ_DT = the
+    --         Additional Outputs P_EXIT_REQ_NBR / P_EXIT_REQ_DT (Hijri text); a request already given to a delivery
+    --         order -> alert, number and date cleared; the re-read of BA_OUT_REQS is not needed) and CALL_OUT_ITEMS_LOV
+    --         (OUT_ITEM_SEQ cleared; the DA then opens the Popup LOV LOV_BA_OUT_ITEMS, spec D4).
+    -- APEX  : DA "EXIT_REQ_NBR WHEN-VALIDATE-ITEM" (FOS on the change of the Popup LOV P3140_EXIT_REQ_NBR_PK). Name: EXIT_REQ_NBR_WHEN_VALIDATE_ITEM
     --         is 31 bytes - WHEN_ dropped (CLAUDE.md 4).
     PROCEDURE EXIT_REQ_NBR_VALIDATE_ITEM (P_PAGE_PK            IN     VARCHAR2,
-                                          P_DCLTN_AGENT_NBR    IN     NUMBER,
                                           P_EXIT_REQ_NBR       IN OUT NUMBER,
-                                          P_EXIT_REQ_DT           OUT VARCHAR2,
+                                          P_EXIT_REQ_DT        IN OUT VARCHAR2,
                                           P_OUT_ITEM_SEQ          OUT NUMBER,
                                           P_EXIT_REQ_MESSAGE      OUT VARCHAR2);
 

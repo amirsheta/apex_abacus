@@ -37,6 +37,7 @@ import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
 import never_process    # no disabled (condition Never) page process (user request 2026-11-30)
+import region_display_selector  # 2+ detail blocks -> Region Display Selector (user rule 2026-12-02)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
 import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort          # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
@@ -187,7 +188,7 @@ GRID_SAVE = ('SPSS2130.VSSL_BLS_SAVE_ROW(APEX$ROW_STATUS => :APEX$ROW_STATUS, RO
 
 # read-only grid BL_ITEMS (block sync: BL_ITEMS.* = VSSL_BLS.* of the current BL)
 ITEMS_GRID = dict(
-    key=R_ITEMS, block='BL_ITEMS', title='أصناف البوليصة', seq=30, uid='213000000310', display=RECORD,
+    key=R_ITEMS, block='BL_ITEMS', title='أصناف البوليصة', seq=30, uid='213000000310', display=RECORD, rds=True,
     src='SPSS2130.BL_ITEMS (base table VSSL_BL_ITEMS, 5 rows, query only; items of the current BL - CGBS$ join on '
         'PORT_CD / MFST_TYPE / MFST_NBR / MFST_DT / BL_SEQ of VSSL_BLS)',
     sql='\n'.join([
@@ -806,7 +807,10 @@ def list_grid(pg, g, parent, link_page, search=False):
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
     p += [('p_region_css_classes', q('cg-card cg-grid')), ('p_region_template_options', q('#DEFAULT#:t-Region--noPadding')),
-          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(g['seq'])), ('p_query_type', q('SQL')),
+          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(g['seq']))]
+    if g.get('rds'):      # a tab of the Region Display Selector of the page (user rule 2026-12-02)
+        p.append(('p_include_in_reg_disp_sel_yn', q('Y')))
+    p += [('p_query_type', q('SQL')),
           ('p_plug_source', lit(g['sql'])), ('p_plug_source_type', q('NATIVE_IG')),
           ('p_ajax_items_to_submit', q(g['items'])), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS'))]
     if g.get('display'):
@@ -1050,8 +1054,8 @@ def main_page():
     A(call('create_page_plug', [
         ('p_id', ref(R_BLS)), ('p_plug_name', q('البوالص')), ('p_region_name', q('VSSL_BLS')),
         ('p_region_css_classes', q('cg-card cg-grid')), ('p_region_template_options', q('#DEFAULT#:t-Region--noPadding')),
-        ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', '20'), ('p_query_type', q('SQL')),
-        ('p_plug_source', lit(BLS_SQL)), ('p_plug_source_type', q('NATIVE_IG')), ('p_ajax_items_to_submit', q(KEYS_SUBMIT)),
+        ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', '20'), ('p_include_in_reg_disp_sel_yn', q('Y')),
+        ('p_query_type', q('SQL')), ('p_plug_source', lit(BLS_SQL)), ('p_plug_source_type', q('NATIVE_IG')), ('p_ajax_items_to_submit', q(KEYS_SUBMIT)),
         ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
         ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P0_PAGE_PK')),
         ('p_plug_comment', src('SPSS2130.VSSL_BLS (base table VSSL_BLS, 7 rows displayed, Insert / Delete Allowed = false, '
@@ -1064,6 +1068,22 @@ def main_page():
     UNCERTAIN.add('editable IG with p_edit_operations u only (no add / delete row) and a Select List column on a shared LOV')
     UNCERTAIN.add('IG Selection Change DA on an editable grid (P2130_BL_SEQ from the selected record)')
     P_.extend(list_grid(PG, ITEMS_GRID, None, None))
+    # Region Display Selector of the detail blocks (user rule 2026-12-02: more than one detail block -> Region Display
+    # Selector with Show All, template Tabs Container; a Forms tab canvas -> Tabs Container). Created after the grids so
+    # the ids of the existing components stay the same; display sequence 15 puts it above them.
+    nid('2130:plug:DETAILS', 1)
+    A(call('create_page_plug', [
+        ('p_id', ref('2130:plug:DETAILS')), ('p_plug_name', q('التفاصيل')), ('p_region_name', q('VSSL_MFSTS_DETAILS')),
+        ('p_region_css_classes', q('cg-rds')), ('p_region_template_options', q('#DEFAULT#')),
+        ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '15'),
+        ('p_plug_source_type', q('NATIVE_DISPLAY_SELECTOR')), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
+        ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P0_PAGE_PK')),
+        ('p_attribute_01', q('STANDARD')), ('p_attribute_02', q('Y')), ('p_attribute_03', q('N')),
+        ('p_plug_comment', src('SPSS2130 detail blocks VSSL_BLS / BL_ITEMS of canvas CG$PAGE_1 (2 details, no tab canvas) -> Region '
+                               'Display Selector with Show All (template Tabs Container) / spec 2'))]))
+    UNCERTAIN.add('Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / '
+                  '03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a '
+                  'selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345')
     nid('2130:branch:STAY', 3)
     A(call('create_page_branch', [
         ('p_id', ref('2130:branch:STAY')), ('p_branch_name', q('SPSS2130 - stay in the form')),
@@ -1253,7 +1273,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = (tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
+    problems = (region_display_selector.check(text) + tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
                 + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
                 + cic_amsg.check_export(text) + (lock_items.check(text) if hasattr(lock_items, 'check') else []))
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()

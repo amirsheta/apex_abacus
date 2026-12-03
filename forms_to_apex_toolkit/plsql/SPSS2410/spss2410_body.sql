@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2410   (matches spss2410_spec.sql - f345 standard)
--- Source form : SPSS2410.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS2410.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002 (comments: ITEM_SEQ Popup LOV)
 -- Author      : Claude Code     Created: 2026-12-01
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -482,7 +482,8 @@ AS
     -- =========================================================================
     -- -- APEX-DA: VSSL_BL_ITEMS.ITEM_SEQ.WHEN-VALIDATE-ITEM -> DA "ITEM_SEQ WHEN-VALIDATE-ITEM": FOS
     --    ITEM_SEQ_WHEN_VALIDATE_ITEM, then Submit EXECUTE_QUERY (P2410_ITEM_EXISTS = Y). ITEM_SEQ.KEY-LISTVAL /
-    --    BLI_LOV_BUT (LOV form LOV_VSSL_BL_ITEMS) = page 0 SEARCH / button BLI_LOV_BUT (page 241001, link -> P0_PAGE_PK).
+    --    BLI_LOV_BUT (LOV form LOV_VSSL_BL_ITEMS, returns only :GLOBAL.ITEM_SEQ) = Popup LOV P2410_ITEM_SEQ
+    --    (SPSS2410_MANIFEST_BL_ITEMS, typing allowed); the chosen value runs the same DA. Page 0 SEARCH = page 241001.
     -- -- APEX-DA: VARIANCE_STA_CD.WHEN-NEW-ITEM-INSTANCE (:GLOBAL.ITEM_SEQ -> CLEAR_BLOCK + EXECUTE_QUERY) - the query
     --    already ran by the ITEM_SEQ DA submit.
     -- -- APEX-DA: VARIANCE_STA_CD.WHEN-VALIDATE-ITEM -> DA "VARIANCE_STA_CD WHEN-VALIDATE-ITEM" (FOS

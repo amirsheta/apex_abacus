@@ -1,21 +1,21 @@
-written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2410/f345_spss2410.sql 1810 lines
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS2410/f345_spss2410.sql 1845 lines
   create_page                      2
   create_page_plug                 4
   create_page_item                 44
-  create_page_button               3
+  create_page_button               2
   create_page_validation           3
   create_page_process              15
-  create_page_da_event             10
-  create_page_da_action            13
+  create_page_da_event             9
+  create_page_da_action            12
   create_page_computation          1
   create_page_branch               1
   create_region_column             8
   create_interactive_grid          1
   create_ig_report_column          8
-  create_list_of_values            1
+  create_list_of_values            2
   create_flow_item                 0
   create_message                   0
-  NATIVE_JAVASCRIPT_CODE actions   3
+  NATIVE_JAVASCRIPT_CODE actions   2
   FOS actions                      4
 placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
 uncertain parameters (import_notes.md):
@@ -23,7 +23,7 @@ uncertain parameters (import_notes.md):
   - DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)
   - IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog
   - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
-  - button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)
+  - Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows 04 N / 05 Y; the Forms key item ITEM_SEQ is also typed)
   - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
   - non-editable NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT; the save is a package call (only the three variance columns), not NATIVE_FORM_DML
   - p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)

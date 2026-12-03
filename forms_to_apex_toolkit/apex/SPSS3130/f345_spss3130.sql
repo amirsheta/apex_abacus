@@ -8,9 +8,9 @@
 -- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: query-only native Form region on
 --               VSSL_MFSTS (key ROWID), editable Interactive Grid VSSL_BLS (update only, PL/SQL row save), read-only
 --               grids BL_ITEMS of the selected BL and ENTRS_SUM of the selected item, FOS + native dynamic actions,
---               one-line calls into package SPSS3130 (version 001) and FORMS_APX.
+--               one-line calls into package SPSS3130 (version 002) and FORMS_APX.
 -- Contents    : component export INTO application 203530: pages 3130 (main), 313001 (search = LOV_VSSL_MFSTS),
---               no new shared component. Reuses the page group SPSS (SPSS1100), the application items
+--               LOV SPSS3130_MANIFEST_NUMBERS (Popup LOV of MFST_NBR, LOV_APX.LOV_MANIFEST_NUMBERS). Reuses the page group SPSS (SPSS1100), the application items
 --               P_MFST_PORT_CD / P_MFST_NBR / P_MFST_DT (SPSS2120), the list dialogs 9007 LOV_BL_CNTNRS (SPSS2120),
 --               9009 LOV_VSSL_BL_ITEMS / 9010 LOV_BL_DLVRY (SPSS2130) and the LOVs LOV_MFST_TYPES, LOV_MFST_STATUS, LOV_BL_STATUS.
 --               Imported through the full application apex/f203530_full.sql only.
@@ -32,6 +32,87 @@ wwv_flow_api.component_begin (
 ,p_default_application_id=>__APP_ID__
 ,p_default_id_offset=>__ID_OFFSET__
 ,p_default_owner=>'__SCHEMA_NAME__'
+);
+end;
+/
+
+prompt --application/shared_components/user_interface/lovs/spss3130_manifest_numbers
+begin
+-- Source: SPSS3130 MFST_NBR.KEY-LISTVAL / VSSL_BLS_LOV_BUT -> PU CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS (:GLOBAL.MFST_NBR / MFST_DT; the function of SPSS3120 bound to the items of page 3130) / spec 6
+wwv_flow_api.create_list_of_values(
+ p_id=>wwv_flow_api.id(8313005000010)
+,p_lov_name=>'SPSS3130_MANIFEST_NUMBERS'
+,p_lov_query=>'return LOV_APX.LOV_MANIFEST_NUMBERS(P_PORT_ITEM => ''P3130_PORT_CD'', P_MFST_TYPE_ITEM => ''P3130_MFST_TYPE'', P_KEY_WITH_DATE => ''Y'');'
+,p_source_type=>'FUNC_BODY_RETURNING_SQL'
+,p_location=>'LOCAL'
+,p_return_column_name=>'R'
+,p_display_column_name=>'D'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8313006000010)
+,p_lov_id=>wwv_flow_api.id(8313005000010)
+,p_query_column_name=>'D'
+,p_heading=>unistr('\0631\0642\0645 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
+,p_display_sequence=>10
+,p_data_type=>'NUMBER'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8313006000020)
+,p_lov_id=>wwv_flow_api.id(8313005000010)
+,p_query_column_name=>'MFST_YEAR'
+,p_heading=>unistr('\0644\0633\0646\0629')
+,p_display_sequence=>20
+,p_data_type=>'NUMBER'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8313006000030)
+,p_lov_id=>wwv_flow_api.id(8313005000010)
+,p_query_column_name=>'MFST_DT'
+,p_heading=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
+,p_display_sequence=>30
+,p_data_type=>'VARCHAR2'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8313006000040)
+,p_lov_id=>wwv_flow_api.id(8313005000010)
+,p_query_column_name=>'VSSL_ARBC_NAME'
+,p_heading=>unistr('\0627\0633\0645 \0627\0644\0628\0627\062E\0631\0629')
+,p_display_sequence=>40
+,p_data_type=>'VARCHAR2'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8313006000050)
+,p_lov_id=>wwv_flow_api.id(8313005000010)
+,p_query_column_name=>'VYG_NBR'
+,p_heading=>unistr('\0631\0642\0645 \0627\0644\0631\062D\0644\0629')
+,p_display_sequence=>50
+,p_data_type=>'VARCHAR2'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8313006000060)
+,p_lov_id=>wwv_flow_api.id(8313005000010)
+,p_query_column_name=>'ARRVL_DT'
+,p_heading=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
+,p_display_sequence=>60
+,p_data_type=>'VARCHAR2'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8313006000070)
+,p_lov_id=>wwv_flow_api.id(8313005000010)
+,p_query_column_name=>'R'
+,p_heading=>unistr('\0631\0642\0645 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
+,p_display_sequence=>70
+,p_data_type=>'NUMBER'
+,p_is_visible=>'N'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8313006000080)
+,p_lov_id=>wwv_flow_api.id(8313005000010)
+,p_query_column_name=>'MFST_NBR'
+,p_heading=>unistr('\0631\0642\0645 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
+,p_display_sequence=>80
+,p_data_type=>'NUMBER'
+,p_is_visible=>'N'
 );
 end;
 /
@@ -88,12 +169,30 @@ wwv_flow_api.create_page_plug(
 );
 wwv_flow_api.create_page_plug(
  p_id=>wwv_flow_api.id(83130001000030)
+,p_plug_name=>unistr('\0627\0644\062A\0641\0627\0635\064A\0644')
+,p_region_name=>'VSSL_MFSTS_DETAILS'
+,p_region_css_classes=>'cg-rds'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>wwv_flow_api.id(11621923018393869712)
+,p_plug_display_sequence=>15
+,p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'
+,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P0_PAGE_PK'
+,p_attribute_01=>'STANDARD'
+,p_attribute_02=>'Y'
+,p_attribute_03=>'N'
+,p_plug_comment=>'Source: SPSS3130 detail blocks VSSL_BLS / BL_ITEMS / ENTRS_SUM of canvas CG$PAGE_1 (3 details, no tab canvas) -> Region Display Selector with Show All (template Tabs Container) / spec 2'
+);
+wwv_flow_api.create_page_plug(
+ p_id=>wwv_flow_api.id(83130001000040)
 ,p_plug_name=>unistr('\0627\0644\0628\0648\0627\0644\0635')
 ,p_region_name=>'VSSL_BLS'
 ,p_region_css_classes=>'cg-card cg-grid'
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>20
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block VSSL_BLS of the manifest (CGBS$ join VSSL_BLS.* = VSSL_MFSTS.*), ORDER BY BL_SEQ;',
@@ -510,13 +609,14 @@ wwv_flow_api.create_ig_report_column(
 ,p_is_frozen=>false
 );
 wwv_flow_api.create_page_plug(
- p_id=>wwv_flow_api.id(83130001000040)
+ p_id=>wwv_flow_api.id(83130001000050)
 ,p_plug_name=>unistr('\0623\0635\0646\0627\0641 \0627\0644\0628\0648\0644\064A\0635\0629')
 ,p_region_name=>'BL_ITEMS'
 ,p_region_css_classes=>'cg-card cg-grid'
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>30
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block BL_ITEMS: items of the BL selected in the grid VSSL_BLS (none while no BL is selected), ORDER BY ITEM_SEQ;',
@@ -892,13 +992,14 @@ wwv_flow_api.create_ig_report_column(
 ,p_is_frozen=>false
 );
 wwv_flow_api.create_page_plug(
- p_id=>wwv_flow_api.id(83130001000050)
+ p_id=>wwv_flow_api.id(83130001000060)
 ,p_plug_name=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0625\062F\062E\0627\0644\0627\062A')
 ,p_region_name=>'ENTRS_SUM'
 ,p_region_css_classes=>'cg-card cg-grid'
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
 ,p_plug_template=>wwv_flow_api.id(11621913486616869708)
 ,p_plug_display_sequence=>40
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block ENTRS_SUM: entry totals (per entry date) of the item selected in the grid BL_ITEMS (none while no item is',
@@ -1191,18 +1292,15 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(83130004000050)
-,p_name=>'P3130_MFST_NBR'
-,p_source_data_type=>'NUMBER'
+,p_name=>'P3130_MFST_NBR_PK'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
-,p_item_source_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_prompt=>unistr('\0631\0642\0645 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_source=>'MFST_NBR'
-,p_source_type=>'REGION_SOURCE_COLUMN'
-,p_display_as=>'NATIVE_NUMBER_FIELD'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_named_lov=>'SPSS3130_MANIFEST_NUMBERS'
+,p_lov_display_null=>'YES'
 ,p_cSize=>30
-,p_cMaxlength=>7
-,p_tag_css_classes=>'number_only'
+,p_cMaxlength=>30
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
@@ -1212,8 +1310,14 @@ wwv_flow_api.create_page_item(
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_03=>'right'
-,p_item_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_NBR (CGSO$CHAR_ARB Required, Update Allowed = false; KEY-NEXT-ITEM queries the manifest; KEY-LISTVAL / VSSL_BLS_LOV_BUT -> CALL_MFSTS_LOV = page 0 SEARCH)'
+,p_attribute_01=>'DIALOG'
+,p_attribute_02=>'FIRST_ROWSET'
+,p_attribute_03=>'N'
+,p_attribute_04=>'Y'
+,p_attribute_05=>'Y'
+,p_attribute_10=>'MFST_NBR:P3130_MFST_NBR,MFST_DT:P3130_MFST_DT'
+,p_item_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_NBR (CGSO$CHAR_ARB Required, Update Allowed = false; KEY-NEXT-ITEM queries the manifest; KEY-LISTVAL / VSSL_BLS_LOV_BUT -> CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS = Popup LOV, typing allowed; the number repeats every year -> R = number-Hijri date, UI-LOV-003; :GLOBAL.MFST_NBR / MFST_DT = Additional Outputs)'
+,p_ajax_items_to_submit=>'P3130_MFST_TYPE,P3130_PORT_CD'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(83130004000060)
@@ -1239,7 +1343,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
-,p_item_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB Required, Hijri; set by KEY-NEXT-ITEM / the LOV)'
+,p_item_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB Required, Hijri; :GLOBAL.MFST_DT of the LOV form = Additional Output of P3130_MFST_NBR_PK; KEY-NEXT-ITEM of a typed number)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(83130004000070)
@@ -1421,19 +1525,33 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(83130004000150)
-,p_name=>'P3130_MFST_EXISTS'
+,p_name=>'P3130_MFST_NBR'
+,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>1020
+,p_item_plug_id=>wwv_flow_api.id(83130001000020)
+,p_item_source_plug_id=>wwv_flow_api.id(83130001000020)
+,p_source=>'MFST_NBR'
+,p_source_type=>'REGION_SOURCE_COLUMN'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_is_persistent=>'N'
+,p_attribute_01=>'N'
+,p_item_comment=>'Source: SPSS3130 - VSSL_MFSTS.MFST_NBR (the number itself: Additional Output of P3130_MFST_NBR_PK / typed number, UI-LOV-003)'
+);
+wwv_flow_api.create_page_item(
+ p_id=>wwv_flow_api.id(83130004000160)
+,p_name=>'P3130_MFST_EXISTS'
+,p_item_sequence=>1030
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
-,p_item_comment=>'Source: SPSS3130 - MFST_NBR.KEY-NEXT-ITEM: Y = one manifest with the typed number, M = several (search page 313001); default N (user rule 2026-11-26: tested by the client conditions of DA MFST_NBR WHEN-VALIDATE-ITEM)'
+,p_item_comment=>'Source: SPSS3130 - MFST_NBR.KEY-NEXT-ITEM: Y = one manifest with the typed number, M = several (the Popup LOV P3130_MFST_NBR_PK opens); default N (user rule 2026-11-26: tested by the client conditions of DA MFST_NBR WHEN-VALIDATE-ITEM)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000160)
+ p_id=>wwv_flow_api.id(83130004000170)
 ,p_name=>'P3130_BL_SEQ'
-,p_item_sequence=>1030
+,p_item_sequence=>1040
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1441,9 +1559,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - :VSSL_BLS.BL_SEQ of the current BL = row selected in the grid VSSL_BLS (BL_ITEMS of the BL, the functions)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000170)
+ p_id=>wwv_flow_api.id(83130004000180)
 ,p_name=>'P3130_ITEM_SEQ'
-,p_item_sequence=>1040
+,p_item_sequence=>1050
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1451,9 +1569,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - :BL_ITEMS.ITEM_SEQ of the current item = row selected in the grid BL_ITEMS (ENTRS_SUM of the item)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000180)
+ p_id=>wwv_flow_api.id(83130004000190)
 ,p_name=>'P3130_P_QUERY_ONLY'
-,p_item_sequence=>1050
+,p_item_sequence=>1060
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_item_default=>'0'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1462,9 +1580,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - :PARAMETER.P_QUERY_ONLY (default 0; caller sets 1 by URL -> FORM.PRE-FORM every block QUERY_ONLY, no functions)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000190)
+ p_id=>wwv_flow_api.id(83130004000200)
 ,p_name=>'P3130_P_BL_SEQ'
-,p_item_sequence=>1060
+,p_item_sequence=>1070
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1472,9 +1590,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - :PARAMETER.P_BL_SEQ (caller, by URL; FORM.PRE-FORM: with P_QUERY_ONLY = 1 the BLs are limited to this BL_SEQ)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000200)
+ p_id=>wwv_flow_api.id(83130004000210)
 ,p_name=>'P3130_CALL_URL'
-,p_item_sequence=>1070
+,p_item_sequence=>1080
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1482,9 +1600,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - URL of the list dialog of a function (FOS SPSS3130.CALL_FUNCTION)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000210)
+ p_id=>wwv_flow_api.id(83130004000220)
 ,p_name=>'P3130_CALL_TARGET'
-,p_item_sequence=>1080
+,p_item_sequence=>1090
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1492,9 +1610,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - how to open P3130_CALL_URL (DIALOG / SUBMIT / NONE; FOS SPSS3130.CALL_FUNCTION)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000220)
+ p_id=>wwv_flow_api.id(83130004000230)
 ,p_name=>'P3130_ADJ_FUNS'
-,p_item_sequence=>1090
+,p_item_sequence=>1100
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1502,9 +1620,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - f345 Page Functions filter (PU ADJ_FUNS: SPSS3130.ADJ_FUNS)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000230)
+ p_id=>wwv_flow_api.id(83130004000240)
 ,p_name=>'P3130_MODULE_ID'
-,p_item_sequence=>1100
+,p_item_sequence=>1110
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1513,9 +1631,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - f345 Page Functions: P<page>_MODULE_ID'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000240)
+ p_id=>wwv_flow_api.id(83130004000250)
 ,p_name=>'P3130_HERO_TITLE'
-,p_item_sequence=>1110
+,p_item_sequence=>1120
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1523,9 +1641,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3130 - f345 hero title (FORMS_APX.HEADER_TITLE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83130004000250)
+ p_id=>wwv_flow_api.id(83130004000260)
 ,p_name=>'P3130_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1120
+,p_item_sequence=>1130
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1572,7 +1690,7 @@ wwv_flow_api.create_page_validation(
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(83130006000030)
-,p_tabular_form_region_id=>wwv_flow_api.id(83130001000030)
+,p_tabular_form_region_id=>wwv_flow_api.id(83130001000040)
 ,p_validation_name=>'VSSL_BLS BL_STA_CD REQUIRED'
 ,p_validation_sequence=>110
 ,p_validation=>unistr('RETURN FORMS_APX.REQUIRED_VALIDATION(ITEM_VALUE => :BL_STA_CD, ITEM_LABEL => ''\062D\0627\0644\0629 \0627\0644\0628\0648\0644\064A\0635\0629'');')
@@ -1588,7 +1706,7 @@ wwv_flow_api.create_page_validation(
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(83130006000040)
-,p_tabular_form_region_id=>wwv_flow_api.id(83130001000030)
+,p_tabular_form_region_id=>wwv_flow_api.id(83130001000040)
 ,p_validation_name=>'VSSL_BLS BL_CNTNRS_QTY VALIDATION'
 ,p_validation_sequence=>120
 ,p_validation=>'RETURN SPSS3130.BL_CNTNRS_QTY_VALIDATION(BL_CNTNRS_QTY => :BL_CNTNRS_QTY);'
@@ -1675,6 +1793,20 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(83130007000070)
+,p_process_sequence=>83
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'MFST_NBR_PK'
+,p_process_sql_clob=>':P3130_MFST_NBR_PK := CASE WHEN :P3130_MFST_NBR IS NOT NULL THEN :P3130_MFST_NBR || ''-'' || :P3130_MFST_DT END;'
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>':P3130_ROW_ID IS NOT NULL'
+,p_process_when_type=>'EXPRESSION'
+,p_process_when2=>'PLSQL'
+,p_process_comment=>'Source: SPSS3130 return value of the P3130_MFST_NBR_PK Popup LOV (SPSS3130_MANIFEST_NUMBERS R = number-Hijri date, UI-LOV-003) / spec 8'
+);
+wwv_flow_api.create_page_process(
+ p_id=>wwv_flow_api.id(83130007000080)
 ,p_process_sequence=>84
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1688,7 +1820,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS3130 FORM.WHEN-NEW-FORM-INSTANCE (MFST_TYPE) + VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE (PORT_CD, PORT_NAME) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(83130007000080)
+ p_id=>wwv_flow_api.id(83130007000090)
 ,p_process_sequence=>88
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1699,7 +1831,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS3130 PU ADJ_FUNS (the list functions need a BL; the selected BL is checked by CALL_FUNCTION) + EXEC_FUNS P_QUERY_ONLY = 1 -> DISABLE_ALL_FUNS / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(83130007000090)
+ p_id=>wwv_flow_api.id(83130007000100)
 ,p_process_sequence=>100
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1710,13 +1842,13 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS3130 f345 hero title (module title) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(83130007000100)
+ p_id=>wwv_flow_api.id(83130007000110)
 ,p_process_sequence=>5
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'EXECUTE-QUERY'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-':P0_PAGE_PK := SPSS3130.PRE_QUERY(P_PORT_CD => :P3130_PORT_CD, P_MFST_NBR => :P3130_MFST_NBR);',
+':P0_PAGE_PK := SPSS3130.PRE_QUERY(P_PORT_CD => :P3130_PORT_CD, P_MFST_NBR => :P3130_MFST_NBR, P_MFST_DT => :P3130_MFST_DT);',
 ':P3130_BL_SEQ := NULL;',
 ':P3130_ITEM_SEQ := NULL;'))
 ,p_process_clob_language=>'PLSQL'
@@ -1724,10 +1856,10 @@ wwv_flow_api.create_page_process(
 ,p_process_when=>':REQUEST = ''EXECUTE_QUERY'''
 ,p_process_when_type=>'EXPRESSION'
 ,p_process_when2=>'PLSQL'
-,p_process_comment=>'Source: SPSS3130 VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM + PRE-QUERY (EXECUTE_QUERY of the manifest; MFST_TYPE 2) / spec 8'
+,p_process_comment=>'Source: SPSS3130 VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL + PRE-QUERY (EXECUTE_QUERY of the manifest; MFST_TYPE 2; the date of the chosen row - no look-up) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(83130007000110)
+ p_id=>wwv_flow_api.id(83130007000120)
 ,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1741,10 +1873,10 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS3130 block VSSL_MFSTS Delete Allowed = false (page 0 DELETE) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(83130007000120)
+ p_id=>wwv_flow_api.id(83130007000130)
 ,p_process_sequence=>110
 ,p_process_point=>'AFTER_SUBMIT'
-,p_region_id=>wwv_flow_api.id(83130001000030)
+,p_region_id=>wwv_flow_api.id(83130001000040)
 ,p_process_type=>'NATIVE_IG_DML'
 ,p_process_name=>'VSSL_BLS - Save Interactive Grid Data'
 ,p_attribute_01=>'PLSQL_CODE'
@@ -1791,13 +1923,12 @@ wwv_flow_api.create_page_da_event(
 ,p_name=>'MFST_NBR WHEN-VALIDATE-ITEM'
 ,p_event_sequence=>20
 ,p_triggering_element_type=>'ITEM'
-,p_triggering_element=>'P3130_MFST_NBR'
-,p_condition_element_type=>'ITEM'
-,p_condition_element=>'P3130_MFST_NBR'
-,p_triggering_condition_type=>'NOT_NULL'
+,p_triggering_element=>'P3130_MFST_NBR_PK'
+,p_triggering_condition_type=>'JAVASCRIPT_EXPRESSION'
+,p_triggering_expression=>'$v(''P3130_MFST_NBR_PK'') !== '''' && $v(''P3130_MFST_NBR_PK'').indexOf(''-'') === -1'
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'change'
-,p_da_event_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (COUNT = 1 -> EXECUTE_QUERY; 0 -> 18-570; > 1 -> CALL_MFSTS_LOV = page 313001) / spec 10'
+,p_da_event_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM for a typed number (COUNT = 1 -> EXECUTE_QUERY; 0 -> 18-570; > 1 -> CALL_MFSTS_LOV = the Popup LOV opens) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(83130009000020)
@@ -1806,9 +1937,12 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SPSS3130.MFST_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3130_PORT_CD, P_MFST_TYPE => :P3130_MFST_TYPE, P_MFST_NBR => :P3130_MFST_NBR, P_MFST_EXISTS => :P3130_MFST_EXISTS);'
-,p_attribute_02=>'P3130_PORT_CD,P3130_MFST_TYPE,P3130_MFST_NBR,P3130_MFST_EXISTS'
-,p_attribute_03=>'P3130_MFST_EXISTS'
+,p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(
+':P3130_MFST_NBR := :P3130_MFST_NBR_PK;',
+':P3130_MFST_DT := NULL;',
+'SPSS3130.MFST_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3130_PORT_CD, P_MFST_TYPE => :P3130_MFST_TYPE, P_MFST_NBR => :P3130_MFST_NBR, P_MFST_EXISTS => :P3130_MFST_EXISTS);'))
+,p_attribute_02=>'P3130_PORT_CD,P3130_MFST_TYPE,P3130_MFST_NBR_PK,P3130_MFST_DT,P3130_MFST_EXISTS,P3130_MFST_NBR'
+,p_attribute_03=>'P3130_MFST_NBR,P3130_MFST_DT,P3130_MFST_EXISTS'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -1833,24 +1967,46 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>30
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_JAVASCRIPT_CODE'
-,p_attribute_01=>unistr('apex.navigation.dialog($v(''P0_SEARCH_URL''), {title: ''\0628\062D\062B'', height: ''800'', width: ''1800'', maxWidth: ''100%'', modal: true}, ''t-Dialog-page--standard'', apex.jQuery(document));')
+,p_attribute_01=>'$(''#P3130_MFST_NBR_PK_lov_btn'').trigger(''click'');'
 ,p_client_condition_type=>'EQUALS'
 ,p_client_condition_element=>'P3130_MFST_EXISTS'
 ,p_client_condition_expression=>'M'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(83130008000030)
-,p_name=>'VSSL_BLS SELECTION CHANGE'
+,p_name=>'MFST_NBR LOV RETURN'
 ,p_event_sequence=>30
+,p_triggering_element_type=>'ITEM'
+,p_triggering_element=>'P3130_MFST_NBR_PK'
+,p_triggering_condition_type=>'JAVASCRIPT_EXPRESSION'
+,p_triggering_expression=>'$v(''P3130_MFST_NBR_PK'').indexOf(''-'') > 0'
+,p_bind_type=>'bind'
+,p_bind_event_type=>'change'
+,p_da_event_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_NBR.KEY-LISTVAL (CALL_MFSTS_LOV; :GLOBAL.MFST_NBR / MFST_DT = Additional Outputs -> EXECUTE_QUERY, no second lookup) / spec 10'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(83130009000050)
+,p_event_id=>wwv_flow_api.id(83130008000030)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_SUBMIT_PAGE'
+,p_attribute_01=>'EXECUTE_QUERY'
+,p_attribute_02=>'Y'
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(83130008000040)
+,p_name=>'VSSL_BLS SELECTION CHANGE'
+,p_event_sequence=>40
 ,p_triggering_element_type=>'REGION'
-,p_triggering_region_id=>wwv_flow_api.id(83130001000030)
+,p_triggering_region_id=>wwv_flow_api.id(83130001000040)
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'NATIVE_IG|REGION TYPE|interactivegridselectionchange'
 ,p_da_event_comment=>'Source: SPSS3130.current record of VSSL_BLS (:VSSL_BLS.BL_SEQ): BL_ITEMS of the BL, ENTRS_SUM cleared (CGBS$ ON-POPULATE-DETAILS / ON-CLEAR-DETAILS) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000050)
-,p_event_id=>wwv_flow_api.id(83130008000030)
+ p_id=>wwv_flow_api.id(83130009000060)
+,p_event_id=>wwv_flow_api.id(83130008000040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -1863,8 +2019,8 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000060)
-,p_event_id=>wwv_flow_api.id(83130008000030)
+ p_id=>wwv_flow_api.id(83130009000070)
+,p_event_id=>wwv_flow_api.id(83130008000040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
@@ -1877,38 +2033,38 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000070)
-,p_event_id=>wwv_flow_api.id(83130008000030)
+ p_id=>wwv_flow_api.id(83130009000080)
+,p_event_id=>wwv_flow_api.id(83130008000040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_REFRESH'
 ,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(83130001000040)
+,p_affected_region_id=>wwv_flow_api.id(83130001000050)
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000080)
-,p_event_id=>wwv_flow_api.id(83130008000030)
+ p_id=>wwv_flow_api.id(83130009000090)
+,p_event_id=>wwv_flow_api.id(83130008000040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>40
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_REFRESH'
 ,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(83130001000050)
+,p_affected_region_id=>wwv_flow_api.id(83130001000060)
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(83130008000040)
+ p_id=>wwv_flow_api.id(83130008000050)
 ,p_name=>'BL_ITEMS SELECTION CHANGE'
-,p_event_sequence=>40
+,p_event_sequence=>50
 ,p_triggering_element_type=>'REGION'
-,p_triggering_region_id=>wwv_flow_api.id(83130001000040)
+,p_triggering_region_id=>wwv_flow_api.id(83130001000050)
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'NATIVE_IG|REGION TYPE|interactivegridselectionchange'
 ,p_da_event_comment=>'Source: SPSS3130.current record of BL_ITEMS (:BL_ITEMS.ITEM_SEQ): ENTRS_SUM of the item (CGBS$ ON-POPULATE-DETAILS / QUERY_DETAILS) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000090)
-,p_event_id=>wwv_flow_api.id(83130008000040)
+ p_id=>wwv_flow_api.id(83130009000100)
+,p_event_id=>wwv_flow_api.id(83130008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -1921,19 +2077,19 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000100)
-,p_event_id=>wwv_flow_api.id(83130008000040)
+ p_id=>wwv_flow_api.id(83130009000110)
+,p_event_id=>wwv_flow_api.id(83130008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_REFRESH'
 ,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(83130001000050)
+,p_affected_region_id=>wwv_flow_api.id(83130001000060)
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(83130008000050)
+ p_id=>wwv_flow_api.id(83130008000060)
 ,p_name=>'CD5_BL_CNTNRS EXECUTE-FUNCTION'
-,p_event_sequence=>50
+,p_event_sequence=>60
 ,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
 ,p_triggering_element=>'document'
 ,p_bind_type=>'bind'
@@ -1942,8 +2098,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS3130.TMPLT EXECUTE_FUNCTION (CD5_BL_CNTNRS): ADJ_FUNS (needs :VSSL_BLS.BL_SEQ), PU EXEC_FUNS CD5_BL_CNTNRS -> CALL_BL_CNTNRS_LOV (LOV form LOV_BL_CNTNRS, dialog 9007) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000110)
-,p_event_id=>wwv_flow_api.id(83130008000050)
+ p_id=>wwv_flow_api.id(83130009000120)
+,p_event_id=>wwv_flow_api.id(83130008000060)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -1956,8 +2112,8 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000120)
-,p_event_id=>wwv_flow_api.id(83130008000050)
+ p_id=>wwv_flow_api.id(83130009000130)
+,p_event_id=>wwv_flow_api.id(83130008000060)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
@@ -1965,9 +2121,9 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'if ($v(''P3130_CALL_TARGET'') === ''DIALOG'') { apex.navigation.redirect($v(''P3130_CALL_URL'')); }'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(83130008000060)
+ p_id=>wwv_flow_api.id(83130008000070)
 ,p_name=>'CD10_BL_ITEMS EXECUTE-FUNCTION'
-,p_event_sequence=>60
+,p_event_sequence=>70
 ,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
 ,p_triggering_element=>'document'
 ,p_bind_type=>'bind'
@@ -1976,8 +2132,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS3130.TMPLT EXECUTE_FUNCTION (CD10_BL_ITEMS): ADJ_FUNS (needs :VSSL_BLS.BL_SEQ), PU EXEC_FUNS CD10_BL_ITEMS -> CALL_BL_ITEMS_LOV (LOV form LOV_VSSL_BL_ITEMS, dialog 9009) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000130)
-,p_event_id=>wwv_flow_api.id(83130008000060)
+ p_id=>wwv_flow_api.id(83130009000140)
+,p_event_id=>wwv_flow_api.id(83130008000070)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -1990,8 +2146,8 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000140)
-,p_event_id=>wwv_flow_api.id(83130008000060)
+ p_id=>wwv_flow_api.id(83130009000150)
+,p_event_id=>wwv_flow_api.id(83130008000070)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
@@ -1999,9 +2155,9 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'if ($v(''P3130_CALL_TARGET'') === ''DIALOG'') { apex.navigation.redirect($v(''P3130_CALL_URL'')); }'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(83130008000070)
+ p_id=>wwv_flow_api.id(83130008000080)
 ,p_name=>'CD20_BL_DLVRY EXECUTE-FUNCTION'
-,p_event_sequence=>70
+,p_event_sequence=>80
 ,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
 ,p_triggering_element=>'document'
 ,p_bind_type=>'bind'
@@ -2010,8 +2166,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS3130.TMPLT EXECUTE_FUNCTION (CD20_BL_DLVRY): ADJ_FUNS (needs :VSSL_BLS.BL_SEQ), PU EXEC_FUNS CD20_BL_DLVRY -> CALL_BL_DLVRY_LOV (LOV form LOV_BL_DLVRY, dialog 9010) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000150)
-,p_event_id=>wwv_flow_api.id(83130008000070)
+ p_id=>wwv_flow_api.id(83130009000160)
+,p_event_id=>wwv_flow_api.id(83130008000080)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -2024,8 +2180,8 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000160)
-,p_event_id=>wwv_flow_api.id(83130008000070)
+ p_id=>wwv_flow_api.id(83130009000170)
+,p_event_id=>wwv_flow_api.id(83130008000080)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
@@ -2033,9 +2189,9 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'if ($v(''P3130_CALL_TARGET'') === ''DIALOG'') { apex.navigation.redirect($v(''P3130_CALL_URL'')); }'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(83130008000080)
+ p_id=>wwv_flow_api.id(83130008000090)
 ,p_name=>'TRNFR_TO_LEFT EXECUTE-FUNCTION'
-,p_event_sequence=>80
+,p_event_sequence=>90
 ,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
 ,p_triggering_element=>'document'
 ,p_bind_type=>'bind'
@@ -2044,8 +2200,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS3130.TMPLT EXECUTE_FUNCTION (TRNFR_TO_LEFT): PU EXEC_FUNS COMMIT_FORM; COMMIT; GO_BLOCK(VSSL_BLS); EXECUTE_QUERY = page submit SAVE (grid VSSL_BLS saved, page shown again) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(83130009000170)
-,p_event_id=>wwv_flow_api.id(83130008000080)
+ p_id=>wwv_flow_api.id(83130009000180)
+,p_event_id=>wwv_flow_api.id(83130008000090)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'

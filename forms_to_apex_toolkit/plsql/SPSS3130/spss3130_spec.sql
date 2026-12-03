@@ -11,7 +11,7 @@
 --               9009 LOV_VSSL_BL_ITEMS, 9010 LOV_BL_DLVRY (SPSS2130 export)
 -- Author      : Claude Code
 -- Created     : 2026-12-01
--- Version     : 002 (2026-12-02) MFST_NBR.KEY-LISTVAL / CALL_MFSTS_LOV = Popup LOV with Additional Outputs; PRE_QUERY
+-- Version     : 003 (2026-12-02) MFST_NBR.KEY-LISTVAL / CALL_MFSTS_LOV = Popup LOV with Additional Outputs; PRE_QUERY
 --               takes the chosen MFST_DT (001: cloned from SPSS2130 002, same Designer function SPSS6100)
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK VSSL_MFSTS -> BLOCK VSSL_BLS -> FUNCTIONS
@@ -33,19 +33,22 @@
 --               2026-12-02 Claude Code 002 LOV form LOV_VSSL_MFSTS of MFST_NBR = Popup LOV P3130_MFST_NBR_PK (shared LOV
 --               SPSS3130_MANIFEST_NUMBERS, R = number-Hijri date; :GLOBAL.MFST_NBR / MFST_DT = Additional Outputs);
 --               PRE_QUERY gets P_MFST_DT (the chosen manifest, no second lookup). Previous: rollback/SPSS3130/v001/
+--               2026-12-03 Claude Code 003 comments only (user: no _PK item, cascading LOV): MFST_NBR is the Popup LOV
+--               itself (R = number, no manual entry, output MFST_DT, cascading parent PORT_CD, read-only when a
+--               record is open); MFST_NBR_WHEN_VALIDATE_ITEM not called. Previous: rollback/SPSS3130/v002/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS3130 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS3130';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '01-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -111,8 +114,9 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS3130 AS
                                           P_PORT_NAME    OUT VARCHAR2);
 
     -- Source: VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (COUNT of the manifests with the number: 0 -> 18-570,
-    --         1 -> EXECUTE_QUERY (P_MFST_EXISTS = Y), > 1 -> CALL_MFSTS_LOV (P_MFST_EXISTS = M, the Popup LOV P3130_MFST_NBR_PK opens)).
-    -- APEX  : DA "MFST_NBR WHEN-VALIDATE-ITEM" (FOS for a typed number, then Submit EXECUTE_QUERY / open the Popup LOV).
+    --         1 -> EXECUTE_QUERY (P_MFST_EXISTS = Y), > 1 -> CALL_MFSTS_LOV (P_MFST_EXISTS = M, CALL_MFSTS_LOV)).
+    -- APEX  : not called since version 003 - the Popup LOV P3130_MFST_NBR has no manual entry (the number repeats), so
+    --         the user always picks the manifest; kept for the Forms trace.
     PROCEDURE MFST_NBR_WHEN_VALIDATE_ITEM (P_PORT_CD     IN     NUMBER,
                                            P_MFST_TYPE   IN     NUMBER,
                                            P_MFST_NBR    IN     NUMBER,

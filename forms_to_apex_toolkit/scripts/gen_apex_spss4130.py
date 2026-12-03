@@ -39,6 +39,8 @@ import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
 import never_process    # no disabled (condition Never) page process (user request 2026-11-30)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
+import ig_popup_lov     # grid columns: Static ID = name; a column that receives a value is settable (CLAUDE.md 3i)
+import static_ids       # no $ in a Static ID (jQuery id selectors; user report 2026-12-03 SPSS2110)
 import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort          # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
@@ -107,6 +109,8 @@ DECIMAL_ITEMS = ()
 
 # ----------------------------------------------------------------------------- page 4130
 R_FORM, R_TABS = '4130:plug:BA_STRG_REQS', '4130:plug:CG$M_TAB_1'
+# Tabs Container template options as SPSS2110 (user report 2026-12-03 "tabs not work")
+TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
 R_CNTNRS, R_ITEMS = '4130:plug:BA_STRG_CNTNRS', '4130:plug:BA_STRG_REQ_ITEMS'
 RECORD = ':P0_PAGE_PK IS NOT NULL'
 HIJRI = '&P4130_HIJRI_DATE_FORMAT.'
@@ -720,7 +724,7 @@ def tabs_region(pg, key, name, sid, seq, parent, comment, condition=None):
     p = [('p_id', ref(key)), ('p_plug_name', q(name)), ('p_region_name', q(sid))]
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
-    p += [('p_region_template_options', q('#DEFAULT#')), ('p_plug_template', fid('REGION_TABS')),
+    p += [('p_region_template_options', q(TABS_OPTIONS)), ('p_plug_template', fid('REGION_TABS')),
           ('p_plug_display_sequence', str(seq)), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
           ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML'))]
     if condition == RECORD:
@@ -1072,7 +1076,8 @@ def main_page():
                   'SPSS4130.BA_STRG_REQS (master, single record, query only: Update / Delete Allowed = false, every item '
                   'Insert Allowed = false; PRE-QUERY PORT_CD / STRG_REQ_NBR / STRG_REQ_DT = :PARAMETER.*; key mode ROWID) / spec 3'))
     UNCERTAIN.add('query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT')
-    A(tabs_region(PG, R_TABS, 'CG$M_TAB_1', 'CG$M_TAB_1', 20, None,
+    # Static ID CG_M_TAB_1 = Forms tab canvas CG$M_TAB_1 without $ (CLAUDE.md 3i)
+    A(tabs_region(PG, R_TABS, 'CG$M_TAB_1', 'CG_M_TAB_1', 20, None,
                   'SPSS4130.CG$M_TAB_1 (tab canvas: CG$M_TAB_1_PAGE_1 BA_STRG_CNTNRS, CG$M_TAB_1_PAGE_2 BA_STRG_REQ_ITEMS) / spec 3',
                   condition=RECORD))
     for g in GRIDS:
@@ -1168,6 +1173,9 @@ prompt  ...done
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix(text))))))
     text = tabs_container.fix(text)
     text = ig_column_action.fix(text)
+    # after ig_column_action: the column DAs are native server code only now, and their Items to Return are the
+    # columns ig_popup_lov makes settable (CLAUDE.md 3i)
+    text = static_ids.fix(ig_popup_lov.fix(text))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -1182,7 +1190,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = (tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
+    problems = (ig_popup_lov.check(text) + static_ids.check(text) + tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
                 + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
                 + cic_amsg.check_export(text) + (lock_items.check(text) if hasattr(lock_items, 'check') else []))
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()

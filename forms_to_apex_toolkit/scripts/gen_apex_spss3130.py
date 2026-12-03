@@ -8,7 +8,7 @@ the query-only manifest header VSSL_MFSTS, the multi-record block VSSL_BLS (4 ro
 the read-only items BL_ITEMS of the current BL and the read-only entry totals ENTRS_SUM (view BL_ITEM_ENTRS_SUM_VW) of the
 current item. Layout: page 3130 = header Form region + editable Interactive Grid VSSL_BLS (row save in
 SPSS3130.VSSL_BLS_SAVE_ROW) + read-only grids BL_ITEMS (selected BL) and ENTRS_SUM (selected item); search page 313001 =
-LOV form LOV_VSSL_MFSTS; the same LOV form on MFST_NBR (KEY-LISTVAL) = Popup LOV P3130_MFST_NBR_PK with Additional Outputs
+LOV form LOV_VSSL_MFSTS; the same LOV form on MFST_NBR (KEY-LISTVAL) = Popup LOV P3130_MFST_NBR on the column with Additional Outputs
 MFST_NBR / MFST_DT (R = number-Hijri date, UI-LOV-003; user 2026-12-02); the functions of PU EXEC_FUNS on the f345 functions drawer: CD5_BL_CNTNRS -> 9007 LOV_BL_CNTNRS
 (SPSS2120 export), CD10_BL_ITEMS -> 9009 LOV_VSSL_BL_ITEMS, CD20_BL_DLVRY -> 9010 LOV_BL_DLVRY (SPSS2130 export),
 TRNFR_TO_LEFT -> page submit SAVE. The caller parameters P_QUERY_ONLY / P_BL_SEQ (FORM.PRE-FORM) are the page items
@@ -80,12 +80,11 @@ SAVED = 'تم الحفظ بنجاح'
 APP_ITEMS = []      # P_MFST_PORT_CD / P_MFST_NBR / P_MFST_DT (SPSS2120 export) exist; P_MFST_TYPE not used (type 2, D1)
 LOVS = [   # name, LOV_APX call, list columns (Popup LOV; 4th value = hidden column, only an Additional Output), source
     ('SPSS3130_MANIFEST_NUMBERS', lov_apx.call('LOV_MANIFEST_NUMBERS', P_PORT_ITEM='P3130_PORT_CD',
-                                               P_MFST_TYPE_ITEM='P3130_MFST_TYPE', P_KEY_WITH_DATE='Y'),
+                                               P_MFST_TYPE_ITEM='P3130_MFST_TYPE'),
      [('D', 'رقم المانفيست', 'NUMBER'), ('MFST_YEAR', 'لسنة', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
-      ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2'), ('ARRVL_DT', 'تاريخ الوصول', 'VARCHAR2'),
-      ('MFST_NBR', 'رقم المانفيست', 'NUMBER', 'hidden')],
+      ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2'), ('ARRVL_DT', 'تاريخ الوصول', 'VARCHAR2')],
      'MFST_NBR.KEY-LISTVAL / VSSL_BLS_LOV_BUT -> PU CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS (:GLOBAL.MFST_NBR / MFST_DT; '
-     'the function of SPSS3120 bound to the items of page 3130)'),
+     'the function of SPSS3120 bound to the items of page 3130; R = the number, no _PK item, user 2026-12-02)'),
 ]
 REUSED_LOVS = ['LOV_MFST_TYPES', 'LOV_MFST_STATUS', 'LOV_BL_STATUS']
 MESSAGES = []       # VSSL_BLS.ON-ERROR constraints VB_*: Text Messages of the SPSS2120 export (same constraints)
@@ -110,16 +109,17 @@ HEADER_ITEMS = [
               'parameter default 2, PRE-QUERY := 2, block WHERE MFST_TYPE = 2 -> always 2)')),
     (R_FORM, 'MFST_STG_CD', 'MFST_STG_CD', 'NATIVE_DISPLAY_ONLY', 'حالة المانفيست', 'NUMBER', False, 4,
      dict(lov='LOV_MFST_STATUS', send=True, src='VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, display only)')),
-    (R_FORM, 'MFST_NBR_PK', None, 'NATIVE_POPUP_LOV', 'رقم المانفيست', None, True, 2,
-     dict(maxlen=30, read_only=RECORD, req=False, lov='SPSS3130_MANIFEST_NUMBERS', manual=True,
-          outputs='MFST_NBR:P3130_MFST_NBR,MFST_DT:P3130_MFST_DT',
-          src='VSSL_MFSTS.MFST_NBR (CGSO$CHAR_ARB Required, Update Allowed = false; KEY-NEXT-ITEM queries the manifest; '
-              'KEY-LISTVAL / VSSL_BLS_LOV_BUT -> CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS = Popup LOV, typing allowed; '
-              'the number repeats every year -> R = number-Hijri date, UI-LOV-003; :GLOBAL.MFST_NBR / MFST_DT = '
-              'Additional Outputs)')),
+    (R_FORM, 'MFST_NBR', 'MFST_NBR', 'NATIVE_POPUP_LOV', 'رقم المانفيست', 'NUMBER', True, 2,
+     dict(maxlen=7, read_only=RECORD, req=False, lov='SPSS3130_MANIFEST_NUMBERS', cascade='P3130_PORT_CD',
+          outputs='MFST_DT:P3130_MFST_DT',
+          src='VSSL_MFSTS.MFST_NBR (CGSO$CHAR_ARB Required, Update Allowed = false: read-only when a record is open; '
+              'KEY-NEXT-ITEM queries the manifest; KEY-LISTVAL / VSSL_BLS_LOV_BUT -> CALL_MFSTS_LOV -> LOV form '
+              'LOV_VSSL_MFSTS = Popup LOV on the column, no _PK item (user 2026-12-02); the number repeats every year: '
+              'no manual entry (a typed number opens the list searched by it), :GLOBAL.MFST_DT = Additional Output; '
+              'cascading parent PORT_CD)')),
     (R_FORM, 'MFST_DT', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ المانفيست', 'DATE', False, 2,
      dict(mask=HIJRI, send=True, src='VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB Required, Hijri; :GLOBAL.MFST_DT of the LOV form '
-                                     '= Additional Output of P3130_MFST_NBR_PK; KEY-NEXT-ITEM of a typed number)')),
+                                     '= Additional Output of the P3130_MFST_NBR Popup LOV; its change submits EXECUTE_QUERY)')),
     (R_FORM, 'VYG_NBR', 'VYG_NBR', 'NATIVE_DISPLAY_ONLY', 'رقم الرحلة', 'VARCHAR2', False, 2,
      dict(send=True, src='VSSL_MFSTS.VYG_NBR (Insert / Update Allowed = false)')),
     (R_FORM, 'SHIP_CD2', 'SHIP_CD', 'NATIVE_DISPLAY_ONLY', 'الباخرة', 'NUMBER', True, 2,
@@ -137,11 +137,6 @@ HEADER_ITEMS = [
 ]
 HEADER_HIDDEN = [   # name, column, data type, value protected, default, source
     ('ROW_ID', 'ROWID', 'ROWID', 'Y', None, 'VSSL_MFSTS ROWID (Form region primary key, = P0_PAGE_PK)'),
-    ('MFST_NBR', 'MFST_NBR', 'NUMBER', 'N', None,
-     'VSSL_MFSTS.MFST_NBR (the number itself: Additional Output of P3130_MFST_NBR_PK / typed number, UI-LOV-003)'),
-    ('MFST_EXISTS', None, None, 'N', 'N',
-     'MFST_NBR.KEY-NEXT-ITEM: Y = one manifest with the typed number, M = several (the Popup LOV P3130_MFST_NBR_PK opens); default N '
-     '(user rule 2026-11-26: tested by the client conditions of DA MFST_NBR WHEN-VALIDATE-ITEM)'),
     ('BL_SEQ', None, None, 'N', None,
      ':VSSL_BLS.BL_SEQ of the current BL = row selected in the grid VSSL_BLS (BL_ITEMS of the BL, the functions)'),
     ('ITEM_SEQ', None, None, 'N', None,
@@ -301,10 +296,6 @@ PROCESSES = [   # point, seq, name, code, condition, source[, success]
      'SPSS3130.POST_QUERY(P_PORT_CD => :P3130_PORT_CD, P_SHIP_CD2 => :P3130_SHIP_CD2, P_SHPG_AGNT_NBR2 => :P3130_SHPG_AGNT_NBR2, '
      'P_PORT_NAME => :P3130_PORT_NAME, P_VSSL_ARBC_NAME2 => :P3130_VSSL_ARBC_NAME2, P_AGNT_ARBC_NAME => :P3130_AGNT_ARBC_NAME);',
      ':P3130_ROW_ID IS NOT NULL', 'VSSL_MFSTS.POST-QUERY'),
-    ('BEFORE_HEADER', 83, 'MFST_NBR_PK',
-     ":P3130_MFST_NBR_PK := CASE WHEN :P3130_MFST_NBR IS NOT NULL THEN :P3130_MFST_NBR || '-' || :P3130_MFST_DT END;",
-     ':P3130_ROW_ID IS NOT NULL', 'return value of the P3130_MFST_NBR_PK Popup LOV (SPSS3130_MANIFEST_NUMBERS R = '
-     'number-Hijri date, UI-LOV-003)'),
     ('BEFORE_HEADER', 84, 'WHEN-CREATE-RECORD',
      'SPSS3130.WHEN_CREATE_RECORD(P_CURR_PORT_CD => :P_CURR_PORT_CD, '
      'P_PORT_CD => :P3130_PORT_CD, P_PORT_NAME => :P3130_PORT_NAME, P_MFST_TYPE => :P3130_MFST_TYPE);',
@@ -347,21 +338,10 @@ DAS_3130 = [   # name, event, selection, client condition, fire on init, actions
      [fos('SPSS3130.PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3130_PORT_CD, P_PORT_NAME => :P3130_PORT_NAME);',
           ['P3130_PORT_CD'], ['P3130_PORT_NAME'])],
      'VSSL_MFSTS.PORT_CD.WHEN-VALIDATE-ITEM (SD_PORTS PORT_STATUS 1 -> 18-200; PORT_NAME)'),
-    ('MFST_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P3130_MFST_NBR_PK'),
-     ('JAVASCRIPT_EXPRESSION', "$v('P3130_MFST_NBR_PK') !== '' && $v('P3130_MFST_NBR_PK').indexOf('-') === -1"), False,
-     [fos(':P3130_MFST_NBR := :P3130_MFST_NBR_PK;\n:P3130_MFST_DT := NULL;\n'
-          'SPSS3130.MFST_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3130_PORT_CD, P_MFST_TYPE => :P3130_MFST_TYPE, '
-          'P_MFST_NBR => :P3130_MFST_NBR, P_MFST_EXISTS => :P3130_MFST_EXISTS);',
-          ['P3130_PORT_CD', 'P3130_MFST_TYPE', 'P3130_MFST_NBR_PK'], ['P3130_MFST_NBR', 'P3130_MFST_DT', 'P3130_MFST_EXISTS']),
-      dict(action='SUBMIT', request='EXECUTE_QUERY', when=('EQUALS', 'P3130_MFST_EXISTS', 'Y')),
-      dict(action='JS', code="$('#P3130_MFST_NBR_PK_lov_btn').trigger('click');", when=('EQUALS', 'P3130_MFST_EXISTS', 'M'))],
-     'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM for a typed number (COUNT = 1 -> EXECUTE_QUERY; 0 -> 18-570; > 1 -> '
-     'CALL_MFSTS_LOV = the Popup LOV opens)'),
-    ('MFST_NBR LOV RETURN', 'change', ('ITEM', 'P3130_MFST_NBR_PK'),
-     ('JAVASCRIPT_EXPRESSION', "$v('P3130_MFST_NBR_PK').indexOf('-') > 0"), False,
+    ('MFST_NBR KEY-NEXT-ITEM', 'change', ('ITEM', 'P3130_MFST_DT'), ('NOT_NULL', None), False,
      [dict(action='SUBMIT', request='EXECUTE_QUERY')],
-     'VSSL_MFSTS.MFST_NBR.KEY-LISTVAL (CALL_MFSTS_LOV; :GLOBAL.MFST_NBR / MFST_DT = Additional Outputs -> EXECUTE_QUERY, '
-     'no second lookup)'),
+     'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL (CALL_MFSTS_LOV): the chosen manifest -> EXECUTE_QUERY; fired by the '
+     'Additional Output MFST_DT (set after the number, so both are submitted; no second lookup)'),
     ('VSSL_BLS SELECTION CHANGE', 'NATIVE_IG|REGION TYPE|interactivegridselectionchange', ('REGION', R_BLS), None, False,
      [dict(action='SET_VALUE', item='P3130_BL_SEQ',
            js="this.data.selectedRecords.length ? this.data.model.getValue(this.data.selectedRecords[0], 'BL_SEQ') : ''"),
@@ -469,6 +449,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
     p.append(('p_display_as', q(k)))
     if it.get('lov'):
         p += [('p_named_lov', q(it['lov'])), ('p_lov_display_null', q(it.get('lov_null', 'YES')))]
+        if it.get('cascade'):   # LOV filtered by other items: refreshed / cleared when they change (as f202604 page 2210)
+            p += [('p_lov_cascade_parent_items', q(it['cascade'])), ('p_ajax_optimize_refresh', q('Y'))]
+            UNCERTAIN.add('Popup LOV p_lov_cascade_parent_items + p_ajax_optimize_refresh Y (as the real 21.2 export '
+                          'f202604, page 2210 DCLTN_STA_CD)')
         if it.get('lov_null', 'YES') == 'YES' and k == 'NATIVE_SELECT_LIST':
             p.append(('p_lov_null_text', q('-')))
     if it.get('static'):
@@ -523,6 +507,8 @@ def page_item(page, plug_key, seq, it, form_region=False):
             p += [('p_attribute_04', q('Y')), ('p_attribute_05', q('Y'))]
             UNCERTAIN.add('Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows '
                           '04 N / 05 Y; the Forms key item MFST_NBR is also typed)')
+        else:                  # a repeating value: typing opens the list searched by the text (as f202604)
+            p += [('p_attribute_04', q('N')), ('p_attribute_05', q('Y'))]
         if it.get('outputs'):   # the :GLOBAL values of the LOV form: no second lookup (UI-LOV-003)
             p.append(('p_attribute_10', q(it['outputs'])))
             UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 '
@@ -909,7 +895,6 @@ def validation(pg, n, name, item, code, cond, s):
          ('p_validation', lit(code)), ('p_validation2', q('PLSQL')), ('p_validation_type', q('FUNC_BODY_RETURNING_ERR_TEXT')),
          ('p_validation_condition', q(cond)), ('p_validation_condition2', q('PLSQL')), ('p_validation_condition_type', q('EXPRESSION'))]
     if item:
-        item = {'MFST_NBR': 'MFST_NBR_PK'}.get(item, item)   # the number is hidden: the error goes on the Popup LOV
         p.append(('p_associated_item', 'wwv_flow_api.id(%s)' % _ids['%d:item:P%d_%s' % (pg, pg, item)]))
     p += [('p_error_display_location', q('INLINE_WITH_FIELD_AND_NOTIFICATION')), ('p_validation_comment', src('%s.%s / spec 7' % (FORM, s)))]
     return call('create_page_validation', p)

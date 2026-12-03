@@ -22,17 +22,22 @@
 --               VB_OBYR_FK_02291) before <CONSTRAINT>: one foreign key has an insert text (ORA-02291, parent
 --               missing) and a delete text (ORA-02292, children exist) in different forms (SPSS2120 / SPSS1700).
 --               Previous version: rollback/FORMS_APX/v004/
+-- Version 006 : (2026-12-03, user decision) REPORT_NUMBER: the report number :PARAMETER.P_SYS_ID || '-' ||
+--               :PARAMETER.P_REP_NO of the Forms menu BUTTON_LAST.CALL_RUN_REPORT (P_SYS_ID = :GLOBAL.SYSTEM_OBJ,
+--               P_REP_NO = SC_SYSTEM_OBJECTS.SEQ_NO of the module). The report packages read both from SC_PORT_SETTING,
+--               where they do not exist, so the number was always '-'.
+--               Previous version: rollback/FORMS_APX/v005/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'FORMS_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '30-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -117,6 +122,13 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
     -- f345: SC_SYSTEM_OBJECTS id of the form (module), kept once known.
     -- APEX  : Process "PARAMETERS": :P<page>_MODULE_ID := FORMS_APX.GET_MODULE_ID(P_MODULE_ID => :P<page>_MODULE_ID, FORM_NAME => '<FORM>');
     FUNCTION  GET_MODULE_ID (P_MODULE_ID IN VARCHAR2, FORM_NAME IN VARCHAR2) RETURN VARCHAR2;
+
+    -- Forms report number :REPORT_NO := :PARAMETER.P_SYS_ID || '-' || :PARAMETER.P_REP_NO, as the menu BUTTON_LAST
+    -- (CALL_RUN_REPORT / TMPLT PRINT_REPORT) passes them: P_SYS_ID = :GLOBAL.SYSTEM_OBJ (application item G_SYSTEM_OBJ,
+    -- the system of the menu link, set by the application process MODULE NAME; else the SYS_TYPE 2 system above the
+    -- module), P_REP_NO = SC_SYSTEM_OBJECTS.SEQ_NO of the module. NULL when neither is known.
+    -- APEX  : report package WHEN_NEW_FORM_INSTANCE: P_REPORT_NO := FORMS_APX.REPORT_NUMBER(P_MODULE_ID => P_MODULE_ID);
+    FUNCTION  REPORT_NUMBER (P_MODULE_ID IN VARCHAR2) RETURN VARCHAR2;
 
     -- f345 hero title (OLB block TITLE): SC_SYSTEM_OBJECTS.SYS_ANAME of the module, else DEFAULT_TITLE.
     -- APEX  : Process "HEADER TITLE": FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P<page>_MODULE_ID,
@@ -392,6 +404,39 @@ AS
          WHERE UPPER(REGEXP_REPLACE(o.sys_os_file_name, '\..*$', '')) = UPPER(GET_MODULE_ID.FORM_NAME);
         RETURN v_id;
     END GET_MODULE_ID;
+
+    FUNCTION REPORT_NUMBER (P_MODULE_ID IN VARCHAR2) RETURN VARCHAR2
+    IS
+        v_module NUMBER;
+        v_system VARCHAR2(40) := get_global('SYSTEM_OBJ');
+        v_seq_no sc_system_objects.seq_no%TYPE;
+    BEGIN
+        BEGIN
+            v_module := TO_NUMBER(REPORT_NUMBER.P_MODULE_ID);
+        EXCEPTION
+            WHEN VALUE_ERROR THEN
+                v_module := NULL;
+        END;
+        IF v_module IS NOT NULL THEN
+            SELECT MAX(o.seq_no)
+              INTO v_seq_no
+              FROM sc_system_objects o
+             WHERE o.sysobj_id = v_module;
+            IF v_system IS NULL THEN
+                -- opened without the menu: the system (SYS_TYPE 2) the module belongs to
+                SELECT TO_CHAR(MAX(o.sysobj_id))
+                  INTO v_system
+                  FROM sc_system_objects o
+                 WHERE o.sys_type = 2
+                 START WITH o.sysobj_id = v_module
+               CONNECT BY NOCYCLE o.sysobj_id = PRIOR o.mainsysobj_id;
+            END IF;
+        END IF;
+        IF v_system IS NULL AND v_seq_no IS NULL THEN
+            RETURN NULL;
+        END IF;
+        RETURN v_system || '-' || v_seq_no;
+    END REPORT_NUMBER;
 
     PROCEDURE HEADER_TITLE (P_MODULE_ID   IN     VARCHAR2,
                             P_HERO_TITLE  IN OUT VARCHAR2,

@@ -260,8 +260,8 @@ wwv_flow_api.create_page_plug(
 wwv_flow_api.create_page_plug(
  p_id=>wwv_flow_api.id(84130001000030)
 ,p_plug_name=>'CG$M_TAB_1'
-,p_region_name=>'CG$M_TAB_1'
-,p_region_template_options=>'#DEFAULT#'
+,p_region_name=>'CG_M_TAB_1'
+,p_region_template_options=>'#DEFAULT#:t-TabsRegion-mod--simple'
 ,p_plug_template=>wwv_flow_api.id(11621923018393869712)
 ,p_plug_display_sequence=>20
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -315,6 +315,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000030)
 ,p_name=>'ROW_ID'
+,p_static_id=>'ROW_ID'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'ROW_ID'
 ,p_data_type=>'VARCHAR2'
@@ -332,6 +333,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000040)
 ,p_name=>'STRD_CNTNR_SEQ'
+,p_static_id=>'STRD_CNTNR_SEQ'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_CNTNR_SEQ'
 ,p_data_type=>'NUMBER'
@@ -360,6 +362,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000050)
 ,p_name=>'STRD_CNTNR_MRK'
+,p_static_id=>'STRD_CNTNR_MRK'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_CNTNR_MRK'
 ,p_data_type=>'VARCHAR2'
@@ -396,6 +399,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000060)
 ,p_name=>'STRD_CNTNR_TYPE_CD'
+,p_static_id=>'STRD_CNTNR_TYPE_CD'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_CNTNR_TYPE_CD'
 ,p_data_type=>'NUMBER'
@@ -437,17 +441,21 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000070)
 ,p_name=>'STRD_CNTNR_TYPE'
+,p_static_id=>'STRD_CNTNR_TYPE'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_CNTNR_TYPE'
 ,p_data_type=>'VARCHAR2'
-,p_is_query_only=>true
-,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_TEXT_FIELD'
+,p_item_attributes=>'readonly tabindex="-1"'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_heading=>unistr('\0645\0633\0645\0649 \0646\0648\0639 \0627\0644\062D\0627\0648\064A\0629')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>70
 ,p_value_alignment=>'CENTER'
-,p_attribute_02=>'VALUE'
-,p_attribute_05=>'PLAIN'
 ,p_enable_filter=>true
 ,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
 ,p_filter_is_required=>false
@@ -465,6 +473,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000080)
 ,p_name=>'STRD_CNTNR_TARE_WGT'
+,p_static_id=>'STRD_CNTNR_TARE_WGT'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_CNTNR_TARE_WGT'
 ,p_data_type=>'NUMBER'
@@ -501,6 +510,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000090)
 ,p_name=>'STRD_CNTNR_GDS_WGT'
+,p_static_id=>'STRD_CNTNR_GDS_WGT'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_CNTNR_GDS_WGT'
 ,p_data_type=>'NUMBER'
@@ -537,6 +547,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000100)
 ,p_name=>'STRD_SEAL_NBR'
+,p_static_id=>'STRD_SEAL_NBR'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_SEAL_NBR'
 ,p_data_type=>'VARCHAR2'
@@ -573,6 +584,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000110)
 ,p_name=>'STRD_CNTNR_RMRKS'
+,p_static_id=>'STRD_CNTNR_RMRKS'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_CNTNR_RMRKS'
 ,p_data_type=>'VARCHAR2'
@@ -774,6 +786,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000140)
 ,p_name=>'ROW_ID'
+,p_static_id=>'ROW_ID'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'ROW_ID'
 ,p_data_type=>'VARCHAR2'
@@ -791,6 +804,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000150)
 ,p_name=>'STRD_ITEM_SEQ'
+,p_static_id=>'STRD_ITEM_SEQ'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_ITEM_SEQ'
 ,p_data_type=>'NUMBER'
@@ -819,6 +833,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000160)
 ,p_name=>'GDS_TYPE_CD'
+,p_static_id=>'GDS_TYPE_CD'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'GDS_TYPE_CD'
 ,p_data_type=>'NUMBER'
@@ -860,17 +875,21 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000170)
 ,p_name=>'STRG_GDS_TYPE_DESC'
+,p_static_id=>'STRG_GDS_TYPE_DESC'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRG_GDS_TYPE_DESC'
 ,p_data_type=>'VARCHAR2'
-,p_is_query_only=>true
-,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_TEXT_FIELD'
+,p_item_attributes=>'readonly tabindex="-1"'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_heading=>unistr('\0645\0633\0645\0649 \0646\0648\0639 \0627\0644\0628\0636\0627\0639\0629')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>60
 ,p_value_alignment=>'CENTER'
-,p_attribute_02=>'VALUE'
-,p_attribute_05=>'PLAIN'
 ,p_enable_filter=>true
 ,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
 ,p_filter_is_required=>false
@@ -888,10 +907,11 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000180)
 ,p_name=>'L_SGT_MARK_REQ'
+,p_static_id=>'L_SGT_MARK_REQ'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'L_SGT_MARK_REQ'
 ,p_data_type=>'NUMBER'
-,p_is_query_only=>true
+,p_is_query_only=>false
 ,p_item_type=>'NATIVE_HIDDEN'
 ,p_display_sequence=>70
 ,p_attribute_01=>'Y'
@@ -905,6 +925,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000190)
 ,p_name=>'GDS_DESC'
+,p_static_id=>'GDS_DESC'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'GDS_DESC'
 ,p_data_type=>'VARCHAR2'
@@ -941,6 +962,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000200)
 ,p_name=>'STRD_ITEM_MARK'
+,p_static_id=>'STRD_ITEM_MARK'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_ITEM_MARK'
 ,p_data_type=>'VARCHAR2'
@@ -977,6 +999,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000210)
 ,p_name=>'PKG_TYPE_CD'
+,p_static_id=>'PKG_TYPE_CD'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'PKG_TYPE_CD'
 ,p_data_type=>'NUMBER'
@@ -1018,17 +1041,21 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000220)
 ,p_name=>'STRG_PKG_TYPE_DESC'
+,p_static_id=>'STRG_PKG_TYPE_DESC'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRG_PKG_TYPE_DESC'
 ,p_data_type=>'VARCHAR2'
-,p_is_query_only=>true
-,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_TEXT_FIELD'
+,p_item_attributes=>'readonly tabindex="-1"'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_heading=>unistr('\0645\0633\0645\064A \0646\0648\0639 \0627\0644\0637\0631\062F')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>110
 ,p_value_alignment=>'CENTER'
-,p_attribute_02=>'VALUE'
-,p_attribute_05=>'PLAIN'
 ,p_enable_filter=>true
 ,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
 ,p_filter_is_required=>false
@@ -1046,6 +1073,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000230)
 ,p_name=>'ACTL_QTY'
+,p_static_id=>'ACTL_QTY'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'ACTL_QTY'
 ,p_data_type=>'NUMBER'
@@ -1082,6 +1110,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000240)
 ,p_name=>'ACTL_WGT'
+,p_static_id=>'ACTL_WGT'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'ACTL_WGT'
 ,p_data_type=>'NUMBER'
@@ -1118,6 +1147,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000250)
 ,p_name=>'STRD_CNTNR_SEQ'
+,p_static_id=>'STRD_CNTNR_SEQ'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_CNTNR_SEQ'
 ,p_data_type=>'NUMBER'
@@ -1159,17 +1189,21 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000260)
 ,p_name=>'L_BSC_CNTNR_MRK'
+,p_static_id=>'L_BSC_CNTNR_MRK'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'L_BSC_CNTNR_MRK'
 ,p_data_type=>'VARCHAR2'
-,p_is_query_only=>true
-,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_TEXT_FIELD'
+,p_item_attributes=>'readonly tabindex="-1"'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_heading=>unistr('\0639\0644\0627\0645\0629 \0627\0644\062D\0627\0648\064A\0629')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>150
 ,p_value_alignment=>'CENTER'
-,p_attribute_02=>'VALUE'
-,p_attribute_05=>'PLAIN'
 ,p_enable_filter=>true
 ,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
 ,p_filter_is_required=>false
@@ -1187,6 +1221,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(84130002000270)
 ,p_name=>'STRD_ITEM_RMRKS'
+,p_static_id=>'STRD_ITEM_RMRKS'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRD_ITEM_RMRKS'
 ,p_data_type=>'VARCHAR2'

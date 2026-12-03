@@ -29,6 +29,8 @@ import item_icons      # Post Text icon next to every entry item, from the item 
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
 import never_process   # no disabled (condition Never) page process (user request 2026-11-30)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
+import ig_popup_lov    # grid columns: Static ID = name; Additional Output targets can take a value (CLAUDE.md 3i)
+import static_ids      # no $ in a Static ID (CLAUDE.md 3i, 2026-12-03)
 import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import lock_items      # lock / unlock items with class apex_disabled + tabindex, never Disable / Enable
@@ -367,6 +369,8 @@ def da(page, seq, name, trigger, event, actions, s, cond=None, init=False):
 # ----------------------------------------------------------------------------- design (spec 0-13)
 APP = 'P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID'
 R_RULES, R_PORTS, R_TARIFF, R_TABS = '1140:plug:IMPR_RULES', '1140:plug:IMPR_RULE_PORTS', '1140:plug:IMPR_RULE_TARIFF', '1140:plug:CG$M_TAB_1'
+# Tabs Container: simple tabs (user report 2026-12-03 SPSS2110 "tabs not work"; CLAUDE.md 3i)
+TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
 STORED = ':ROW_ID IS NOT NULL'     # Update Allowed = false: the column is entered on a new row only
 
 # page 1140, region IMPR_RULES (spec 4.1) - Forms tab order
@@ -605,8 +609,8 @@ end;
     UNCERTAIN.add('NATIVE_FORM region p_edit_operations => i:u:d (IMPR1110 uses i:u)')
     nid(R_TABS, 1)
     A(call('create_page_plug', [
-        ('p_id', ref(R_TABS)), ('p_plug_name', q('تفاصيل الاستثناء')), ('p_region_name', q('CG$M_TAB_1')),
-        ('p_region_template_options', q('#DEFAULT#')), ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '30'),
+        ('p_id', ref(R_TABS)), ('p_plug_name', q('تفاصيل الاستثناء')), ('p_region_name', q('CG_M_TAB_1')),   # Forms canvas CG$M_TAB_1: no $ in a Static ID
+        ('p_region_template_options', q(TABS_OPTIONS)), ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '30'),
         ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')), ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML')),
         ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P0_PAGE_PK')),
         ('p_plug_comment', src('IMPR1140 tab canvas CG$M_TAB_1 (WHEN-TAB-PAGE-CHANGED, CGLT$TAB_BLOCKS) / spec 3'))]))
@@ -846,6 +850,8 @@ prompt  ...done
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix(lock_items.fix('\n'.join(out))))))))   # Items to Submit = every page item read (user rule 2026-11-25)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
+    # after ig_column_action: its Items to Return are the in-row value targets ig_popup_lov makes settable
+    text = static_ids.fix(ig_popup_lov.fix(text))   # grid column Static IDs, value targets settable, no $ in Static IDs (2026-12-03)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -867,7 +873,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + lock_items.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
+    problems = tabs_container.check(text) + ig_popup_lov.check(text) + static_ids.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + lock_items.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(p, encoding='utf-8', errors='replace').read() for p in OTHER_EXPORTS)
@@ -957,7 +963,9 @@ def selfcheck(text):
     # editable grid number columns (Text / Number Field on NUMBER data) carry number_only too (user request 2026-11-24)
     for c in text.split('wwv_flow_api.create_region_column(')[1:]:
         c = c[:c.find('\n);')]
-        if re.search(r"p_item_type=>'NATIVE_(NUMBER|TEXT)_FIELD'", c) and "p_data_type=>'NUMBER'" in c and number_only.CLASS not in c:
+        # a readonly Text Field (Display Only column made settable by ig_popup_lov, rule 3i) is not typeable: no number_only
+        if re.search(r"p_item_type=>'NATIVE_(NUMBER|TEXT)_FIELD'", c) and "p_data_type=>'NUMBER'" in c and number_only.CLASS not in c \
+                and not re.search(r"p_item_attributes=>'[^']*readonly", c):
             problems.append('grid number column without class %s: %s' % (number_only.CLASS, re.search(r"p_name=>'([^']+)'", c).group(1)))
     # the class works through the page 0 DA NUMBER ONLY (added by scripts/build_full_app.py): no copy on form pages
     if "p_name=>'NUMBER ONLY'" in text: problems.append('NUMBER ONLY DA on a form page (it belongs to page 0)')

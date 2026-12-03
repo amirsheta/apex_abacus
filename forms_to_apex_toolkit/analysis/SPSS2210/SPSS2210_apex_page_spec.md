@@ -8,7 +8,7 @@
 
 | Page | Name / alias | Mode | Content |
 |---|---|---|---|
-| 2210 | SPSS2210 | normal (Zatca-Minimal_No_Navigation) | hero, Form region SHPMTS_TRNFR_LETRS (i:u), add buttons, Tabs Container CG$M_TAB_1 |
+| 2210 | SPSS2210 | normal (Zatca-Minimal_No_Navigation) | hero, Form region SHPMTS_TRNFR_LETRS (i:u), add buttons, Tabs Container CG_M_TAB_1 (Forms CG$M_TAB_1) |
 | 221001 | SPSS2210_SEARCH / SPSS2210-SEARCH | modal 1800×800 | every voyage + one search text (page 0 SEARCH; CALL_TRNFR_VYGS_LOV) |
 | 221002 | SPSS2210_SHPMTS_TRNFR_MFSTS | modal 1100×640 | transfer manifest (i:u:d) |
 | 221003 | SPSS2210_SHPMTS_TRNFR_ITEMS | modal 1200×700 | BL of the current transfer manifest (create = attach every item, delete = detach) |
@@ -25,10 +25,10 @@ Page ids of the components use the base `8` + page + `0` (822100…, 82210010…
 1. Hero (title = module title, FORMS_APX.HEADER_TITLE).
 2. Form region `SHPMTS_TRNFR_LETRS` (template Interactive Report, `zatca-forms cg-form cg-card`), key ROWID = P0_PAGE_PK.
 3. `DETAILS_ACTIONS` (record only): إضافة مانفيست نقل · إضافة بوليصة للمانفيست المختار · إضافة وسيلة نقل (FOS OPEN_DIALOG + one line of JavaScript).
-4. Tabs Container `CG$M_TAB_1` (record only), children in the slot Tabs:
+4. Tabs Container Static ID `CG_M_TAB_1` (Forms canvas CG$M_TAB_1; no `$` in a Static ID, template options `t-TabsRegion-mod--simple` - 2026-12-03, CLAUDE.md 3i) (record only), children in the slot Tabs:
    - **المانفيست** – grid SHPMTS_TRNFR_MFSTS (link VYG_MFST_NBR → 221002; selection = current manifest P2210_VYG_MFST_NBR / _DT);
    - **البوالص** – grid SHPMTS_TRNFR_ITEMS of the current manifest (link PRCSD_ITEM_SEQ → 221003);
-   - **الحاويات** – static region with DUMMY (VAR_CNTNR_MRK + ATTACH_CNTNR; Checkbox Group SELECTED_CNTNRS of the vessel manifest + ATTACH_SELECTED = LOV button / LOV_CNTNRS_MULTI_SEL; DETACH_CNTNR) and the grid SHPMTS_TRNFR_ITEMS_CNTNR;
+   - **الحاويات** – static region `CG_M_TAB_1_PAGE_3` (Forms tab page CG$M_TAB_1_PAGE_3, template Blank with Attributes) with DUMMY (VAR_CNTNR_MRK + ATTACH_CNTNR; Checkbox Group SELECTED_CNTNRS of the vessel manifest + ATTACH_SELECTED = LOV button / LOV_CNTNRS_MULTI_SEL; DETACH_CNTNR) and the grid SHPMTS_TRNFR_ITEMS_CNTNR;
    - **وسيلة النقل** – grid TRNFR_MTHDS (link MTHD_SEQ → 221004).
 
 ## 3. Header items (region SHPMTS_TRNFR_LETRS)

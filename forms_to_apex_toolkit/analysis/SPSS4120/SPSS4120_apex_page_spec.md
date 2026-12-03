@@ -17,7 +17,7 @@
 |---|---|---|---|
 | 5 | الهيدر (`BA_STRG_REQS_HERO`) | Static, Hero | OLB TITLE → `FORMS_APX.HEADER_TITLE` (default «طلبات التخزين في منطقة الإيداع») |
 | 10 | طلب التخزين (`BA_STRG_REQS`) | native Form region on BA_STRG_REQS, key ROWID (`P4120_ROW_ID` = P0_PAGE_PK), edit **i:u:d**, Process form | block BA_STRG_REQS |
-| 20 | ملكية الطلب والإحالة (`CG$M_TAB_1`) | Tabs Container | tab canvas CG$M_TAB_1 |
+| 20 | ملكية الطلب والإحالة (`CG_M_TAB_1`) | Tabs Container, template options `#DEFAULT#:t-TabsRegion-mod--simple` (Static ID without `$`, 2026-12-03) | tab canvas CG$M_TAB_1 |
 | 20.10 | ملكية الطلب (`BA_OWNERSHIPS`) | native Form region on BA_OWNERSHIPS, key ROWID (`P4120_OWN_ROW_ID`), **fetch only** (saved by `SPSS4120.BA_OWNERSHIPS_SAVE_ROW`), slot Tabs | tab page CG$M_TAB_1_PAGE_1 |
 | 20.20 | احالة من جمرك آخر (`EXT_TRNFR_SHPMTS`) | native Form region on EXT_TRNFR_SHPMTS, key ROWID (`P4120_SHPMT_ROW_ID`), **fetch only** (saved by `SPSS4120.EXT_TRNFR_SHPMTS_SAVE_ROW`); tab shown for GOODS_ORIGIN_CD 3 | tab page CG$M_TAB_1_PAGE_2 |
 

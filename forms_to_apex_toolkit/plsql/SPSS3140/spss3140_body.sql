@@ -759,13 +759,14 @@ AS
     -- -- APEX-DA: the current VBI record = the row selected in the grid VBI (DA "VBI SELECTION CHANGE" sets
     --    P3140_BL_SEQ / P3140_ITEM_SEQ / P3140_DCLTN_AGENT_NBR); the grid selects its first row on load (Forms: the
     --    first record after EXECUTE_QUERY).
-    -- -- APEX-DA: BL_ITEM_ENT.ENTRY_LOC_CD.WHEN-LIST-CHANGED (= 4: show EXIT_REQ_NBR_PK / EXIT_REQ_DT / OUT_ITEM_SEQ; else
+    -- -- APEX-DA: BL_ITEM_ENT.ENTRY_LOC_CD.WHEN-LIST-CHANGED (= 4: show EXIT_REQ_NBR / EXIT_REQ_DT / OUT_ITEM_SEQ; else
     --    hide and clear them) -> DA "ENTRY_LOC_CD WHEN-LIST-CHANGED" (also on page load = WHEN-NEW-FORM-INSTANCE
     --    SET_ITEM_PROPERTY VISIBLE FALSE). MAKE_FIELD_ENTRABLE(EXIT_REQ_DT / OUT_ITEM_SEQ, FALSE): EXIT_REQ_DT is a
     --    readonly Text Field; OUT_ITEM_SEQ is the Popup LOV of the request items (D4).
     -- -- APEX-DA: BL_ITEM_ENT.BTN_LOV.WHEN-BUTTON-PRESSED (GO_ITEM EXIT_REQ_NBR; LIST_VALUES) = the button of the Popup LOV.
-    -- -- APEX-DA: EXIT_REQ_NBR.KEY-LISTVAL (CALL_OUT_REQ_NBR_LOV) = Popup LOV P3140_EXIT_REQ_NBR_PK (R = number-Hijri date):
-    --    Additional Outputs fill P3140_EXIT_REQ_NBR / P3140_EXIT_REQ_DT; DA "EXIT_REQ_NBR WHEN-VALIDATE-ITEM" runs
+    -- -- APEX-DA: EXIT_REQ_NBR.KEY-LISTVAL (CALL_OUT_REQ_NBR_LOV) = Popup LOV P3140_EXIT_REQ_NBR on the item (R = number,
+    --    no manual entry, cascading parent DCLTN_AGENT_NBR): the Additional Output fills P3140_EXIT_REQ_DT; its change
+    --    (DA "EXIT_REQ_NBR WHEN-VALIDATE-ITEM") runs
     --    EXIT_REQ_NBR_VALIDATE_ITEM (delivery-order check), then opens the Popup LOV P3140_OUT_ITEM_SEQ (CALL_OUT_ITEMS_LOV).
     -- -- APEX-DA: OPERATION_YARD_IN / OUT KEY-LISTVAL / KEY-F4 (Gregorian calendar) and the Hijri calendars of
     --    MFST_DT3 / DCLTN_DCLTN_DT / EXIT_REQ_DT belong to items that are not entered here - none.

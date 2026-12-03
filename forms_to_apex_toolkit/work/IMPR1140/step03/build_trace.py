@@ -125,7 +125,7 @@ T = {   # (owner, trigger) -> (apex type, apex name, member, status, note)
     ('IMPR_RULE_TARIFF.EXEPTION_QTY', 'WHEN-VALIDATE-ITEM'): ('DA', 'IMPR_RULE_TARIFF EXEPTION_QTY WHEN-VALIDATE-ITEM', 'EXEPTION_QTY_VALIDATE_ITEM', 'MAPPED', 'FOS + native Alert'),
     ('FORM', 'PRE-FORM'): (None, None, None, 'DROPPED', 'NIB.PRE_FORM / version stamps / hide D / date format -> f345 shell'),
     ('FORM', 'WHEN-NEW-FORM-INSTANCE'): (None, None, None, 'DROPPED', 'NIB + Designer start-up -> f345 shell, shared LOVs, native master-detail'),
-    ('FORM', 'WHEN-TAB-PAGE-CHANGED'): ('REGION', 'CG$M_TAB_1 (Tabs Container)', None, 'MAPPED', 'native tabs'),
+    ('FORM', 'WHEN-TAB-PAGE-CHANGED'): ('REGION', 'CG_M_TAB_1 (Tabs Container)', None, 'MAPPED', 'native tabs'),
 }
 KEY_TOOLBAR = {'KEY-EXIT': 'BACK', 'KEY-ENTQRY': 'SEARCH', 'KEY-EXEQRY': 'SEARCH', 'KEY-CLRBLK': 'CLEAR', 'KEY-CLRFRM': 'CLEAR',
                'KEY-CLRREC': 'CLEAR', 'KEY-DELREC': 'DELETE', 'KEY-F9': 'FUNCS', 'KEY-PRINT': 'FUNCS', 'KEY-COMMIT': 'SAVE'}
@@ -184,7 +184,7 @@ add('RECORD_GROUP', 'CGDV$DLRG (runtime)', 'LOV', 'LOV_RULE_TYPE, LOV_REC_STATUS
 add('LIST', 'IMPR_RULES.ALL_BRNCH_FLAG (static pop list)', 'LOV', 'LOV_ALL_BRNCH_FLAG (static)', PAGE, None, 'MAPPED', '')
 
 # ------------------------------------------------------------------ canvases, tab pages, windows
-CANV = {'CG$PAGE_1': ('REGION', 'IMPR_RULES'), 'CG$M_TAB_1': ('REGION', 'CG$M_TAB_1 (Tabs Container)'), 'TITLE': ('REGION', 'IMPR_RULES_HERO')}
+CANV = {'CG$PAGE_1': ('REGION', 'IMPR_RULES'), 'CG$M_TAB_1': ('REGION', 'CG_M_TAB_1 (Tabs Container)'), 'TITLE': ('REGION', 'IMPR_RULES_HERO')}
 for c in fm.findall(NS + 'Canvas'):
     n = c.get('Name')
     if n in CANV:

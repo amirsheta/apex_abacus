@@ -17,7 +17,7 @@ Design: [IMPR1140_apex_page_spec.md](../../analysis/IMPR1140/IMPR1140_apex_page_
 | `plsql_templates/lov_apx.sql` | package `LOV_APX` **002** (new `SINGLE_IMPORTERS`, `HARMONIZED_TARIFF`; previous `rollback/LOV_APX/v001/`) |
 | `registry/IMPR1140_registry.sql` | MIG_FORM_REGISTRY / MIG_OBJECT_MAP rows |
 
-Contents: 2 pages, 7 regions (hero, Form `IMPR_RULES`, Tabs Container `CG$M_TAB_1`, IGs `IMPR_RULE_PORTS` / `IMPR_RULE_TARIFF`, search criteria, search IG), 14 page items, 30 grid columns, 5 validations, 20 processes, 10 dynamic actions (5 FOS actions, **0 JavaScript actions**), 1 branch, 2 buttons (search page), 5 LOVs, 5 Text Messages. No application item, no authorization scheme, no page group.
+Contents: 2 pages, 7 regions (hero, Form `IMPR_RULES`, Tabs Container `CG_M_TAB_1`, IGs `IMPR_RULE_PORTS` / `IMPR_RULE_TARIFF`, search criteria, search IG), 14 page items, 30 grid columns, 5 validations, 20 processes, 10 dynamic actions (5 FOS actions, **0 JavaScript actions**), 1 branch, 2 buttons (search page), 5 LOVs, 5 Text Messages. No application item, no authorization scheme, no page group.
 
 Regenerate: `python3 -I scripts/gen_apex_impr1140.py --workspace-id=23232323 --app-id=202530 --id-offset=460632461717563830 --schema=CUSTOMS` (the self-check must print `problems: none`).
 
@@ -82,3 +82,10 @@ Regenerate: `python3 -I scripts/gen_apex_impr1140.py --workspace-id=23232323 --a
 - New texts to agree: ports insert with all ports, tariff delete, rule with tariff rows (extraction report §4).
 - The non-blocking message "الوحدة الدولية غير معرفة" is not shown (inventory §15 #7).
 - `LOV_APX` 002 changes a shared package: other forms keep working (functions only added), but sessions converting other forms in parallel must start from version 002.
+
+## 8. Changes 2026-12-03 (SPSS2110 tabs / grid Popup LOV standard, CLAUDE.md 3i)
+
+- Tabs Container Static ID `CG$M_TAB_1` -> `CG_M_TAB_1` (the template writes it into the HTML id; jQuery id selectors cannot take `$`, the tabs did not switch on SPSS2110). The Forms name stays in the comments. Template options `#DEFAULT#:t-TabsRegion-mod--simple`; template Tabs Container (`11621923018393869712`) unchanged. The tab pages are the two IGs themselves (no static tab-page region), so they keep the Standard template.
+- Every grid column has Static ID = its name (`scripts/ig_popup_lov.py`). Columns set in the row by the column DAs (`PORT_NAME`, `HT_ITEM_ARBC_DESC`, `INTL_UNIT`, `REMAINED_QTY`) were Display Only: now readonly Text Fields (`readonly tabindex="-1"`), Query Only = No, so they take the returned value. `scripts/static_ids.py` refuses `$` in Static IDs.
+- Generator: `ig_popup_lov.fix` + `static_ids.fix` run after `ig_column_action.fix` (its Items to Return are the targets); both checks in the self-check. The grid number_only check skips readonly columns (not typeable).
+- Rebuild / re-import the full application `f202530_full.sql`. Test: tabs switch; choose a port / tariff item / exception quantity and see the name, description, unit and remaining quantity filled and saved.

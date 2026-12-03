@@ -40,8 +40,8 @@
 |---|---|---|---|
 | `P0_PAGE_PK_CHECK` | procedure | process P0_PAGE_PK CHECK | f345 key check + block WHERE MFST_TYPE |
 | `WHEN_NEW_FORM_INSTANCE` | procedure | process WHEN-NEW-FORM-INSTANCE | FORM.WHEN-NEW-FORM-INSTANCE, CALL_SHIPS_LOV |
-| `PRE_QUERY` | function → ROWID | process EXECUTE-QUERY | PRE-QUERY, MFST_NBR.KEY-NEXT-ITEM |
-| `MFST_NBR_WHEN_VALIDATE_ITEM` | procedure | DA MFST_NBR WHEN-VALIDATE-ITEM | MFST_NBR.KEY-NEXT-ITEM |
+| `PRE_QUERY` | function → ROWID | process EXECUTE-QUERY | PRE-QUERY, MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL (004: + `P_MFST_DT` of the chosen row) |
+| ~~`MFST_NBR_WHEN_VALIDATE_ITEM`~~ | removed in 004 | MFST_NBR is a Popup LOV (review 2026-12-03) | MFST_NBR.KEY-NEXT-ITEM |
 | `POST_QUERY` | procedure | process POST-QUERY | VSSL_MFSTS.POST-QUERY |
 | `WHEN_CREATE_RECORD` | procedure | process WHEN-CREATE-RECORD | SET_DFLTS |
 | `HEADER_IS_LOCKED`, `DETAIL_IS_LOCKED` | functions → Y / N | process WHEN-NEW-RECORD-INSTANCE | WNRI of all blocks, CHK_USER_ALWD_OPRTNS |
@@ -81,3 +81,9 @@ Present in `plsql/Shared/`: `ACTIVITY_DB`, `HIJDATE_DB`, `DB_JOURNAL`.
 `parameter_names.unqualified_in_sql` / `private_functions_in_sql`, `forms_apx_helpers.leftovers` / `unknown_calls`,
 ≤ 30-byte names, and the generator self-check (`scripts/gen_apex_spss2110.py`: members called by the page exist in the spec):
 **problems: none** (version 002 re-checked 2026-11-30). Not compiled (CLAUDE.md §6.10).
+
+## 5. Review 2026-12-03 (version 004)
+
+MFST_NBR became a Popup LOV (LOV form LOV_VSSL_MFSTS, user decision 2026-12-02): `PRE_QUERY` takes `P_MFST_DT` (DEFAULT NULL, the
+Additional Output of the chosen row); `MFST_NBR_WHEN_VALIDATE_ITEM` (count 0 / 1 / > 1) is removed. Checks re-run: problems none.
+Rollback: `rollback/SPSS2110/v003/`.

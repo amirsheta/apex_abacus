@@ -404,13 +404,11 @@ AS
     -- =========================================================================
     -- UI LOGIC FOR APEX DYNAMIC ACTIONS (comments only)
     -- =========================================================================
-    -- -- APEX-DA: VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM -> DA "MFST_NBR WHEN-VALIDATE-ITEM": FOS MFST_NBR_WHEN_VALIDATE_ITEM,
-    --    for a typed number (P3130_MFST_NBR_PK without '-'), then Submit EXECUTE_QUERY (P3130_MFST_EXISTS = Y) or the
-    --    Popup LOV P3130_MFST_NBR_PK opens (M).
-    -- -- APEX-DA: VSSL_MFSTS.VSSL_BLS_LOV_BUT / MFST_NBR.KEY-LISTVAL (CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS) = Popup
-    --    LOV P3130_MFST_NBR_PK (SPSS3130_MANIFEST_NUMBERS, R = number-Hijri date): the chosen row fills P3130_MFST_NBR /
-    --    P3130_MFST_DT by Additional Outputs (:GLOBAL.MFST_NBR / MFST_DT), DA "MFST_NBR LOV RETURN" submits
-    --    EXECUTE_QUERY (PRE_QUERY with the date, no second lookup). Page 0 SEARCH = page 313001 (same list).
+    -- -- APEX-DA: VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / VSSL_BLS_LOV_BUT / KEY-LISTVAL (CALL_MFSTS_LOV -> LOV form
+    --    LOV_VSSL_MFSTS) = the Popup LOV P3130_MFST_NBR on the column (SPSS3130_MANIFEST_NUMBERS, R = number, no manual
+    --    entry: a typed number opens the list searched by it; cascading parent PORT_CD; read-only when a record is open):
+    --    the chosen row fills P3130_MFST_DT by Additional Output (:GLOBAL.MFST_DT), its change (DA "MFST_NBR
+    --    KEY-NEXT-ITEM") submits EXECUTE_QUERY (PRE_QUERY with the date, no second lookup). Page 0 SEARCH = page 313001 (same list).
     -- -- APEX-DA: the current BL (:VSSL_BLS.BL_SEQ) = the row selected in the grid VSSL_BLS (DA "VSSL_BLS SELECTION
     --    CHANGE" sets P3130_BL_SEQ, clears P3130_ITEM_SEQ and refreshes BL_ITEMS / ENTRS_SUM); the current item
     --    (:BL_ITEMS.ITEM_SEQ) = the row selected in BL_ITEMS (DA "BL_ITEMS SELECTION CHANGE" sets P3130_ITEM_SEQ and

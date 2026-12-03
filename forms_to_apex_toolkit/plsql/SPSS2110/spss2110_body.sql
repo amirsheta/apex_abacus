@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2110   (matches spss2110_spec.sql - f345 standard)
--- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003 (phases 1 and 2)
+-- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 004 (phases 1 and 2, review 2026-12-03)
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -16,6 +16,9 @@ AS
     -- ACTIVITY.ADD_ACTIVITY(18, <subject>, <type>, <key>): system object 18 (sea manifests)
     c_activity_object  CONSTANT NUMBER := 18;
     c_subject_header   CONSTANT NUMBER := 1;      -- VSSL_MFSTS
+    -- :PARAMETER.P_MFST_TYPE (ParameterInitializeValue 1) and VSSL_MFSTS.MFST_TYPE (InitializeValue 1): a manifest of
+    -- type 1 when the menu link sends no type (application item P_MFST_TYPE empty) - review 2026-12-03
+    c_default_mfst_type CONSTANT NUMBER := 1;
     c_subject_frame    CONSTANT NUMBER := 2;      -- MFST_FRAMES
     c_subject_route    CONSTANT NUMBER := 3;      -- MFST_ROUTES
     c_subject_psngr    CONSTANT NUMBER := 26;     -- VSSL_PSNGR_STATS
@@ -476,7 +479,7 @@ AS
           INTO v_cnt
           FROM vssl_mfsts vm
          WHERE vm.ROWID = CHARTOROWID(P0_PAGE_PK_CHECK.P_PAGE_PK)
-           AND vm.mfst_type = NVL(P0_PAGE_PK_CHECK.APP_P_MFST_TYPE, vm.mfst_type);
+           AND vm.mfst_type = NVL(P0_PAGE_PK_CHECK.APP_P_MFST_TYPE, c_default_mfst_type);
         IF v_cnt = 0 THEN
             P_PAGE_PK := NULL;
         END IF;
@@ -515,8 +518,8 @@ AS
         P_CNTNR_TIME := TO_CHAR(NVL(gnrl.get_customs_setting('CNTNR_TIME', 18), 0));
         -- PU CALL_SHIPS_LOV: oil export -> oil ships (2); transferred land manifest -> type 5
         P_SHIP_TYPE := CASE
-                           WHEN APP_P_MFST_TYPE = 3 THEN 2
-                           WHEN APP_P_MFST_TYPE IN (1, 2) AND P_TRNFRD_MFST IS NOT NULL THEN 5
+                           WHEN NVL(APP_P_MFST_TYPE, c_default_mfst_type) = 3 THEN 2
+                           WHEN NVL(APP_P_MFST_TYPE, c_default_mfst_type) IN (1, 2) AND P_TRNFRD_MFST IS NOT NULL THEN 5
                        END;
     END WHEN_NEW_FORM_INSTANCE;
 
@@ -525,48 +528,27 @@ AS
     -- =========================================================================
     FUNCTION PRE_QUERY (P_PORT_CD   IN NUMBER,
                         P_MFST_TYPE IN NUMBER,
-                        P_MFST_NBR  IN NUMBER)
+                        P_MFST_NBR  IN NUMBER,
+                        P_MFST_DT   IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2
     IS
-        v_rowid VARCHAR2(30);
+        v_rowid   VARCHAR2(30);
+        v_mfst_dt DATE := hdate(P_MFST_DT);
     BEGIN
-        -- block WHERE + ORDER BY MFST_DT DESC, MFST_NBR DESC; MFST_NBR.KEY-NEXT-ITEM queries only when COUNT = 1
+        -- block WHERE; KEY-LISTVAL (CALL_MFSTS_LOV) gives :GLOBAL.MFST_DT of the chosen row (Additional Output, no second
+        -- look-up); without a date MFST_NBR.KEY-NEXT-ITEM queries only when the number exists once (COUNT = 1)
         SELECT ROWIDTOCHAR(vm.ROWID)
           INTO v_rowid
           FROM vssl_mfsts vm
          WHERE vm.port_cd = PRE_QUERY.P_PORT_CD
            AND vm.mfst_type = PRE_QUERY.P_MFST_TYPE
-           AND vm.mfst_nbr = PRE_QUERY.P_MFST_NBR;
+           AND vm.mfst_nbr = PRE_QUERY.P_MFST_NBR
+           AND (v_mfst_dt IS NULL OR vm.mfst_dt = v_mfst_dt);
         RETURN v_rowid;
     EXCEPTION
         WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN
             RETURN NULL;
     END PRE_QUERY;
-
-    PROCEDURE MFST_NBR_WHEN_VALIDATE_ITEM (P_PORT_CD     IN     NUMBER,
-                                           P_MFST_TYPE   IN     NUMBER,
-                                           P_MFST_NBR    IN     NUMBER,
-                                           P_MFST_EXISTS    OUT VARCHAR2)
-    IS
-        v_count NUMBER;
-    BEGIN
-        P_MFST_EXISTS := 'N';
-        SELECT COUNT(vm.mfst_nbr)
-          INTO v_count
-          FROM vssl_mfsts vm
-         WHERE vm.port_cd = MFST_NBR_WHEN_VALIDATE_ITEM.P_PORT_CD
-           AND vm.mfst_nbr = MFST_NBR_WHEN_VALIDATE_ITEM.P_MFST_NBR
-           AND vm.mfst_type = MFST_NBR_WHEN_VALIDATE_ITEM.P_MFST_TYPE;
-        IF v_count = 0 THEN
-            FORMS_APX.DISPLAY_ARABIC_INFO(18, 80);
-        ELSIF v_count = 1 THEN
-            P_MFST_EXISTS := 'Y';
-        ELSE
-            -- Forms: CALL_MFSTS_LOV (LOV form LOV_VSSL_MFSTS) to choose the date. APEX (version 002): 'M' opens the
-            -- search page 211001 (f345 P0_SEARCH_URL), which lists the manifests to choose from.
-            P_MFST_EXISTS := 'M';
-        END IF;
-    END MFST_NBR_WHEN_VALIDATE_ITEM;
 
     PROCEDURE POST_QUERY (P_PORT_CD                    IN     NUMBER,
                           P_MFST_TYPE                  IN     NUMBER,
@@ -644,17 +626,17 @@ AS
             P_PORT_CD := P_CURR_PORT_CD;
             P_PORT_NAME := port_name(P_PORT_CD);
         END IF;
-        P_MFST_TYPE := APP_P_MFST_TYPE;
+        P_MFST_TYPE := NVL(APP_P_MFST_TYPE, c_default_mfst_type);
         IF APP_P_SHPG_AGNT_NBR IS NOT NULL THEN
             P_SHPG_AGNT_NBR := APP_P_SHPG_AGNT_NBR;
             P_AGNT_ARBC_NAME := agent_name(APP_P_SHPG_AGNT_NBR);
         END IF;
         P_MFST_DT := FORMS_APX.HIJRI_TEXT(v_today);
         P_MFST_G_DT := TO_CHAR(SYSDATE, c_gregorian_format);
-        P_MFST_YEAR := CASE WHEN APP_P_MFST_TYPE IN (2, 3, 5) THEN TO_NUMBER(TO_CHAR(SYSDATE, 'YYYY'))
+        P_MFST_YEAR := CASE WHEN P_MFST_TYPE IN (2, 3, 5) THEN TO_NUMBER(TO_CHAR(SYSDATE, 'YYYY'))
                             ELSE TO_NUMBER(TO_CHAR(v_today, 'YYYY')) END;
         -- item default 1; VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE: export manifests start with the agent (2)
-        P_MFST_STG_CD := CASE WHEN APP_P_MFST_TYPE IN (2, 3, 5) THEN 2 ELSE 1 END;
+        P_MFST_STG_CD := CASE WHEN P_MFST_TYPE IN (2, 3, 5) THEN 2 ELSE 1 END;
     END WHEN_CREATE_RECORD;
 
     FUNCTION HEADER_IS_LOCKED (P_PORT_CD           IN NUMBER,
@@ -1560,13 +1542,6 @@ AS
         RETURN NULL;
     END PSNGR_CTRY_CD_VALIDATION;
 
-    PROCEDURE CTRY_CD_WHEN_VALIDATE_ITEM (CTRY_CD        IN     NUMBER,
-                                          CRTY_ARBC_NAME    OUT VARCHAR2)
-    IS
-    BEGIN
-        CRTY_ARBC_NAME := country_name(CTRY_CD);
-    END CTRY_CD_WHEN_VALIDATE_ITEM;
-
     PROCEDURE VSSL_PSNGR_STATS_SAVE_ROW (APEX$ROW_STATUS  IN     VARCHAR2,
                                          ROW_ID           IN OUT VARCHAR2,
                                          PORT_CD          IN     NUMBER,
@@ -1643,20 +1618,6 @@ AS
         END IF;
         RETURN NULL;
     END ROUTES_FRGN_PORT_VALIDATION;
-
-    PROCEDURE FRGN_PORT_WHEN_VALIDATE_ITEM (CTRY_CD          IN     NUMBER,
-                                            FRGN_PORT_CD     IN     VARCHAR2,
-                                            FP_PORT_ENG_NAME    OUT VARCHAR2)
-    IS
-    BEGIN
-        SELECT fp.port_eng_name INTO FRGN_PORT_WHEN_VALIDATE_ITEM.FP_PORT_ENG_NAME FROM foriegn_ports fp
-         WHERE fp.ctry_cd = FRGN_PORT_WHEN_VALIDATE_ITEM.CTRY_CD
-           AND fp.port_cd = FRGN_PORT_WHEN_VALIDATE_ITEM.FRGN_PORT_CD
-           AND fp.port_type_cd = 1 AND fp.port_status = 1;
-    EXCEPTION
-        WHEN NO_DATA_FOUND THEN
-            FP_PORT_ENG_NAME := NULL;
-    END FRGN_PORT_WHEN_VALIDATE_ITEM;
 
     PROCEDURE MFST_ROUTES_SAVE_ROW (APEX$ROW_STATUS  IN     VARCHAR2,
                                     ROW_ID           IN OUT VARCHAR2,
@@ -1756,17 +1717,6 @@ AS
         END IF;
         RETURN NULL;
     END PORT_CNTRCTR_CD_VALIDATION;
-
-    PROCEDURE CNTRCTR_WHEN_VALIDATE_ITEM (PORT_CNTRCTR_CD         IN     VARCHAR2,
-                                          L_PC_PORT_CNTRCTR_ANAME    OUT VARCHAR2)
-    IS
-    BEGIN
-        SELECT l_pc.port_cntrctr_aname INTO CNTRCTR_WHEN_VALIDATE_ITEM.L_PC_PORT_CNTRCTR_ANAME FROM port_contractors l_pc
-         WHERE l_pc.port_cntrctr_cd = CNTRCTR_WHEN_VALIDATE_ITEM.PORT_CNTRCTR_CD;
-    EXCEPTION
-        WHEN NO_DATA_FOUND THEN
-            L_PC_PORT_CNTRCTR_ANAME := NULL;
-    END CNTRCTR_WHEN_VALIDATE_ITEM;
 
     PROCEDURE MFST_PCS_SAVE_ROW (APEX$ROW_STATUS IN     VARCHAR2,
                                  ROW_ID          IN OUT VARCHAR2,

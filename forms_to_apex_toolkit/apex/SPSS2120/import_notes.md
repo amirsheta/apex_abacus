@@ -106,3 +106,17 @@ items in sub-regions. Phase 2: `NATIVE_CHECKBOX` (Checkbox Group) items on a sha
 (current block) uses the same REGION trigger as the selection-change DA, and the dialog-closed DA filtered on
 `dialogPageId == 9001` the same JavaScript client condition as SPSS2110 (existing entries). If the import rejects one of them, tell Claude
 Code: each is one place in the generator.
+
+## 5. Changes 2026-12-03 (rule 4c.3i, after the SPSS2110 report "tabs not work")
+
+- **Static IDs without `$`.** The template writes the Static ID into the HTML id, and a jQuery id selector cannot take `$`.
+  Renamed in the generator: `CG$M_TAB_1` → `CG_M_TAB_1` (page 2120), `CG$TAB_1` → `CG_TAB_1` and `CG$TAB_PAGE_1` … `_5` →
+  `CG_TAB_PAGE_1` … `_5` (dialog 212002). The Forms canvas names stay in the region comments and in the spec. Nothing else
+  (JavaScript, CSS, DA selectors) referred to them. The generator also runs the shared `static_ids.fix` / `check`.
+- **Tabs Containers** (`CG_M_TAB_1`, `CG_TAB_1`): template options `#DEFAULT#:t-TabsRegion-mod--simple`, as SPSS2110.
+- **Static tab pages** `CG_TAB_PAGE_1` … `_5`: template Blank with Attributes (`11621859120066869682`). The grids in
+  `CG_M_TAB_1` keep the template they had.
+- **Grid Popup LOV**: the generator runs the shared `ig_popup_lov.fix` / `check`. Every grid column has Static ID = its name,
+  and a column that receives a value in the row is not Display Only / Query Only.
+- Generator: `problems: none`. Spec §3 region tables were rendered again by `build_spec.py`. `f203530_full.sql` still has to be
+  rebuilt by the coordinating session.

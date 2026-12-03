@@ -36,6 +36,9 @@ import never_process   # no disabled (condition Never) page process (user reques
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
 import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
+import ig_popup_lov    # grid Popup LOV: column Static ID = name, settable value targets (user 2026-12-03, rule 4c.3i)
+import static_ids      # no '$' in a Static ID (user report 2026-12-03, rule 4c.3i)
+import region_display_selector  # 2+ detail blocks -> Region Display Selector unless a Forms tab canvas (rule 4c.3g)
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import search_page      # a search page <page>01 shows every row on opening (user request 2026-11-26)
 import readonly_text   # database items: readonly Text Field, never Display Only (sent on submit)
@@ -50,7 +53,7 @@ OUT = os.path.join(ROOT, 'apex', 'SPSS2110', 'f345_spss2110.sql')
 ALL_EXPORTS = sorted(f for f in glob.glob(os.path.join(ROOT, 'apex', '*', 'f345_*.sql'))
                      if os.sep + 'SPSS2110' + os.sep not in f and os.sep + 'Reference' + os.sep not in f)
 OTHER_EXPORTS = [f for f in ALL_EXPORTS if os.sep + 'SUPPORT_ENTRY' + os.sep in f or os.sep + 'apex' + os.sep + 'SPSS' in f]
-DATE, STAMP = '2026-11-30', '20261130000000'
+DATE, STAMP = '2026-12-03', '20261203000000'
 FORM = 'SPSS2110'
 PG, PG_SEARCH = 2110, 211001
 PI = 'P2110_'
@@ -62,7 +65,7 @@ F345 = dict(
     UI='11622010846008869795', PAGE_MAIN='11622270914969205733', REGION_HERO='11621859120066869682',
     REGION_FORM='11621909206693869707', REGION_GRID='11621913486616869708', REGION_TABS='11621923018393869712',
     LABEL_REQ='11621984380233869750', LABEL_OPT='11621983529556869749',
-    BUTTON='11621986167597869752', P0_ACTIONS='73488102084440079322')
+    BUTTON='11621986167597869752', P0_ACTIONS='73488102084440079322', BLANK='11621859120066869682')
 ITEM_OPTS = '#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 HIJRI_PLACEHOLDER = 'placeholder="%s"' % 'سنة-شهر-يوم'   # FORMS_APX.HIJRI_DATE_FORMAT default YYYY-MM-MI
 HIJRI_MASK = '&P2110_HIJRI_DATE_FORMAT.'
@@ -83,6 +86,11 @@ APP_ITEMS = [
     ('P_JOB_ID', ':PARAMETER.P_JOB_ID (job of the user; set at login - TODO)'),
 ]
 RECORD = ':P0_PAGE_PK IS NOT NULL'
+# Tabs Container: Static IDs without '$' (the Forms canvas names CG$TAB_1 / CG$M_TAB_1 / CG$TAB_PAGE_n are in the comments):
+# the template puts the Static ID in the HTML id and the tabs widget selects by it - a '$' is not valid in a jQuery id
+# selector. Template options as the real 21.2 export f202604 (D2210_TABS, without js-useLocalStorage: Forms opens on the
+# first tab). Review 2026-12-03, user report "tabs not work".
+TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
 R_FORM, R_TABS, R_MTABS = '2110:plug:VSSL_MFSTS', '2110:plug:CG$TAB_1', '2110:plug:CG$M_TAB_1'
 R_TAB1, R_TAB2, R_TAB3 = '2110:plug:CG$TAB_PAGE_1', '2110:plug:CG$TAB_PAGE_2', '2110:plug:CG$TAB_PAGE_3'
 R_FRAMES, R_PSNGR, R_ROUTES, R_PCS = ('2110:plug:MFST_FRAMES', '2110:plug:VSSL_PSNGR_STATS', '2110:plug:MFST_ROUTES',
@@ -108,13 +116,16 @@ ITEMS = [
     (R_FORM, 'PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الميناء', None, False, 3,
      dict(src='VSSL_MFSTS.PORT_NAME (non-database CGSO$CHAR_ARB_DO; POST-QUERY / PORT_CD.WHEN-VALIDATE-ITEM / SET_DFLTS)')),
     (R_FORM, 'MFST_TYPE', 'MFST_TYPE', 'NATIVE_DISPLAY_ONLY', 'نوع المانفيست', 'NUMBER', False, 3,
-     dict(lov='LOV_MFST_TYPES', send=True,
-          src='VSSL_MFSTS.MFST_TYPE (List Item CGSO$CHAR_ARB_DO, CG_REF_CODES MFST_TYPES, default 1; SET_DFLTS := '
-              ':PARAMETER.P_MFST_TYPE)')),
-    (R_FORM, 'MFST_NBR', 'MFST_NBR', 'NATIVE_NUMBER_FIELD', 'رقم المانفيست', 'NUMBER', False, 2,
-     dict(maxlen=7, read_only=RECORD,
-          src='VSSL_MFSTS.MFST_NBR (CGSO$NUMBER, Update Allowed = false; KEY-NEXT-ITEM / LOV button MFST_LOV_BUT query '
-              'an existing number; a new manifest gets SEA_SHPMT.GET_NEXT_MFST_NBR in PRE-INSERT)')),
+     dict(lov='LOV_MFST_TYPES', send=True, default='1',
+          src='VSSL_MFSTS.MFST_TYPE (List Item CGSO$CHAR_ARB_DO, CG_REF_CODES MFST_TYPES, Initial Value 1; SET_DFLTS := '
+              ':PARAMETER.P_MFST_TYPE, whose Initial Value is 1 too)')),
+    (R_FORM, 'MFST_NBR', 'MFST_NBR', 'NATIVE_POPUP_LOV', 'رقم المانفيست', 'NUMBER', False, 2,
+     dict(maxlen=7, read_only=RECORD, lov='SPSS2110_MANIFEST_NUMBERS', cascade='P2110_PORT_CD', outputs='MFST_DT:P2110_MFST_DT',
+          src='VSSL_MFSTS.MFST_NBR (CGSO$NUMBER, Update Allowed = false: read-only when a record is open; KEY-NEXT-ITEM / '
+              'KEY-LISTVAL / LOV button MFST_LOV_BUT -> CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS = Popup LOV on the column '
+              '(user decision 2026-12-02): the number repeats every year, so no manual entry (a typed number opens the list '
+              'searched by it), :GLOBAL.MFST_DT = Additional Output, cascading parent PORT_CD; empty on a new manifest, '
+              'which gets SEA_SHPMT.GET_NEXT_MFST_NBR in PRE-INSERT)')),
     (R_FORM, 'MFST_YEAR', 'MFST_YEAR', 'NATIVE_DISPLAY_ONLY', 'لسنة', 'NUMBER', False, 2,
      dict(send=True, src='VSSL_MFSTS.MFST_YEAR (CGSO$CHAR_ARB_DO Required; SET_DFLTS)')),
     (R_FORM, 'MFST_DT', 'MFST_DT', 'NATIVE_TEXT_FIELD', 'تاريخ المانفيست', 'DATE', True, 2,
@@ -129,8 +140,8 @@ ITEMS = [
     (R_FORM, 'AGNT_ARBC_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الوكيل', None, False, 4,
      dict(src='VSSL_MFSTS.AGNT_ARBC_NAME (non-database; POST-QUERY / SHPG_AGNT_NBR.WHEN-VALIDATE-ITEM)')),
     (R_FORM, 'MFST_STG_CD', 'MFST_STG_CD', 'NATIVE_DISPLAY_ONLY', 'حالة المانفيست', 'NUMBER', True, 4,
-     dict(lov='LOV_MFST_STATUS', send=True,
-          src='VSSL_MFSTS.MFST_STG_CD (List Item CGSO$CHAR_ARB_DO Required, CG_REF_CODES MFST_STATUS, default 1; changed '
+     dict(lov='LOV_MFST_STATUS', send=True, default='1',
+          src='VSSL_MFSTS.MFST_STG_CD (List Item CGSO$CHAR_ARB_DO Required, CG_REF_CODES MFST_STATUS, Initial Value 1; changed '
               'by the functions CHNG_MFST_STG)')),
     # tab page CG$TAB_PAGE_1 وسيلة النقـل
     (R_TAB1, 'SHIP_CD', 'SHIP_CD', 'NATIVE_POPUP_LOV', '&P2110_SHIP_CD_LABEL.', 'NUMBER', True, 2,
@@ -210,9 +221,6 @@ HIDDEN = [
     ('VSSL_ARBC_NAME', 'VSSL_ARBC_NAME', 'VARCHAR2', 'N', None,
      'VSSL_MFSTS.VSSL_ARBC_NAME (not displayed database item; DSP_SHIP_DATA copies the ship name)'),
     ('DEST_PORT_CD', 'DEST_PORT_CD', 'VARCHAR2', 'Y', None, 'VSSL_MFSTS.DEST_PORT_CD (not displayed database item)'),
-    ('MFST_EXISTS', None, None, 'N', 'N',
-     'MFST_NBR.KEY-NEXT-ITEM: Y = exactly one manifest with the typed number (FOS of DA MFST_NBR WHEN-VALIDATE-ITEM, tested '
-     'by its Submit action; default N, user rule 2026-11-26)'),
     ('HEADER_LOCKED', None, None, 'Y', 'N', 'VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE MAKE_BLOCK_QUERY_ONLY (SPSS2110.HEADER_IS_LOCKED)'),
     ('MFST_FRAMES_LOCKED', None, None, 'Y', 'N', 'MFST_FRAMES.WHEN-NEW-RECORD-INSTANCE (SPSS2110.DETAIL_IS_LOCKED)'),
     ('VSSL_PSNGR_STATS_LOCKED', None, None, 'Y', 'N', 'VSSL_PSNGR_STATS.WHEN-NEW-RECORD-INSTANCE (DETAIL_IS_LOCKED)'),
@@ -247,6 +255,12 @@ HIDDEN = [
 ]
 URL_ITEMS = ('MODULE_ID',)
 LOVS = [   # name, LOV_APX call, list columns (None = Select List / Display Only), source - new in application 203530
+    ('SPSS2110_MANIFEST_NUMBERS', lov_apx.call('LOV_MANIFEST_NUMBERS', P_PORT_ITEM='P2110_PORT_CD',
+                                               P_MFST_TYPE_ITEM='P2110_MFST_TYPE'),
+     [('D', 'رقم المانفيست', 'NUMBER'), ('MFST_YEAR', 'لسنة', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
+      ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2'), ('ARRVL_DT', 'تاريخ الوصول', 'VARCHAR2')],
+     'MFST_NBR.KEY-LISTVAL / MFST_LOV_BUT -> PU CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS (:GLOBAL.MFST_NBR / MFST_DT; '
+     'the SPSS3120 function bound to the items of page 2110; R = the number, review 2026-12-03, user decision 2026-12-02)'),
     ('LOV_SHPG_AGNTS', lov_apx.call('LOV_SHPG_AGNTS'),
      [('D', 'رقم الوكيل', 'NUMBER'), ('AGNT_ARBC_NAME', 'اسم الوكيل', 'VARCHAR2')],
      'PU CALL_AGNTS_LOV -> LOV form LOV_SHPG_AGNTS (P_AGENT_TYPE 9, P_AGENT_STATUS 2)'),
@@ -354,9 +368,9 @@ GRIDS = [
          cols=[dict(name='ROW_ID', kind='HIDDEN', data_type='VARCHAR2', pk=True, comment='Source: SPSS2110.MFST_FRAMES ROWID (grid key)')]
          + master('MFST_FRAMES') + [
              dict(name='SHPG_AGNT_NBR', kind='POPUP', data_type='NUMBER', heading='الوكيل', req=True, maxlen=5,
-                  lov_key='%d:lov:LOV_SHPG_AGNTS' % SHARED_BASE, read_only=ROW,
+                  lov_key='%d:lov:LOV_SHPG_AGNTS' % SHARED_BASE, read_only=ROW, outputs='AGNT_ARBC_NAME:AGNT_ARBC_NAME',
                   comment='Source: SPSS2110.MFST_FRAMES.SHPG_AGNT_NBR (CGSO$NUMBER_MR Required, Update Allowed = false; PU CALL_AGNTS_LOV)'),
-             dict(name='AGNT_ARBC_NAME', kind='DISPLAY', data_type='VARCHAR2', heading='اسم وكيل الشحن', query_only=True,
+             dict(name='AGNT_ARBC_NAME', kind='OUTPUT', data_type='VARCHAR2', heading='اسم وكيل الشحن',
                   comment='Source: SPSS2110.MFST_FRAMES.AGNT_ARBC_NAME (non-database; POST-QUERY / SHPG_AGNT_NBR.WHEN-VALIDATE-ITEM)'),
              dict(name='AGNT_TOT_BLS', kind='TEXT', data_type='NUMBER', heading='اجمالي بوالص', req=True, maxlen=5, default='0',
                   read_only="SPSS2110.FRAMES_COUNT_IS_READ_ONLY(P_COLUMN => 'AGNT_TOT_BLS', P_MFST_TYPE => :P2110_MFST_TYPE, "
@@ -376,14 +390,14 @@ GRIDS = [
                             "P_ARRVL_DT => :P2110_ARRVL_DT, P_DPTR_DT => :P2110_DPTR_DT, P_JOB_ID => :P_JOB_ID) "
                             "OR :P2110_MFST_TYPE IN (2, 3, 5)",
                   comment='Source: SPSS2110.MFST_FRAMES.SHORTAGE_BLS (CGSO$NUM_CD Required, default 0; disabled for export)'),
-             dict(name='ACTL_RGSTRD_BLS', kind='DISPLAY', data_type='NUMBER', heading='بوالص مسجلة', query_only=True,
+             dict(name='ACTL_RGSTRD_BLS', kind='OUTPUT', data_type='NUMBER', heading='بوالص مسجلة',
                   comment='Source: SPSS2110.MFST_FRAMES.ACTL_RGSTRD_BLS (non-database; DSP_RGSTRD_BLS_CNTS)'),
              dict(name='AGNT_TOT_CNTNRS', kind='TEXT', data_type='NUMBER', heading='اجمالى حاويات', req=True, maxlen=5, default='0',
                   read_only="SPSS2110.FRAMES_COUNT_IS_READ_ONLY(P_COLUMN => 'AGNT_TOT_CNTNRS', P_MFST_TYPE => :P2110_MFST_TYPE, "
                             "P_MFST_STG_CD => :P2110_MFST_STG_CD, P_HDR_EDI_STA => :P2110_EDI_STA_CD, EDI_STA_CD => :EDI_STA_CD, "
                             "P_ARRVL_DT => :P2110_ARRVL_DT, P_DPTR_DT => :P2110_DPTR_DT, P_JOB_ID => :P_JOB_ID)",
                   comment='Source: SPSS2110.MFST_FRAMES.AGNT_TOT_CNTNRS (CGSO$NUM_CD Required, default 0; hidden for oil)'),
-             dict(name='ACTL_RGSTRD_CNTNRS', kind='DISPLAY', data_type='NUMBER', heading='حاويات مسجلة', query_only=True,
+             dict(name='ACTL_RGSTRD_CNTNRS', kind='OUTPUT', data_type='NUMBER', heading='حاويات مسجلة',
                   comment='Source: SPSS2110.MFST_FRAMES.ACTL_RGSTRD_CNTNRS (non-database; DSP_RGSTRD_BLS_CNTS)'),
              dict(name='AGNT_TOT_LDPRMTS', kind='TEXT', data_type='NUMBER', heading='اجمالى ت.تحميل', maxlen=5, default='0',
                   read_only=':P2110_MFST_TYPE <> 2',
@@ -440,9 +454,9 @@ GRIDS = [
              dict(name='STAT_SEQ', kind='HIDDEN', data_type='NUMBER',
                   comment='Source: SPSS2110.VSSL_PSNGR_STATS.STAT_SEQ (not displayed; PRE-INSERT MAX + 1)'),
              dict(name='CTRY_CD', kind='POPUP', data_type='NUMBER', heading='الجنسية', req=True, maxlen=4,
-                  lov_key='OTHER:LOV_COUNTRIES',
+                  lov_key='OTHER:LOV_COUNTRIES', outputs='CRTY_ARBC_NAME:CRTY_ARBC_NAME',
                   comment='Source: SPSS2110.VSSL_PSNGR_STATS.CTRY_CD (CGSO$NUMBER_MR_MD Required; KEY-LISTVAL -> LOV form LOV_CTR, status 1)'),
-             dict(name='CRTY_ARBC_NAME', kind='DISPLAY', data_type='VARCHAR2', heading='اسم الدولة', query_only=True,
+             dict(name='CRTY_ARBC_NAME', kind='OUTPUT', data_type='VARCHAR2', heading='اسم الدولة',
                   comment='Source: SPSS2110.VSSL_PSNGR_STATS.CRTY_ARBC_NAME (non-database; POST-QUERY / CTRY_CD.WHEN-VALIDATE-ITEM)'),
              dict(name='VISA_TYPE_CD', kind='SELECT', data_type='NUMBER', heading='نوع التأشيرة', req=True, default='1',
                   lov_key='%d:lov:LOV_PSNGR_VISA_TYPE' % SHARED_BASE,
@@ -460,10 +474,8 @@ GRIDS = [
              ('VSSL_PSNGR_STATS CTRY_CD VALIDATION', 'CTRY_CD', 'RETURN SPSS2110.PSNGR_CTRY_CD_VALIDATION(CTRY_CD => :CTRY_CD);',
               SAVE_ROW, 'VSSL_PSNGR_STATS.CTRY_CD.WHEN-VALIDATE-ITEM (1-80)')],
          das=[('VSSL_PSNGR_STATS CTRY_CD WHEN-VALIDATE-ITEM', 'CTRY_CD',
-               [('SPSS2110.CTRY_CD_WHEN_VALIDATE_ITEM(CTRY_CD => :CTRY_CD, CRTY_ARBC_NAME => :CRTY_ARBC_NAME);',
-                 ['CTRY_CD'], ['CRTY_ARBC_NAME']),
-                ('FORMS_APX.CHECK_ERROR(SPSS2110.PSNGR_CTRY_CD_VALIDATION(CTRY_CD => :CTRY_CD));', ['CTRY_CD'], [])],
-               'VSSL_PSNGR_STATS.CTRY_CD.WHEN-VALIDATE-ITEM (country name, 1-80)')],
+               [('FORMS_APX.CHECK_ERROR(SPSS2110.PSNGR_CTRY_CD_VALIDATION(CTRY_CD => :CTRY_CD));', ['CTRY_CD'], [])],
+               'VSSL_PSNGR_STATS.CTRY_CD.WHEN-VALIDATE-ITEM (1-80; the country name = Additional Output of the Popup LOV)')],
          empty='لا توجد بيانات ركاب'),
     dict(key=R_ROUTES, block='MFST_ROUTES', title='مسار الرحلة', uid='211006020100', seq=60, rows=4, ops='i:u:d',
          src='SPSS2110.MFST_ROUTES (tab page CG$M_TAB_1_PAGE_3, WHERE BL_SEQ IS NULL, ORDER BY ORDER_SEQ; 4 records)',
@@ -484,16 +496,17 @@ GRIDS = [
          + master('MFST_ROUTES') + [
              dict(name='ORDER_SEQ', kind='TEXT', data_type='NUMBER', heading='الترتيب', maxlen=5,
                   comment='Source: SPSS2110.MFST_ROUTES.ORDER_SEQ (CGSO$NUMBER_MR; PRE-INSERT MAX + 1 when empty)'),
-             dict(name='CTRY_CD', kind='POPUP', data_type='NUMBER', heading='الدولة', maxlen=4, lov_key='OTHER:LOV_COUNTRIES',
+             dict(name='CTRY_CD', kind='POPUP', data_type='NUMBER', heading='الدولة', maxlen=4, lov_key='OTHER:LOV_COUNTRIES', outputs='CRTY_ARBC_NAME:CRTY_ARBC_NAME',
                   read_only=ROW,
                   comment='Source: SPSS2110.MFST_ROUTES.CTRY_CD (CGSO$NUMBER_MR, Update Allowed = false; PU CALL_CTRY_LOV status 1)'),
-             dict(name='CRTY_ARBC_NAME', kind='DISPLAY', data_type='VARCHAR2', heading='اسم الدولة', query_only=True,
+             dict(name='CRTY_ARBC_NAME', kind='OUTPUT', data_type='VARCHAR2', heading='اسم الدولة',
                   comment='Source: SPSS2110.MFST_ROUTES.CRTY_ARBC_NAME (non-database)'),
              dict(name='FRGN_PORT_CD', kind='POPUP', data_type='VARCHAR2', heading='ميناء', maxlen=3,
                   lov_key='%d:lov:LOV_SEA_FRGN_PORTS' % SHARED_BASE, read_only=ROW, cascade='CTRY_CD',
+                  outputs='PORT_ENG_NAME:FP_PORT_ENG_NAME',
                   comment='Source: SPSS2110.MFST_ROUTES.FRGN_PORT_CD (CGSO$CHAR_EN_UP, Update Allowed = false; PU CALL_FRGN_PORTS_LOV '
                           'ports of the country)'),
-             dict(name='FP_PORT_ENG_NAME', kind='DISPLAY', data_type='VARCHAR2', heading='اسم الميناء', query_only=True,
+             dict(name='FP_PORT_ENG_NAME', kind='OUTPUT', data_type='VARCHAR2', heading='اسم الميناء',
                   comment='Source: SPSS2110.MFST_ROUTES.FP_PORT_ENG_NAME (non-database)'),
              dict(name='FRGN_PORT_RMRKS', kind='TEXT', data_type='VARCHAR2', heading='ملاحظات', maxlen=200,
                   comment='Source: SPSS2110.MFST_ROUTES.FRGN_PORT_RMRKS (CGSO$CHAR_MR, 200 characters)'),
@@ -515,16 +528,11 @@ GRIDS = [
               'RETURN SPSS2110.ROUTES_FRGN_PORT_VALIDATION(CTRY_CD => :CTRY_CD, FRGN_PORT_CD => :FRGN_PORT_CD);',
               ":REQUEST = 'SAVE' AND :APEX$ROW_STATUS = 'C'",
               'MFST_ROUTES.FRGN_PORT_CD.WHEN-VALIDATE-ITEM (CGFK$CHK_MFST_ROUTES_MR_FP_FK)')],
-         das=[('MFST_ROUTES CTRY_CD WHEN-VALIDATE-ITEM', 'CTRY_CD',
-               [('SPSS2110.CTRY_CD_WHEN_VALIDATE_ITEM(CTRY_CD => :CTRY_CD, CRTY_ARBC_NAME => :CRTY_ARBC_NAME);',
-                 ['CTRY_CD'], ['CRTY_ARBC_NAME'])],
-               'MFST_ROUTES.CTRY_CD.WHEN-VALIDATE-ITEM (country name)'),
-              ('MFST_ROUTES FRGN_PORT_CD WHEN-VALIDATE-ITEM', 'FRGN_PORT_CD',
-               [('SPSS2110.FRGN_PORT_WHEN_VALIDATE_ITEM(CTRY_CD => :CTRY_CD, FRGN_PORT_CD => :FRGN_PORT_CD, '
-                 'FP_PORT_ENG_NAME => :FP_PORT_ENG_NAME);', ['CTRY_CD', 'FRGN_PORT_CD'], ['FP_PORT_ENG_NAME']),
-                ('FORMS_APX.CHECK_ERROR(SPSS2110.ROUTES_FRGN_PORT_VALIDATION(CTRY_CD => :CTRY_CD, FRGN_PORT_CD => :FRGN_PORT_CD));',
+         das=[('MFST_ROUTES FRGN_PORT_CD WHEN-VALIDATE-ITEM', 'FRGN_PORT_CD',
+               [('FORMS_APX.CHECK_ERROR(SPSS2110.ROUTES_FRGN_PORT_VALIDATION(CTRY_CD => :CTRY_CD, FRGN_PORT_CD => :FRGN_PORT_CD));',
                  ['CTRY_CD', 'FRGN_PORT_CD'], [])],
-               'MFST_ROUTES.FRGN_PORT_CD.WHEN-VALIDATE-ITEM (port name, check)')],
+               'MFST_ROUTES.FRGN_PORT_CD.WHEN-VALIDATE-ITEM (check; the port name = Additional Output of the Popup LOV; '
+               'CTRY_CD.WHEN-VALIDATE-ITEM: the country name = Additional Output too)')],
          empty='لا يوجد مسار للرحلة'),
     dict(key=R_PCS, block='MFST_PCS', title='متعهدوا التفريغ', uid='211007020100', seq=70, rows=4, ops='i:u:d',
          src='SPSS2110.MFST_PCS (tab page CG$M_TAB_1_PAGE_4; 4 records)',
@@ -540,9 +548,10 @@ GRIDS = [
          + master('MFST_PCS') + [
              dict(name='PORT_CNTRCTR_CD', kind='POPUP', data_type='VARCHAR2', heading='رمز المتعهد', req=True, maxlen=3,
                   lov_key='%d:lov:LOV_PORT_CONTRACTORS' % SHARED_BASE, read_only=ROW,
+                  outputs='PORT_CNTRCTR_ANAME:L_PC_PORT_CNTRCTR_ANAME',
                   comment='Source: SPSS2110.MFST_PCS.PORT_CNTRCTR_CD (CGSO$CHAR_MR_MD Required, Update Allowed = false; LOV form '
                           'LOV_PORT_CONTRACTORS)'),
-             dict(name='L_PC_PORT_CNTRCTR_ANAME', kind='DISPLAY', data_type='VARCHAR2', heading='اسم الشركة المتعهدة', query_only=True,
+             dict(name='L_PC_PORT_CNTRCTR_ANAME', kind='OUTPUT', data_type='VARCHAR2', heading='اسم الشركة المتعهدة',
                   comment='Source: SPSS2110.MFST_PCS.L_PC_PORT_CNTRCTR_ANAME (non-database; POST-QUERY)'),
              dict(name='PC_RMRKS', kind='TEXT', data_type='VARCHAR2', heading='ملاحظات', maxlen=200,
                   comment='Source: SPSS2110.MFST_PCS.PC_RMRKS (CGSO$CHAR_MR)')],
@@ -558,12 +567,10 @@ GRIDS = [
               + HDR + ', P_CURR_PORT_CD => :P_CURR_PORT_CD);', ":REQUEST = 'SAVE' AND :APEX$ROW_STATUS = 'C'",
               'MFST_PCS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM (1-120, CGUV$CHK_MPC_PK)')],
          das=[('MFST_PCS PORT_CNTRCTR_CD WHEN-VALIDATE-ITEM', 'PORT_CNTRCTR_CD',
-               [('SPSS2110.CNTRCTR_WHEN_VALIDATE_ITEM(PORT_CNTRCTR_CD => :PORT_CNTRCTR_CD, '
-                 'L_PC_PORT_CNTRCTR_ANAME => :L_PC_PORT_CNTRCTR_ANAME);', ['PORT_CNTRCTR_CD'], ['L_PC_PORT_CNTRCTR_ANAME']),
-                ('FORMS_APX.CHECK_ERROR(SPSS2110.PORT_CNTRCTR_CD_VALIDATION(PORT_CNTRCTR_CD => :PORT_CNTRCTR_CD, '
+               [('FORMS_APX.CHECK_ERROR(SPSS2110.PORT_CNTRCTR_CD_VALIDATION(PORT_CNTRCTR_CD => :PORT_CNTRCTR_CD, '
                  "APEX$ROW_STATUS => 'C', " + HDR + ', P_CURR_PORT_CD => :P_CURR_PORT_CD));',
                  ['PORT_CNTRCTR_CD', 'P2110_PORT_CD', 'P2110_MFST_TYPE', 'P2110_MFST_NBR', 'P2110_MFST_DT', 'P_CURR_PORT_CD'], [])],
-               'MFST_PCS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM (name, 1-120, CGUV$CHK_MPC_PK)')],
+               'MFST_PCS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM (1-120, CGUV$CHK_MPC_PK; the name = Additional Output of the Popup LOV)')],
          empty='لا يوجد متعهدو تفريغ'),
 ]
 for g in GRIDS:
@@ -649,8 +656,9 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P2110_MODULE_ID, P_HERO_TITLE => :P2110_HERO_TITLE, "
      "DEFAULT_TITLE => '%s');" % TITLE, None, 'f345 hero title (module title)', None),
     ('AFTER_SUBMIT', 5, 'EXECUTE-QUERY', ':P0_PAGE_PK := SPSS2110.PRE_QUERY(P_PORT_CD => :P2110_PORT_CD, '
-     'P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR);\n' + RESET_FUN,
-     ":REQUEST = 'EXECUTE_QUERY'", 'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / MFST_DT.WHEN-NEW-ITEM-INSTANCE (EXECUTE_QUERY)', None),
+     'P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT);\n' + RESET_FUN,
+     ":REQUEST = 'EXECUTE_QUERY'", 'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL (CALL_MFSTS_LOV: number + date of the '
+     'chosen manifest) / MFST_DT.WHEN-NEW-ITEM-INSTANCE (EXECUTE_QUERY)', None),
     ('AFTER_SUBMIT', 7, 'EXECUTE-FUNCTION', EXEC_FUNS, ":REQUEST = 'EXECUTE_FUNCTION'",
      'PU EXEC_FUNS (TMPLT EXECUTE_FUNCTION of the Page Functions list)', None),
     ('AFTER_SUBMIT', 10, 'PRE-INSERT', PRE_INSERT, INS, 'VSSL_MFSTS.PRE-INSERT', None),
@@ -674,18 +682,13 @@ I = lambda *names: [PI + n for n in names]
 # the SHPG_AGNT_NBR of the selected contents row (Popup LOV column: the model value may be {v, d})
 FRAME_AGENT_JS = ("this.data && this.data.selectedRecords.length ? (function (v) { return v && typeof v === 'object' ? v.v : "
                   "(v || ''); })(this.data.model.getValue(this.data.selectedRecords[0], 'SHPG_AGNT_NBR')) : ''")
-# CALL_MFSTS_LOV (several manifests with the number): the f345 search dialog of page 0 (DA SEARCH, P0_SEARCH_URL)
-SEARCH_DIALOG_JS = ("apex.navigation.dialog($v('P0_SEARCH_URL'), {title: 'بحث', height: '800', width: '1800', "
-                    "maxWidth: '100%', modal: true}, 't-Dialog-page--standard', apex.jQuery(document));")
 DAS = [   # name, event, selection, client condition, fire on init, actions, source
-    ('MFST_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P2110_MFST_NBR'), ('NOT_NULL', None), False,
-     [fos('SPSS2110.MFST_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, '
-          'P_MFST_NBR => :P2110_MFST_NBR, P_MFST_EXISTS => :P2110_MFST_EXISTS);',
-          I('PORT_CD', 'MFST_TYPE', 'MFST_NBR'), I('MFST_EXISTS')),
-      dict(action='SUBMIT', request='EXECUTE_QUERY', when=('EQUALS', 'P2110_MFST_EXISTS', 'Y')),
-      dict(action='JS', code=SEARCH_DIALOG_JS, when=('EQUALS', 'P2110_MFST_EXISTS', 'M'))],
-     'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (COUNT = 1 -> EXECUTE_QUERY; 0 -> 18-80; > 1 -> CALL_MFSTS_LOV = search page '
-     '211001) + MFST_LOV_BUT / KEY-LISTVAL'),
+    ('MFST_NBR KEY-NEXT-ITEM', 'change', ('ITEM', 'P2110_MFST_DT'),
+     ('JAVASCRIPT_EXPRESSION', "$v('P2110_MFST_NBR') !== '' && $v('P0_PAGE_PK') === ''"), False,
+     [dict(action='SUBMIT', request='EXECUTE_QUERY')],
+     'VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL (CALL_MFSTS_LOV): the chosen manifest -> EXECUTE_QUERY; fired by the '
+     'Additional Output MFST_DT (set after the number, so both are submitted; no second lookup). Only with a chosen number '
+     'and no open record: the date typed for a new manifest (MFST_NBR empty) does not query'),
     ('PORT_CD WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P2110_PORT_CD'), None, False,
      [fos('SPSS2110.PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2110_PORT_CD, P_PORT_NAME => :P2110_PORT_NAME);',
           I('PORT_CD'), I('PORT_NAME')),
@@ -792,7 +795,7 @@ SEARCH_SQL = '\n'.join([
     '               vm.mfst_nbr, FORMS_APX.HIJRI_TEXT(vm.mfst_dt) AS mfst_dt, vm.port_cd, vm.shpg_agnt_nbr,',
     '               shag.agnt_arbc_name, vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr, stg.rv_meaning AS mfst_stg_name',
     '          FROM vssl_mfsts vm, shpg_agnts shag, ships shp, cg_ref_codes stg',
-    '         WHERE vm.mfst_type = NVL(:P_MFST_TYPE, vm.mfst_type)',
+    '         WHERE vm.mfst_type = NVL(:P_MFST_TYPE, 1)   -- :PARAMETER.P_MFST_TYPE, Initial Value 1',
     '           AND shag.shpg_agnt_nbr (+) = vm.shpg_agnt_nbr',
     '           AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd',
     "           AND stg.rv_domain (+) = 'MFST_STATUS' AND stg.rv_low_value (+) = TO_CHAR(vm.mfst_stg_cd)) x",
@@ -976,6 +979,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
     p.append(('p_display_as', q(k)))
     if it.get('lov'):
         p += [('p_named_lov', q(it['lov'])), ('p_lov_display_null', q(it.get('lov_null', 'YES')))]
+        if it.get('cascade'):   # LOV filtered by other items: refreshed / cleared when they change (as f202604 page 2210)
+            p += [('p_lov_cascade_parent_items', q(it['cascade'])), ('p_ajax_optimize_refresh', q('Y'))]
+            UNCERTAIN.add('Popup LOV p_lov_cascade_parent_items + p_ajax_optimize_refresh Y (as the real 21.2 export '
+                          'f202604, page 2210 DCLTN_STA_CD)')
         if it.get('lov_null', 'YES') == 'YES' and k == 'NATIVE_SELECT_LIST':
             p.append(('p_lov_null_text', q('-')))
     if it.get('static'):
@@ -1026,6 +1033,11 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):  # LOV form filling a key + :GLOBAL values (user decision 2026-12-02, as gen_apex_spss3130.py):
+            # a repeating value (the manifest number) -> no manual entry, typing opens the list searched by it
+            p += [('p_attribute_04', q('N')), ('p_attribute_05', q('Y')), ('p_attribute_10', q(it['outputs']))]
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 '
+                          'confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)')
     elif k == 'NATIVE_RADIOGROUP':
         p += [('p_attribute_01', q('2')), ('p_attribute_02', q('NONE'))]
     elif k == 'NATIVE_DATE_PICKER_JET':
@@ -1166,8 +1178,8 @@ def ig_region(page, rk, sql, items_submit, cols, uid, empty_msg, search, comment
     for i, (c, h, dt, kind) in enumerate(cols):
         key = '%s:col:%s' % (rk, c)
         nid(key, 2)
-        prm = [('p_id', ref(key)), ('p_name', q(c)), ('p_source_type', q('DB_COLUMN')), ('p_source_expression', q(c)),
-               ('p_data_type', q(dt)), ('p_is_query_only', 'false')]
+        prm = [('p_id', ref(key)), ('p_name', q(c)), ('p_static_id', q(c)), ('p_source_type', q('DB_COLUMN')),
+               ('p_source_expression', q(c)), ('p_data_type', q(dt)), ('p_is_query_only', 'false')]   # Static ID = name (user 2026-12-03)
         if kind == 'pk':
             prm += [('p_item_type', q('NATIVE_HIDDEN')), ('p_display_sequence', str((i + 1) * 10)), ('p_attribute_01', q('N')),
                     ('p_use_as_row_header', 'false'), ('p_enable_sort_group', 'false'), ('p_is_primary_key', 'true'),
@@ -1221,7 +1233,10 @@ def grid_column(rk, c, seq):
        query_only, read_only, comment"""
     key = '%s:col:%s' % (rk, c['name'])
     nid(key, 2)
-    p = [('p_id', ref(key)), ('p_name', q(c['name'])), ('p_source_type', q('DB_COLUMN')), ('p_source_expression', q(c['name'])),
+    # Static ID = the column name on every column: the Additional Outputs of a grid Popup LOV (LOV_COLUMN:STATIC_ID) find
+    # their target column by its Static ID (user 2026-12-03: "you have always to set static id same name")
+    p = [('p_id', ref(key)), ('p_name', q(c['name'])), ('p_static_id', q(c['name'])), ('p_source_type', q('DB_COLUMN')),
+         ('p_source_expression', q(c['name'])),
          ('p_data_type', q(c['data_type'])), ('p_is_query_only', 'true' if c.get('query_only') else 'false')]
     k = c['kind']
     if k == 'HIDDEN':
@@ -1230,7 +1245,7 @@ def grid_column(rk, c, seq):
               ('p_is_primary_key', 'true' if c.get('pk') else 'false'), ('p_duplicate_value', 'true'), ('p_include_in_export', 'false')]
     else:
         item_type = dict(TEXT='NATIVE_TEXT_FIELD', POPUP='NATIVE_POPUP_LOV', DISPLAY='NATIVE_DISPLAY_ONLY',
-                         SELECT='NATIVE_SELECT_LIST')[k]
+                         SELECT='NATIVE_SELECT_LIST', OUTPUT='NATIVE_TEXT_FIELD')[k]
         p += [('p_item_type', q(item_type)), ('p_heading', q(c['heading'])), ('p_heading_alignment', q('CENTER')),
               ('p_display_sequence', str(seq)), ('p_value_alignment', q('CENTER'))]
         if k == 'TEXT':
@@ -1240,8 +1255,20 @@ def grid_column(rk, c, seq):
         elif k == 'POPUP':        # as AGR1100 page 11100 column CTRY_CD
             p += [('p_attribute_01', q('POPUP')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N')),
                   ('p_attribute_04', q('N')), ('p_attribute_05', q('N'))]
+            if c.get('outputs'):  # the name of the chosen row into a column of the same row (Additional Outputs LOV_COL:COLUMN):
+                # the LOV form returned it with the key, no second lookup (user decision 2026-12-02; review 2026-12-03,
+                # user report "popup lov additional outputs in interactive grid not work")
+                p.append(('p_attribute_10', q(c['outputs'])))
+                UNCERTAIN.add('IG Popup LOV column p_attribute_10 Additional Outputs LOV_COLUMN:GRID_COLUMN (same attribute as '
+                              'the page item, 21.2 f4411.sql; first grid use in the project)')
         elif k == 'DISPLAY':
             p += [('p_attribute_02', q('VALUE')), ('p_attribute_05', q('PLAIN'))]
+        elif k == 'OUTPUT':       # a value set in the row (Additional Output / column DA): a Display Only or Query Only
+            # column cannot take a value (user 2026-12-03) -> readonly Text Field, not typeable (CLAUDE.md 4c.3b rule of items)
+            p += [('p_attribute_01', q('N')), ('p_attribute_02', q('N')), ('p_attribute_04', q('TEXT')), ('p_attribute_05', q('BOTH')),
+                  ('p_item_attributes', q('readonly tabindex="-1"')), ('p_is_required', 'false')]
+            UNCERTAIN.add('IG column Custom Attributes p_item_attributes readonly tabindex="-1" (Text Field set by Additional '
+                          'Outputs / a column DA; not in f345 / f202604)')
         elif k == 'SELECT':
             p += [('p_lov_type', q('SHARED')), ('p_lov_id', lov_ref(c['lov_key'])), ('p_lov_display_extra', 'false'),
                   ('p_lov_display_null', 'false')]
@@ -1338,8 +1365,10 @@ def static_region(key, name, sid, seq, parent, comment, condition=None):
     p = [('p_id', ref(key)), ('p_plug_name', q(name)), ('p_region_name', q(sid))]
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
+    # a tab page of a Tabs Container: template Blank with Attributes (the tab shows the title), as the real 21.2 export
+    # f202604 (page 2210 D2210_TP1); review 2026-12-03, user report "tabs not work"
     p += [('p_region_css_classes', q('zatca-forms cg-form')), ('p_region_template_options', q('#DEFAULT#')),
-          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(seq)),
+          ('p_plug_template', fid('BLANK') if parent else fid('REGION_GRID')), ('p_plug_display_sequence', str(seq)),
           ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')), ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML'))]
     if condition:
         p += [('p_plug_display_condition_type', q('EXPRESSION')), ('p_plug_display_when_condition', q(condition)),
@@ -1453,23 +1482,23 @@ end;
     # header tab canvas CG$TAB_1: Tabs Container with three static tab pages; their items keep the Form region as source
     nid(R_TABS, 1)
     A(call('create_page_plug', [
-        ('p_id', ref(R_TABS)), ('p_plug_name', q('بيانات المانفيست')), ('p_region_name', q('CG$TAB_1')),
-        ('p_region_template_options', q('#DEFAULT#')), ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '20'),
+        ('p_id', ref(R_TABS)), ('p_plug_name', q('بيانات المانفيست')), ('p_region_name', q('CG_TAB_1')),
+        ('p_region_template_options', q(TABS_OPTIONS)), ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '20'),
         ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')), ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML')),
         ('p_plug_comment', src('SPSS2110 tab canvas CG$TAB_1 (CG$TAB_PAGE_1 / 2 / 3) / spec 3'))]))
     UNCERTAIN.add('Tabs Container region (template 11621923018393869712) with sub-regions (p_parent_plug_id; as IMPR1140)')
-    A(static_region(R_TAB1, 'وسيلة النقل', 'CG$TAB_PAGE_1', 10, R_TABS, 'SPSS2110 tab page CG$TAB_PAGE_1 / spec 3'))
-    A(static_region(R_TAB2, 'البترول', 'CG$TAB_PAGE_2', 20, R_TABS,
+    A(static_region(R_TAB1, 'وسيلة النقل', 'CG_TAB_PAGE_1', 10, R_TABS, 'SPSS2110 tab page CG$TAB_PAGE_1 / spec 3'))
+    A(static_region(R_TAB2, 'البترول', 'CG_TAB_PAGE_2', 20, R_TABS,
                     'SPSS2110 tab page CG$TAB_PAGE_2 (visible for oil manifests only - WHEN-NEW-FORM-INSTANCE) / spec 3',
                     ':P2110_MFST_TYPE = 3'))
-    A(static_region(R_TAB3, 'بيانات التبادل الإلكتروني', 'CG$TAB_PAGE_3', 30, R_TABS,
+    A(static_region(R_TAB3, 'بيانات التبادل الإلكتروني', 'CG_TAB_PAGE_3', 30, R_TABS,
                     'SPSS2110 tab page CG$TAB_PAGE_3 (visible for EDI manifests - VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE) / spec 3',
                     ':P2110_EDI_ACCOUNT_ID IS NOT NULL'))
     # detail tab canvas CG$M_TAB_1: Tabs Container with the four grids, once the manifest is stored
     nid(R_MTABS, 1)
     A(call('create_page_plug', [
-        ('p_id', ref(R_MTABS)), ('p_plug_name', q('تفاصيل المانفيست')), ('p_region_name', q('CG$M_TAB_1')),
-        ('p_region_template_options', q('#DEFAULT#')), ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '30'),
+        ('p_id', ref(R_MTABS)), ('p_plug_name', q('تفاصيل المانفيست')), ('p_region_name', q('CG_M_TAB_1')),
+        ('p_region_template_options', q(TABS_OPTIONS)), ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '30'),
         ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')), ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML')),
         ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P0_PAGE_PK')),
         ('p_plug_comment', src('SPSS2110 tab canvas CG$M_TAB_1 (WHEN-TAB-PAGE-CHANGED, CGLT$TAB_BLOCKS); the details need the '
@@ -1754,6 +1783,7 @@ prompt  ...done
 ''')
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))))
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
+    text = static_ids.fix(ig_popup_lov.fix(text))   # rule 4c.3i (user 2026-12-03)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
@@ -1769,7 +1799,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
+    problems = ig_popup_lov.check(text) + static_ids.check(text) + region_display_selector.check(text) + tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())

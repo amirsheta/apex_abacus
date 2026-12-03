@@ -75,11 +75,11 @@
 | الهيدر (VSSL_MFSTS_HERO) | – | Static, cg-hero | always |
 | المانفيست (VSSL_MFSTS) | – | Form on VSSL_MFSTS, ROWID, query only | always |
 | إضافة (DETAILS_ACTIONS) | – | Static (add buttons) | `P0_PAGE_PK` not null |
-| تفاصيل المانفيست (CG$M_TAB_1) | – | Tabs Container | `P0_PAGE_PK` not null |
-| البوالص (VSSL_BLS) | CG$M_TAB_1 | read-only IG, link column → 212002 | `:P2120_MFST_TYPE <> 5` |
-| الحاويات (VSSL_CNTNRS) | CG$M_TAB_1 | read-only IG, link column → 212003 | `:P2120_MFST_TYPE <> 3 AND (:P2120_FRAME_CNTNRS > 0 OR :P2120_MFST_TYPE = 5)` |
-| الأصناف (VSSL_BL_ITEMS) | CG$M_TAB_1 | read-only IG, link column → 212004 | `:P2120_MFST_TYPE NOT IN (3, 5)` |
-| المالك (BL_OWNER) | CG$M_TAB_1 | read-only IG, link column → 212005 | `:P2120_MFST_TYPE NOT IN (3, 5)` |
+| تفاصيل المانفيست (CG_M_TAB_1; Forms canvas CG$M_TAB_1) | – | Tabs Container, simple tabs | `P0_PAGE_PK` not null |
+| البوالص (VSSL_BLS) | CG_M_TAB_1 | read-only IG, link column → 212002 | `:P2120_MFST_TYPE <> 5` |
+| الحاويات (VSSL_CNTNRS) | CG_M_TAB_1 | read-only IG, link column → 212003 | `:P2120_MFST_TYPE <> 3 AND (:P2120_FRAME_CNTNRS > 0 OR :P2120_MFST_TYPE = 5)` |
+| الأصناف (VSSL_BL_ITEMS) | CG_M_TAB_1 | read-only IG, link column → 212004 | `:P2120_MFST_TYPE NOT IN (3, 5)` |
+| المالك (BL_OWNER) | CG_M_TAB_1 | read-only IG, link column → 212005 | `:P2120_MFST_TYPE NOT IN (3, 5)` |
 
 **VSSL_BLS** – SPSS2120.VSSL_BLS (tab page CG$M_TAB_1_PAGE_1; single-record block - list + dialog 212002; hidden for type 5 - SETUP_MNSFT_TYPE). Page Items to Submit: `P2120_PORT_CD,P2120_MFST_TYPE,P2120_MFST_NBR,P2120_MFST_DT`. Columns: ROW_ID, BL_SEQ (المسلسل), BL_NBR (الرقم الأصلي), VB_TYPE_NAME (نوعها), SHPG_AGNT_NBR (وكيل الشحن), AGNT_ARBC_NAME (اسم الوكيل), OWNR_NM (المالك), BL_SHPMT_GNRL_DESC (الوصف), SHPMT_TYPE_NAME (نوع الارسالية), BL_TOT_ITEMS (عدد الأصناف), BL_CNTNRS_QTY (عدد الحاويات), BL_TOT_KG_WGT (الوزن), PNLTY_STA_NAME (نقص / زيادة), BL_STG_NAME (المرحلة), BL_STA_NAME (الحالة).
 
@@ -185,12 +185,12 @@ SELECT x.*
 | 212002 | البوالص (CTRL_BLK) | Static hero: CREATE / SAVE / DELETE / CANCEL | always |
 | 212002 | المانفيست (VSSL_MFSTS) | Static: manifest keys of the row | always |
 | 212002 | البوالص (VSSL_BLS) | Form on VSSL_BLS, ROWID, i:u:d | always |
-| 212002 | تفاصيل البوليصة (CG$TAB_1) | Tabs Container | always |
-| 212002 | مينـاء الشحن (CG$TAB_PAGE_1) | Static tab page | always |
-| 212002 | اجمالي وزن البوليصة (CG$TAB_PAGE_2) | Static tab page | `:P212002_MFST_TYPE <> 3` |
-| 212002 | تاريخ التفريغ (CG$TAB_PAGE_3) | Static tab page | always |
-| 212002 | نـوع البيان (CG$TAB_PAGE_4) | Static tab page | `:P212002_MFST_TYPE IN (3, 5)` |
-| 212002 | المشتري (CG$TAB_PAGE_5) | Static tab page | `:P212002_MFST_TYPE <> 4` |
+| 212002 | تفاصيل البوليصة (CG_TAB_1; Forms canvas CG$TAB_1) | Tabs Container, simple tabs | always |
+| 212002 | مينـاء الشحن (CG_TAB_PAGE_1; Forms tab page CG$TAB_PAGE_1) | Static tab page, Blank with Attributes | always |
+| 212002 | اجمالي وزن البوليصة (CG_TAB_PAGE_2; Forms tab page CG$TAB_PAGE_2) | Static tab page, Blank with Attributes | `:P212002_MFST_TYPE <> 3` |
+| 212002 | تاريخ التفريغ (CG_TAB_PAGE_3; Forms tab page CG$TAB_PAGE_3) | Static tab page, Blank with Attributes | always |
+| 212002 | نـوع البيان (CG_TAB_PAGE_4; Forms tab page CG$TAB_PAGE_4) | Static tab page, Blank with Attributes | `:P212002_MFST_TYPE IN (3, 5)` |
+| 212002 | المشتري (CG_TAB_PAGE_5; Forms tab page CG$TAB_PAGE_5) | Static tab page, Blank with Attributes | `:P212002_MFST_TYPE <> 4` |
 | 212003 | الحاويات (CTRL_BLK) | Static hero: CREATE / SAVE / DELETE / CANCEL | always |
 | 212003 | المانفيست (VSSL_MFSTS) | Static: manifest keys of the row | always |
 | 212003 | الحاويات (VSSL_CNTNRS) | Form on VSSL_CNTNRS, ROWID, i:u:d | always |
@@ -437,7 +437,7 @@ Display Only items that are table columns become readonly Text Fields in the exp
 | LOV_PKG_TYPES | `LOV_APX.LOV_PKG_TYPES` | D, PKG_TYPE_DESC | VSSL_BL_ITEMS.PKG_TYPE_CD (CGFK$VSSL_BL_ITEMS_PKG_TYPE_CD) |
 | LOV_BL_FRGN_PORTS | `LOV_APX.SEA_FOREIGN_PORTS(P_COUNTRY_ITEM => 'P212002_CTRY_CD')` | D, PORT_ENG_NAME, PORT_ARBC_NAME, CTRY_CD | VSSL_BLS.FRGN_PORT_CD.KEY-LISTVAL -> PU CALL_FRGN_PORTS_LOV (LOV form LOV_SEA_FRGN_PORTS, country CTRY_CD) |
 | LOV_OWNER_FRGN_PORTS | `LOV_APX.SEA_FOREIGN_PORTS(P_COUNTRY_ITEM => 'P212005_FP_CTRY_CD')` | D, PORT_ENG_NAME, PORT_ARBC_NAME, CTRY_CD | BL_OWNER.FP_PORT_CD.KEY-LISTVAL -> PU CALL_FRGN_PORTS_LOV (LOV form LOV_SEA_FRGN_PORTS, country FP_CTRY_CD) |
-| LOV_OPEN_MANIFESTS | `LOV_APX.LOV_OPEN_MANIFESTS(P_PORT_ITEM => 'P212002_TARGET_PORT_CD', P_MFST_TYPE_ITEM => 'P212002_TARGET_MFST_TYPE')` | D, MFST_NBR, MFST_DT, SHIP_CD, VSSL_ARBC_NAME, VYG_NBR | PU CALL_VSSL_MNFST_LOV(port, type, 1) -> LOV form LOV_VSSL_MFSTS P_OPEN_ONLY (TRNFR_BL_TO_ANTHR_MFST, RE_EXPORT_BILL) |
+| LOV_OPEN_MANIFESTS | `LOV_APX.VESSEL_MANIFESTS(P_PORT_ITEM => 'P212002_TARGET_PORT_CD', P_OPEN_ONLY => 'Y', P_MFST_TYPE_ITEM => 'P212002_TARGET_MFST_TYPE')` | D, MFST_NBR, MFST_DT, SHIP_CD, VSSL_ARBC_NAME, VYG_NBR | PU CALL_VSSL_MNFST_LOV(port, type, 1) -> LOV form LOV_VSSL_MFSTS P_OPEN_ONLY (TRNFR_BL_TO_ANTHR_MFST, RE_EXPORT_BILL) |
 | LOV_MULTI_CNTNRS | `LOV_APX.LOV_MULTI_CNTNRS(P_MANIFEST_ITEM => 'P0_PAGE_PK', P_BL_SEQ_ITEM => 'P212004_CURRENT_BL_SEQ', P_ITEM_WT_ITEM => 'P212004_ACTL_WGT')` | D, R | PU CALL_MULTI_CNTNR_LOV -> LOV form LOV_MULTI_CNTNRS (CD50_INSRT_CNTNRS_GRP; Checkbox Group) |
 | LOV_MULTI_BL_ITEMS | `LOV_APX.LOV_MULTI_BL_ITEMS(P_MANIFEST_ITEM => 'P0_PAGE_PK', P_BL_SEQ_ITEM => 'P212002_BL_SEQ')` | D, R | PU CALL_MULTI_BL_ITEMS_LOV -> LOV form LOV_MULTI_BL_ITEMS (BL_DECOMP / BL_PARTATIONS; Checkbox Group) |
 | LOV_OWNER_CITIES | `LOV_APX.CITIES(P_COUNTRY_ITEM => 'P212005_FP_CTRY_CD')` | D, CITY_ARB_NAME | BL_OWNER.CITY_CD.KEY-LISTVAL (CGFK$BL_OWNER_CITY_CD, cities of FP_CTRY_CD) |

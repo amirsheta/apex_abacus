@@ -92,9 +92,9 @@ W('|---|---|---|---|')
 W('| الهيدر (VSSL_MFSTS_HERO) | – | Static, cg-hero | always |')
 W('| المانفيست (VSSL_MFSTS) | – | Form on VSSL_MFSTS, ROWID, query only | always |')
 W('| إضافة (DETAILS_ACTIONS) | – | Static (add buttons) | `P0_PAGE_PK` not null |')
-W('| %s (CG$M_TAB_1) | – | Tabs Container | `P0_PAGE_PK` not null |' % g.TITLE)
+W('| %s (CG_M_TAB_1; Forms canvas CG$M_TAB_1) | – | Tabs Container, simple tabs | `P0_PAGE_PK` not null |' % g.TITLE)
 for gr in g.GRIDS:
-    W('| %s (%s) | CG$M_TAB_1 | read-only IG, link column → %d | %s |' % (gr['title'], gr['block'], gr['page'], code(gr['display'])))
+    W('| %s (%s) | CG_M_TAB_1 | read-only IG, link column → %d | %s |' % (gr['title'], gr['block'], gr['page'], code(gr['display'])))
 for gr in g.GRIDS:
     W('\n**%s** – %s. Page Items to Submit: `%s`. Columns: %s.\n' % (
         gr['block'], c(gr['src']), gr['items'], ', '.join('%s%s' % (col, ' (%s)' % h if h else '') for col, h, dt, kd in gr['cols'])))
@@ -109,9 +109,9 @@ for d in g.DIALOGS:
     W('| %d | المانفيست (VSSL_MFSTS) | Static: manifest keys of the row | always |' % d['page'])
     W('| %d | %s (%s) | Form on %s, ROWID, i:u:d | always |' % (d['page'], d['title'], d['block'], d['table']))
     if d['tabs']:
-        W('| %d | تفاصيل البوليصة (CG$TAB_1) | Tabs Container | always |' % d['page'])
+        W('| %d | تفاصيل البوليصة (CG_TAB_1; Forms canvas CG$TAB_1) | Tabs Container, simple tabs | always |' % d['page'])
         for t, sid, name, cond in d['tabs']:
-            W('| %d | %s (%s) | Static tab page | %s |' % (d['page'], name, sid, code(cond) if cond else 'always'))
+            W('| %d | %s (%s; Forms tab page %s) | Static tab page, Blank with Attributes | %s |' % (d['page'], name, sid, sid.replace('CG_', 'CG$'), code(cond) if cond else 'always'))
 
 W('\n## 4. Items\n')
 def item_rows(pg, items, hidden):

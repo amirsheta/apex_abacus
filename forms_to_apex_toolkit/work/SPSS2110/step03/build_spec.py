@@ -23,13 +23,13 @@ W('''# SPSS2110 – APEX 21.2 Page Specification (step 03, phases 1 and 2)
 - **Form:** SPSS2110 (Designer module, version 6 of 19-06-2025) – vessel manifest المانفيست: header `VSSL_MFSTS`, details
   `MFST_FRAMES` (المحتويات), `VSSL_PSNGR_STATS` (الركاب), `MFST_ROUTES` (مسار الرحلة), `MFST_PCS` (متعهدوا التفريغ)
 - **Application:** **203530** (SPSS, built from f345); page group `SPSS` (SPSS1100 export); reuses `LOV_SD_PORTS`,
-  `LOV_COUNTRIES`; creates 8 LOVs and 8 application items (§6, §13)
-- **Package:** `SPSS2110` **002** (`plsql/SPSS2110/`), logic report `analysis/SPSS2110/SPSS2110_logic_extraction.md`;
+  `LOV_COUNTRIES`; creates 9 LOVs and 8 application items (§6, §13)
+- **Package:** `SPSS2110` **004** (`plsql/SPSS2110/`), logic report `analysis/SPSS2110/SPSS2110_logic_extraction.md`;
   `LOV_APX` raised to **008** (4 new functions); `FORMS_APX` / `SUPPORT_ENTRY` unchanged; ARD reports `SPSS8115_ARD`,
   `SPSS8116_ARD`, `SPSS8680_ARD` (`scripts/gen_ard_spss_reports.py`)
 - **Design data:** `scripts/gen_apex_spss2110.py`; this file is rendered from it by `work/SPSS2110/step03/build_spec.py`,
   the traceability (§14) and `registry/SPSS2110_registry.sql` by `build_trace.py`.
-- **Produced:** 2026-11-29 (phase 1), 2026-11-30 (phase 2) by Claude Code.
+- **Produced:** 2026-11-29 (phase 1), 2026-11-30 (phase 2), reviewed 2026-12-03 by Claude Code.
 
 ## 0. Decisions that shape the page
 
@@ -44,7 +44,7 @@ W('''# SPSS2110 – APEX 21.2 Page Specification (step 03, phases 1 and 2)
 | 7 | Functions = f345 Page Functions list filtered by `P2110_ADJ_FUNS` (`SPSS2110.ADJ_FUNS`); each phase-1 code has a DA on its custom event: Set Value `P2110_FUNCTION_CODE` + Submit `EXECUTE_FUNCTION` → process `EXECUTE-FUNCTION` (`SPSS2110.EXEC_FUNS`). SUP_CHNG_UNLD_DT / SUP_CHNG_DPTR_DT / SUP_RETURN_TO_MNFST open the SUPPORT_ENTRY dialog 9001 first (IMPR1110 pattern); on close the function runs, and goes on only when `G_LETTER_NBR` is set | TMPLT EXECUTE_FUNCTION, CALL_FORM SUPPORT_ENTRY |
 | 8 | Support functions: `CHOSEN_FUN` opens only its item(s); the next SAVE logs activity 18-1-8 … 12 / 20 (+ DB_JOURNAL for unloading / departure dates) and clears it (`POST-UPDATE`) | VSSL_MFSTS.PRE-UPDATE / WHEN-NEW-RECORD-INSTANCE |
 | 9 | VSSL_MFSTS.PRE-INSERT's "MFST_PCS required" check runs in the stage functions CD5 / CD10 / CD50 instead (the header is stored before its grids) | user decision 2026-11-29, inventory 15 #3 (`-- SUGGESTION` in the package) |
-| 10 | Typing an existing MFST_NBR on a new record queries it (FOS sets `P2110_MFST_EXISTS`, Submit `EXECUTE_QUERY` only when Y); several manifests with that number (`M`): the f345 search dialog 211001 opens (one line, `P0_SEARCH_URL`) in place of the LOV form LOV_VSSL_MFSTS | MFST_NBR.KEY-NEXT-ITEM, CALL_MFSTS_LOV |
+| 10 | MFST_NBR = Popup LOV `SPSS2110_MANIFEST_NUMBERS` (`LOV_APX.LOV_MANIFEST_NUMBERS`, cascade PORT_CD) in place of the LOV form LOV_VSSL_MFSTS: no manual entry (the number repeats every year; typing opens the list searched by it), `:GLOBAL.MFST_DT` = Additional Output; DA `MFST_NBR KEY-NEXT-ITEM` on the change of MFST_DT submits `EXECUTE_QUERY` only when a number was chosen and no record is open (the date typed for a new manifest does not query); `PRE_QUERY` uses the date. Review 2026-12-03 (user decision 2026-12-02, as SPSS3130) | MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL, CALL_MFSTS_LOV |
 | 11 | Hijri dates (MFST_DT, ARRVL_DT, UNLD_DT, DPTR_DT) = Text Fields with the f345 Hijri picker, mask `&P2110_HIJRI_DATE_FORMAT.`; the grids carry MFST_DT as Hijri text (`FORMS_APX.HIJRI_TEXT`) and the package converts back | IMPR1110 decision §5 |
 | 12 | The activity keys use the Forms session date format `YYYY/MM/DD HH24:MI:SS` (PRE-FORM NLS_DATE_FORMAT) so POST-QUERY / ADJ_FUNS find the Forms rows in ACTIVITY_TRANSACTIONS | package constant `c_key_date_format` |
 | 13 | 203530 had no `G_PORT_CD`, `G_SUPP_TITLE_CD`, `G_LETTER_NBR`, `G_LETTER_DT` (created by IMPR1110 in 202530 only) although page 9001 writes them: this export creates them | gap found in step 04 |

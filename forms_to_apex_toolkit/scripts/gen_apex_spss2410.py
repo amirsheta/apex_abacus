@@ -226,7 +226,9 @@ def fos(code, submit, ret=()):
 def chk(code, submit):
     return fos('FORMS_APX.CHECK_ERROR(%s);' % code, submit)
 
-CREATE, SAVE_, DELETE_ = ":REQUEST = 'CREATE'", ":REQUEST = 'SAVE'", ":REQUEST = 'DELETE'"
+CREATE = ":REQUEST = 'CREATE'"
+# SAVE / DELETE need an open item (P0_PAGE_PK): with no record nothing is saved and no false 'saved' message (2026-12-03)
+SAVE_, DELETE_ = ":REQUEST = 'SAVE' AND " + RECORD, ":REQUEST = 'DELETE' AND " + RECORD
 FORM_INIT = "'INIT'" # marker: Initialize form (NATIVE_FORM_INIT)
 PROCESSES = [   # point, seq, name, code, condition, source, success message, region
     ('BEFORE_HEADER', 20, 'P0_PAGE_PK CHECK', 'SPSS2410.P0_PAGE_PK_CHECK(P_PAGE_PK => :P0_PAGE_PK);', None,

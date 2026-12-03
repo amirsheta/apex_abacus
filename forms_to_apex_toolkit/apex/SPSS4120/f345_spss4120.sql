@@ -505,8 +505,8 @@ wwv_flow_api.create_page_plug(
 wwv_flow_api.create_page_plug(
  p_id=>wwv_flow_api.id(84120001000030)
 ,p_plug_name=>unistr('\0645\0644\0643\064A\0629 \0627\0644\0637\0644\0628 \0648\0627\0644\0625\062D\0627\0644\0629')
-,p_region_name=>'CG$M_TAB_1'
-,p_region_template_options=>'#DEFAULT#'
+,p_region_name=>'CG_M_TAB_1'
+,p_region_template_options=>'#DEFAULT#:t-TabsRegion-mod--simple'
 ,p_plug_template=>wwv_flow_api.id(11621923018393869712)
 ,p_plug_display_sequence=>20
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -3142,6 +3142,7 @@ wwv_flow_api.create_page_plug(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8412001002000010)
 ,p_name=>'ROW_ID'
+,p_static_id=>'ROW_ID'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'ROW_ID'
 ,p_data_type=>'VARCHAR2'
@@ -3158,6 +3159,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8412001002000020)
 ,p_name=>'STRG_REQ_NBR'
+,p_static_id=>'STRG_REQ_NBR'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRG_REQ_NBR'
 ,p_data_type=>'NUMBER'
@@ -3186,6 +3188,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8412001002000030)
 ,p_name=>'STRG_REQ_DT'
+,p_static_id=>'STRG_REQ_DT'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRG_REQ_DT'
 ,p_data_type=>'VARCHAR2'
@@ -3213,6 +3216,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8412001002000040)
 ,p_name=>'OWNER_NAME'
+,p_static_id=>'OWNER_NAME'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'OWNER_NAME'
 ,p_data_type=>'VARCHAR2'
@@ -3240,6 +3244,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8412001002000050)
 ,p_name=>'GOODS_ORIGIN'
+,p_static_id=>'GOODS_ORIGIN'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'GOODS_ORIGIN'
 ,p_data_type=>'VARCHAR2'
@@ -3267,6 +3272,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8412001002000060)
 ,p_name=>'STRG_DIRECTION'
+,p_static_id=>'STRG_DIRECTION'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'STRG_DIRECTION'
 ,p_data_type=>'VARCHAR2'
@@ -3294,6 +3300,7 @@ wwv_flow_api.create_region_column(
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8412001002000070)
 ,p_name=>'REQ_STA'
+,p_static_id=>'REQ_STA'
 ,p_source_type=>'DB_COLUMN'
 ,p_source_expression=>'REQ_STA'
 ,p_data_type=>'VARCHAR2'

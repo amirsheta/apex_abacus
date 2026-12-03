@@ -3,13 +3,13 @@
 - **Form:** SPSS2110 (Designer module, version 6 of 19-06-2025) – vessel manifest المانفيست: header `VSSL_MFSTS`, details
   `MFST_FRAMES` (المحتويات), `VSSL_PSNGR_STATS` (الركاب), `MFST_ROUTES` (مسار الرحلة), `MFST_PCS` (متعهدوا التفريغ)
 - **Application:** **203530** (SPSS, built from f345); page group `SPSS` (SPSS1100 export); reuses `LOV_SD_PORTS`,
-  `LOV_COUNTRIES`; creates 8 LOVs and 8 application items (§6, §13)
-- **Package:** `SPSS2110` **002** (`plsql/SPSS2110/`), logic report `analysis/SPSS2110/SPSS2110_logic_extraction.md`;
+  `LOV_COUNTRIES`; creates 9 LOVs and 8 application items (§6, §13)
+- **Package:** `SPSS2110` **004** (`plsql/SPSS2110/`), logic report `analysis/SPSS2110/SPSS2110_logic_extraction.md`;
   `LOV_APX` raised to **008** (4 new functions); `FORMS_APX` / `SUPPORT_ENTRY` unchanged; ARD reports `SPSS8115_ARD`,
   `SPSS8116_ARD`, `SPSS8680_ARD` (`scripts/gen_ard_spss_reports.py`)
 - **Design data:** `scripts/gen_apex_spss2110.py`; this file is rendered from it by `work/SPSS2110/step03/build_spec.py`,
   the traceability (§14) and `registry/SPSS2110_registry.sql` by `build_trace.py`.
-- **Produced:** 2026-11-29 (phase 1), 2026-11-30 (phase 2) by Claude Code.
+- **Produced:** 2026-11-29 (phase 1), 2026-11-30 (phase 2), reviewed 2026-12-03 by Claude Code.
 
 ## 0. Decisions that shape the page
 
@@ -24,7 +24,7 @@
 | 7 | Functions = f345 Page Functions list filtered by `P2110_ADJ_FUNS` (`SPSS2110.ADJ_FUNS`); each phase-1 code has a DA on its custom event: Set Value `P2110_FUNCTION_CODE` + Submit `EXECUTE_FUNCTION` → process `EXECUTE-FUNCTION` (`SPSS2110.EXEC_FUNS`). SUP_CHNG_UNLD_DT / SUP_CHNG_DPTR_DT / SUP_RETURN_TO_MNFST open the SUPPORT_ENTRY dialog 9001 first (IMPR1110 pattern); on close the function runs, and goes on only when `G_LETTER_NBR` is set | TMPLT EXECUTE_FUNCTION, CALL_FORM SUPPORT_ENTRY |
 | 8 | Support functions: `CHOSEN_FUN` opens only its item(s); the next SAVE logs activity 18-1-8 … 12 / 20 (+ DB_JOURNAL for unloading / departure dates) and clears it (`POST-UPDATE`) | VSSL_MFSTS.PRE-UPDATE / WHEN-NEW-RECORD-INSTANCE |
 | 9 | VSSL_MFSTS.PRE-INSERT's "MFST_PCS required" check runs in the stage functions CD5 / CD10 / CD50 instead (the header is stored before its grids) | user decision 2026-11-29, inventory 15 #3 (`-- SUGGESTION` in the package) |
-| 10 | Typing an existing MFST_NBR on a new record queries it (FOS sets `P2110_MFST_EXISTS`, Submit `EXECUTE_QUERY` only when Y); several manifests with that number (`M`): the f345 search dialog 211001 opens (one line, `P0_SEARCH_URL`) in place of the LOV form LOV_VSSL_MFSTS | MFST_NBR.KEY-NEXT-ITEM, CALL_MFSTS_LOV |
+| 10 | MFST_NBR = Popup LOV `SPSS2110_MANIFEST_NUMBERS` (`LOV_APX.LOV_MANIFEST_NUMBERS`, cascade PORT_CD) in place of the LOV form LOV_VSSL_MFSTS: no manual entry (the number repeats every year; typing opens the list searched by it), `:GLOBAL.MFST_DT` = Additional Output; DA `MFST_NBR KEY-NEXT-ITEM` on the change of MFST_DT submits `EXECUTE_QUERY` only when a number was chosen and no record is open (the date typed for a new manifest does not query); `PRE_QUERY` uses the date. Review 2026-12-03 (user decision 2026-12-02, as SPSS3130) | MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL, CALL_MFSTS_LOV |
 | 11 | Hijri dates (MFST_DT, ARRVL_DT, UNLD_DT, DPTR_DT) = Text Fields with the f345 Hijri picker, mask `&P2110_HIJRI_DATE_FORMAT.`; the grids carry MFST_DT as Hijri text (`FORMS_APX.HIJRI_TEXT`) and the package converts back | IMPR1110 decision §5 |
 | 12 | The activity keys use the Forms session date format `YYYY/MM/DD HH24:MI:SS` (PRE-FORM NLS_DATE_FORMAT) so POST-QUERY / ADJ_FUNS find the Forms rows in ACTIVITY_TRANSACTIONS | package constant `c_key_date_format` |
 | 13 | 203530 had no `G_PORT_CD`, `G_SUPP_TITLE_CD`, `G_LETTER_NBR`, `G_LETTER_DT` (created by IMPR1110 in 202530 only) although page 9001 writes them: this export creates them | gap found in step 04 |
@@ -133,20 +133,19 @@ Search grid query (211001):
 -- one search text over every shown column; every row while the search text is empty (user request 2026-11-26).
 -- Block VSSL_MFSTS: WHERE PORT_CD = NVL(:PARAMETER.P_MFST_PORT_CD, PORT_CD) AND MFST_TYPE = NVL(:PARAMETER.P_MFST_TYPE,
 -- MFST_TYPE) ..., ORDER BY MFST_DT DESC, MFST_NBR DESC; POST-QUERY names (agent, ship).
+-- No ORDER BY and no grid sorting: the sort over every manifest took too long (user request 2026-11-30).
 SELECT x.*
   FROM (SELECT TRANSLATE(ROWIDTOCHAR(vm.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space
                vm.mfst_nbr, FORMS_APX.HIJRI_TEXT(vm.mfst_dt) AS mfst_dt, vm.port_cd, vm.shpg_agnt_nbr,
-               shag.agnt_arbc_name, vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr, stg.rv_meaning AS mfst_stg_name,
-               vm.mfst_dt AS mfst_dt_order
+               shag.agnt_arbc_name, vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr, stg.rv_meaning AS mfst_stg_name
           FROM vssl_mfsts vm, shpg_agnts shag, ships shp, cg_ref_codes stg
-         WHERE vm.mfst_type = NVL(:P_MFST_TYPE, vm.mfst_type)
+         WHERE vm.mfst_type = NVL(:P_MFST_TYPE, 1)   -- :PARAMETER.P_MFST_TYPE, Initial Value 1
            AND shag.shpg_agnt_nbr (+) = vm.shpg_agnt_nbr
            AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd
            AND stg.rv_domain (+) = 'MFST_STATUS' AND stg.rv_low_value (+) = TO_CHAR(vm.mfst_stg_cd)) x
  WHERE (:P211001_SEARCH IS NULL OR INSTR(UPPER(x.mfst_nbr || '|' || x.mfst_dt || '|' || x.port_cd || '|' ||
                    x.shpg_agnt_nbr || '|' || x.agnt_arbc_name || '|' || x.ship_cd || '|' || x.vssl_arbc_name || '|' ||
                    x.vyg_nbr || '|' || x.mfst_stg_name), UPPER(TRIM(:P211001_SEARCH))) > 0)
- ORDER BY x.mfst_dt_order DESC, x.mfst_nbr DESC
 ```
 
 Dialog 9002 `LOV_VSSL_CNTNRS` – قائمة الحاويـــات, called by PU CALL_CNTNRS_LOV (CD40_DSP_MFST_CNTNRS; P_SHPG_AGNT_NBR when CURR_BLOCK = MFST_FRAMES); items `P9002_P_PORT_CD`, `P9002_P_MFST_TYPE`, `P9002_P_MFST_NBR`, `P9002_P_MFST_DT`, `P9002_P_SHPG_AGNT_NBR`; region VSSLCNTR (read-only IG):
@@ -165,7 +164,7 @@ SELECT ROWIDTOCHAR(vc.ROWID) AS row_id, vc.cntnr_seq, vc.cntnr_mrk, l_cntt.cntnr
  ORDER BY vc.cntnr_seq
 ```
 
-Dialog 9003 `LOV_VSSL_BLS` – قائمة البـــوالص, called by PU CALL_BLS_LOV (CD45_DSP_MFST_BLS; P_SHPG_AGNT_NBR when CURR_BLOCK = MFST_FRAMES); items `P9003_P_PORT_CD`, `P9003_P_MFST_TYPE`, `P9003_P_MFST_NBR`, `P9003_P_MFST_DT`, `P9003_P_SHPG_AGNT_NBR`; region LOV_VSSL_BLS (read-only IG):
+Dialog 9003 `LOV_VSSL_BLS` – قائمة البـــوالص, called by PU CALL_BLS_LOV (CD45_DSP_MFST_BLS; P_SHPG_AGNT_NBR when CURR_BLOCK = MFST_FRAMES); SPSS2120 DSP_OWNER_BLS / DSP_OWNER_CNTNRS (P_OWNER_NBR, added 2026-11-30); items `P9003_P_PORT_CD`, `P9003_P_MFST_TYPE`, `P9003_P_MFST_NBR`, `P9003_P_MFST_DT`, `P9003_P_SHPG_AGNT_NBR`, `P9003_P_OWNER_NBR`; region LOV_VSSL_BLS (read-only IG):
 
 ```sql
 SELECT ROWIDTOCHAR(vb.ROWID) AS row_id, vb.bl_seq, vb.bl_nbr, l_bo.owner_name AS l_bo_owner_name,
@@ -175,6 +174,7 @@ SELECT ROWIDTOCHAR(vb.ROWID) AS row_id, vb.bl_seq, vb.bl_nbr, l_bo.owner_name AS
  WHERE vb.port_cd = :P9003_P_PORT_CD AND vb.mfst_type = :P9003_P_MFST_TYPE AND vb.mfst_nbr = :P9003_P_MFST_NBR
    AND vb.mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(:P9003_P_MFST_DT)
    AND vb.shpg_agnt_nbr = NVL(:P9003_P_SHPG_AGNT_NBR, vb.shpg_agnt_nbr)
+   AND (vb.owner_nbr = :P9003_P_OWNER_NBR OR :P9003_P_OWNER_NBR IS NULL)   -- SPSS2120 DSP_OWNER_BLS
    AND vb.bl_sta_cd IS NOT NULL          -- = NVL(:PARAMETER.P_STA_CD, BL_STA_CD), not sent
    AND l_bo.port_cd (+) = vb.port_cd AND l_bo.mfst_type (+) = vb.mfst_type AND l_bo.mfst_nbr (+) = vb.mfst_nbr
    AND l_bo.mfst_dt (+) = vb.mfst_dt AND l_bo.owner_nbr (+) = vb.owner_nbr
@@ -221,14 +221,14 @@ Read only = `SPSS2110.ITEM_IS_READ_ONLY(P_ITEM_NAME => '<ITEM>', …)` unless st
 |---|---|---|---|---|---|---|---|---|
 | `P2110_PORT_CD` | VSSL_MFSTS | POPUP_LOV (LOV_SD_PORTS) | جمرك التسجيل | PORT_CD | Yes | ITEM_IS_READ_ONLY | – | VSSL_MFSTS.PORT_CD (CGSO$CHAR_ARB Required, Update Allowed = false, LOV CGFK$VSSL_MFSTS_PORT_CD / button PORT_CD2; enterable only in ports 99 / 34 - WHEN-NEW-FORM-INSTANCE) |
 | `P2110_PORT_NAME` | VSSL_MFSTS | DISPLAY_ONLY | اسم الميناء | – | – | – | – | VSSL_MFSTS.PORT_NAME (non-database CGSO$CHAR_ARB_DO; POST-QUERY / PORT_CD.WHEN-VALIDATE-ITEM / SET_DFLTS) |
-| `P2110_MFST_TYPE` | VSSL_MFSTS | DISPLAY_ONLY (LOV_MFST_TYPES) | نوع المانفيست | MFST_TYPE | – | – | – | VSSL_MFSTS.MFST_TYPE (List Item CGSO$CHAR_ARB_DO, CG_REF_CODES MFST_TYPES, default 1; SET_DFLTS := :PARAMETER.P_MFST_TYPE) |
-| `P2110_MFST_NBR` | VSSL_MFSTS | NUMBER_FIELD | رقم المانفيست | MFST_NBR | – | `:P0_PAGE_PK IS NOT NULL` | – | VSSL_MFSTS.MFST_NBR (CGSO$NUMBER, Update Allowed = false; KEY-NEXT-ITEM / LOV button MFST_LOV_BUT query an existing number; a new manifest gets SEA_SHPMT.GET_NEXT_MFST_NBR in PRE-INSERT) |
+| `P2110_MFST_TYPE` | VSSL_MFSTS | DISPLAY_ONLY (LOV_MFST_TYPES) | نوع المانفيست | MFST_TYPE | – | – | – | VSSL_MFSTS.MFST_TYPE (List Item CGSO$CHAR_ARB_DO, CG_REF_CODES MFST_TYPES, Initial Value 1; SET_DFLTS := :PARAMETER.P_MFST_TYPE, whose Initial Value is 1 too) |
+| `P2110_MFST_NBR` | VSSL_MFSTS | POPUP_LOV (SPSS2110_MANIFEST_NUMBERS) | رقم المانفيست | MFST_NBR | – | `:P0_PAGE_PK IS NOT NULL` | – | VSSL_MFSTS.MFST_NBR (CGSO$NUMBER, Update Allowed = false: read-only when a record is open; KEY-NEXT-ITEM / KEY-LISTVAL / LOV button MFST_LOV_BUT -> CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS = Popup LOV on the column (user decision 2026-12-02): the number repeats every year, so no manual entry (a typed number opens the list searched by it), :GLOBAL.MFST_DT = Additional Output, cascading parent PORT_CD; empty on a new manifest, which gets SEA_SHPMT.GET_NEXT_MFST_NBR in PRE-INSERT) |
 | `P2110_MFST_YEAR` | VSSL_MFSTS | DISPLAY_ONLY | لسنة | MFST_YEAR | – | – | – | VSSL_MFSTS.MFST_YEAR (CGSO$CHAR_ARB_DO Required; SET_DFLTS) |
 | `P2110_MFST_DT` | VSSL_MFSTS | TEXT_FIELD | تاريخ المانفيست | MFST_DT | Yes | ITEM_IS_READ_ONLY | – | VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB_DO Required, Hijri, Update Allowed = false; SET_DFLTS := today) |
 | `P2110_MFST_G_DT` | VSSL_MFSTS | DISPLAY_ONLY | بالميلادي | – | – | – | – | VSSL_MFSTS.MFST_G_DT (non-database CGSO$GDATE_ARB_DO; MFST_DT.POST-CHANGE HIJDATE.TO_GREG) |
 | `P2110_SHPG_AGNT_NBR` | VSSL_MFSTS | POPUP_LOV (LOV_SHPG_AGNTS) | الوكيل الملاحي | SHPG_AGNT_NBR | Yes | ITEM_IS_READ_ONLY | – | VSSL_MFSTS.SHPG_AGNT_NBR (CGSO$NUMBER Required; KEY-LISTVAL / button SHPG_AGNT_NBR2 -> PU CALL_AGNTS_LOV, LOV form LOV_SHPG_AGNTS agent type 9 status 2) |
 | `P2110_AGNT_ARBC_NAME` | VSSL_MFSTS | DISPLAY_ONLY | اسم الوكيل | – | – | – | – | VSSL_MFSTS.AGNT_ARBC_NAME (non-database; POST-QUERY / SHPG_AGNT_NBR.WHEN-VALIDATE-ITEM) |
-| `P2110_MFST_STG_CD` | VSSL_MFSTS | DISPLAY_ONLY (LOV_MFST_STATUS) | حالة المانفيست | MFST_STG_CD | – | – | – | VSSL_MFSTS.MFST_STG_CD (List Item CGSO$CHAR_ARB_DO Required, CG_REF_CODES MFST_STATUS, default 1; changed by the functions CHNG_MFST_STG) |
+| `P2110_MFST_STG_CD` | VSSL_MFSTS | DISPLAY_ONLY (LOV_MFST_STATUS) | حالة المانفيست | MFST_STG_CD | – | – | – | VSSL_MFSTS.MFST_STG_CD (List Item CGSO$CHAR_ARB_DO Required, CG_REF_CODES MFST_STATUS, Initial Value 1; changed by the functions CHNG_MFST_STG) |
 | `P2110_SHIP_CD` | CG$TAB_PAGE_1 | POPUP_LOV (LOV_SHIPS) | &P2110_SHIP_CD_LABEL. | SHIP_CD | Yes | ITEM_IS_READ_ONLY | – | VSSL_MFSTS.SHIP_CD (CGSO$CHAR_ARB Required; KEY-LISTVAL / SHIPS_LOV_BUT -> PU CALL_SHIPS_LOV, LOV form LOV_SHIPS; prompt وسيلة النقل for a transferred manifest) |
 | `P2110_VSSL_ARBC_NAME2` | CG$TAB_PAGE_1 | DISPLAY_ONLY | اسم الباخرة | – | – | – | – | VSSL_MFSTS.VSSL_ARBC_NAME2 (non-database; CGFK$QRY_VSSL_MFSTS_VM_SHP_FK / DSP_SHIP_DATA) |
 | `P2110_SHP_VSSL_ENG_NAME` | CG$TAB_PAGE_1 | DISPLAY_ONLY | اسم الباخرة انجليزي | – | – | – | – | VSSL_MFSTS.SHP_VSSL_ENG_NAME (non-database CGSO$CHAR_EN_DO) |
@@ -263,7 +263,6 @@ Not displayed:
 | `P2110_ROW_ID` | ROWID | Y | – | VSSL_MFSTS ROWID (Form region primary key, = P0_PAGE_PK) |
 | `P2110_VSSL_ARBC_NAME` | VSSL_ARBC_NAME | N | – | VSSL_MFSTS.VSSL_ARBC_NAME (not displayed database item; DSP_SHIP_DATA copies the ship name) |
 | `P2110_DEST_PORT_CD` | DEST_PORT_CD | Y | – | VSSL_MFSTS.DEST_PORT_CD (not displayed database item) |
-| `P2110_MFST_EXISTS` | – | N | N | MFST_NBR.KEY-NEXT-ITEM: Y = exactly one manifest with the typed number (FOS of DA MFST_NBR WHEN-VALIDATE-ITEM, tested by its Submit action; default N, user rule 2026-11-26) |
 | `P2110_HEADER_LOCKED` | – | Y | N | VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE MAKE_BLOCK_QUERY_ONLY (SPSS2110.HEADER_IS_LOCKED) |
 | `P2110_MFST_FRAMES_LOCKED` | – | Y | N | MFST_FRAMES.WHEN-NEW-RECORD-INSTANCE (SPSS2110.DETAIL_IS_LOCKED) |
 | `P2110_VSSL_PSNGR_STATS_LOCKED` | – | Y | N | VSSL_PSNGR_STATS.WHEN-NEW-RECORD-INSTANCE (DETAIL_IS_LOCKED) |
@@ -305,13 +304,13 @@ Not displayed:
 | `MFST_NBR` | HIDDEN | – | – | P2110_MFST_NBR | – | Source: SPSS2110.MFST_FRAMES.MFST_NBR (not displayed, CopyValueFrom VSSL_MFSTS.MFST_NBR) |
 | `MFST_DT` | HIDDEN | – | – | P2110_MFST_DT | – | Source: SPSS2110.MFST_FRAMES.MFST_DT (not displayed, CopyValueFrom VSSL_MFSTS.MFST_DT) |
 | `SHPG_AGNT_NBR` | POPUP | الوكيل | Yes | – | `:ROW_ID IS NOT NULL` | Source: SPSS2110.MFST_FRAMES.SHPG_AGNT_NBR (CGSO$NUMBER_MR Required, Update Allowed = false; PU CALL_AGNTS_LOV) |
-| `AGNT_ARBC_NAME` | DISPLAY | اسم وكيل الشحن | – | – | – | Source: SPSS2110.MFST_FRAMES.AGNT_ARBC_NAME (non-database; POST-QUERY / SHPG_AGNT_NBR.WHEN-VALIDATE-ITEM) |
+| `AGNT_ARBC_NAME` | OUTPUT | اسم وكيل الشحن | – | – | – | Source: SPSS2110.MFST_FRAMES.AGNT_ARBC_NAME (non-database; POST-QUERY / SHPG_AGNT_NBR.WHEN-VALIDATE-ITEM) |
 | `AGNT_TOT_BLS` | TEXT | اجمالي بوالص | Yes | 0 | `SPSS2110.FRAMES_COUNT_IS_READ_ONLY(P_COLUMN => 'AGNT_TOT_BLS', P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_STG_CD => :P2110_MFST_STG_CD, P_HDR_EDI_STA => :P2110_EDI_STA_CD, EDI_STA_CD => :EDI_STA_CD, P_ARRVL_DT => :P2110_ARRVL_DT, P_DPTR_DT => :P2110_DPTR_DT, P_JOB_ID => :P_JOB_ID)` | Source: SPSS2110.MFST_FRAMES.AGNT_TOT_BLS (CGSO$NUM_CD Required, default 0; WHEN-NEW-RECORD-INSTANCE locks; disabled for type 5) |
 | `EXCESS_BLS` | TEXT | بوالص-زيادة | Yes | 0 | `SPSS2110.FRAMES_COUNT_IS_READ_ONLY(P_COLUMN => 'EXCESS_BLS', P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_STG_CD => :P2110_MFST_STG_CD, P_HDR_EDI_STA => :P2110_EDI_STA_CD, EDI_STA_CD => :EDI_STA_CD, P_ARRVL_DT => :P2110_ARRVL_DT, P_DPTR_DT => :P2110_DPTR_DT, P_JOB_ID => :P_JOB_ID) OR :P2110_MFST_TYPE IN (2, 3, 5)` | Source: SPSS2110.MFST_FRAMES.EXCESS_BLS (CGSO$NUM_CD Required, default 0; disabled for export) |
 | `SHORTAGE_BLS` | TEXT | بوالص-نقص | Yes | 0 | `SPSS2110.FRAMES_COUNT_IS_READ_ONLY(P_COLUMN => 'SHORTAGE_BLS', P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_STG_CD => :P2110_MFST_STG_CD, P_HDR_EDI_STA => :P2110_EDI_STA_CD, EDI_STA_CD => :EDI_STA_CD, P_ARRVL_DT => :P2110_ARRVL_DT, P_DPTR_DT => :P2110_DPTR_DT, P_JOB_ID => :P_JOB_ID) OR :P2110_MFST_TYPE IN (2, 3, 5)` | Source: SPSS2110.MFST_FRAMES.SHORTAGE_BLS (CGSO$NUM_CD Required, default 0; disabled for export) |
-| `ACTL_RGSTRD_BLS` | DISPLAY | بوالص مسجلة | – | – | – | Source: SPSS2110.MFST_FRAMES.ACTL_RGSTRD_BLS (non-database; DSP_RGSTRD_BLS_CNTS) |
+| `ACTL_RGSTRD_BLS` | OUTPUT | بوالص مسجلة | – | – | – | Source: SPSS2110.MFST_FRAMES.ACTL_RGSTRD_BLS (non-database; DSP_RGSTRD_BLS_CNTS) |
 | `AGNT_TOT_CNTNRS` | TEXT | اجمالى حاويات | Yes | 0 | `SPSS2110.FRAMES_COUNT_IS_READ_ONLY(P_COLUMN => 'AGNT_TOT_CNTNRS', P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_STG_CD => :P2110_MFST_STG_CD, P_HDR_EDI_STA => :P2110_EDI_STA_CD, EDI_STA_CD => :EDI_STA_CD, P_ARRVL_DT => :P2110_ARRVL_DT, P_DPTR_DT => :P2110_DPTR_DT, P_JOB_ID => :P_JOB_ID)` | Source: SPSS2110.MFST_FRAMES.AGNT_TOT_CNTNRS (CGSO$NUM_CD Required, default 0; hidden for oil) |
-| `ACTL_RGSTRD_CNTNRS` | DISPLAY | حاويات مسجلة | – | – | – | Source: SPSS2110.MFST_FRAMES.ACTL_RGSTRD_CNTNRS (non-database; DSP_RGSTRD_BLS_CNTS) |
+| `ACTL_RGSTRD_CNTNRS` | OUTPUT | حاويات مسجلة | – | – | – | Source: SPSS2110.MFST_FRAMES.ACTL_RGSTRD_CNTNRS (non-database; DSP_RGSTRD_BLS_CNTS) |
 | `AGNT_TOT_LDPRMTS` | TEXT | اجمالى ت.تحميل | – | 0 | `:P2110_MFST_TYPE <> 2` | Source: SPSS2110.MFST_FRAMES.AGNT_TOT_LDPRMTS (CGSO$CHAR_ARB, default 0; entrable / visible for type 2 only) |
 | `EDI_STA_CD` | HIDDEN | – | – | – | – | Source: SPSS2110.MFST_FRAMES.EDI_STA_CD (non-database; WHEN-NEW-RECORD-INSTANCE reads it) |
 
@@ -326,7 +325,7 @@ Not displayed:
 | `MFST_DT` | HIDDEN | – | – | P2110_MFST_DT | – | Source: SPSS2110.VSSL_PSNGR_STATS.MFST_DT (not displayed, CopyValueFrom VSSL_MFSTS.MFST_DT) |
 | `STAT_SEQ` | HIDDEN | – | – | – | – | Source: SPSS2110.VSSL_PSNGR_STATS.STAT_SEQ (not displayed; PRE-INSERT MAX + 1) |
 | `CTRY_CD` | POPUP | الجنسية | Yes | – | – | Source: SPSS2110.VSSL_PSNGR_STATS.CTRY_CD (CGSO$NUMBER_MR_MD Required; KEY-LISTVAL -> LOV form LOV_CTR, status 1) |
-| `CRTY_ARBC_NAME` | DISPLAY | اسم الدولة | – | – | – | Source: SPSS2110.VSSL_PSNGR_STATS.CRTY_ARBC_NAME (non-database; POST-QUERY / CTRY_CD.WHEN-VALIDATE-ITEM) |
+| `CRTY_ARBC_NAME` | OUTPUT | اسم الدولة | – | – | – | Source: SPSS2110.VSSL_PSNGR_STATS.CRTY_ARBC_NAME (non-database; POST-QUERY / CTRY_CD.WHEN-VALIDATE-ITEM) |
 | `VISA_TYPE_CD` | SELECT | نوع التأشيرة | Yes | 1 | – | Source: SPSS2110.VSSL_PSNGR_STATS.VISA_TYPE_CD (CGSO$POP_MR Required, default 1, CG_REF_CODES PSNGR_VISA_TYPE) |
 | `PSNGRS_COUNT` | TEXT | عدد الركاب | Yes | – | – | Source: SPSS2110.VSSL_PSNGR_STATS.PSNGRS_COUNT (CGSO$NUMBER_MR_MD Required) |
 
@@ -341,9 +340,9 @@ Not displayed:
 | `MFST_DT` | HIDDEN | – | – | P2110_MFST_DT | – | Source: SPSS2110.MFST_ROUTES.MFST_DT (not displayed, CopyValueFrom VSSL_MFSTS.MFST_DT) |
 | `ORDER_SEQ` | TEXT | الترتيب | – | – | – | Source: SPSS2110.MFST_ROUTES.ORDER_SEQ (CGSO$NUMBER_MR; PRE-INSERT MAX + 1 when empty) |
 | `CTRY_CD` | POPUP | الدولة | – | – | `:ROW_ID IS NOT NULL` | Source: SPSS2110.MFST_ROUTES.CTRY_CD (CGSO$NUMBER_MR, Update Allowed = false; PU CALL_CTRY_LOV status 1) |
-| `CRTY_ARBC_NAME` | DISPLAY | اسم الدولة | – | – | – | Source: SPSS2110.MFST_ROUTES.CRTY_ARBC_NAME (non-database) |
+| `CRTY_ARBC_NAME` | OUTPUT | اسم الدولة | – | – | – | Source: SPSS2110.MFST_ROUTES.CRTY_ARBC_NAME (non-database) |
 | `FRGN_PORT_CD` | POPUP | ميناء | – | – | `:ROW_ID IS NOT NULL` | Source: SPSS2110.MFST_ROUTES.FRGN_PORT_CD (CGSO$CHAR_EN_UP, Update Allowed = false; PU CALL_FRGN_PORTS_LOV ports of the country) |
-| `FP_PORT_ENG_NAME` | DISPLAY | اسم الميناء | – | – | – | Source: SPSS2110.MFST_ROUTES.FP_PORT_ENG_NAME (non-database) |
+| `FP_PORT_ENG_NAME` | OUTPUT | اسم الميناء | – | – | – | Source: SPSS2110.MFST_ROUTES.FP_PORT_ENG_NAME (non-database) |
 | `FRGN_PORT_RMRKS` | TEXT | ملاحظات | – | – | – | Source: SPSS2110.MFST_ROUTES.FRGN_PORT_RMRKS (CGSO$CHAR_MR, 200 characters) |
 | `ROUTE_ISN` | HIDDEN | – | – | – | – | Source: SPSS2110.MFST_ROUTES.ROUTE_ISN (not displayed; PRE-INSERT CGUI$GET_NEXT_SEA_ROUTE_ISN_SE) |
 
@@ -357,7 +356,7 @@ Not displayed:
 | `MFST_NBR` | HIDDEN | – | – | P2110_MFST_NBR | – | Source: SPSS2110.MFST_PCS.MFST_NBR (not displayed, CopyValueFrom VSSL_MFSTS.MFST_NBR) |
 | `MFST_DT` | HIDDEN | – | – | P2110_MFST_DT | – | Source: SPSS2110.MFST_PCS.MFST_DT (not displayed, CopyValueFrom VSSL_MFSTS.MFST_DT) |
 | `PORT_CNTRCTR_CD` | POPUP | رمز المتعهد | Yes | – | `:ROW_ID IS NOT NULL` | Source: SPSS2110.MFST_PCS.PORT_CNTRCTR_CD (CGSO$CHAR_MR_MD Required, Update Allowed = false; LOV form LOV_PORT_CONTRACTORS) |
-| `L_PC_PORT_CNTRCTR_ANAME` | DISPLAY | اسم الشركة المتعهدة | – | – | – | Source: SPSS2110.MFST_PCS.L_PC_PORT_CNTRCTR_ANAME (non-database; POST-QUERY) |
+| `L_PC_PORT_CNTRCTR_ANAME` | OUTPUT | اسم الشركة المتعهدة | – | – | – | Source: SPSS2110.MFST_PCS.L_PC_PORT_CNTRCTR_ANAME (non-database; POST-QUERY) |
 | `PC_RMRKS` | TEXT | ملاحظات | – | – | – | Source: SPSS2110.MFST_PCS.PC_RMRKS (CGSO$CHAR_MR) |
 
 ## 5. Buttons
@@ -369,9 +368,10 @@ CREATE / SAVE / DELETE / SEARCH / CLEAR / FUNCS / BACK from the page 0 toolbar (
 
 | LOV | Query (LOV_APX) | Columns | Source |
 |---|---|---|---|
+| SPSS2110_MANIFEST_NUMBERS | `LOV_APX.LOV_MANIFEST_NUMBERS(P_PORT_ITEM => 'P2110_PORT_CD', P_MFST_TYPE_ITEM => 'P2110_MFST_TYPE')` | D, MFST_YEAR, MFST_DT, VSSL_ARBC_NAME, VYG_NBR, ARRVL_DT | MFST_NBR.KEY-LISTVAL / MFST_LOV_BUT -> PU CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS (:GLOBAL.MFST_NBR / MFST_DT; the SPSS3120 function bound to the items of page 2110; R = the number, review 2026-12-03, user decision 2026-12-02) |
 | LOV_SHPG_AGNTS | `LOV_APX.LOV_SHPG_AGNTS` | D, AGNT_ARBC_NAME | PU CALL_AGNTS_LOV -> LOV form LOV_SHPG_AGNTS (P_AGENT_TYPE 9, P_AGENT_STATUS 2) |
 | LOV_SHIPS | `LOV_APX.LOV_SHIPS(P_PORT_ITEM => 'P2110_PORT_CD', P_SHIP_TYPE_ITEM => 'P2110_SHIP_TYPE')` | D, VSSL_ARBC_NAME, NTLY_CTRY_CD, TANKER_OWNER_ARBC_NAME | PU CALL_SHIPS_LOV -> LOV form LOV_SHIPS (P_PORT_CD, P_SHIP_TYPE, P_STATUS 1) |
-| LOV_SEA_FRGN_PORTS | `LOV_APX.LOV_SEA_FRGN_PORTS(P_COUNTRY_ITEM => 'CTRY_CD')` | D, PORT_ENG_NAME, PORT_ARBC_NAME, CTRY_CD | PU CALL_FRGN_PORTS_LOV -> LOV form LOV_SEA_FRGN_PORTS (country of the row, sea ports, status 1) |
+| LOV_SEA_FRGN_PORTS | `LOV_APX.SEA_FOREIGN_PORTS(P_COUNTRY_ITEM => 'CTRY_CD')` | D, PORT_ENG_NAME, PORT_ARBC_NAME, CTRY_CD | PU CALL_FRGN_PORTS_LOV -> LOV form LOV_SEA_FRGN_PORTS (country of the row, sea ports, status 1) |
 | LOV_PORT_CONTRACTORS | `LOV_APX.LOV_PORT_CONTRACTORS(P_PORT_ITEM => 'P_CURR_PORT_CD')` | D, PORT_CNTRCTR_ANAME | MFST_PCS.PORT_CNTRCTR_CD.KEY-LISTVAL -> LOV form LOV_PORT_CONTRACTORS (P_CURR_PORT_CD) |
 | LOV_MFST_TYPES | `LOV_APX.REFERENCE_CODES(P_DOMAIN => 'MFST_TYPES')` | Select List / Display Only | CGDV$POPULATE_DYNAMIC_LISTS VSSL_MFSTS.MFST_TYPE (CG_REF_CODES MFST_TYPES) |
 | LOV_MFST_STATUS | `LOV_APX.REFERENCE_CODES(P_DOMAIN => 'MFST_STATUS')` | Select List / Display Only | CGDV$POPULATE_DYNAMIC_LISTS VSSL_MFSTS.MFST_STG_CD (CG_REF_CODES MFST_STATUS) |
@@ -420,7 +420,7 @@ CREATE / SAVE / DELETE / SEARCH / CLEAR / FUNCS / BACK from the page 0 toolbar (
 | BEFORE_HEADER | 88 | ADJ_FUNS | `:P2110_ADJ_FUNS := SPSS2110.ADJ_FUNS(P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT, P_MFST_STG_CD => :P2110_MFST_STG_CD, P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, P_EDI_ACCOUNT_ID => :P2110_EDI_ACCOUNT_ID, P_CHOSEN_FUN => :P2110_CHOSEN_FUN, P_HEADER_LOCKED => :P2110_HEADER_LOCKED, P_PORT_TYPE => :P_PORT_TYPE, V_USR_TYPE => :V_USR_TYPE, APP_P_SHPG_AGNT_NBR => :P_SHPG_AGNT_NBR, P_CURR_PORT_CD => :P_CURR_PORT_CD);` | – | PU ADJ_FUNS (enabled functions of the record) |
 | BEFORE_HEADER | 90 | LABELS | `:P2110_SHIP_CD_LABEL := CASE WHEN :P2110_MFST_TYPE IN (1, 2) AND :P_TRNFRD_MFST IS NOT NULL THEN 'وسيلة النقل' ELSE 'الباخرة' END; :P2110_VYG_NBR_LABEL := CASE WHEN :P2110_MFST_TYPE IN (1, 2) AND :P_TRNFRD_MFST IS NOT NULL THEN 'رقم اللوحة' ELSE 'رقم الرحلة' END; :P2110_DPTR_DT_LABEL := CASE WHEN :P2110_MFST_TYPE IN (1, 2) AND :P_TRNFRD_MFST IS NOT NULL THEN 'تاريخ المغادرة' WHEN :P2110_MFST_TYPE = 5 THEN 'تاريخ التحميل' ELSE 'تاريخ الابحار' END; :P2110_TRNFR_LABEL := CASE WHEN :P2110_MFST_TYPE = 2 THEN 'صادرالى جمرك' ELSE 'وارد من جمرك' END;` | – | WHEN-NEW-FORM-INSTANCE SET_ITEM_PROPERTY PROMPT_TEXT (transferred manifest) |
 | BEFORE_HEADER | 100 | HEADER TITLE | `FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P2110_MODULE_ID, P_HERO_TITLE => :P2110_HERO_TITLE, DEFAULT_TITLE => 'المانفيست');` | – | f345 hero title (module title) |
-| AFTER_SUBMIT | 5 | EXECUTE-QUERY | `:P0_PAGE_PK := SPSS2110.PRE_QUERY(P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR); :P2110_CHOSEN_FUN := NULL; :P2110_CHANGE_ACTIVITY := NULL;` | `:REQUEST = 'EXECUTE_QUERY'` | VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / MFST_DT.WHEN-NEW-ITEM-INSTANCE (EXECUTE_QUERY) |
+| AFTER_SUBMIT | 5 | EXECUTE-QUERY | `:P0_PAGE_PK := SPSS2110.PRE_QUERY(P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT); :P2110_CHOSEN_FUN := NULL; :P2110_CHANGE_ACTIVITY := NULL;` | `:REQUEST = 'EXECUTE_QUERY'` | VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL (CALL_MFSTS_LOV: number + date of the chosen manifest) / MFST_DT.WHEN-NEW-ITEM-INSTANCE (EXECUTE_QUERY) |
 | AFTER_SUBMIT | 7 | EXECUTE-FUNCTION | `SPSS2110.EXEC_FUNS(FUNCTION_CODE => :P2110_FUNCTION_CODE, P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT, P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, P_SHIP_CD => :P2110_SHIP_CD, P_VSSL_ARBC_NAME2 => :P2110_VSSL_ARBC_NAME2, P_SHP_VSSL_ENG_NAME => :P2110_SHP_VSSL_ENG_NAME, P_UNLD_DT => :P2110_UNLD_DT, P_DPTR_DT => :P2110_DPTR_DT, P_EDI_ACCOUNT_ID => :P2110_EDI_ACCOUNT_ID, P_EDI_STA_CD => :P2110_EDI_STA_CD, P_CHOSEN_FUN => :P2110_CHOSEN_FUN, P_CHANGE_ACTIVITY => :P2110_CHANGE_ACTIVITY, P_FRAME_AGNT_NBR => :P2110_FRAME_AGNT_NBR, G_LETTER_NBR => :G_LETTER_NBR, V_USR_TYPE => :V_USR_TYPE, P_CLASS_CD => :P_CLASS_CD, P_JOB_ID => :P_JOB_ID, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID);` | `:REQUEST = 'EXECUTE_FUNCTION'` | PU EXEC_FUNS (TMPLT EXECUTE_FUNCTION of the Page Functions list) |
 | AFTER_SUBMIT | 10 | PRE-INSERT | `SPSS2110.PRE_INSERT(P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT, P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, P_ARRVL_DT => :P2110_ARRVL_DT, P_UNLD_DT => :P2110_UNLD_DT, P_PORT_TYPE => :P_PORT_TYPE, V_USR_TYPE => :V_USR_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID);` | `:P0_PAGE_PK IS NULL AND :REQUEST = 'CREATE'` | VSSL_MFSTS.PRE-INSERT |
 | AFTER_SUBMIT | 20 | PRE-UPDATE | `SPSS2110.PRE_UPDATE(P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT, P_UNLD_DT => :P2110_UNLD_DT, P_DPTR_DT => :P2110_DPTR_DT, P_EDI_ACCOUNT_ID => :P2110_EDI_ACCOUNT_ID, P_EDI_STA_CD => :P2110_EDI_STA_CD, P_CHOSEN_FUN => :P2110_CHOSEN_FUN, P_CHANGE_ACTIVITY => :P2110_CHANGE_ACTIVITY, P_PORT_TYPE => :P_PORT_TYPE, G_PORT_CD => :G_PORT_CD, G_SUPP_TITLE_CD => :G_SUPP_TITLE_CD, G_LETTER_NBR => :G_LETTER_NBR, G_LETTER_DT => :G_LETTER_DT, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID);` | `:P0_PAGE_PK IS NOT NULL AND :REQUEST = 'SAVE'` | VSSL_MFSTS.PRE-UPDATE |
@@ -446,7 +446,7 @@ CREATE / SAVE / DELETE / SEARCH / CLEAR / FUNCS / BACK from the page 0 toolbar (
 
 | Name | Selection | Actions | Source |
 |---|---|---|---|
-| MFST_NBR WHEN-VALIDATE-ITEM | P2110_MFST_NBR | FOS `SPSS2110.MFST_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_EXISTS => :P2110_MFST_EXISTS);`<br>SUBMIT `EXECUTE_QUERY`<br>JS `apex.navigation.dialog($v('P0_SEARCH_URL'), {title: 'بحث', height: '800', width: '1800', maxWidth: '100%', modal: true}, 't-Dialog-page--standard', apex.jQuery(document));` | VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (COUNT = 1 -> EXECUTE_QUERY; 0 -> 18-80; > 1 -> CALL_MFSTS_LOV = search page 211001) + MFST_LOV_BUT / KEY-LISTVAL |
+| MFST_NBR KEY-NEXT-ITEM | P2110_MFST_DT | SUBMIT `EXECUTE_QUERY` | VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL (CALL_MFSTS_LOV): the chosen manifest -> EXECUTE_QUERY; fired by the Additional Output MFST_DT (set after the number, so both are submitted; no second lookup). Only with a chosen number and no open record: the date typed for a new manifest (MFST_NBR empty) does not query |
 | PORT_CD WHEN-VALIDATE-ITEM | P2110_PORT_CD | FOS `SPSS2110.PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2110_PORT_CD, P_PORT_NAME => :P2110_PORT_NAME);`<br>FOS `FORMS_APX.CHECK_ERROR(SPSS2110.PORT_CD_VALIDATION(P_PORT_CD => :P2110_PORT_CD));` | VSSL_MFSTS.PORT_CD.WHEN-VALIDATE-ITEM (CGFK$CHK_VSSL_MFSTS_VM_SDP_FK) |
 | MFST_DT WHEN-VALIDATE-ITEM | P2110_MFST_DT | FOS `FORMS_APX.CHECK_ERROR(SPSS2110.MFST_DT_VALIDATION(P_MFST_DT => :P2110_MFST_DT));`<br>FOS `SPSS2110.MFST_DT_WHEN_VALIDATE_ITEM(P_MFST_DT => :P2110_MFST_DT, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_G_DT => :P2110_MFST_G_DT, P_MFST_YEAR => :P2110_MFST_YEAR);` | VSSL_MFSTS.MFST_DT.WHEN-VALIDATE-ITEM + POST-CHANGE (MFST_G_DT) |
 | SHPG_AGNT_NBR WHEN-VALIDATE-ITEM | P2110_SHPG_AGNT_NBR | FOS `SPSS2110.SHPG_AGNT_NBR_VALIDATE_ITEM(P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, P_AGNT_ARBC_NAME => :P2110_AGNT_ARBC_NAME);`<br>FOS `FORMS_APX.CHECK_ERROR(SPSS2110.SHPG_AGNT_NBR_VALIDATION(P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, P_MFST_TYPE => :P2110_MFST_TYPE, P_EDI_START_DATE => :P2110_EDI_START_DATE));` | VSSL_MFSTS.SHPG_AGNT_NBR.WHEN-VALIDATE-ITEM / KEY-NEXT-ITEM (also after the Popup LOV, PU CALL_AGNTS_LOV) |
@@ -458,10 +458,9 @@ CREATE / SAVE / DELETE / SEARCH / CLEAR / FUNCS / BACK from the page 0 toolbar (
 | TANKER_NET_WT WHEN-VALIDATE-ITEM | P2110_TANKER_NET_WT | FOS `FORMS_APX.CHECK_ERROR(SPSS2110.TANKER_NET_WT_VALIDATION(P_MFST_TYPE => :P2110_MFST_TYPE, P_TANKER_GROSS_WT => :P2110_TANKER_GROSS_WT, P_TANKER_NET_WT => :P2110_TANKER_NET_WT));` | VSSL_MFSTS.TANKER_NET_WT.WHEN-VALIDATE-ITEM (18-140 / 18-145) |
 | MFST_FRAMES SELECTION CHANGE | 2110:plug:MFST_FRAMES | SET_VALUE – | MFST_FRAMES.WHEN-NEW-RECORD-INSTANCE (:GLOBAL.CURR_BLOCK / current agent of ACCPT_EXCESS_BLS, APPROVE_EXCESS_BLS, CALL_CNTNRS_LOV, CALL_BLS_LOV) |
 | MFST_FRAMES SHPG_AGNT_NBR WHEN-VALIDATE-ITEM | column SHPG_AGNT_NBR | FOS `SPSS2110.FRAMES_AGNT_NBR_VALIDATE_ITEM(SHPG_AGNT_NBR => :SHPG_AGNT_NBR, P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT, AGNT_ARBC_NAME => :AGNT_ARBC_NAME, ACTL_RGSTRD_BLS => :ACTL_RGSTRD_BLS, ACTL_RGSTRD_CNTNRS => :ACTL_RGSTRD_CNTNRS);`<br>FOS `FORMS_APX.CHECK_ERROR(SPSS2110.FRAMES_AGNT_NBR_VALIDATION(SHPG_AGNT_NBR => :SHPG_AGNT_NBR, APEX$ROW_STATUS => 'C', P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT, P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, P_EDI_START_DATE => :P2110_EDI_START_DATE));` | MFST_FRAMES.SHPG_AGNT_NBR.WHEN-VALIDATE-ITEM (name, registered BLs / containers, checks) |
-| VSSL_PSNGR_STATS CTRY_CD WHEN-VALIDATE-ITEM | column CTRY_CD | FOS `SPSS2110.CTRY_CD_WHEN_VALIDATE_ITEM(CTRY_CD => :CTRY_CD, CRTY_ARBC_NAME => :CRTY_ARBC_NAME);`<br>FOS `FORMS_APX.CHECK_ERROR(SPSS2110.PSNGR_CTRY_CD_VALIDATION(CTRY_CD => :CTRY_CD));` | VSSL_PSNGR_STATS.CTRY_CD.WHEN-VALIDATE-ITEM (country name, 1-80) |
-| MFST_ROUTES CTRY_CD WHEN-VALIDATE-ITEM | column CTRY_CD | FOS `SPSS2110.CTRY_CD_WHEN_VALIDATE_ITEM(CTRY_CD => :CTRY_CD, CRTY_ARBC_NAME => :CRTY_ARBC_NAME);` | MFST_ROUTES.CTRY_CD.WHEN-VALIDATE-ITEM (country name) |
-| MFST_ROUTES FRGN_PORT_CD WHEN-VALIDATE-ITEM | column FRGN_PORT_CD | FOS `SPSS2110.FRGN_PORT_WHEN_VALIDATE_ITEM(CTRY_CD => :CTRY_CD, FRGN_PORT_CD => :FRGN_PORT_CD, FP_PORT_ENG_NAME => :FP_PORT_ENG_NAME);`<br>FOS `FORMS_APX.CHECK_ERROR(SPSS2110.ROUTES_FRGN_PORT_VALIDATION(CTRY_CD => :CTRY_CD, FRGN_PORT_CD => :FRGN_PORT_CD));` | MFST_ROUTES.FRGN_PORT_CD.WHEN-VALIDATE-ITEM (port name, check) |
-| MFST_PCS PORT_CNTRCTR_CD WHEN-VALIDATE-ITEM | column PORT_CNTRCTR_CD | FOS `SPSS2110.CNTRCTR_WHEN_VALIDATE_ITEM(PORT_CNTRCTR_CD => :PORT_CNTRCTR_CD, L_PC_PORT_CNTRCTR_ANAME => :L_PC_PORT_CNTRCTR_ANAME);`<br>FOS `FORMS_APX.CHECK_ERROR(SPSS2110.PORT_CNTRCTR_CD_VALIDATION(PORT_CNTRCTR_CD => :PORT_CNTRCTR_CD, APEX$ROW_STATUS => 'C', P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT, P_CURR_PORT_CD => :P_CURR_PORT_CD));` | MFST_PCS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM (name, 1-120, CGUV$CHK_MPC_PK) |
+| VSSL_PSNGR_STATS CTRY_CD WHEN-VALIDATE-ITEM | column CTRY_CD | FOS `FORMS_APX.CHECK_ERROR(SPSS2110.PSNGR_CTRY_CD_VALIDATION(CTRY_CD => :CTRY_CD));` | VSSL_PSNGR_STATS.CTRY_CD.WHEN-VALIDATE-ITEM (1-80; the country name = Additional Output of the Popup LOV) |
+| MFST_ROUTES FRGN_PORT_CD WHEN-VALIDATE-ITEM | column FRGN_PORT_CD | FOS `FORMS_APX.CHECK_ERROR(SPSS2110.ROUTES_FRGN_PORT_VALIDATION(CTRY_CD => :CTRY_CD, FRGN_PORT_CD => :FRGN_PORT_CD));` | MFST_ROUTES.FRGN_PORT_CD.WHEN-VALIDATE-ITEM (check; the port name = Additional Output of the Popup LOV; CTRY_CD.WHEN-VALIDATE-ITEM: the country name = Additional Output too) |
+| MFST_PCS PORT_CNTRCTR_CD WHEN-VALIDATE-ITEM | column PORT_CNTRCTR_CD | FOS `FORMS_APX.CHECK_ERROR(SPSS2110.PORT_CNTRCTR_CD_VALIDATION(PORT_CNTRCTR_CD => :PORT_CNTRCTR_CD, APEX$ROW_STATUS => 'C', P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, P_MFST_DT => :P2110_MFST_DT, P_CURR_PORT_CD => :P_CURR_PORT_CD));` | MFST_PCS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM (1-120, CGUV$CHK_MPC_PK; the name = Additional Output of the Popup LOV) |
 
 ### 10.2 Functions
 
@@ -542,7 +541,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 2 | BLOCK | EDI_MSG | – | – | – | – | DROPPED | OLB EDI message ticker - dropped (timers, IMPR1110 decision 2026-11-19) |
 | 3 | BLOCK | TITLE | REGION | VSSL_MFSTS_HERO | 2110 | – | MAPPED | OLB title bar -> f345 hero region (FORMS_APX.HEADER_TITLE) |
 | 4 | BLOCK | TOOLBAR | REGION | P0_ACTIONS (page 0 toolbar, f345) | 0 | – | MAPPED | OLB toolbar -> f345 page 0 toolbar |
-| 5 | BLOCK | VSSL_MFSTS | REGION | VSSL_MFSTS (Form, key ROWID, i:u) | 2110 | – | MAPPED | master; tab canvas CG$TAB_1 -> Tabs Container CG$TAB_1 |
+| 5 | BLOCK | VSSL_MFSTS | REGION | VSSL_MFSTS (Form, key ROWID, i:u) | 2110 | – | MAPPED | master; tab canvas CG$TAB_1 -> Tabs Container (Static ID CG_TAB_1) |
 | 6 | BLOCK | MFST_FRAMES | REGION | MFST_FRAMES (editable IG) | 2110 | SPSS2110.MFST_FRAMES_SAVE_ROW | MAPPED | tab CG$M_TAB_1_PAGE_1 |
 | 7 | BLOCK | VSSL_PSNGR_STATS | REGION | VSSL_PSNGR_STATS (editable IG) | 2110 | SPSS2110.VSSL_PSNGR_STATS_SAVE_ROW | MAPPED | tab CG$M_TAB_1_PAGE_2, import only |
 | 8 | BLOCK | MFST_ROUTES | REGION | MFST_ROUTES (editable IG) | 2110 | SPSS2110.MFST_ROUTES_SAVE_ROW | MAPPED | tab CG$M_TAB_1_PAGE_3, WHERE BL_SEQ IS NULL |
@@ -637,7 +636,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 97 | ITEM | VSSL_MFSTS.PORT_NAME | PAGE_ITEM | P2110_PORT_NAME | 2110 | – | MAPPED | spec section 4.1 |
 | 98 | ITEM | VSSL_MFSTS.MFST_TYPE | PAGE_ITEM | P2110_MFST_TYPE | 2110 | – | MAPPED | spec section 4.1 |
 | 99 | ITEM | VSSL_MFSTS.MFST_NBR | PAGE_ITEM | P2110_MFST_NBR | 2110 | – | MAPPED | spec section 4.1 |
-| 100 | ITEM | VSSL_MFSTS.MFST_LOV_BUT | – | – | – | – | DROPPED | search page 211001 / typing the number |
+| 100 | ITEM | VSSL_MFSTS.MFST_LOV_BUT | – | – | – | – | DROPPED | Popup LOV of MFST_NBR (CALL_MFSTS_LOV) |
 | 101 | ITEM | VSSL_MFSTS.MFST_YEAR | PAGE_ITEM | P2110_MFST_YEAR | 2110 | – | MAPPED | spec section 4.1 |
 | 102 | ITEM | VSSL_MFSTS.MFST_DT | PAGE_ITEM | P2110_MFST_DT | 2110 | – | MAPPED | spec section 4.1 |
 | 103 | ITEM | VSSL_MFSTS.MFST_G_DT | PAGE_ITEM | P2110_MFST_G_DT | 2110 | – | MAPPED | spec section 4.1 |
@@ -773,7 +772,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 233 | TRIGGER | FORM.KEY-NXTKEY | – | – | – | – | DROPPED | OLB / NIB frame key or timer trigger (page 0 toolbar, browser navigation) |
 | 234 | TRIGGER | FORM.KEY-MENU | – | – | – | – | DROPPED | OLB / NIB frame key or timer trigger (page 0 toolbar, browser navigation) |
 | 235 | TRIGGER | FORM.KEY-CLRFRM | BUTTON | CLEAR (page 0 toolbar) | 0 | – | MAPPED | clear_form |
-| 236 | TRIGGER | FORM.WHEN-TAB-PAGE-CHANGED | REGION | CG$M_TAB_1 (Tabs Container) | 2110 | – | MAPPED | tab handling |
+| 236 | TRIGGER | FORM.WHEN-TAB-PAGE-CHANGED | REGION | CG_M_TAB_1 (Tabs Container) | 2110 | – | MAPPED | tab handling |
 | 237 | TRIGGER | FORM.POST-DATABASE-COMMIT | PROCESS | POST-QUERY (after the redirect) | 2110 | SPSS2110.POST_QUERY | MAPPED | EDI_STA_CD read again: the branch reloads the page |
 | 238 | TRIGGER | LSIDE.FN1.WHEN-MOUSE-ENTER | – | – | – | – | DROPPED | OLB frame item trigger (mouse / toolbar / function buttons) |
 | 239 | TRIGGER | LSIDE.FN1.WHEN-MOUSE-LEAVE | – | – | – | – | DROPPED | OLB frame item trigger (mouse / toolbar / function buttons) |
@@ -967,10 +966,10 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 427 | TRIGGER | VSSL_MFSTS.PORT_CD2.WHEN-BUTTON-PRESSED | LOV | LOV_SD_PORTS (Popup LOV) | 2110 | – | MAPPED |  |
 | 428 | TRIGGER | VSSL_MFSTS.PORT_NAME.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
 | 429 | TRIGGER | VSSL_MFSTS.MFST_TYPE.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
-| 430 | TRIGGER | VSSL_MFSTS.MFST_NBR.KEY-LISTVAL | PAGE | SPSS2110_SEARCH | 211001 | – | MAPPED | CALL_MFSTS_LOV -> search page |
+| 430 | TRIGGER | VSSL_MFSTS.MFST_NBR.KEY-LISTVAL | LOV | SPSS2110_MANIFEST_NUMBERS (Popup LOV of P2110_MFST_NBR) | 2110 | – | MAPPED | CALL_MFSTS_LOV -> Popup LOV, :GLOBAL.MFST_DT = Additional Output (review 2026-12-03) |
 | 431 | TRIGGER | VSSL_MFSTS.MFST_NBR.WHEN-VALIDATE-ITEM | PROCESS | PRE-INSERT (AGNT_EXPRT_DISBLE_DT) | 2110 | SPSS2110.PRE_INSERT | MAPPED | EDI-only date check for agents moved to the insert |
-| 432 | TRIGGER | VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM | DA | MFST_NBR WHEN-VALIDATE-ITEM | 2110 | SPSS2110.MFST_NBR_WHEN_VALIDATE_ITEM | MAPPED | COUNT = 1 -> Submit EXECUTE_QUERY; > 1 -> search dialog 211001 (P0_SEARCH_URL) in place of LOV_VSSL_MFSTS |
-| 433 | TRIGGER | VSSL_MFSTS.MFST_LOV_BUT.WHEN-BUTTON-PRESSED | PAGE | SPSS2110_SEARCH | 211001 | – | MAPPED | CALL_MFSTS_LOV |
+| 432 | TRIGGER | VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM | DA | MFST_NBR KEY-NEXT-ITEM | 2110 | SPSS2110.PRE_QUERY | MAPPED | chosen manifest (change of the Additional Output MFST_DT) -> Submit EXECUTE_QUERY; no manual entry: a typed number opens the list (COUNT = 0 / > 1 cases gone) |
+| 433 | TRIGGER | VSSL_MFSTS.MFST_LOV_BUT.WHEN-BUTTON-PRESSED | LOV | SPSS2110_MANIFEST_NUMBERS (Popup LOV of P2110_MFST_NBR) | 2110 | – | MAPPED | CALL_MFSTS_LOV |
 | 434 | TRIGGER | VSSL_MFSTS.MFST_YEAR.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
 | 435 | TRIGGER | VSSL_MFSTS.MFST_DT.WHEN-VALIDATE-ITEM | VALIDATION | MFST_DT VALIDATION + DA MFST_DT WHEN-VALIDATE-ITEM | 2110 | SPSS2110.MFST_DT_VALIDATION | MAPPED | 18-90 |
 | 436 | TRIGGER | VSSL_MFSTS.MFST_DT.POST-CHANGE | DA | MFST_DT WHEN-VALIDATE-ITEM | 2110 | SPSS2110.MFST_DT_WHEN_VALIDATE_ITEM | MAPPED | MFST_G_DT |
@@ -1058,7 +1057,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 518 | TRIGGER | MFST_FRAMES.WHEN-VALIDATE-RECORD | VALIDATION | MFST_FRAMES RECORD VALIDATION | 2110 | SPSS2110.MFST_FRAMES_RECORD_VALIDATION | MAPPED |  |
 | 519 | TRIGGER | MFST_FRAMES.EDI_STA_CD.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
 | 520 | TRIGGER | MFST_FRAMES.EDI_STA_CD2.WHEN-BUTTON-PRESSED | – | – | – | – | DROPPED | LOV button of a hidden item |
-| 521 | TRIGGER | MFST_FRAMES.SHPG_AGNT_NBR.KEY-LISTVAL | LOV | LOV_SHPG_AGNTS (Popup LOV column) | 2110 | – | MAPPED | CALL_AGNTS_LOV |
+| 521 | TRIGGER | MFST_FRAMES.SHPG_AGNT_NBR.KEY-LISTVAL | LOV | LOV_SHPG_AGNTS (Popup LOV column) | 2110 | – | MAPPED | CALL_AGNTS_LOV; name = Additional Output |
 | 522 | TRIGGER | MFST_FRAMES.SHPG_AGNT_NBR.WHEN-VALIDATE-ITEM | VALIDATION | MFST_FRAMES SHPG_AGNT_NBR VALIDATION + DA | 2110 | SPSS2110.FRAMES_AGNT_NBR_VALIDATION | MAPPED | CGUV$CHK_MF_PK |
 | 523 | TRIGGER | MFST_FRAMES.SHPG_AGNT_NBR.KEY-NEXT-ITEM | VALIDATION | MFST_FRAMES SHPG_AGNT_NBR VALIDATION | 2110 | SPSS2110.FRAMES_AGNT_NBR_VALIDATION | MAPPED | CHK_AGNT_IS_ACTV |
 | 524 | TRIGGER | MFST_FRAMES.SHPG_AGNT_NBR2.WHEN-BUTTON-PRESSED | LOV | LOV_SHPG_AGNTS | 2110 | – | MAPPED |  |
@@ -1086,7 +1085,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 546 | TRIGGER | VSSL_PSNGR_STATS.PRE-UPDATE | PROCESS | VSSL_PSNGR_STATS - Save Interactive Grid Data | 2110 | SPSS2110.VSSL_PSNGR_STATS_SAVE_ROW | MAPPED |  |
 | 547 | TRIGGER | VSSL_PSNGR_STATS.WHEN-NEW-RECORD-INSTANCE | VALIDATION | VSSL_PSNGR_STATS LOCKED | 2110 | SPSS2110.DETAIL_IS_LOCKED | MAPPED |  |
 | 548 | TRIGGER | VSSL_PSNGR_STATS.CTRY_CD.WHEN-VALIDATE-ITEM | VALIDATION | VSSL_PSNGR_STATS CTRY_CD VALIDATION + DA | 2110 | SPSS2110.PSNGR_CTRY_CD_VALIDATION | MAPPED | 1-80 |
-| 549 | TRIGGER | VSSL_PSNGR_STATS.CTRY_CD.KEY-LISTVAL | LOV | LOV_COUNTRIES (Popup LOV column) | 2110 | – | MAPPED | LOV form LOV_CTR |
+| 549 | TRIGGER | VSSL_PSNGR_STATS.CTRY_CD.KEY-LISTVAL | LOV | LOV_COUNTRIES (Popup LOV column) | 2110 | – | MAPPED | LOV form LOV_CTR; name = Additional Output |
 | 550 | TRIGGER | VSSL_PSNGR_STATS.CTRY_CD2.WHEN-BUTTON-PRESSED | LOV | LOV_COUNTRIES | 2110 | – | MAPPED |  |
 | 551 | TRIGGER | VSSL_PSNGR_STATS.CRTY_ARBC_NAME.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
 | 552 | TRIGGER | MFST_ROUTES.PRE-INSERT | PROCESS | MFST_ROUTES - Save Interactive Grid Data | 2110 | SPSS2110.MFST_ROUTES_SAVE_ROW | MAPPED |  |
@@ -1106,10 +1105,10 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 566 | TRIGGER | MFST_ROUTES.PORT_CD.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
 | 567 | TRIGGER | MFST_ROUTES.MFST_NBR.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
 | 568 | TRIGGER | MFST_ROUTES.ORDER_SEQ.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
-| 569 | TRIGGER | MFST_ROUTES.CTRY_CD.KEY-LISTVAL | LOV | LOV_COUNTRIES (Popup LOV column) | 2110 | – | MAPPED | CALL_CTRY_LOV |
+| 569 | TRIGGER | MFST_ROUTES.CTRY_CD.KEY-LISTVAL | LOV | LOV_COUNTRIES (Popup LOV column) | 2110 | – | MAPPED | CALL_CTRY_LOV; name = Additional Output |
 | 570 | TRIGGER | MFST_ROUTES.CTRY_CD.WHEN-VALIDATE-ITEM | VALIDATION | MFST_ROUTES CTRY_CD VALIDATION + DA | 2110 | SPSS2110.ROUTES_CTRY_CD_VALIDATION | MAPPED |  |
 | 571 | TRIGGER | MFST_ROUTES.CTRY_CD2.WHEN-BUTTON-PRESSED | LOV | LOV_COUNTRIES | 2110 | – | MAPPED |  |
-| 572 | TRIGGER | MFST_ROUTES.FRGN_PORT_CD.KEY-LISTVAL | LOV | LOV_SEA_FRGN_PORTS (cascading Popup LOV column) | 2110 | – | MAPPED | CALL_FRGN_PORTS_LOV |
+| 572 | TRIGGER | MFST_ROUTES.FRGN_PORT_CD.KEY-LISTVAL | LOV | LOV_SEA_FRGN_PORTS (cascading Popup LOV column) | 2110 | – | MAPPED | CALL_FRGN_PORTS_LOV; port name = Additional Output |
 | 573 | TRIGGER | MFST_ROUTES.FRGN_PORT_CD.WHEN-VALIDATE-ITEM | VALIDATION | MFST_ROUTES FRGN_PORT_CD VALIDATION + DA | 2110 | SPSS2110.ROUTES_FRGN_PORT_VALIDATION | MAPPED |  |
 | 574 | TRIGGER | MFST_ROUTES.FP_LOV_BUT.WHEN-BUTTON-PRESSED | LOV | LOV_SEA_FRGN_PORTS | 2110 | – | MAPPED |  |
 | 575 | TRIGGER | MFST_ROUTES.FP_PORT_ENG_NAME.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
@@ -1122,7 +1121,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 582 | TRIGGER | MFST_PCS.ON-ERROR | – | – | – | – | DROPPED | CGTE$CHECK_CONSTRAINT_VIO -> Text Messages (spec 11) / FORMS_APX error handler |
 | 583 | TRIGGER | MFST_PCS.KEY-HELP | – | – | – | – | DROPPED | Designer help file (empty CG$HP_HFILE) |
 | 584 | TRIGGER | MFST_PCS.WHEN-NEW-RECORD-INSTANCE | VALIDATION | MFST_PCS LOCKED | 2110 | SPSS2110.DETAIL_IS_LOCKED | MAPPED |  |
-| 585 | TRIGGER | MFST_PCS.PORT_CNTRCTR_CD.KEY-LISTVAL | LOV | LOV_PORT_CONTRACTORS (Popup LOV column) | 2110 | – | MAPPED | LOV form LOV_PORT_CONTRACTORS |
+| 585 | TRIGGER | MFST_PCS.PORT_CNTRCTR_CD.KEY-LISTVAL | LOV | LOV_PORT_CONTRACTORS (Popup LOV column) | 2110 | – | MAPPED | LOV form LOV_PORT_CONTRACTORS; name = Additional Output |
 | 586 | TRIGGER | MFST_PCS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM | VALIDATION | MFST_PCS PORT_CNTRCTR_CD VALIDATION + DA | 2110 | SPSS2110.PORT_CNTRCTR_CD_VALIDATION | MAPPED | 1-120, CGUV$CHK_MPC_PK |
 | 587 | TRIGGER | MFST_PCS.PORT_CNTRCTR_CD2.WHEN-BUTTON-PRESSED | LOV | LOV_PORT_CONTRACTORS | 2110 | – | MAPPED |  |
 | 588 | TRIGGER | MFST_PCS.PC_RMRKS.KEY-LISTVAL | – | – | – | – | DROPPED | Designer "may the LOV be shown" check (Read Only / LOV of the item) |
@@ -1205,7 +1204,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 665 | PROGRAM_UNIT | CHECH_SUSP_SHIPS | PROCESS | EXECUTE-FUNCTION | 2110 | SPSS2110.EXEC_FUNS | MAPPED | local check_suspended_ship |
 | 666 | PROGRAM_UNIT | CHANGE_BLOCK_ITEMS_PROPS | PAGE_ITEM | read-only conditions | 2110 | SPSS2110.ITEM_IS_READ_ONLY | MAPPED | CHOSEN_FUN |
 | 667 | PROGRAM_UNIT | CALL_SHIPS_LOV | LOV | LOV_SHIPS | 2110 | – | MAPPED | P2110_SHIP_TYPE |
-| 668 | PROGRAM_UNIT | CALL_MFSTS_LOV | PAGE | SPSS2110_SEARCH | 211001 | – | MAPPED | LOV form LOV_VSSL_MFSTS -> search page |
+| 668 | PROGRAM_UNIT | CALL_MFSTS_LOV | LOV | SPSS2110_MANIFEST_NUMBERS (Popup LOV of P2110_MFST_NBR) | 2110 | – | MAPPED | LOV form LOV_VSSL_MFSTS -> Popup LOV (LOV_APX.LOV_MANIFEST_NUMBERS) |
 | 669 | PROGRAM_UNIT | CALL_MFST_ERRS_LOV | PAGE | LOV_SEA_MFST_LOG (9004, dialog) | 9004 | SPSS2110.CALL_FUNCTION | MAPPED | DSP_MFST_ERRS |
 | 670 | PROGRAM_UNIT | CALL_LOAD_PERMITS_LOV | PAGE | LOV_SEA_LOAD_PERMITS (9005, dialog) | 9005 | SPSS2110.CALL_FUNCTION | MAPPED | DISP_LPS |
 | 671 | PROGRAM_UNIT | CALL_FRGN_PORTS_LOV | LOV | LOV_SEA_FRGN_PORTS | 2110 | – | MAPPED |  |
@@ -1244,7 +1243,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 704 | LOV_FORM | LOV_COUNTRIES | LOV | LOV_COUNTRIES | 2110 | – | MAPPED | called LOV form -> shared LOV (LOV_APX 008) |
 | 705 | LOV_FORM | LOV_SEA_FRGN_PORTS | LOV | LOV_SEA_FRGN_PORTS | 2110 | – | MAPPED | called LOV form -> shared LOV (LOV_APX 008) |
 | 706 | LOV_FORM | LOV_PORT_CONTRACTORS | LOV | LOV_PORT_CONTRACTORS | 2110 | – | MAPPED | called LOV form -> shared LOV (LOV_APX 008) |
-| 707 | LOV_FORM | LOV_VSSL_MFSTS | LOV | SPSS2110_SEARCH (page 211001) | 2110 | – | MAPPED | called LOV form -> shared LOV (LOV_APX 008) |
+| 707 | LOV_FORM | LOV_VSSL_MFSTS | LOV | SPSS2110_MANIFEST_NUMBERS | 2110 | – | MAPPED | called LOV form -> shared LOV (LOV_APX 008) |
 | 708 | LOV_FORM | LOV_VSSL_CNTNRS | PAGE | LOV_VSSL_CNTNRS (9002, read-only dialog) | 9002 | SPSS2110.CALL_FUNCTION | MAPPED | display list opened by a function (version 002) |
 | 709 | LOV_FORM | LOV_VSSL_BLS | PAGE | LOV_VSSL_BLS (9003, read-only dialog) | 9003 | SPSS2110.CALL_FUNCTION | MAPPED | display list opened by a function (version 002) |
 | 710 | LOV_FORM | LOV_SEA_MFST_LOG | PAGE | LOV_SEA_MFST_LOG (9004, read-only dialog) | 9004 | SPSS2110.CALL_FUNCTION | MAPPED | display list opened by a function (version 002) |
@@ -1298,8 +1297,8 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 758 | CANVAS | TITLE | – | – | – | – | DROPPED | OLB frame canvas |
 | 759 | CANVAS | TOOLBAR | – | – | – | – | DROPPED | OLB frame canvas |
 | 760 | CANVAS | CG$PAGE_1 | REGION | VSSL_MFSTS | 2110 | – | MAPPED | tab pages -> sub-regions |
-| 761 | CANVAS | CG$M_TAB_1 | REGION | CG$M_TAB_1 (Tabs Container) | 2110 | – | MAPPED | tab pages -> sub-regions |
-| 762 | CANVAS | CG$TAB_1 | REGION | CG$TAB_1 (Tabs Container) | 2110 | – | MAPPED | tab pages -> sub-regions |
+| 761 | CANVAS | CG$M_TAB_1 | REGION | CG_M_TAB_1 (Tabs Container) | 2110 | – | MAPPED | tab pages -> sub-regions |
+| 762 | CANVAS | CG$TAB_1 | REGION | CG_TAB_1 (Tabs Container) | 2110 | – | MAPPED | tab pages -> sub-regions |
 | 763 | WINDOW | CGSO$WINDOW_1 | PAGE | SPSS2110 | 2110 | – | MAPPED | one page |
 | 764 | LIBRARY | OFGTEL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
 | 765 | LIBRARY | OFGMES | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
@@ -1330,7 +1329,7 @@ Rendered by `work/SPSS2110/step03/build_trace.py` (also `registry/SPSS2110_regis
 | 790 | GLOBAL | MFST_NBR | PAGE_ITEM | P0_PAGE_PK | 2110 | – | MAPPED |  |
 | 791 | GLOBAL | MFST_DT | PAGE_ITEM | P0_PAGE_PK | 2110 | – | MAPPED |  |
 | 792 | GLOBAL | EXEC_QRY_NOW | PAGE_ITEM | request EXECUTE_QUERY | 2110 | – | MAPPED |  |
-| 793 | GLOBAL | FETCH_COUNTER | PAGE_ITEM | P2110_MFST_EXISTS | 2110 | – | MAPPED |  |
+| 793 | GLOBAL | FETCH_COUNTER | PAGE_ITEM | P2110_MFST_NBR Popup LOV (one row chosen) | 2110 | – | MAPPED |  |
 | 794 | GLOBAL | SHIP_TYPE_CD | PAGE_ITEM | SHIP_CD_VALIDATION (reads SHIPS) | 2110 | – | MAPPED |  |
 | 795 | GLOBAL | ROWID | PAGE_ITEM | P0_PAGE_PK | 2110 | – | MAPPED |  |
 | 796 | EXTERNAL | SEA_SHPMT / GNRL / SADAD4PORT / REVENUE signatures | PACKAGE | SPSS2110 calls | – | – | TODO | inventory 15 #4 (DBA); version 002 adds SEA_SHPMT.CHK_CNTNR_CONTENTS / ACCEPT_SPECIAL_BL, REVENUE.GET_FISCAL_YEAR_START |

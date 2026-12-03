@@ -36,7 +36,7 @@ end;
 
 prompt --application/shared_components/user_interface/lovs/lov_ba_out_reqs
 begin
--- Source: SPSS3140 PU CALL_OUT_REQ_NBR_LOV -> LOV form LOV_BA_OUT_REQS (P_PORT_CD = VC.PORT_CD3, P_IMPR_NBR = VBI.DCLTN_AGENT_NBR, P_REQ_STA_CD 4; window title قائمة طلبات إخراج بضائع من منطقة الإيداع) / spec 6
+-- Source: SPSS3140 PU CALL_OUT_REQ_NBR_LOV -> LOV form LOV_BA_OUT_REQS (P_PORT_CD = VC.PORT_CD3, P_IMPR_NBR = VBI.DCLTN_AGENT_NBR, P_REQ_STA_CD 4; window title قائمة طلبات إخراج بضائع من منطقة الإيداع; R = the number, no _PK item) / spec 6
 wwv_flow_api.create_list_of_values(
  p_id=>wwv_flow_api.id(8314005000010)
 ,p_lov_name=>'LOV_BA_OUT_REQS'
@@ -87,15 +87,6 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_data_type=>'NUMBER'
 ,p_is_visible=>'N'
 );
-wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(8314006000060)
-,p_lov_id=>wwv_flow_api.id(8314005000010)
-,p_query_column_name=>'OUT_REQ_NBR'
-,p_heading=>unistr('\0631\0642\0645 \0637\0644\0628 \0627\0644\0623\062E\0631\0627\062C')
-,p_display_sequence=>60
-,p_data_type=>'NUMBER'
-,p_is_visible=>'N'
-);
 end;
 /
 
@@ -112,7 +103,7 @@ wwv_flow_api.create_list_of_values(
 ,p_display_column_name=>'D'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(8314006000070)
+ p_id=>wwv_flow_api.id(8314006000060)
 ,p_lov_id=>wwv_flow_api.id(8314005000020)
 ,p_query_column_name=>'D'
 ,p_heading=>unistr('\0645\0633\0644\0633\0644 \0627\0644\0635\0646\0641 \0628\0637\0644\0628 \0627\0644\0623\062E\0631\0627\062C')
@@ -120,7 +111,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_data_type=>'NUMBER'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(8314006000080)
+ p_id=>wwv_flow_api.id(8314006000070)
 ,p_lov_id=>wwv_flow_api.id(8314005000020)
 ,p_query_column_name=>'STRG_REQ_NBR'
 ,p_heading=>unistr('\0631\0642\0645 \0637\0644\0628 \0627\0644\062A\062E\0632\064A\0646')
@@ -128,7 +119,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_data_type=>'NUMBER'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(8314006000090)
+ p_id=>wwv_flow_api.id(8314006000080)
 ,p_lov_id=>wwv_flow_api.id(8314005000020)
 ,p_query_column_name=>'STRG_REQ_DT'
 ,p_heading=>unistr('\062A\0627\0631\064A\062E \0637\0644\0628 \0627\0644\062A\062E\0632\064A\0646')
@@ -136,7 +127,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_data_type=>'VARCHAR2'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(8314006000100)
+ p_id=>wwv_flow_api.id(8314006000090)
 ,p_lov_id=>wwv_flow_api.id(8314005000020)
 ,p_query_column_name=>'STRD_ITEM_SEQ'
 ,p_heading=>unistr('\0645 \0628\0637\0644\0628 \0627\0644\062A\062E\0632\064A\0646')
@@ -144,7 +135,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_data_type=>'NUMBER'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(8314006000110)
+ p_id=>wwv_flow_api.id(8314006000100)
 ,p_lov_id=>wwv_flow_api.id(8314005000020)
 ,p_query_column_name=>'GDS_DESC'
 ,p_heading=>unistr('\0648\0635\0641 \0635\0646\0641 \0627\0644\062A\062E\0632\064A\0646')
@@ -152,7 +143,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_data_type=>'VARCHAR2'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(8314006000120)
+ p_id=>wwv_flow_api.id(8314006000110)
 ,p_lov_id=>wwv_flow_api.id(8314005000020)
 ,p_query_column_name=>'R'
 ,p_heading=>unistr('\0645\0633\0644\0633\0644 \0627\0644\0635\0646\0641 \0628\0637\0644\0628 \0627\0644\0623\062E\0631\0627\062C')
@@ -846,13 +837,15 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(83140004000110)
-,p_name=>'P3140_EXIT_REQ_NBR_PK'
+,p_name=>'P3140_EXIT_REQ_NBR'
 ,p_item_sequence=>110
 ,p_item_plug_id=>wwv_flow_api.id(83140001000050)
 ,p_prompt=>unistr('\0637\0644\0628 \0627\0644\0627\062E\0631\0627\062C')
 ,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_named_lov=>'LOV_BA_OUT_REQS'
 ,p_lov_display_null=>'YES'
+,p_lov_cascade_parent_items=>'P3140_DCLTN_AGENT_NBR'
+,p_ajax_optimize_refresh=>'Y'
 ,p_cSize=>30
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
@@ -863,8 +856,10 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
-,p_attribute_10=>'OUT_REQ_NBR:P3140_EXIT_REQ_NBR,OUT_REQ_DT:P3140_EXIT_REQ_DT'
-,p_item_comment=>'Source: SPSS3140.BL_ITEM_ENT.EXIT_REQ_NBR (shown for ENTRY_LOC_CD 4; KEY-LISTVAL / BTN_LOV -> CALL_OUT_REQ_NBR_LOV = Popup LOV LOV_BA_OUT_REQS; the number repeats -> R = number-Hijri date, UI-LOV-003; :GLOBAL.OUT_REQ_NBR / OUT_REQ_DT = Additional Outputs)'
+,p_attribute_04=>'N'
+,p_attribute_05=>'Y'
+,p_attribute_10=>'OUT_REQ_DT:P3140_EXIT_REQ_DT'
+,p_item_comment=>'Source: SPSS3140.BL_ITEM_ENT.EXIT_REQ_NBR (shown for ENTRY_LOC_CD 4; KEY-LISTVAL / BTN_LOV -> CALL_OUT_REQ_NBR_LOV = Popup LOV LOV_BA_OUT_REQS on the item, no _PK item (user 2026-12-02); the number repeats: no manual entry, :GLOBAL.OUT_REQ_DT = Additional Output; cascading parent DCLTN_AGENT_NBR of the selected VBI row)'
 ,p_ajax_items_to_submit=>'P3140_DCLTN_AGENT_NBR,P3140_PORT_CD3'
 );
 wwv_flow_api.create_page_item(
@@ -886,7 +881,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
-,p_item_comment=>'Source: SPSS3140.BL_ITEM_ENT.EXIT_REQ_DT (Hijri; MAKE_FIELD_ENTRABLE FALSE; :GLOBAL.OUT_REQ_DT = Additional Output of P3140_EXIT_REQ_NBR_PK)'
+,p_item_comment=>'Source: SPSS3140.BL_ITEM_ENT.EXIT_REQ_DT (Hijri; MAKE_FIELD_ENTRABLE FALSE; :GLOBAL.OUT_REQ_DT = Additional Output of the P3140_EXIT_REQ_NBR Popup LOV)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(83140004000130)
@@ -897,6 +892,8 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_named_lov=>'LOV_BA_OUT_ITEMS'
 ,p_lov_display_null=>'YES'
+,p_lov_cascade_parent_items=>'P3140_EXIT_REQ_NBR,P3140_EXIT_REQ_DT'
+,p_ajax_optimize_refresh=>'Y'
 ,p_cSize=>30
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
@@ -907,6 +904,8 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_04=>'N'
+,p_attribute_05=>'Y'
 ,p_item_comment=>'Source: SPSS3140.BL_ITEM_ENT.OUT_ITEM_SEQ (MAKE_FIELD_ENTRABLE FALSE, set by CALL_OUT_ITEMS_LOV = Popup LOV LOV_BA_OUT_ITEMS, spec D4)'
 ,p_ajax_items_to_submit=>'P3140_EXIT_REQ_DT,P3140_EXIT_REQ_NBR,P3140_PORT_CD3'
 );
@@ -1070,18 +1069,8 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(83140004000280)
-,p_name=>'P3140_EXIT_REQ_NBR'
-,p_item_sequence=>1150
-,p_item_plug_id=>wwv_flow_api.id(83140001000030)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'N'
-,p_item_comment=>'Source: SPSS3140 - BL_ITEM_ENT.EXIT_REQ_NBR (the number itself: Additional Output of P3140_EXIT_REQ_NBR_PK, UI-LOV-003)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83140004000290)
 ,p_name=>'P3140_EXIT_REQ_MESSAGE'
-,p_item_sequence=>1160
+,p_item_sequence=>1150
 ,p_item_plug_id=>wwv_flow_api.id(83140001000030)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1089,9 +1078,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3140 - alert of CALL_OUT_REQ_NBR_LOV (FOS EXIT_REQ_NBR_VALIDATE_ITEM)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83140004000300)
+ p_id=>wwv_flow_api.id(83140004000290)
 ,p_name=>'P3140_FUNCTION_CODE'
-,p_item_sequence=>1170
+,p_item_sequence=>1160
 ,p_item_plug_id=>wwv_flow_api.id(83140001000030)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1099,9 +1088,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3140 - function being executed (drawer DA; process EXECUTE-FUNCTION)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83140004000310)
+ p_id=>wwv_flow_api.id(83140004000300)
 ,p_name=>'P3140_FUNCTION_MESSAGE'
-,p_item_sequence=>1180
+,p_item_sequence=>1170
 ,p_item_plug_id=>wwv_flow_api.id(83140001000030)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1109,9 +1098,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3140 - success message of EXEC_FUNS (STR.DISPALERT INFORMATION)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83140004000320)
+ p_id=>wwv_flow_api.id(83140004000310)
 ,p_name=>'P3140_ADJ_FUNS'
-,p_item_sequence=>1190
+,p_item_sequence=>1180
 ,p_item_plug_id=>wwv_flow_api.id(83140001000030)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1119,9 +1108,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3140 - f345 Page Functions filter (PU ADJ_FUNS: SPSS3140.ADJ_FUNS)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83140004000330)
+ p_id=>wwv_flow_api.id(83140004000320)
 ,p_name=>'P3140_MODULE_ID'
-,p_item_sequence=>1200
+,p_item_sequence=>1190
 ,p_item_plug_id=>wwv_flow_api.id(83140001000030)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1130,9 +1119,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3140 - f345 Page Functions: P<page>_MODULE_ID'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83140004000340)
+ p_id=>wwv_flow_api.id(83140004000330)
 ,p_name=>'P3140_HERO_TITLE'
-,p_item_sequence=>1210
+,p_item_sequence=>1200
 ,p_item_plug_id=>wwv_flow_api.id(83140001000030)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1140,9 +1129,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS3140 - f345 hero title (FORMS_APX.HEADER_TITLE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(83140004000350)
+ p_id=>wwv_flow_api.id(83140004000340)
 ,p_name=>'P3140_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1220
+,p_item_sequence=>1210
 ,p_item_plug_id=>wwv_flow_api.id(83140001000030)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1477,7 +1466,7 @@ wwv_flow_api.create_page_da_action(
 ,p_execute_on_page_init=>'Y'
 ,p_action=>'NATIVE_SHOW'
 ,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P3140_EXIT_REQ_NBR_PK,P3140_EXIT_REQ_DT,P3140_OUT_ITEM_SEQ'
+,p_affected_elements=>'P3140_EXIT_REQ_NBR,P3140_EXIT_REQ_DT,P3140_OUT_ITEM_SEQ'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(83140009000080)
@@ -1487,7 +1476,7 @@ wwv_flow_api.create_page_da_action(
 ,p_execute_on_page_init=>'Y'
 ,p_action=>'NATIVE_HIDE'
 ,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P3140_EXIT_REQ_NBR_PK,P3140_EXIT_REQ_DT,P3140_OUT_ITEM_SEQ'
+,p_affected_elements=>'P3140_EXIT_REQ_NBR,P3140_EXIT_REQ_DT,P3140_OUT_ITEM_SEQ'
 ,p_attribute_01=>'N'
 );
 wwv_flow_api.create_page_da_action(
@@ -1498,20 +1487,20 @@ wwv_flow_api.create_page_da_action(
 ,p_execute_on_page_init=>'Y'
 ,p_action=>'NATIVE_CLEAR'
 ,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P3140_EXIT_REQ_NBR_PK,P3140_EXIT_REQ_DT,P3140_OUT_ITEM_SEQ,P3140_EXIT_REQ_NBR'
+,p_affected_elements=>'P3140_EXIT_REQ_NBR,P3140_EXIT_REQ_DT,P3140_OUT_ITEM_SEQ'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(83140008000060)
 ,p_name=>'EXIT_REQ_NBR WHEN-VALIDATE-ITEM'
 ,p_event_sequence=>60
 ,p_triggering_element_type=>'ITEM'
-,p_triggering_element=>'P3140_EXIT_REQ_NBR_PK'
+,p_triggering_element=>'P3140_EXIT_REQ_DT'
 ,p_condition_element_type=>'ITEM'
-,p_condition_element=>'P3140_EXIT_REQ_NBR_PK'
+,p_condition_element=>'P3140_EXIT_REQ_DT'
 ,p_triggering_condition_type=>'NOT_NULL'
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'change'
-,p_da_event_comment=>'Source: SPSS3140.BL_ITEM_ENT.EXIT_REQ_NBR.KEY-LISTVAL -> CALL_OUT_REQ_NBR_LOV (:GLOBAL.OUT_REQ_NBR / OUT_REQ_DT = Additional Outputs; delivery-order check; then CALL_OUT_ITEMS_LOV = the Popup LOV P3140_OUT_ITEM_SEQ opens) / spec 10'
+,p_da_event_comment=>'Source: SPSS3140.BL_ITEM_ENT.EXIT_REQ_NBR.KEY-LISTVAL -> CALL_OUT_REQ_NBR_LOV (:GLOBAL.OUT_REQ_DT = Additional Output, set after the number: its change fires this DA; delivery-order check; then CALL_OUT_ITEMS_LOV = the Popup LOV P3140_OUT_ITEM_SEQ opens) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(83140009000100)
@@ -1546,7 +1535,7 @@ wwv_flow_api.create_page_da_action(
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_CLEAR'
 ,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P3140_EXIT_REQ_NBR_PK'
+,p_affected_elements=>'P3140_EXIT_REQ_NBR'
 ,p_client_condition_type=>'NOT_NULL'
 ,p_client_condition_element=>'P3140_EXIT_REQ_MESSAGE'
 );

@@ -40,6 +40,8 @@ import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
 import never_process    # no disabled (condition Never) page process (user request 2026-11-30)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
+import ig_popup_lov     # grid columns: Static ID = name, Popup LOV output targets settable (CLAUDE.md 3i)
+import static_ids       # no $ in a Static ID (CLAUDE.md 3i, review 2026-12-03)
 import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort          # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
@@ -69,7 +71,9 @@ F345 = dict(
     UI='11622010846008869795', PAGE_MAIN='11622270914969205733', REGION_HERO='11621859120066869682',
     REGION_FORM='11621909206693869707', REGION_GRID='11621913486616869708', REGION_TABS='11621923018393869712',
     LABEL_REQ='11621984380233869750', LABEL_OPT='11621983529556869749',
-    BUTTON='11621986167597869752', P0_ACTIONS='73488102084440079322')
+    BUTTON='11621986167597869752', P0_ACTIONS='73488102084440079322', BLANK='11621859120066869682')
+# Tabs Container: simple tabs, as SPSS2110 (review 2026-12-03, user report "tabs not work")
+TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
 ITEM_OPTS = '#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 HIJRI_PLACEHOLDER = 'placeholder="%s"' % 'سنة-شهر-يوم'   # FORMS_APX.HIJRI_DATE_FORMAT default YYYY-MM-MI
 
@@ -123,7 +127,7 @@ MESSAGES = [  # ON-ERROR constraint texts (CGTE$STRIP_CONSTRAINT); name, text, s
 DECIMAL_ITEMS = ()
 
 # ----------------------------------------------------------------------------- page 4120
-R_REQ, R_TABS = '4120:plug:BA_STRG_REQS', '4120:plug:CG$M_TAB_1'
+R_REQ, R_TABS = '4120:plug:BA_STRG_REQS', '4120:plug:CG_M_TAB_1'
 R_OWN, R_EXT = '4120:plug:BA_OWNERSHIPS', '4120:plug:EXT_TRNFR_SHPMTS'
 RECORD = ':P0_PAGE_PK IS NOT NULL'
 HIJRI = '&P4120_HIJRI_DATE_FORMAT.'
@@ -899,8 +903,9 @@ def static_region(key, name, sid, seq, parent, comment, condition=None):
     p = [('p_id', ref(key)), ('p_plug_name', q(name)), ('p_region_name', q(sid))]
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
+    # a static tab page of a Tabs Container: template Blank with Attributes (the tab shows the title), as SPSS2110
     p += [('p_region_css_classes', q('zatca-forms cg-form')), ('p_region_template_options', q('#DEFAULT#')),
-          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(seq)),
+          ('p_plug_template', fid('BLANK') if parent else fid('REGION_GRID')), ('p_plug_display_sequence', str(seq)),
           ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')), ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML'))]
     if condition:
         p += [('p_plug_display_condition_type', q('EXPRESSION')), ('p_plug_display_when_condition', q(condition)),
@@ -920,7 +925,7 @@ def tabs_region(pg, key, name, sid, seq, parent, comment, condition=None):
     p = [('p_id', ref(key)), ('p_plug_name', q(name)), ('p_region_name', q(sid))]
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
-    p += [('p_region_template_options', q('#DEFAULT#')), ('p_plug_template', fid('REGION_TABS')),
+    p += [('p_region_template_options', q(TABS_OPTIONS)), ('p_plug_template', fid('REGION_TABS')),
           ('p_plug_display_sequence', str(seq)), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
           ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML'))]
     if condition == RECORD:
@@ -1273,7 +1278,7 @@ def main_page():
     A(form_region_child(R_REQ, 'طلب التخزين', 'BA_STRG_REQS', 10, 'BA_STRG_REQS', 'i:u:d',
                         'SPSS4120.BA_STRG_REQS (master, single record, base table BA_STRG_REQS, insert / update / delete; '
                         'query only for REQ_STA_CD 4 / 6; key mode ROWID) / spec 3'))
-    A(tabs_region(PG, R_TABS, 'ملكية الطلب والإحالة', 'CG$M_TAB_1', 20, None,
+    A(tabs_region(PG, R_TABS, 'ملكية الطلب والإحالة', 'CG_M_TAB_1', 20, None,
                   'SPSS4120 tab canvas CG$M_TAB_1 (pages CG$M_TAB_1_PAGE_1 BA_OWNERSHIPS, CG$M_TAB_1_PAGE_2 EXT_TRNFR_SHPMTS) / spec 3'))
     A(form_region_child(R_OWN, 'ملكية الطلب', 'BA_OWNERSHIPS', 10, 'BA_OWNERSHIPS', None,
                         'SPSS4120.BA_OWNERSHIPS (tab page CG$M_TAB_1_PAGE_1 «ملكية الطلب», single record, relation '
@@ -1414,6 +1419,7 @@ prompt  ...done
     text = lock_items.fix(text) if hasattr(lock_items, 'fix') else text
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix(text))))))
     text = tabs_container.fix(text)
+    text = static_ids.fix(ig_popup_lov.fix(text))
     text = ig_column_action.fix(text)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
@@ -1430,7 +1436,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = (tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
+    problems = (tabs_container.check(text) + ig_popup_lov.check(text) + static_ids.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
                 + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
                 + cic_amsg.check_export(text) + (lock_items.check(text) if hasattr(lock_items, 'check') else []))
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()

@@ -36,6 +36,8 @@ import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
 import never_process    # no disabled (condition Never) page process (user request 2026-11-30)
 import tabs_container   # child regions of a Tabs Container in its slot Tabs (user request 2026-11-30)
+import ig_popup_lov    # grid Popup LOV: column Static ID = name, settable value targets (user 2026-12-03, rule 4c.3i)
+import static_ids      # no '$' in a Static ID (user report 2026-12-03, rule 4c.3i)
 import ig_column_action # a DA action with grid columns is the native Execute Server-side Code (user report 2026-11-30)
 import ig_sort          # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
@@ -66,8 +68,10 @@ F345 = dict(
     UI='11622010846008869795', PAGE_MAIN='11622270914969205733', REGION_HERO='11621859120066869682',
     REGION_FORM='11621909206693869707', REGION_GRID='11621913486616869708', REGION_TABS='11621923018393869712',
     LABEL_REQ='11621984380233869750', LABEL_OPT='11621983529556869749',
-    BUTTON='11621986167597869752', P0_ACTIONS='73488102084440079322')
+    BUTTON='11621986167597869752', P0_ACTIONS='73488102084440079322', BLANK='11621859120066869682')
 ITEM_OPTS = '#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+# Tabs Container: simple tabs, as SPSS2110 (user report 2026-12-03 "tabs not work", rule 4c.3i)
+TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
 HIJRI_PLACEHOLDER = 'placeholder="%s"' % 'سنة-شهر-يوم'   # FORMS_APX.HIJRI_DATE_FORMAT default YYYY-MM-MI
 DATETIME_MASK = 'DD-MM-YYYY HH24:MI:SS'
 SAVED = 'تم الحفظ بنجاح'
@@ -837,9 +841,9 @@ CURRENT_BL_PROC = lambda pg: (10, 'CURRENT BL', ':P%d_CURRENT_BL_SEQ := :P2120_B
 
 DIALOGS = [
     dict(page=B, block='VSSL_BLS', table='VSSL_BLS', title='البوالص', width=1300, height=860, items=BLS_ITEMS, hidden=BLS_HIDDEN,
-         tabs=[('T1', 'CG$TAB_PAGE_1', 'مينـاء الشحن', None), ('T2', 'CG$TAB_PAGE_2', 'اجمالي وزن البوليصة', ':P212002_MFST_TYPE <> 3'),
-               ('T3', 'CG$TAB_PAGE_3', 'تاريخ التفريغ', None), ('T4', 'CG$TAB_PAGE_4', 'نـوع البيان', ':P212002_MFST_TYPE IN (3, 5)'),
-               ('T5', 'CG$TAB_PAGE_5', 'المشتري', ':P212002_MFST_TYPE <> 4')],
+         tabs=[('T1', 'CG_TAB_PAGE_1', 'مينـاء الشحن', None), ('T2', 'CG_TAB_PAGE_2', 'اجمالي وزن البوليصة', ':P212002_MFST_TYPE <> 3'),
+               ('T3', 'CG_TAB_PAGE_3', 'تاريخ التفريغ', None), ('T4', 'CG_TAB_PAGE_4', 'نـوع البيان', ':P212002_MFST_TYPE IN (3, 5)'),
+               ('T5', 'CG_TAB_PAGE_5', 'المشتري', ':P212002_MFST_TYPE <> 4')],
          src='SPSS2120.VSSL_BLS (tab page CG$M_TAB_1_PAGE_1 البوالص, single record, insert / update / delete; tab canvas CG$TAB_1)',
          before=DIALOG_COMMON_BEFORE(B) + [
              (30, 'VSSL_BLS POST-QUERY', BLS_POST_QUERY, ROW % B, 'VSSL_BLS.POST-QUERY'),
@@ -1682,8 +1686,10 @@ def static_region(key, name, sid, seq, parent, comment, condition=None):
     p = [('p_id', ref(key)), ('p_plug_name', q(name)), ('p_region_name', q(sid))]
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
+    # a tab page of a Tabs Container: template Blank with Attributes (the tab shows the title), as SPSS2110 and the real
+    # 21.2 export f202604 (page 2210 D2210_TP1); user report 2026-12-03 "tabs not work", rule 4c.3i
     p += [('p_region_css_classes', q('zatca-forms cg-form')), ('p_region_template_options', q('#DEFAULT#')),
-          ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', str(seq)),
+          ('p_plug_template', fid('BLANK') if parent else fid('REGION_GRID')), ('p_plug_display_sequence', str(seq)),
           ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')), ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML'))]
     if condition:
         p += [('p_plug_display_condition_type', q('EXPRESSION')), ('p_plug_display_when_condition', q(condition)),
@@ -1703,7 +1709,9 @@ def tabs_region(pg, key, name, sid, seq, parent, comment, condition=None):
     p = [('p_id', ref(key)), ('p_plug_name', q(name)), ('p_region_name', q(sid))]
     if parent:
         p.append(('p_parent_plug_id', ref(parent)))
-    p += [('p_region_template_options', q('#DEFAULT#')), ('p_plug_template', fid('REGION_TABS')),
+    # Static ID without '$' (CG_M_TAB_1 / CG_TAB_1 for the Forms canvases CG$M_TAB_1 / CG$TAB_1): the template writes it
+    # into the HTML id and a jQuery id selector cannot take '$' (user report 2026-12-03, rule 4c.3i)
+    p += [('p_region_template_options', q(TABS_OPTIONS)), ('p_plug_template', fid('REGION_TABS')),
           ('p_plug_display_sequence', str(seq)), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
           ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML'))]
     if condition == RECORD:
@@ -1909,11 +1917,11 @@ def dialog_page(d):
                         'SPSS2120 functions of the side menu that need data in the record (EXEC_FUNS) / spec 3',
                         ':P%d_CHOSEN_FUN IS NOT NULL' % pg))
     if d['tabs']:
-        A(tabs_region(pg, k(pg, 'CG$TAB_1'), 'تفاصيل البوليصة', 'CG$TAB_1', 30, None,
+        A(tabs_region(pg, k(pg, 'CG$TAB_1'), 'تفاصيل البوليصة', 'CG_TAB_1', 30, None,
                       'SPSS2120 tab canvas CG$TAB_1 of block %s / spec 3' % d['block']))
         for i, (t, sid, name, cond) in enumerate(d['tabs'], 1):
             A(static_region(k(pg, t), name, sid, i * 10, k(pg, 'CG$TAB_1'),
-                            'SPSS2120 tab page %s (SETUP_MNSFT_TYPE / DISABLE_PTROL / DISABLE_IMP) / spec 3' % sid, cond))
+                            'SPSS2120 tab page %s (SETUP_MNSFT_TYPE / DISABLE_PTROL / DISABLE_IMP) / spec 3' % sid.replace('CG_', 'CG$'), cond))
     # items (Form region columns shown in the context / tab sub-regions)
     set_by_da = set()
     for name, item, acts, s in d['das']:
@@ -2258,7 +2266,7 @@ def main_page():
     for i, (b, label, icon, blk, cond, s) in enumerate(ADD_BUTTONS, 1):
         A(button(PG, '2120:btn:%s' % b, R_ACTIONS, i * 10, b, label, icon, 'cg-b-save', 'DEFINED_BY_DA',
                  'SPSS2120.%s / spec 5' % s, "%s AND :P2120_DETAILS_INSERT = 'Y'" % cond))
-    A(tabs_region(PG, R_MTABS, TITLE, 'CG$M_TAB_1', 30, None,
+    A(tabs_region(PG, R_MTABS, TITLE, 'CG_M_TAB_1', 30, None,
                   'SPSS2120 tab canvas CG$M_TAB_1 (البوالص / الحاويات / الأصناف / المالك); the details need the queried manifest '
                   '/ spec 3', RECORD))
     UNCERTAIN.add('Tabs Container region (template 11621923018393869712) with IG sub-regions (p_parent_plug_id; as SPSS2110)')
@@ -2475,6 +2483,7 @@ prompt  ...done
     text = lock_items.fix(text) if hasattr(lock_items, 'fix') else text
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix(text))))))
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
+    text = static_ids.fix(ig_popup_lov.fix(text))   # rule 4c.3i (user 2026-12-03)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
@@ -2490,7 +2499,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = (tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
+    problems = (ig_popup_lov.check(text) + static_ids.check(text) + tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
                 + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
                 + cic_amsg.check_export(text) + (lock_items.check(text) if hasattr(lock_items, 'check') else []))
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()

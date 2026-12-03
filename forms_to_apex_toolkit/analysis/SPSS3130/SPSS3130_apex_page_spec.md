@@ -33,11 +33,11 @@
 | P3130_PORT_NAME | – | Display Only | POST-QUERY / PORT_CD DA |
 | P3130_MFST_TYPE | MFST_TYPE | Display Only, LOV_MFST_TYPES | always 2 (D1) |
 | P3130_MFST_STG_CD | MFST_STG_CD | Display Only, LOV_MFST_STATUS | – |
-| P3130_MFST_NBR_PK | – | Popup LOV `SPSS3130_MANIFEST_NUMBERS` (LOV_APX.LOV_MANIFEST_NUMBERS, manual entry) | typed key or LOV form LOV_VSSL_MFSTS; R = number-Hijri date (the number repeats every year, UI-LOV-003), D = number; Additional Outputs MFST_NBR → P3130_MFST_NBR, MFST_DT → P3130_MFST_DT; read only when a manifest is open; rebuilt by Before Header process MFST_NBR_PK |
+| P3130_MFST_NBR | MFST_NBR | Popup LOV `SPSS3130_MANIFEST_NUMBERS` on the column (LOV_APX.LOV_MANIFEST_NUMBERS), no `_PK` item (user 2026-12-02) | LOV form LOV_VSSL_MFSTS; R = D = number; the number repeats every year: no manual entry (a typed number opens the list searched by it); Additional Output MFST_DT → P3130_MFST_DT; cascading parent PORT_CD; read only when a manifest is open (Update Allowed = false) |
 | P3130_MFST_DT, P3130_ARRVL_DT, P3130_UNLD_DT | MFST_DT, ARRVL_DT, UNLD_DT | readonly Text Field (Hijri mask &P3130_HIJRI_DATE_FORMAT.) | – |
 | P3130_VYG_NBR, P3130_SHIP_CD2, P3130_SHPG_AGNT_NBR2 | VYG_NBR, SHIP_CD, SHPG_AGNT_NBR | readonly Text Field | – |
 | P3130_VSSL_ARBC_NAME2, P3130_AGNT_ARBC_NAME | – | Display Only | POST-QUERY |
-| hidden | | | ROW_ID (pk), MFST_NBR (column MFST_NBR, Additional Output), MFST_EXISTS (N), BL_SEQ, ITEM_SEQ, P_QUERY_ONLY (default 0, caller URL), P_BL_SEQ (caller URL), CALL_URL, CALL_TARGET, ADJ_FUNS, MODULE_ID, HERO_TITLE, HIJRI_DATE_FORMAT |
+| hidden | | | ROW_ID (pk), BL_SEQ, ITEM_SEQ, P_QUERY_ONLY (default 0, caller URL), P_BL_SEQ (caller URL), CALL_URL, CALL_TARGET, ADJ_FUNS, MODULE_ID, HERO_TITLE, HIJRI_DATE_FORMAT |
 
 ## 4. Page 0 toolbar
 
@@ -58,7 +58,7 @@ SEARCH → 313001 · SAVE → request SAVE (grid VSSL_BLS) · DELETE → PRE-DEL
 | Name | Where | Condition | Call |
 |---|---|---|---|
 | PORT_CD VALIDATION | P3130_PORT_CD | request EXECUTE_QUERY | SPSS3130.PORT_CD_VALIDATION |
-| MFST_NBR REQUIRED | P3130_MFST_NBR_PK (value P3130_MFST_NBR) | request EXECUTE_QUERY | FORMS_APX.REQUIRED_VALIDATION |
+| MFST_NBR REQUIRED | P3130_MFST_NBR | request EXECUTE_QUERY | FORMS_APX.REQUIRED_VALIDATION |
 | VSSL_BLS BL_STA_CD REQUIRED | grid, each row | SAVE, row status U | FORMS_APX.REQUIRED_VALIDATION |
 | VSSL_BLS BL_CNTNRS_QTY VALIDATION | grid, each row | SAVE, row status U | SPSS3130.BL_CNTNRS_QTY_VALIDATION |
 
@@ -74,7 +74,6 @@ SEARCH → 313001 · SAVE → request SAVE (grid VSSL_BLS) · DELETE → PRE-DEL
 | 84 | WHEN-CREATE-RECORD | ROW_ID null | SPSS3130.WHEN_CREATE_RECORD |
 | 88 | ADJ_FUNS | – | SPSS3130.ADJ_FUNS (P_QUERY_ONLY) → P3130_ADJ_FUNS |
 | 100 | HEADER TITLE | – | FORMS_APX.HEADER_TITLE |
-| Before Header 83 | MFST_NBR_PK | ROW_ID not null | P3130_MFST_NBR_PK := MFST_NBR-MFST_DT |
 | After Submit 5 | EXECUTE-QUERY | request EXECUTE_QUERY | P0_PAGE_PK := SPSS3130.PRE_QUERY (port, number, chosen date); BL_SEQ, ITEM_SEQ := NULL |
 | 30 | PRE-DELETE | request DELETE | SPSS3130.PRE_DELETE |
 | 110 | VSSL_BLS - Save Interactive Grid Data | P0_PAGE_PK set, request SAVE | NATIVE_IG_DML PL/SQL: SPSS3130.VSSL_BLS_SAVE_ROW (refused when query only) |
@@ -87,8 +86,7 @@ _P_MFST_NBR from the header session state = the Add_Parameter values of CALL_MFS
 | Name | Event | Actions |
 |---|---|---|
 | PORT_CD WHEN-VALIDATE-ITEM | change P3130_PORT_CD (not null) | FOS PORT_CD_WHEN_VALIDATE_ITEM → PORT_NAME |
-| MFST_NBR WHEN-VALIDATE-ITEM | change P3130_MFST_NBR_PK, typed value only (no `-`) | FOS: MFST_NBR := the typed number, MFST_DT := NULL, MFST_NBR_WHEN_VALIDATE_ITEM → MFST_EXISTS; Submit EXECUTE_QUERY (= Y); open the Popup LOV (= M) |
-| MFST_NBR LOV RETURN | change P3130_MFST_NBR_PK, chosen row (has `-`) | Submit EXECUTE_QUERY (number and date already set by the Additional Outputs, no lookup) |
+| MFST_NBR KEY-NEXT-ITEM | change P3130_MFST_DT (not null) = the Additional Output of the chosen manifest, set after the number | Submit EXECUTE_QUERY (number and date of the chosen row, no lookup) |
 | VSSL_BLS SELECTION CHANGE | IG selection change | Set Value P3130_BL_SEQ (JavaScript expression), clear P3130_ITEM_SEQ; Refresh BL_ITEMS, ENTRS_SUM |
 | BL_ITEMS SELECTION CHANGE | IG selection change | Set Value P3130_ITEM_SEQ; Refresh ENTRS_SUM |
 | CD5_BL_CNTNRS / CD10_BL_ITEMS / CD20_BL_DLVRY EXECUTE-FUNCTION | custom event of the drawer | FOS SPSS3130.CALL_FUNCTION → CALL_URL / CALL_TARGET; one line JS opens the dialog |
@@ -131,10 +129,10 @@ After processing: back to page 3130 (P0_PAGE_PK kept) with the success message.
 | 278 | `VSSL_MFSTS.PRE-QUERY` | TRIGGER | EXECUTE-QUERY | 3130 | SPSS3130.PRE_QUERY | MAPPED | EXEC_QRY_NOW globals; MFST_TYPE := 2; CGFK$DEFAULT_WHERE QBE of names -> search text of 313001 |
 | 280 | `VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE` | TRIGGER | WHEN-CREATE-RECORD | 3130 | SPSS3130.WHEN_CREATE_RECORD | MAPPED | PORT_CD := P_CURR_PORT_CD + PORT_NAME |
 | 282 | `VSSL_MFSTS.PORT_CD.WHEN-VALIDATE-ITEM` | TRIGGER | PORT_CD VALIDATION + DA PORT_CD WHEN-VALIDATE-ITEM | 3130 | SPSS3130.PORT_CD_VALIDATION / PORT_CD_WHEN_VALIDATE_ITEM | MAPPED | 18-200; CGUV$ / ship checks of a new manifest not converted (query only) |
-| 284 | `VSSL_MFSTS.MFST_NBR.KEY-LISTVAL` | TRIGGER | Popup LOV P3130_MFST_NBR_PK + DA MFST_NBR LOV RETURN | 3130 | LOV_APX.LOV_MANIFEST_NUMBERS | MAPPED | CALL_MFSTS_LOV; :GLOBAL.MFST_NBR / MFST_DT = Additional Outputs -> EXECUTE_QUERY |
+| 284 | `VSSL_MFSTS.MFST_NBR.KEY-LISTVAL` | TRIGGER | Popup LOV P3130_MFST_NBR + DA MFST_NBR KEY-NEXT-ITEM | 3130 | LOV_APX.LOV_MANIFEST_NUMBERS | MAPPED | CALL_MFSTS_LOV; :GLOBAL.MFST_DT = Additional Output -> EXECUTE_QUERY |
 | 285 | `VSSL_MFSTS.MFST_NBR.WHEN-VALIDATE-ITEM` | TRIGGER | – | – | – | DROPPED | CGUV$CHK_VM_UK warning of a new manifest (query-only header) |
-| 286 | `VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM` | TRIGGER | MFST_NBR WHEN-VALIDATE-ITEM | 3130 | SPSS3130.MFST_NBR_WHEN_VALIDATE_ITEM | MAPPED | typed number: 0 -> 18-570, 1 -> Submit EXECUTE_QUERY, > 1 -> the Popup LOV opens |
-| 287 | `VSSL_MFSTS.VSSL_BLS_LOV_BUT.WHEN-BUTTON-PRESSED` | TRIGGER | Popup LOV P3130_MFST_NBR_PK | 3130 | LOV_APX.LOV_MANIFEST_NUMBERS | MAPPED | button of the Popup LOV |
+| 286 | `VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM` | TRIGGER | MFST_NBR KEY-NEXT-ITEM (change of MFST_DT) | 3130 | – | MAPPED | Popup LOV without manual entry (a typed number opens the searched list); the chosen manifest -> Submit EXECUTE_QUERY (003: MFST_NBR_WHEN_VALIDATE_ITEM not called) |
+| 287 | `VSSL_MFSTS.VSSL_BLS_LOV_BUT.WHEN-BUTTON-PRESSED` | TRIGGER | Popup LOV P3130_MFST_NBR | 3130 | LOV_APX.LOV_MANIFEST_NUMBERS | MAPPED | button of the Popup LOV |
 | 290 | `VSSL_MFSTS.MFST_DT.WHEN-VALIDATE-ITEM` | TRIGGER | – | – | – | DROPPED | Hijri check + CGUV$ of an entered date: MFST_DT is display only |
 | 299 | `VSSL_MFSTS.ARRVL_DT.WHEN-VALIDATE-ITEM` | TRIGGER | – | – | – | DROPPED | item not entrable |
 | 302 | `VSSL_MFSTS.UNLD_DT.WHEN-VALIDATE-ITEM` | TRIGGER | – | – | – | DROPPED | item not entrable |
@@ -234,7 +232,7 @@ After processing: back to page 3130 (P0_PAGE_PK kept) with the success message.
 | 438 | `CGBS$SET_QUERY_MODE` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
 | 439 | `CGBS$MESSAGE_QUERY_MODE` | PROGRAM_UNIT | – | – | – | DROPPED | frame / Designer runtime unit (f345, FORMS_APX, page 0) |
 | 440 | `EXEC_FUNS` | PROGRAM_UNIT | <code> EXECUTE-FUNCTION | 3130 | SPSS3130.CALL_FUNCTION | MAPPED | CD5 -> 9007, CD10 -> 9009, CD20 -> 9010, TRNFR_TO_LEFT -> Submit SAVE; P_QUERY_ONLY = 1 refused |
-| 441 | `CALL_MFSTS_LOV` | PROGRAM_UNIT | SPSS3130_MANIFEST_NUMBERS (Popup LOV P3130_MFST_NBR_PK + Additional Outputs); page 0 SEARCH 313001 | 3130 | LOV_APX.LOV_MANIFEST_NUMBERS | MAPPED | LOV form LOV_VSSL_MFSTS; R = number-Hijri date (UI-LOV-003) |
+| 441 | `CALL_MFSTS_LOV` | PROGRAM_UNIT | SPSS3130_MANIFEST_NUMBERS (Popup LOV P3130_MFST_NBR + Additional Output); page 0 SEARCH 313001 | 3130 | LOV_APX.LOV_MANIFEST_NUMBERS | MAPPED | LOV form LOV_VSSL_MFSTS; R = number, cascading parent PORT_CD |
 | 442 | `CALL_BL_ITEMS_LOV` | PROGRAM_UNIT | LOV_VSSL_BL_ITEMS (9009, SPSS2130) | 9009 | SPSS3130.CALL_FUNCTION | MAPPED |  |
 | 443 | `CALL_BL_DLVRY_LOV` | PROGRAM_UNIT | LOV_BL_DLVRY (9010, SPSS2130) | 9010 | SPSS3130.CALL_FUNCTION | MAPPED |  |
 | 444 | `CALL_BL_CNTNRS_LOV` | PROGRAM_UNIT | LOV_BL_CNTNRS (9007, SPSS2120) | 9007 | SPSS3130.CALL_FUNCTION | MAPPED |  |

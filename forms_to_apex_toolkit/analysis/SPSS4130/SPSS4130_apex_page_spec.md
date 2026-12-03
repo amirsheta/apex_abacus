@@ -19,7 +19,7 @@ No search page: the request comes from SPSS4120 (D2). Page 0 SEARCH has no dialo
 |---|---|---|---|
 | 5 | الهيدر (`BA_STRG_REQS_HERO`) | Static, Hero | OLB TITLE → `FORMS_APX.HEADER_TITLE` (default «حاويات وأصناف طلب التخزين بمنطقة الإيداع») |
 | 10 | طلب التخزين (`BA_STRG_REQS`) | native Form region on BA_STRG_REQS, key ROWID (`P4130_ROW_ID` = P0_PAGE_PK), **not editable** | block BA_STRG_REQS |
-| 20 | `CG$M_TAB_1` | Tabs Container, shown when P0_PAGE_PK is set | tab canvas CG$M_TAB_1 |
+| 20 | `CG_M_TAB_1` (Forms CG$M_TAB_1; no `$` in a Static ID, 2026-12-03) | Tabs Container (`t-TabsRegion-mod--simple`), shown when P0_PAGE_PK is set | tab canvas CG$M_TAB_1 |
 | 20.10 | الحاويات بالطلب (`BA_STRG_CNTNRS`) | editable IG (slot Tabs), `i:d`, 8 rows, sort STRD_CNTNR_SEQ | block BA_STRG_CNTNRS, tab page CG$M_TAB_1_PAGE_1 |
 | 20.20 | أصناف الطلب (`BA_STRG_REQ_ITEMS`) | editable IG (slot Tabs), `i:u:d`, 8 rows, sort STRD_ITEM_SEQ | block BA_STRG_REQ_ITEMS, tab page CG$M_TAB_1_PAGE_2 |
 

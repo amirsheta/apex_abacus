@@ -15,6 +15,16 @@
 | Registry | `registry/SPSS2210_registry.sql` (730 objects: MAPPED 210, DROPPED 520) |
 | Status | NOT IMPORTED |
 
+## 2026-12-03 - Tabs and grid Popup LOV standard (CLAUDE.md 3i)
+
+- Static IDs without `$`: Tabs Container `CG$M_TAB_1` → `CG_M_TAB_1`, tab page `CG$M_TAB_1_PAGE_3` → `CG_M_TAB_1_PAGE_3`
+  (the Forms names stay in the comments; jQuery id selectors cannot take `$`, the tabs did not switch on SPSS2110).
+- Tabs Container template options `#DEFAULT#:t-TabsRegion-mod--simple`; the static tab page الحاويات uses the template
+  Blank with Attributes (11621859120066869682). The grids in the tabs and the DUMMY sub-region keep their template.
+- The generator applies `ig_popup_lov` (every grid column has Static ID = its name; a column that receives a value in
+  the row is not Display Only / Query Only) and `static_ids` (fix + check). Re-import with the full application
+  `apex/f203530_full.sql`.
+
 ## 1. Contents
 
 - Page **2210**: hero, Form region SHPMTS_TRNFR_LETRS (create / update; delete refused), add buttons, Tabs Container with

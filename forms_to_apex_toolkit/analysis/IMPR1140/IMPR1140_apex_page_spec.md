@@ -15,7 +15,7 @@
 
 1. **Key.** `P0_PAGE_PK` = ROWID of the `IMPR_RULES` row, as IMPR1110 / IMPR1120. The search page passes it URL-safe (`TRANSLATE(ROWID, '+/', '-_')`); `IMPR1140.P0_PAGE_PK_CHECK` restores and checks it.
 2. **Master DML is native.** `IMPR_RULES` is a normal editable block: Form region on table `IMPR_RULES`, `Process form` for CREATE / SAVE / DELETE, the Forms triggers around it as one-line processes (`PRE-INSERT`, `POST-INSERT`, `PRE-UPDATE`, `POST-UPDATE`, `KEY-DELREC`, `PRE-DELETE`).
-3. **Details on tabs.** The tab canvas `CG$M_TAB_1` becomes a Tabs Container region (f345 template *Tabs Container*) holding the two IGs; tab labels = Forms tab page labels. The container is shown only when a rule is open (`P0_PAGE_PK` not null): details are added after the rule is saved (Forms: Prevent Masterless Operation = true).
+3. **Details on tabs.** The tab canvas `CG$M_TAB_1` becomes a Tabs Container region `CG_M_TAB_1` (f345 template *Tabs Container*, options `#DEFAULT#:t-TabsRegion-mod--simple`; no `$` in a Static ID, CLAUDE.md 3i, 2026-12-03) holding the two IGs; tab labels = Forms tab page labels. The container is shown only when a rule is open (`P0_PAGE_PK` not null): details are added after the rule is saved (Forms: Prevent Masterless Operation = true).
 4. **Detail DML is PL/SQL row DML** (as IMPR1120): `IMPR1140.IMPR_RULE_PORTS_SAVE_ROW` / `IMPR_RULE_TARIFF_SAVE_ROW` run the Forms PRE-* trigger code and then the row DML. Reasons: the grid column `EXEPTION_QTY` keeps the Forms item name but is the table column `EXCEPTED_QTY`; tariff rows may not be deleted; the ports insert rule depends on the master flag. The grid key is `ROW_ID` (ROWIDTOCHAR), returned for new rows.
 5. **Server checks for block properties.** Forms blocked some rows through block properties; the server repeats them: ports insert while `ALL_BRNCH_FLAG = 1` (`IMPR_RULE_PORTS_PRE_INSERT`), tariff delete (`IMPR_RULE_TARIFF_SAVE_ROW`, grid edit operations `i:u` as well). Texts are placeholders to agree (inventory §15 #6).
 6. **No JavaScript.** Every behaviour is FOS + native actions; JavaScript actions: 0.
@@ -27,7 +27,7 @@
 | TITLE (OLB) | screen title | hero region `IMPR_RULES_HERO` | Blank with Attributes, `cg-hero` |
 | EDI_MSG, LSIDE, TOOLBAR (OLB), CG$CTRL | frame / Designer | page 0 (toolbar, FUNCS drawer) / not migrated | — |
 | IMPR_RULES | single record, base table, insert / update / delete | Form region `IMPR_RULES` | Interactive Report, `zatca-forms cg-form cg-card` |
-| (tab canvas CG$M_TAB_1) | 2 tab pages | Tabs Container `CG$M_TAB_1` | Tabs Container (`11621923018393869712`) |
+| (tab canvas CG$M_TAB_1) | 2 tab pages | Tabs Container `CG_M_TAB_1` | Tabs Container (`11621923018393869712`) |
 | IMPR_RULE_PORTS | multi record (8), insert / update / delete, port of the user | editable IG `IMPR_RULE_PORTS`, tab "جمارك الإستثناء" | Standard, `#DEFAULT#:t-Region--noPadding`, `cg-card cg-grid` |
 | IMPR_RULE_TARIFF | multi record (8), insert / update, no delete | editable IG `IMPR_RULE_TARIFF` (`i:u`), tab "بنود التعريفة المستثاه" | Standard, `#DEFAULT#:t-Region--noPadding`, `cg-card cg-grid` |
 | Enter / Execute Query of IMPR_RULES | | search page 114001 | Blank with Attributes `zatca-forms cg-form` + Standard IG |
@@ -49,9 +49,9 @@ No other modal page (no `G_LAST_PAGE KEEP` needed).
 |---|---|---|---|---|---|---|---|---|---|
 | 10 | الهيدر | `IMPR_RULES_HERO` | Static Content (HTML with `&P1140_HERO_TITLE.`) | — | — | Blank with Attributes, `#DEFAULT#`, `cg-hero` | — | — | TITLE |
 | 20 | قواعد التعامل مع المستوردين | `IMPR_RULES` | Form (`NATIVE_FORM`) | table `IMPR_RULES`, ROWID column included | ROWID (`P1140_ROW_ID`) | Interactive Report, `#DEFAULT#`, `zatca-forms cg-form cg-card` | — | insert / update / delete | IMPR_RULES |
-| 30 | تفاصيل الاستثناء | `CG$M_TAB_1` | Static Content | — | — | Tabs Container (`11621923018393869712`), `#DEFAULT#` | — | — | canvas CG$M_TAB_1; condition `P0_PAGE_PK` is not null |
-| 40 | جمارك الإستثناء | `IMPR_RULE_PORTS` | IG (`NATIVE_IG`) | SQL below; Items to Submit `P1140_RULE_ISN` | `ROW_ID` | Standard, `#DEFAULT#:t-Region--noPadding`, `cg-card cg-grid` | `CG$M_TAB_1` | `i:u:d` | IMPR_RULE_PORTS (tab page 1) |
-| 50 | بنود التعريفة المستثاه | `IMPR_RULE_TARIFF` | IG (`NATIVE_IG`) | SQL below; Items to Submit `P1140_RULE_ISN` | `ROW_ID` | as above | `CG$M_TAB_1` | `i:u` | IMPR_RULE_TARIFF (tab page 2) |
+| 30 | تفاصيل الاستثناء | `CG_M_TAB_1` | Static Content | — | — | Tabs Container (`11621923018393869712`), `#DEFAULT#:t-TabsRegion-mod--simple` | — | — | canvas CG$M_TAB_1; condition `P0_PAGE_PK` is not null |
+| 40 | جمارك الإستثناء | `IMPR_RULE_PORTS` | IG (`NATIVE_IG`) | SQL below; Items to Submit `P1140_RULE_ISN` | `ROW_ID` | Standard, `#DEFAULT#:t-Region--noPadding`, `cg-card cg-grid` | `CG_M_TAB_1` | `i:u:d` | IMPR_RULE_PORTS (tab page 1) |
+| 50 | بنود التعريفة المستثاه | `IMPR_RULE_TARIFF` | IG (`NATIVE_IG`) | SQL below; Items to Submit `P1140_RULE_ISN` | `ROW_ID` | as above | `CG_M_TAB_1` | `i:u` | IMPR_RULE_TARIFF (tab page 2) |
 
 ```sql
 -- IMPR_RULE_PORTS: block WHERE PORT_CD = :PARAMETER.P_CURR_PORT_CD, relation CGFK$IRP_IR2_FK, POST-QUERY port name
@@ -469,7 +469,7 @@ Generated by `work/IMPR1140/step03/build_trace.py`: **558 objects** — DROPPED 
 | 150 | TRIGGER | FORM.KEY-NXTKEY | – | – | – | – | DROPPED | Designer coordination / keyboard -> native APEX |
 | 151 | TRIGGER | FORM.KEY-MENU | – | – | – | – | DROPPED | Designer coordination / keyboard -> native APEX |
 | 152 | TRIGGER | FORM.KEY-CLRFRM | BUTTON | CLEAR (page 0 toolbar) | 0 | – | MAPPED | NIB key delegation |
-| 153 | TRIGGER | FORM.WHEN-TAB-PAGE-CHANGED | REGION | CG$M_TAB_1 (Tabs Container) | 1140 | – | MAPPED | native tabs |
+| 153 | TRIGGER | FORM.WHEN-TAB-PAGE-CHANGED | REGION | CG_M_TAB_1 (Tabs Container) | 1140 | – | MAPPED | native tabs |
 | 154 | TRIGGER | TITLE.CGSO$CHAR_ARB_ED.KEY-LISTVAL | – | – | – | – | DROPPED | frame / OLB trigger |
 | 155 | TRIGGER | TITLE.CGSO$CHAR_ARB_DO_ENB_Y.KEY-LISTVAL | – | – | – | – | DROPPED | frame / OLB trigger |
 | 156 | TRIGGER | TITLE.CGSO$CHAR_ARB_MLINE.KEY-LISTVAL | – | – | – | – | DROPPED | frame / OLB trigger |
@@ -708,7 +708,7 @@ Generated by `work/IMPR1140/step03/build_trace.py`: **558 objects** — DROPPED 
 | 389 | CANVAS | TITLE | REGION | IMPR_RULES_HERO | 1140 | – | MAPPED | – |
 | 390 | CANVAS | TOOLBAR | – | – | – | – | DROPPED | OLB frame canvas |
 | 391 | CANVAS | CG$PAGE_1 | REGION | IMPR_RULES | 1140 | – | MAPPED | – |
-| 392 | CANVAS | CG$M_TAB_1 | REGION | CG$M_TAB_1 (Tabs Container) | 1140 | – | MAPPED | – |
+| 392 | CANVAS | CG$M_TAB_1 | REGION | CG_M_TAB_1 (Tabs Container) | 1140 | – | MAPPED | – |
 | 393 | TAB_PAGE | CG$M_TAB_1_PAGE_1 | REGION | IMPR_RULE_PORTS (tab "جمارك الإستثناء") | 1140 | – | MAPPED | – |
 | 394 | TAB_PAGE | CG$M_TAB_1_PAGE_2 | REGION | IMPR_RULE_TARIFF (tab "بنود التعريفة المستثاه") | 1140 | – | MAPPED | – |
 | 395 | WINDOW | CGSO$WINDOW_1 | PAGE | 1140 IMPR1140 | 1140 | – | MAPPED | title -> HEADER TITLE |

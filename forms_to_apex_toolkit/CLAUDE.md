@@ -183,6 +183,54 @@ Rules:
    the filter `SCREN.SYSOBJ_ID = P<page>_MODULE_ID` (when the item has a value), as Forms TMPLT loads the functions of
    `:PARAMETER.P_MODULE_ID`. A form opened from several menu entries has one screen row per entry, and without the filter
    each function was shown once per screen (user report 2026-11-30).
+   The current form version is on every page too (user request 2026-12-03, `scripts/form_version.py`, added by
+   `build_full_app.py`): the Forms version `:GLOBAL.current_ver` read from the XML (last live assignment of PRE-FORM, then
+   WHEN-NEW-FORM-INSTANCE; none = 1, as WHEN-WINDOW-ACTIVATED; `OVERRIDES` for values the user gives, SPSS2120 = 6).
+   The application process `FORM VERSION` (Before Header, CASE on the page ids of each form) sets the application item
+   `FORM_VERSION` = `<FORM> · <version>`; the page 0 region `FORM VERSION` shows it, moved into the hero row
+   `.cg-hero-row` by the page 0 DA `FORM VERSION PLACE`. Not the package version. A new version = rebuild the full app.
+   The footer of every page shows the date of its last change, "آخر تحديث للصفحة DD-MM-YYYY HH24:MI" (user request
+   2026-12-03, `scripts/page_updated.py`, added by `build_full_app.py`): each build hashes every page export and keeps
+   hash + date in `registry/page_updates.json` (commit it); a changed page gets the build time, so after an import the
+   footer proves the page is the new one. Application item `PAGE_LAST_UPDATE`, process `PAGE LAST UPDATE`, page 0
+   region in `REGION_POSITION_05`. Never edit the dates by hand. Modal pages (search pages `<page>01`, dialogs, LOV
+   lists) have no hero and no footer: the page 0 region `DIALOG PAGE INFO` shows version + date in the dialog footer
+   (`REGION_POSITION_03`), and the hero badge is not shown there.
+   The f345 application process `SCREEN ENTRY RESET` (clears `P0_PAGE_PK` and the page items on entering a screen from
+   another one) **skips dialog pages** (user report 2026-12-03, SPSS3120 `P0_PAGE_PK` null after a function's list
+   dialog): a dialog keeps the caller's record, its own URL parameters and `G_LAST_PAGE`; patched by `build_full_app.py`
+   (`scripts/screen_entry_reset.py`). A dialog URL clears the dialog's cache itself (`p_clear_cache => <dialog page>`).
+   Header and browser title of every form page are **central in one application process `MODULE NAME`** (user requests
+   2026-12-03, `scripts/module_name.py`, added by `build_full_app.py`): the header is the Forms `:PARAMETER.P_MODULE_NAME`
+   in the global page 0 item `P0_MODULE_NAME` (hero `&P0_MODULE_NAME!HTML.`), so a form opened from several menu entries
+   shows the entry its link came from. Before Header, seq 4, form pages only (not dialogs): the menu application passes `SYSOBJ_ID`, the key
+   of `SC_SYSTEM_OBJECTS` (user 2026-12-03); when it is a module of this form it becomes `P<page>_MODULE_ID` (used once,
+   cleared, so a later in-app link wins); a page that comes back without its module (the search page row link
+   clears the page cache, `P<page>_MODULE_ID` too; user report 2026-12-03, SPSS2110 title changed) gets the screen's
+   module back from the application item `P_MODULE_ID` (Forms `:PARAMETER.P_MODULE_ID`, set on every form page); name = `SYS_ANAME` of that module, else of `P<page>_MODULE_ID` (in-app link /
+   drawer / function call), else of the form's first module, else the form name. It sets `P0_MODULE_NAME`, `SYS_ANAME`, `P<page>_HERO_TITLE` (report title argument) and
+   the application item `PAGE_TITLE` = name ` | الإصدار ` `FORM_VERSION`; every main form page has
+   `p_step_title=>'&PAGE_TITLE.'`, so **the title format is changed in that process only**. The page process
+   `HEADER TITLE` is removed by the build (all forms are in `SC_SYSTEM_OBJECTS`, export `plsql/Shared/SC_SYSTEM_OBJECTS.md`;
+   SPSS2410 has no row of its own and is named by the module its caller passes). Generators keep writing
+   `&P<page>_HERO_TITLE.`, the `HEADER TITLE` process and `'&SYS_ANAME.'`; the build rewrites them and refuses leftovers.
+   The same process passes the **module parameters** (user 2026-12-03, as SPSS2110 TMPLT `EXECUTE_FUNCTION`:
+   `for i in c_modudle_parameter(MID) loop ADD_PARAMETER(i.VAR_NAME, i.VAR_VALUE)`): one form opened from several menu
+   entries gets the `SC_PORT_SETTING` rows of the entry (`plsql/Shared/SC_PORT_SETTING.md`; SPSS2110 `P_MFST_TYPE` /
+   `P_TRNFRD_MFST`, SPSS2120 `P_MOSAFANEH`, SPSS2210 `P_VYG_OPRTN`). Every `VAR_NAME` of any module of the form is set in
+   the application item of that name (else page item `P<page>_<VAR_NAME>`) = the value of the current module (row of
+   `P_CURR_PORT_CD`, else `PORT_CD` 99), NULL when the module has none; when the module is not known (only the form's
+   first module) all are NULL (Forms Initial Value, the packages `NVL` to it). So a menu link only sends `SYSOBJ_ID`;
+   a converted page reads its parameters from the application items `P_X` (never the URL), and a new parameter needs
+   only the application item. Source of the whole parameter list: the Forms menu `forms/SC/button_last_fmb.xml`
+   (`CALL_RUN_FORM` / `CALL_RUN_REPORT`): user parameters + `P_MODULE_ID` / `P_MODULE_NAME` (= `SYS_ANAME`) + the module's
+   `SC_PORT_SETTING` rows. The same process sets `G_SYSTEM_OBJ` (`:GLOBAL.SYSTEM_OBJ`, the system button of
+   `CALL_MENUES` = the `SYS_TYPE 2` ancestor of the menu link's module, e.g. 18) used in report numbers
+   `P_SYS_ID || '-' || P_REP_NO`. The **user parameters** of the Forms login (`USER_LOGIN.USER_TERMINALS`, SC_USERS →
+   `P_JOB_ID`, `P_SHPG_AGNT_NBR`, `P_BRKR_NBR` = `LIC_NBR`, `P_BRKR_PORT_CD`, `P_LIC_TYPE`, `P_BANK_CD`, `P_BANK_BRNCH_CD`,
+   `P_USER_ID`, `P_USER_NAME`, `P_USER_TYPE`, `P_CLASS_CD`) are set once by the After Login process `USER PARAMETERS`
+   (seq 2, after f345 `After Auth`; `scripts/user_parameters.py`, added by `build_full_app.py`), each only when its
+   application item exists.
 6. Every Text Field, Number Field, Popup LOV and Textarea item has an icon as Post Text
    `<span class="cg-ic fa fa-<icon>" aria-hidden="true"></span>` chosen from its name (`scripts/item_icons.py`,
    the convention of the real 21.2 export f202604; f345 styles `.cg-ic`). The generators check it.
@@ -279,6 +327,27 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    detail region has `p_include_in_reg_disp_sel_yn => 'Y'`. Only when the Forms XML has a **tab canvas** are the blocks
    the tabs of a *Tabs Container* instead (rule 3e). One detail block stays a plain region. Every generator runs
    `scripts/region_display_selector.py` (`check` in the self-check).
+3h. **Forms Database Item = No → Query Only = Yes (user request 2026-12-03).** Every Forms item with
+   `DatabaseItem="false"` (POST-QUERY names, display copies, computed values) is *Query Only* in APEX: IG column
+   (`create_region_column`, `DB_COLUMN`) and Form region item (`REGION_SOURCE_COLUMN`) get `p_is_query_only=>true`.
+   The region is tied to its block by its comment `Source: <FORM>.<BLOCK>`; an editable region matches only its own
+   block's items and never a merged item that is a database item of another block named in the comment (SPSS1900
+   `PORT_CD`); a read-only region (search page, list) matches any non-database item of the form.
+   `scripts/query_only.py`, applied to every page by `build_full_app.py` (`fix` + `check`), so new pages need nothing.
+   Exception: a grid column that receives a value in the row (rule 3i) stays Query Only = No.
+3i. **Popup LOV in an Interactive Grid; Static IDs (user instructions 2026-12-03, SPSS2110).** A Forms LOV form that
+   fills a grid key returns the other values of the chosen row as the **Additional Outputs** of the column's Popup LOV
+   (`p_attribute_10` = `LOV_COLUMN:COLUMN,...`, no second lookup). It works only when (1) **every grid column has a Static
+   ID equal to its name** (`create_region_column p_static_id`, editable and read-only grids, not `APEX$ROW_*`): the
+   outputs find their target by Static ID; and (2) **a column that receives a value in the row** (an Additional Output
+   target, or an Items to Return column of a server-code DA on a column of the same grid) **can take it**: never
+   Display Only, never Query Only - a Display Only target becomes a Text Field with `p_item_attributes
+   'readonly tabindex="-1"'` (settable, not typeable); a column the user edits keeps its type. Such a column is allowed
+   only in a grid that saves through PL/SQL code (NATIVE_IG_DML `PLSQL_CODE`). **No `$` in a Static ID**: a Forms canvas
+   name `CG$M_TAB_1` is the Static ID `CG_M_TAB_1` (the template writes it into the HTML id; jQuery id selectors cannot
+   take `$` - the Tabs Container did not switch). `scripts/ig_popup_lov.py` is applied to every page by
+   `build_full_app.py` (`fix` + `check`); generators run `ig_popup_lov` and `scripts/static_ids.py` (`fix` before
+   writing, `check` in the self-check).
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

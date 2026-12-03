@@ -20,6 +20,13 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # page 0 DA "NUMBER ONLY" (user decision 2026-11-24)
 import functions_drawer # page 0 region FUNCS: the functions side drawer of every page (user request 2026-11-24)
 import report_toolbar   # page 0 buttons on report pages: PRINT, CLEAR, BACK only (user request 2026-11-25)
+import form_version     # current Forms version on every page (user request 2026-12-03)
+import page_updated     # date of the last change of each page in its footer (user request 2026-12-03)
+import query_only       # Forms Database Item = No -> Query Only = Yes on every page (user request 2026-12-03)
+import ig_popup_lov     # grid Popup LOV: column Static ID = name, settable Additional Output targets (user 2026-12-03)
+import screen_entry_reset  # SCREEN ENTRY RESET skips modal dialogs (user report 2026-12-03: P0_PAGE_PK null on SPSS3120)
+import user_parameters  # Forms login / BUTTON_LAST user parameters P_JOB_ID, P_SHPG_AGNT_NBR ... (user request 2026-12-03)
+import module_name     # hero title = Forms :PARAMETER.P_MODULE_NAME in page 0 item P0_MODULE_NAME (user request 2026-12-03)
 REF = os.path.join(ROOT, 'apex', 'Reference', 'f345.sql')
 
 def main(argv):
@@ -65,6 +72,15 @@ def main(argv):
     # page 0 toolbar on report pages (P<page>_REPORT): PRINT, CLEAR, BACK only (user request 2026-11-25, DEC-018,
     # scripts/report_toolbar.py): CREATE / SEARCH not on report pages, REPORT_SHOW Never
     ref = report_toolbar.patch_page0(ref)
+    # SCREEN ENTRY RESET: a modal dialog keeps the caller's P0_PAGE_PK, its own URL parameters and G_LAST_PAGE
+    ref = screen_entry_reset.patch(ref)
+    if screen_entry_reset.check(ref):
+        sys.exit('; '.join(screen_entry_reset.check(ref)))
+    # hero title of every page = Forms :PARAMETER.P_MODULE_NAME: page 0 item P0_MODULE_NAME + application process
+    # MODULE NAME (the name / module passed by the link of the menu application, scripts/module_name.py)
+    ref = module_name.patch(ref)
+    # user parameters of the Forms login passed by BUTTON_LAST to every form (scripts/user_parameters.py)
+    ref = user_parameters.patch(ref)
     if report_toolbar.check(ref):
         sys.exit('; '.join(report_toolbar.check(ref)))
 
@@ -77,12 +93,35 @@ def main(argv):
         if not m:
             sys.exit('%s: no component_begin ... end_environment section' % c)
         body = m.group(1)
+        # a Forms item with Database Item = No is Query Only (IG column / Form region item, scripts/query_only.py)
+        body = query_only.fix(body)
+        if query_only.check(body):
+            sys.exit('%s: %s' % (c, query_only.check(body)[0]))
+        # grid Popup LOV standard: every column Static ID = its name, Additional Output targets settable readonly Text
+        # Fields (scripts/ig_popup_lov.py)
+        body = ig_popup_lov.fix(body)
+        if ig_popup_lov.check(body):
+            sys.exit('%s: %s' % (c, ig_popup_lov.check(body)[0]))
+        # no page process HEADER TITLE, hero &P0_MODULE_NAME!HTML., browser title &PAGE_TITLE. (scripts/module_name.py)
+        body = module_name.fix(body)
+        if module_name.check(body):
+            sys.exit('%s: %s' % (c, module_name.check(body)[0]))
         if functions_drawer.check_form_page(body):
             sys.exit('%s: %s' % (c, functions_drawer.check_form_page(body)[0]))
         if re.search(r'component_(begin|end)|import_(begin|end)', body):
             sys.exit('%s: nested begin/end calls' % c)
         bodies.append('-- ' + '=' * 77 + '\n-- merged from %s\n-- ' % c + '=' * 77 + '\n' + body)
         pages += re.findall(r'^prompt --application/pages/page_(\d+)', body, re.M)
+
+    # the current Forms version (:GLOBAL.current_ver) in the hero of every page (scripts/form_version.py): application
+    # item + Before Header process FORM VERSION (CASE on the pages of each form), page 0 region + DA FORM VERSION
+    modal_ids = page_updated.modal_pages(bodies)   # search pages / dialogs: version + date in the dialog footer
+    ref, versions = form_version.patch(ref, '\n'.join(bodies), modal_ids)
+    print('form versions:', ', '.join('%s %s' % (f, v) for f, v, _ in versions))
+    # the date of the last change of each page in its footer (scripts/page_updated.py, registry/page_updates.json)
+    dates = page_updated.stamp(app_id, bodies, comps)
+    ref = page_updated.patch(ref, dates, modal_ids)
+    print('page dates:', '; '.join('%s: %d pages' % (d, len(ids)) for d, ids in dates))
 
     # ---- no page may exist twice
     ref_pages = re.findall(r'^prompt --application/pages/page_(\d+)', ref, re.M)

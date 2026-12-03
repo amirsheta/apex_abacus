@@ -17,7 +17,7 @@
 
 ## 1. Contents
 
-1 page: **4130** – query-only Form region BA_STRG_REQS (the caller's request) + Tabs Container CG$M_TAB_1 with the
+1 page: **4130** – query-only Form region BA_STRG_REQS (the caller's request) + Tabs Container CG$M_TAB_1 (Static ID `CG_M_TAB_1`) with the
 editable grids BA_STRG_CNTNRS (add / delete containers) and BA_STRG_REQ_ITEMS (add / change / delete items). New shared
 LOV `LOV_BA_STRG_CNTNRS`, 11 Text Messages (spec §11). Reuses the page group SPSS and the LOVs `LOV_REQUEST_STATUS`,
 `LOV_BA_GDS_ORIGINS`, `LOV_BA_DIRECTION_TYPES`, `LOV_CNTNR_TYPES`, `LOV_SEA_GOODS_TYPES`, `LOV_PKG_TYPES`.
@@ -57,3 +57,16 @@ Spec §13 D1–D7.
 - query-only NATIVE_FORM region (p_is_editable false) with ROWID key and NATIVE_FORM_INIT
 - shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)
 - wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa
+
+## 6. Change 2026-12-03 (Tabs Container and grid Popup LOVs, CLAUDE.md 3i, as SPSS2110)
+
+- Tabs Container Static ID `CG$M_TAB_1` → `CG_M_TAB_1` (no `$`: jQuery id selectors cannot take it, the tabs did not
+  switch on SPSS2110); the Forms canvas name stays in the region name and comments. Template options
+  `#DEFAULT#:t-TabsRegion-mod--simple`. The tab pages are the two grids themselves (no static tab-page region), so they
+  keep the Interactive Grid template.
+- Every grid column has Static ID = its name (`scripts/ig_popup_lov.py`).
+- Columns filled in the row by the column DAs are now settable: `STRD_CNTNR_TYPE`, `L_BSC_CNTNR_MRK`,
+  `STRG_GDS_TYPE_DESC`, `STRG_PKG_TYPE_DESC` Display Only → Text Field `readonly tabindex="-1"`, Query Only = No;
+  `L_SGT_MARK_REQ` (Hidden) Query Only = No. Editable columns (`PKG_TYPE_CD`, `STRD_CNTNR_TYPE_CD`, `GDS_TYPE_CD`
+  Popup LOVs) keep their type.
+- Generator: `ig_popup_lov.fix` + `static_ids.fix` after `ig_column_action.fix`, their checks in the self-check.

@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 018
+-- Version     : 022
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -110,17 +110,20 @@
 --                          Popup LOV on the column item, choosing a row fills date / vessel by Additional Outputs);
 --                          P_KEY_WITH_DATE 'Y' keeps R = MFST_NBR-Hijri MFST_DT for SPSS3130 until its review.
 --                          Previous version: rollback/LOV_APX/v020/
+--               2026-12-03 Claude Code 022 SPSS3130 reviewed (no _PK item): P_KEY_WITH_DATE removed from
+--                          LOV_MANIFEST_NUMBERS (no caller left; R = MFST_NBR always); SPSS3140 reviewed: LOV_BA_OUT_REQS
+--                          R = OUT_REQ_NBR (the Popup LOV on the item, no manual entry). Previous version: rollback/LOV_APX/v021/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '021';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '021';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '021';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '022';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '022';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '022';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '02-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -379,8 +382,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Source: SPSS3140 PU CALL_OUT_REQ_NBR_LOV -> LOV form LOV_BA_OUT_REQS (BA_OUT_REQS_VW; PRE-FORM: P_IMPR_NBR ->
     --         OTRQ_IMPR_NBR, PRE-QUERY: P_REQ_STA_CD 4 -> OTRQ_REQ_STA_CD), ORDER BY OTRQ_OUT_REQ_DT DESC,
     --         OTRQ_OUT_REQ_NBR DESC. The port filter of the caller's follow-up SELECT (BA_OUT_REQS.PORT_CD) is applied
-    --         here; the importer filter only when the importer item has a value. D = OUT_REQ_NBR, R = OUT_REQ_NBR-Hijri
-    --         OUT_REQ_DT (version 020); columns OUT_REQ_NBR / OUT_REQ_DT = :GLOBAL.OUT_REQ_NBR / OUT_REQ_DT (outputs).
+    --         here; the importer filter only when the importer item has a value. D = R = OUT_REQ_NBR (version 022; the
+    --         number repeats: the Popup LOV has no manual entry, the chosen row gives its date); columns OUT_REQ_NBR / OUT_REQ_DT = :GLOBAL.OUT_REQ_NBR / OUT_REQ_DT (outputs).
     FUNCTION LOV_BA_OUT_REQS (P_PORT_ITEM     IN VARCHAR2,
                               P_IMPORTER_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
@@ -434,12 +437,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- =========================================================================
     -- Source: SPSS3120 PU CALL_MFSTS_LOV -> LOV form LOV_VSSL_MFSTS (P_PORT_CD, P_MFST_TYPE; ORDER BY MFST_DT DESC,
     --         MFST_NBR DESC): the manifests of the port and type. D = R = MFST_NBR (version 021; the number repeats:
-    --         the Popup LOV has no manual entry, the chosen row gives its own outputs); P_KEY_WITH_DATE 'Y' -> R =
-    --         MFST_NBR || '-' || Hijri MFST_DT (SPSS3130 until its review). Columns MFST_NBR / MFST_DT / VSSL_ARBC_NAME =
+    --         the Popup LOV has no manual entry, the chosen row gives its own outputs; SPSS3120 / SPSS3130). Columns
+    --         MFST_NBR / MFST_DT / VSSL_ARBC_NAME =
     --         the :GLOBAL.MFST_NBR / MFST_DT / vessel of COPY_SELECTED_VALUES (Additional Outputs).
     FUNCTION LOV_MANIFEST_NUMBERS (P_PORT_ITEM      IN VARCHAR2,
-                                   P_MFST_TYPE_ITEM IN VARCHAR2,
-                                   P_KEY_WITH_DATE  IN VARCHAR2 DEFAULT 'N')
+                                   P_MFST_TYPE_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 
 
@@ -998,7 +1000,7 @@ AS
     IS
        v_importer VARCHAR2 (200) := BIND_VARIABLE (P_IMPORTER_ITEM);
     BEGIN
-       RETURN    c_lov_select || 'r.otrq_out_req_nbr d, r.otrq_out_req_nbr || ''-'' || ' || HIJRI_TEXT_SQL ('r.otrq_out_req_dt') || ' r,'
+       RETURN    c_lov_select || 'r.otrq_out_req_nbr d, r.otrq_out_req_nbr r,'
               || ' r.otrq_out_req_nbr out_req_nbr, ' || HIJRI_TEXT_SQL ('r.otrq_out_req_dt') || ' out_req_dt,'
               || ' r.otrq_out_ownr_nm out_ownr_nm, r.otrq_impr_nbr impr_nbr'
               || ' FROM ba_out_reqs_vw r'
@@ -1102,14 +1104,11 @@ AS
     END manifest_keys;
 
     FUNCTION LOV_MANIFEST_NUMBERS (P_PORT_ITEM      IN VARCHAR2,
-                                   P_MFST_TYPE_ITEM IN VARCHAR2,
-                                   P_KEY_WITH_DATE  IN VARCHAR2 DEFAULT 'N')
+                                   P_MFST_TYPE_ITEM IN VARCHAR2)
        RETURN VARCHAR2
     IS
     BEGIN
-       RETURN    c_lov_select || 'vm.mfst_nbr d, '
-              || CASE WHEN P_KEY_WITH_DATE = 'Y' THEN 'vm.mfst_nbr || ''-'' || ' || HIJRI_TEXT_SQL ('vm.mfst_dt')
-                      ELSE 'vm.mfst_nbr' END || ' r, vm.mfst_nbr,'
+       RETURN    c_lov_select || 'vm.mfst_nbr d, vm.mfst_nbr r, vm.mfst_nbr,'
               || ' vm.mfst_year, ' || HIJRI_TEXT_SQL ('vm.mfst_dt') || ' mfst_dt,'
               || ' shp.vssl_arbc_name, vm.vyg_nbr, ' || HIJRI_TEXT_SQL ('vm.arrvl_dt') || ' arrvl_dt'
               || ' FROM vssl_mfsts vm, ships shp'

@@ -32,7 +32,7 @@ BLOCKS = {
     'LSIDE': ('REGION', 'FUNCS (page 0 drawer)', 0, 'SPSS2110.ADJ_FUNS', 'MAPPED', 'side function menu -> page 0 FUNCS, f345 list Page Functions'),
     'TOOLBAR': ('REGION', 'P0_ACTIONS (page 0 toolbar, f345)', 0, None, 'MAPPED', 'OLB toolbar -> f345 page 0 toolbar'),
     'CG$CTRL': DROP('Designer control block (canvas / tab management)'),
-    H: ('REGION', 'VSSL_MFSTS (Form, key ROWID, i:u)', PG, None, 'MAPPED', 'master; tab canvas CG$TAB_1 -> Tabs Container CG$TAB_1'),
+    H: ('REGION', 'VSSL_MFSTS (Form, key ROWID, i:u)', PG, None, 'MAPPED', 'master; tab canvas CG$TAB_1 -> Tabs Container (Static ID CG_TAB_1)'),
     FR: ('REGION', 'MFST_FRAMES (editable IG)', PG, 'SPSS2110.MFST_FRAMES_SAVE_ROW', 'MAPPED', 'tab CG$M_TAB_1_PAGE_1'),
     PSG: ('REGION', 'VSSL_PSNGR_STATS (editable IG)', PG, 'SPSS2110.VSSL_PSNGR_STATS_SAVE_ROW', 'MAPPED', 'tab CG$M_TAB_1_PAGE_2, import only'),
     RT: ('REGION', 'MFST_ROUTES (editable IG)', PG, 'SPSS2110.MFST_ROUTES_SAVE_ROW', 'MAPPED', 'tab CG$M_TAB_1_PAGE_3, WHERE BL_SEQ IS NULL'),
@@ -48,7 +48,7 @@ ITEM_DROP = {   # items without an APEX item
     H + '.CHOSEN_FUN': 'hidden page item P2110_CHOSEN_FUN', H + '.SHP_VSSL_STD_NAME': 'not displayed; CHECH_SUSP_SHIPS reads SHIPS',
     H + '.SHP_SHIP_STATUS': 'not displayed; SHIP_CD_VALIDATION reads SHIPS',
     H + '.TON_LABEL': 'label text in the TANKER_GROSS_WT prompt', H + '.LABEL_G_TON': 'label text in the TANKER_NET_WT prompt',
-    H + '.PORT_CD2': 'Popup LOV button', H + '.MFST_LOV_BUT': 'search page 211001 / typing the number',
+    H + '.PORT_CD2': 'Popup LOV button', H + '.MFST_LOV_BUT': 'Popup LOV of MFST_NBR (CALL_MFSTS_LOV)',
     H + '.SHPG_AGNT_NBR2': 'Popup LOV button', H + '.SHIPS_LOV_BUT': 'Popup LOV button',
     H + '.TRNFR_SRCE_PORT_CD2': 'Popup LOV button',
     H + '.SHIPS_BUT': 'not displayed button (OPEN_SHIPS_FRM, CALL_FORM SPSS1100; CD30_OPEN_SHIPS_FRM is commented out)',
@@ -96,7 +96,7 @@ BUSINESS = {
                                        'EDI_STA_CD read again: the branch reloads the page'),
     ('FORM', 'ON-CLEAR-DETAILS'): ('REGION', 'grid SQL on the master items', PG, None, 'MAPPED', 'master-detail coordination'),
     ('FORM', 'ON-POPULATE-DETAILS'): ('REGION', 'grid SQL on the master items', PG, None, 'MAPPED', 'master-detail coordination'),
-    ('FORM', 'WHEN-TAB-PAGE-CHANGED'): ('REGION', 'CG$M_TAB_1 (Tabs Container)', PG, None, 'MAPPED', 'tab handling'),
+    ('FORM', 'WHEN-TAB-PAGE-CHANGED'): ('REGION', 'CG_M_TAB_1 (Tabs Container)', PG, None, 'MAPPED', 'tab handling'),
     (H, 'PRE-QUERY'): ('PROCESS', 'EXECUTE-QUERY', PG, 'SPSS2110.PRE_QUERY', 'MAPPED', 'CGFK$DEFAULT_WHERE QBE -> search page'),
     (H, 'POST-QUERY'): ('PROCESS', 'POST-QUERY', PG, 'SPSS2110.POST_QUERY', 'MAPPED', 'look-ups, TRANSMISSION_LOC, EDI_STA_CD'),
     (H, 'WHEN-CREATE-RECORD'): ('PROCESS', 'WHEN-CREATE-RECORD', PG, 'SPSS2110.WHEN_CREATE_RECORD', 'MAPPED', 'SET_DFLTS'),
@@ -110,12 +110,14 @@ BUSINESS = {
     (H, 'ON-ERROR'): ('MESSAGE', 'SVM_PK, VM_UK, VM_ARVL_UK', None, None, 'MAPPED', 'CGTE$CHECK_CONSTRAINT_VIO texts'),
     (H + '.PORT_CD', 'WHEN-VALIDATE-ITEM'): V('PORT_CD', 'PORT_CD_VALIDATION', 'UK warnings -> constraints VM_UK / VM_ARVL_UK'),
     (H + '.PORT_CD2', 'WHEN-BUTTON-PRESSED'): ('LOV', 'LOV_SD_PORTS (Popup LOV)', PG, None, 'MAPPED', ''),
-    (H + '.MFST_NBR', 'KEY-LISTVAL'): ('PAGE', 'SPSS2110_SEARCH', PS, None, 'MAPPED', 'CALL_MFSTS_LOV -> search page'),
+    (H + '.MFST_NBR', 'KEY-LISTVAL'): ('LOV', 'SPSS2110_MANIFEST_NUMBERS (Popup LOV of P2110_MFST_NBR)', PG, None, 'MAPPED',
+                                       'CALL_MFSTS_LOV -> Popup LOV, :GLOBAL.MFST_DT = Additional Output (review 2026-12-03)'),
     (H + '.MFST_NBR', 'WHEN-VALIDATE-ITEM'): ('PROCESS', 'PRE-INSERT (AGNT_EXPRT_DISBLE_DT)', PG, 'SPSS2110.PRE_INSERT', 'MAPPED',
                                               'EDI-only date check for agents moved to the insert'),
-    (H + '.MFST_NBR', 'KEY-NEXT-ITEM'): ('DA', 'MFST_NBR WHEN-VALIDATE-ITEM', PG, 'SPSS2110.MFST_NBR_WHEN_VALIDATE_ITEM', 'MAPPED',
-                                         'COUNT = 1 -> Submit EXECUTE_QUERY; > 1 -> search dialog 211001 (P0_SEARCH_URL) in place of LOV_VSSL_MFSTS'),
-    (H + '.MFST_LOV_BUT', 'WHEN-BUTTON-PRESSED'): ('PAGE', 'SPSS2110_SEARCH', PS, None, 'MAPPED', 'CALL_MFSTS_LOV'),
+    (H + '.MFST_NBR', 'KEY-NEXT-ITEM'): ('DA', 'MFST_NBR KEY-NEXT-ITEM', PG, 'SPSS2110.PRE_QUERY', 'MAPPED',
+                                         'chosen manifest (change of the Additional Output MFST_DT) -> Submit EXECUTE_QUERY; '
+                                         'no manual entry: a typed number opens the list (COUNT = 0 / > 1 cases gone)'),
+    (H + '.MFST_LOV_BUT', 'WHEN-BUTTON-PRESSED'): ('LOV', 'SPSS2110_MANIFEST_NUMBERS (Popup LOV of P2110_MFST_NBR)', PG, None, 'MAPPED', 'CALL_MFSTS_LOV'),
     (H + '.MFST_DT', 'WHEN-VALIDATE-ITEM'): V('MFST_DT', 'MFST_DT_VALIDATION', '18-90'),
     (H + '.MFST_DT', 'POST-CHANGE'): ('DA', 'MFST_DT WHEN-VALIDATE-ITEM', PG, 'SPSS2110.MFST_DT_WHEN_VALIDATE_ITEM', 'MAPPED', 'MFST_G_DT'),
     (H + '.MFST_DT', 'WHEN-NEW-ITEM-INSTANCE'): ('PROCESS', 'EXECUTE-QUERY', PG, 'SPSS2110.PRE_QUERY', 'MAPPED', 'Exec_Query_Now'),
@@ -172,7 +174,7 @@ BUSINESS = {
     (RT, 'WHEN-NEW-RECORD-INSTANCE'): ('VALIDATION', 'MFST_ROUTES LOCKED', PG, 'SPSS2110.DETAIL_IS_LOCKED', 'MAPPED', ''),
     (PC, 'POST-QUERY'): ('REGION', 'MFST_PCS grid SQL', PG, None, 'MAPPED', 'contractor name'),
     (PC, 'WHEN-NEW-RECORD-INSTANCE'): ('VALIDATION', 'MFST_PCS LOCKED', PG, 'SPSS2110.DETAIL_IS_LOCKED', 'MAPPED', ''),
-    (FR + '.SHPG_AGNT_NBR', 'KEY-LISTVAL'): ('LOV', 'LOV_SHPG_AGNTS (Popup LOV column)', PG, None, 'MAPPED', 'CALL_AGNTS_LOV'),
+    (FR + '.SHPG_AGNT_NBR', 'KEY-LISTVAL'): ('LOV', 'LOV_SHPG_AGNTS (Popup LOV column)', PG, None, 'MAPPED', 'CALL_AGNTS_LOV; name = Additional Output'),
     (FR + '.SHPG_AGNT_NBR', 'WHEN-VALIDATE-ITEM'): ('VALIDATION', 'MFST_FRAMES SHPG_AGNT_NBR VALIDATION + DA', PG,
                                                     'SPSS2110.FRAMES_AGNT_NBR_VALIDATION', 'MAPPED', 'CGUV$CHK_MF_PK'),
     (FR + '.SHPG_AGNT_NBR', 'KEY-NEXT-ITEM'): ('VALIDATION', 'MFST_FRAMES SHPG_AGNT_NBR VALIDATION', PG,
@@ -187,21 +189,21 @@ BUSINESS = {
                                                        'SPSS2110.MFST_FRAMES_RECORD_VALIDATION', 'MAPPED', 'warning only in Forms'),
     (PSG + '.CTRY_CD', 'WHEN-VALIDATE-ITEM'): ('VALIDATION', 'VSSL_PSNGR_STATS CTRY_CD VALIDATION + DA', PG,
                                                'SPSS2110.PSNGR_CTRY_CD_VALIDATION', 'MAPPED', '1-80'),
-    (PSG + '.CTRY_CD', 'KEY-LISTVAL'): ('LOV', 'LOV_COUNTRIES (Popup LOV column)', PG, None, 'MAPPED', 'LOV form LOV_CTR'),
+    (PSG + '.CTRY_CD', 'KEY-LISTVAL'): ('LOV', 'LOV_COUNTRIES (Popup LOV column)', PG, None, 'MAPPED', 'LOV form LOV_CTR; name = Additional Output'),
     (PSG + '.CTRY_CD2', 'WHEN-BUTTON-PRESSED'): ('LOV', 'LOV_COUNTRIES', PG, None, 'MAPPED', ''),
-    (RT + '.CTRY_CD', 'KEY-LISTVAL'): ('LOV', 'LOV_COUNTRIES (Popup LOV column)', PG, None, 'MAPPED', 'CALL_CTRY_LOV'),
+    (RT + '.CTRY_CD', 'KEY-LISTVAL'): ('LOV', 'LOV_COUNTRIES (Popup LOV column)', PG, None, 'MAPPED', 'CALL_CTRY_LOV; name = Additional Output'),
     (RT + '.CTRY_CD', 'WHEN-VALIDATE-ITEM'): ('VALIDATION', 'MFST_ROUTES CTRY_CD VALIDATION + DA', PG,
                                               'SPSS2110.ROUTES_CTRY_CD_VALIDATION', 'MAPPED', ''),
     (RT + '.CTRY_CD2', 'WHEN-BUTTON-PRESSED'): ('LOV', 'LOV_COUNTRIES', PG, None, 'MAPPED', ''),
     (RT + '.FRGN_PORT_CD', 'KEY-LISTVAL'): ('LOV', 'LOV_SEA_FRGN_PORTS (cascading Popup LOV column)', PG, None, 'MAPPED',
-                                            'CALL_FRGN_PORTS_LOV'),
+                                            'CALL_FRGN_PORTS_LOV; port name = Additional Output'),
     (RT + '.FRGN_PORT_CD', 'WHEN-VALIDATE-ITEM'): ('VALIDATION', 'MFST_ROUTES FRGN_PORT_CD VALIDATION + DA', PG,
                                                    'SPSS2110.ROUTES_FRGN_PORT_VALIDATION', 'MAPPED', ''),
     (RT + '.FP_LOV_BUT', 'WHEN-BUTTON-PRESSED'): ('LOV', 'LOV_SEA_FRGN_PORTS', PG, None, 'MAPPED', ''),
     (RT + '.PORT_TYPE_CD', 'WHEN-VALIDATE-ITEM'): DROP('hidden item, always 1'),
     (RT + '.PORT_TYPE_CD2', 'WHEN-BUTTON-PRESSED'): DROP('LOV button of a hidden item'),
     (PC + '.PORT_CNTRCTR_CD', 'KEY-LISTVAL'): ('LOV', 'LOV_PORT_CONTRACTORS (Popup LOV column)', PG, None, 'MAPPED',
-                                               'LOV form LOV_PORT_CONTRACTORS'),
+                                               'LOV form LOV_PORT_CONTRACTORS; name = Additional Output'),
     (PC + '.PORT_CNTRCTR_CD', 'WHEN-VALIDATE-ITEM'): ('VALIDATION', 'MFST_PCS PORT_CNTRCTR_CD VALIDATION + DA', PG,
                                                       'SPSS2110.PORT_CNTRCTR_CD_VALIDATION', 'MAPPED', '1-120, CGUV$CHK_MPC_PK'),
     (PC + '.PORT_CNTRCTR_CD2', 'WHEN-BUTTON-PRESSED'): ('LOV', 'LOV_PORT_CONTRACTORS', PG, None, 'MAPPED', ''),
@@ -275,7 +277,7 @@ PUS = {
     'CALL_AGNTS_LOV': ('LOV', 'LOV_SHPG_AGNTS', PG, None, 'MAPPED', ''),
     'CALL_CTRY_LOV': ('LOV', 'LOV_COUNTRIES', PG, None, 'MAPPED', ''),
     'CALL_FRGN_PORTS_LOV': ('LOV', 'LOV_SEA_FRGN_PORTS', PG, None, 'MAPPED', ''),
-    'CALL_MFSTS_LOV': ('PAGE', 'SPSS2110_SEARCH', PS, None, 'MAPPED', 'LOV form LOV_VSSL_MFSTS -> search page'),
+    'CALL_MFSTS_LOV': ('LOV', 'SPSS2110_MANIFEST_NUMBERS (Popup LOV of P2110_MFST_NBR)', PG, None, 'MAPPED', 'LOV form LOV_VSSL_MFSTS -> Popup LOV (LOV_APX.LOV_MANIFEST_NUMBERS)'),
     'CALL_MFST_ERRS_LOV': ('PAGE', 'LOV_SEA_MFST_LOG (9004, dialog)', 9004, 'SPSS2110.CALL_FUNCTION', 'MAPPED', 'DSP_MFST_ERRS'),
     'CALL_LOAD_PERMITS_LOV': ('PAGE', 'LOV_SEA_LOAD_PERMITS (9005, dialog)', 9005, 'SPSS2110.CALL_FUNCTION', 'MAPPED', 'DISP_LPS'),
     'CALL_CNTNRS_LOV': ('PAGE', 'LOV_VSSL_CNTNRS (9002, dialog)', 9002, 'SPSS2110.CALL_FUNCTION', 'MAPPED', 'CD40'),
@@ -311,7 +313,7 @@ for rg in fm.findall(NS + 'RecordGroup'):
     add('RECORD_GROUP', rg.get('Name'), *DROP('record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs)'))
 for lf, lov in [('LOV_SHPG_AGNTS', 'LOV_SHPG_AGNTS'), ('LOV_SHIPS', 'LOV_SHIPS'), ('PORTS_LOV', 'LOV_SD_PORTS'),
                 ('LOV_CTR', 'LOV_COUNTRIES'), ('LOV_COUNTRIES', 'LOV_COUNTRIES'), ('LOV_SEA_FRGN_PORTS', 'LOV_SEA_FRGN_PORTS'),
-                ('LOV_PORT_CONTRACTORS', 'LOV_PORT_CONTRACTORS'), ('LOV_VSSL_MFSTS', 'SPSS2110_SEARCH (page 211001)')]:
+                ('LOV_PORT_CONTRACTORS', 'LOV_PORT_CONTRACTORS'), ('LOV_VSSL_MFSTS', 'SPSS2110_MANIFEST_NUMBERS')]:
     add('LOV_FORM', lf, 'LOV', lov, PG, None, 'MAPPED', 'called LOV form -> shared LOV (LOV_APX 008)')
 for lf, pg in (('LOV_VSSL_CNTNRS', 9002), ('LOV_VSSL_BLS', 9003), ('LOV_SEA_MFST_LOG', 9004), ('LOV_SEA_LOAD_PERMITS', 9005)):
     add('LOV_FORM', lf, 'PAGE', '%s (%d, read-only dialog)' % (lf, pg), pg, 'SPSS2110.CALL_FUNCTION', 'MAPPED',
@@ -346,8 +348,8 @@ for p in fm.findall(NS + 'ModuleParameter'):
         add('PARAMETER', n, c, cn, pg, None, 'MAPPED', 'spec 13')
     else:
         add('PARAMETER', n, *DROP('used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers)'))
-CANVAS = {'CG$PAGE_1': ('REGION', 'VSSL_MFSTS', PG), 'CG$TAB_1': ('REGION', 'CG$TAB_1 (Tabs Container)', PG),
-          'CG$M_TAB_1': ('REGION', 'CG$M_TAB_1 (Tabs Container)', PG)}
+CANVAS = {'CG$PAGE_1': ('REGION', 'VSSL_MFSTS', PG), 'CG$TAB_1': ('REGION', 'CG_TAB_1 (Tabs Container)', PG),
+          'CG$M_TAB_1': ('REGION', 'CG_M_TAB_1 (Tabs Container)', PG)}
 for c in fm.findall(NS + 'Canvas'):
     n = c.get('Name')
     add('CANVAS', n, *((CANVAS[n] + (None, 'MAPPED', 'tab pages -> sub-regions')) if n in CANVAS else DROP('OLB frame canvas')))
@@ -365,7 +367,7 @@ for gl, target in [('ADD_UNLD_CHNG_ACTVTY', 'P2110_CHANGE_ACTIVITY'), ('ADD_DPTR
                    ('ORG_UNLD_DT', 'PRE_UPDATE (database value)'), ('ORG_DPTR_DT', 'PRE_UPDATE (database value)'),
                    ('VAR_EDI_START_DATE', 'P2110_EDI_START_DATE'), ('PORT_CD', 'G_PORT_CD'), ('SUPP_TITLE_CD', 'G_SUPP_TITLE_CD'),
                    ('LETTER_NBR', 'G_LETTER_NBR'), ('LETTER_DT', 'G_LETTER_DT'), ('MFST_NBR', 'P0_PAGE_PK'),
-                   ('MFST_DT', 'P0_PAGE_PK'), ('EXEC_QRY_NOW', 'request EXECUTE_QUERY'), ('FETCH_COUNTER', 'P2110_MFST_EXISTS'),
+                   ('MFST_DT', 'P0_PAGE_PK'), ('EXEC_QRY_NOW', 'request EXECUTE_QUERY'), ('FETCH_COUNTER', 'P2110_MFST_NBR Popup LOV (one row chosen)'),
                    ('SHIP_TYPE_CD', 'SHIP_CD_VALIDATION (reads SHIPS)'), ('ROWID', 'P0_PAGE_PK')]:
     add('GLOBAL', gl, 'PAGE_ITEM', target, PG, None, 'MAPPED', '')
 add('EXTERNAL', 'SEA_SHPMT / GNRL / SADAD4PORT / REVENUE signatures', 'PACKAGE', 'SPSS2110 calls', None, None, 'TODO',

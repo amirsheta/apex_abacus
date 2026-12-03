@@ -54,19 +54,26 @@
 --                          its caller parameters from those items (SPSS2120 PARAMETERS ENTRY); a manifest at stage <= 1
 --                          gets 18-810 here (SPSS2120 WHEN-NEW-FORM-INSTANCE + EXIT_FORM). Rollback: v002 in
 --                          rollback/SPSS2110/v002/.
+--               2026-12-03 Claude Code 004 Review (LOV form -> Popup LOV, user decision 2026-12-02): MFST_NBR is a
+--                          Popup LOV (LOV_MANIFEST_NUMBERS) with the Additional Output MFST_DT; PRE_QUERY takes
+--                          P_MFST_DT; MFST_NBR_WHEN_VALIDATE_ITEM removed (P2110_MFST_EXISTS, search-dialog JS gone).
+--                          Same review, user report: MFST_TYPE has the Forms Initial Value 1 (parameter
+--                          P_MFST_TYPE too): c_default_mfst_type when P_MFST_TYPE is empty; CTRY_CD_ / FRGN_PORT_ /
+--                          CNTRCTR_WHEN_VALIDATE_ITEM removed (the names are Additional Outputs of the grid Popup LOVs).
+--                          Rollback: rollback/SPSS2110/v003/.
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS2110';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '30-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -110,20 +117,16 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
     -- =========================================================================
     -- BLOCK VSSL_MFSTS (master)
     -- =========================================================================
-    -- Source: VSSL_MFSTS.PRE-QUERY / block WHERE clause + MFST_NBR.KEY-NEXT-ITEM (one manifest with the number)
-    -- APEX  : Process "EXECUTE-QUERY" (After Submit, request EXECUTE_QUERY): returns the ROWID for P0_PAGE_PK.
+    -- Source: VSSL_MFSTS.PRE-QUERY / block WHERE clause + MFST_NBR.KEY-NEXT-ITEM / KEY-LISTVAL (CALL_MFSTS_LOV:
+    --         :GLOBAL.MFST_NBR / MFST_DT of the chosen manifest).
+    -- APEX  : Process "EXECUTE-QUERY" (After Submit, request EXECUTE_QUERY, submitted when the Popup LOV of MFST_NBR
+    --         sets its Additional Output MFST_DT): returns the ROWID for P0_PAGE_PK. P_MFST_DT (version 004) = the date of
+    --         the chosen row; without it only a number that exists once is queried (KEY-NEXT-ITEM COUNT = 1).
     FUNCTION PRE_QUERY (P_PORT_CD   IN NUMBER,
                         P_MFST_TYPE IN NUMBER,
-                        P_MFST_NBR  IN NUMBER)
+                        P_MFST_NBR  IN NUMBER,
+                        P_MFST_DT   IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2;
-
-    -- Source: VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (COUNT: 0 -> 18-80, 1 -> query it, > 1 -> LOV form LOV_VSSL_MFSTS)
-    -- APEX  : DA "MFST_NBR WHEN-VALIDATE-ITEM" (FOS); P_MFST_EXISTS = Y fires the Submit EXECUTE_QUERY, M (several
-    --         manifests with the number, version 002) opens the search page 211001 in place of LOV_VSSL_MFSTS.
-    PROCEDURE MFST_NBR_WHEN_VALIDATE_ITEM (P_PORT_CD     IN     NUMBER,
-                                           P_MFST_TYPE   IN     NUMBER,
-                                           P_MFST_NBR    IN     NUMBER,
-                                           P_MFST_EXISTS    OUT VARCHAR2);
 
     -- Source: VSSL_MFSTS.POST-QUERY (CGFK$QRY_* look-ups, TRANSMISSION_LOC, EDI_STA_CD) + MFST_DT.POST-CHANGE
     -- APEX  : Process "POST-QUERY" (Before Header, after Initialize form).
@@ -437,9 +440,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
     -- =========================================================================
     -- Source: VSSL_PSNGR_STATS.CTRY_CD.WHEN-VALIDATE-ITEM (active country: 1-80; CGFK$CHK_VSSL_PSNGR_STATS_V2)
     FUNCTION PSNGR_CTRY_CD_VALIDATION (CTRY_CD IN NUMBER) RETURN VARCHAR2;
-    -- Source: VSSL_PSNGR_STATS.CTRY_CD / MFST_ROUTES.CTRY_CD.WHEN-VALIDATE-ITEM (CRTY_ARBC_NAME of an active country)
-    PROCEDURE CTRY_CD_WHEN_VALIDATE_ITEM (CTRY_CD        IN     NUMBER,
-                                          CRTY_ARBC_NAME    OUT VARCHAR2);
 
     -- Source: VSSL_PSNGR_STATS.PRE-INSERT (STAT_SEQ = MAX + 1, port type 2, activity 18-26-1) / PRE-UPDATE (18-26-2)
     --         / PRE-DELETE (18-26-3) + row DML
@@ -466,10 +466,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
     FUNCTION ROUTES_FRGN_PORT_VALIDATION (CTRY_CD      IN NUMBER,
                                           FRGN_PORT_CD IN VARCHAR2)
        RETURN VARCHAR2;
-    -- Source: MFST_ROUTES.FRGN_PORT_CD.WHEN-VALIDATE-ITEM (FP_PORT_ENG_NAME); FRGN_PORT_CD_WHEN_VALIDATE_ITEM (30)
-    PROCEDURE FRGN_PORT_WHEN_VALIDATE_ITEM (CTRY_CD          IN     NUMBER,
-                                            FRGN_PORT_CD     IN     VARCHAR2,
-                                            FP_PORT_ENG_NAME    OUT VARCHAR2);
 
     -- Source: MFST_ROUTES.PRE-INSERT (MAFAME, port type 2, activity 18-3-1, PORT_TYPE_CD 1, ORDER_SEQ = MAX + 1,
     --         ROUTE_ISN = GNRL.GET_SEQUENCE_VALUE) / PRE-UPDATE / KEY-DELREC + PRE-DELETE (18-3-2) + row DML
@@ -503,9 +499,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
                                          P_MFST_DT       IN VARCHAR2,
                                          P_CURR_PORT_CD  IN NUMBER)
        RETURN VARCHAR2;
-    -- Source: CGFK$CHK_MFST_PCS_MPC_PC_FK (L_PC_PORT_CNTRCTR_ANAME); PORT_CNTRCTR_CD_WHEN_VALIDATE_ITEM (30)
-    PROCEDURE CNTRCTR_WHEN_VALIDATE_ITEM (PORT_CNTRCTR_CD         IN     VARCHAR2,
-                                          L_PC_PORT_CNTRCTR_ANAME    OUT VARCHAR2);
     -- Source: block MFST_PCS row DML (no PRE- triggers in the form)
     PROCEDURE MFST_PCS_SAVE_ROW (APEX$ROW_STATUS IN     VARCHAR2,
                                  ROW_ID          IN OUT VARCHAR2,

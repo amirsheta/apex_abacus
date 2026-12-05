@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS4140   (matches spss4140_spec.sql - f345 standard)
--- Source form : SPSS4140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS4140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-05
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -829,9 +829,20 @@ AS
             END IF;
             RETURN;
         END IF;
-        SELECT * INTO v_item FROM ba_strg_req_items sri
-         WHERE sri.ROWID = CHARTOROWID(v_row_id)
-           AND sri.port_cd = v_req.port_cd AND sri.strg_req_nbr = v_req.strg_req_nbr AND sri.strg_req_dt = v_req.strg_req_dt;
+        BEGIN
+            SELECT * INTO v_item FROM ba_strg_req_items sri
+             WHERE sri.ROWID = CHARTOROWID(v_row_id)
+               AND sri.port_cd = v_req.port_cd AND sri.strg_req_nbr = v_req.strg_req_nbr
+               AND sri.strg_req_dt = v_req.strg_req_dt;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                -- 002: a deleted row of a BL already detached by an earlier deleted row of the same save (DETACH_BL_ITEMS
+                -- removes every row of the BL); Forms ON-DELETE of that row found nothing to detach and went on
+                IF APEX$ROW_STATUS = 'D' THEN
+                    RETURN;
+                END IF;
+                RAISE;
+        END;
         IF APEX$ROW_STATUS = 'U' THEN
             -- WHEN-NEW-RECORD-INSTANCE Make_Block_Full_Operation(TRUE, FALSE, ...): an existing row is not updated
             -- (the alternate container is set by the function MV_ITEM_TO_NEW_CNTNR)

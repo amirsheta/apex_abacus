@@ -59871,12 +59871,12 @@ wwv_flow_api.create_flow_process(
 ,p_process_name=>'PAGE LAST UPDATE'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
 ':PAGE_LAST_UPDATE := case',
-'    when :APP_PAGE_ID in (9001) then ''29-11-2026 09:26''',
 '    when :APP_PAGE_ID in (111002) then ''30-11-2026 18:05''',
 '    when :APP_PAGE_ID in (111001, 112001, 111601, 112501, 112502, 113001, 114001, 115001, 116001, 117001, 121001) then ''03-12-2026 14:17''',
-'    when :APP_PAGE_ID in (1110, 1120, 1116, 1125, 1140, 2420) then ''03-12-2026 15:12''',
-'    when :APP_PAGE_ID in (1130, 1150, 1160, 1170, 1210) then ''03-12-2026 15:17''',
+'    when :APP_PAGE_ID in (1116, 1125, 2420) then ''03-12-2026 15:12''',
+'    when :APP_PAGE_ID in (1150, 1170) then ''03-12-2026 15:17''',
 '    when :APP_PAGE_ID in (2110, 2120, 2130, 2140, 2150, 2170, 2180, 2210, 2220, 2230, 2310, 3100) then ''05-12-2026 13:11''',
+'    when :APP_PAGE_ID in (1110, 1120, 9001, 1130, 1140, 1160, 1210) then ''05-12-2026 18:14''',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 );
@@ -94663,6 +94663,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'PORT_NAME:P1110_PORT_NAME'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.PORT_CD (CGSO$CHAR_ARB) - disabled by WHEN-NEW-FORM-INSTANCE'
 );
 wwv_flow_api.create_page_item(
@@ -94670,16 +94671,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_PORT_NAME'
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>5
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.PORT_NAME (CGSO$CHAR_EN_DO_MLINE)'
 );
 wwv_flow_api.create_page_item(
@@ -94791,6 +94795,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'IMPR_TYPE_NAME:P1110_IMPR_TYPE_NAME'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.IMPR_TYPE_CD (CGSO$CHAR_ARB) - LOV form LOV_Impr_Type (type part)'
 );
 wwv_flow_api.create_page_item(
@@ -94798,16 +94803,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_IMPR_TYPE_NAME'
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>5
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.IMPR_TYPE_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -94933,6 +94941,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'CITY_ARB_NAME:P1110_ID_CITY_NAME,MINS_COMM_CD:P1110_ID_MINS_COMM_CD'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.CITY_CODE_OF_ID (CGSO$CHAR_ARB) - LOV form LOV_CITIES_IMP'
 );
 wwv_flow_api.create_page_item(
@@ -94940,16 +94949,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_ID_CITY_NAME'
 ,p_item_sequence=>140
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.ID_CITY_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -94998,6 +95010,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'CITY_ARB_NAME:P1110_BRNH_CITY_NAME'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.BRNH_CITY_CD (CGSO$CHAR_ARB_DO) - LOV form LOV_CITIES_IMP'
 );
 wwv_flow_api.create_page_item(
@@ -95005,16 +95018,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_BRNH_CITY_NAME'
 ,p_item_sequence=>170
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.BRNH_CITY_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -95068,6 +95084,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'CRTY_ARBC_NAME:P1110_CRTY_ARBC_NAME'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.CTRY_CD (CGSO$CHAR_ARB) - LOV_COUNTRIES or LOV_COUNTRIES_GULF'
 );
 wwv_flow_api.create_page_item(
@@ -95075,16 +95092,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_CRTY_ARBC_NAME'
 ,p_item_sequence=>200
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.CRTY_ARBC_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -95267,6 +95287,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P1110_IMPR_NAME_PARENT'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.IMPR_NBR_PARENT (CGSO$CHAR_ARB) - LOV form LOV_IMPR'
 );
 wwv_flow_api.create_page_item(
@@ -95274,16 +95295,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_IMPR_NAME_PARENT'
 ,p_item_sequence=>280
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.IMPR_NAME_PARENT (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -95333,6 +95357,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'CRTY_ARBC_NAME:P1110_ADD_CRTY_ARBC_NAME'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.ADD_CTRY_CD (CGSO$CHAR_ARB) - LOV form LOV_COUNTRIES'
 );
 wwv_flow_api.create_page_item(
@@ -95340,16 +95365,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_ADD_CRTY_ARBC_NAME'
 ,p_item_sequence=>310
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.ADD_CRTY_ARBC_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -95380,6 +95408,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'CITY_ARB_NAME:P1110_CITY_NAME'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.CITY_CODE (CGSO$CHAR_ARB) - LOV form LOV_CITIES'
 );
 wwv_flow_api.create_page_item(
@@ -95387,7 +95416,8 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_CITY_NAME'
 ,p_item_sequence=>330
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_display_when=>'NOT IMPR1110.WASL_CITY_IS_SHOWN(P_CURR_PORT_CD => :P_CURR_PORT_CD, P_WASL_CITY_NAME => :P1110_WASL_CITY_NAME)'
@@ -95396,10 +95426,12 @@ wwv_flow_api.create_page_item(
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.CITY_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -95824,16 +95856,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1110_ID_MINS_COMM_CD'
 ,p_item_sequence=>1070
 ,p_item_plug_id=>wwv_flow_api.id(460632572718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_grid_column_css_classes=>'u-hidden'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1110.IMPORTERS.ID_MINS_COMM_CD (CGSO$NUMBER_MD)'
 );
 wwv_flow_api.create_page_item(
@@ -97253,10 +97288,20 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1110_PORT_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726563850)
+,p_event_id=>wwv_flow_api.id(460632572725563840)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P1110_PORT_CD, P_PORT_NAME => :P1110_PORT_NAME, P_SDP_PORT_STATUS => :P1110_SDP_PORT_STATUS);'
-,p_attribute_02=>'P1110_PORT_CD,P1110_PORT_NAME,P1110_SDP_PORT_STATUS'
-,p_attribute_03=>'P1110_PORT_NAME,P1110_SDP_PORT_STATUS'
+,p_attribute_01=>'IMPR1110.PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P1110_PORT_CD, P_SDP_PORT_STATUS => :P1110_SDP_PORT_STATUS);'
+,p_attribute_02=>'P1110_PORT_CD,P1110_SDP_PORT_STATUS'
+,p_attribute_03=>'P1110_SDP_PORT_STATUS'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -97272,7 +97317,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.HQ_IMPR_NBR.POST-CHANGE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563850)
+ p_id=>wwv_flow_api.id(460632572726563860)
 ,p_event_id=>wwv_flow_api.id(460632572725563850)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97294,7 +97339,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.IMPR_NBR.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563860)
+ p_id=>wwv_flow_api.id(460632572726563870)
 ,p_event_id=>wwv_flow_api.id(460632572725563860)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97307,7 +97352,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563870)
+ p_id=>wwv_flow_api.id(460632572726563880)
 ,p_event_id=>wwv_flow_api.id(460632572725563860)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -97327,38 +97372,48 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.IMPR_TYPE_CD.POST-CHANGE + WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563880)
+ p_id=>wwv_flow_api.id(460632572726563890)
 ,p_event_id=>wwv_flow_api.id(460632572725563870)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.IMPR_TYPE_CD_LOV_RETURN(P_IMPR_TYPE_CD => :P1110_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1110_BUS_ID_TYPE_CD, P_CTRY_CD => :P1110_CTRY_CD, P_ADD_CTRY_CD => :P1110_ADD_CTRY_CD, P_IMPR_TYPE_NAME => :P1110_IMPR_TYPE_NAME, P_BUS_ID_TYPE_NAME => :P1110_BUS_ID_TYPE_NAME, P_CRTY_ARBC_NAME => :P1110_CRTY_ARBC_NAME, P_ADD_CRTY_ARBC_NAME => :P1110_ADD_CRTY_ARBC_NAME);'
-,p_attribute_02=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_CTRY_CD,P1110_ADD_CTRY_CD,P1110_ADD_CRTY_ARBC_NAME,P1110_BUS_ID_TYPE_NAME,P1110_CRTY_ARBC_NAME,P1110_IMPR_TYPE_NAME'
-,p_attribute_03=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_CTRY_CD,P1110_ADD_CTRY_CD,P1110_IMPR_TYPE_NAME,P1110_BUS_ID_TYPE_NAME,P1110_CRTY_ARBC_NAME,P1110_ADD_CRTY_ARBC_NAME'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563890)
-,p_event_id=>wwv_flow_api.id(460632572725563870)
-,p_event_result=>'TRUE'
-,p_action_sequence=>20
-,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.IMPR_TYPE_CD_VALIDATE_ITEM(P_IMPR_NBR => :P1110_IMPR_NBR, P_IMPR_TYPE_CD => :P1110_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1110_BUS_ID_TYPE_CD, P_BUS_ID => :P1110_BUS_ID, P_CTRY_CD => :P1110_CTRY_CD, P_ADD_CTRY_CD => :P1110_ADD_CTRY_CD, P_IMPR_TYPE_NAME => :P1110_IMPR_TYPE_NAME, P_BUS_ID_TYPE_NAME => :P1110_BUS_ID_TYPE_NAME, P_CRTY_ARBC_NAME => :P1110_CRTY_ARBC_NAME, P_ITIDT_NOTE => :P1110_ITIDT_NOTE, P_STATUS => :P1110_STATUS, P_ADD_CRTY_ARBC_NAME => :P1110_ADD_CRTY_ARBC_NAME, P_CURR_PORT_CD => :P_CURR_PORT_CD);'
-,p_attribute_02=>'P1110_IMPR_NBR,P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_BUS_ID,P1110_CTRY_CD,P1110_ADD_CTRY_CD,P_CURR_PORT_CD,P1110_ADD_CRTY_ARBC_NAME,P1110_BUS_ID_TYPE_NAME,P1110_CRTY_ARBC_NAME,P1110_IMPR_TYPE_NAME,P1110_ITIDT_NOTE,P1110_STATUS'
-,p_attribute_03=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_BUS_ID,P1110_CTRY_CD,P1110_ADD_CTRY_CD,P1110_IMPR_TYPE_NAME,P1110_BUS_ID_TYPE_NAME,P1110_CRTY_ARBC_NAME,P1110_ITIDT_NOTE,P1110_STATUS,P1110_ADD_CRTY_ARBC_NAME'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1110_IMPR_TYPE_NAME'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632572726563900)
 ,p_event_id=>wwv_flow_api.id(460632572725563870)
 ,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_attribute_01=>'IMPR1110.IMPR_TYPE_CD_LOV_RETURN(P_IMPR_TYPE_CD => :P1110_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1110_BUS_ID_TYPE_CD, P_CTRY_CD => :P1110_CTRY_CD, P_ADD_CTRY_CD => :P1110_ADD_CTRY_CD, P_BUS_ID_TYPE_NAME => :P1110_BUS_ID_TYPE_NAME, P_CRTY_ARBC_NAME => :P1110_CRTY_ARBC_NAME, P_ADD_CRTY_ARBC_NAME => :P1110_ADD_CRTY_ARBC_NAME);'
+,p_attribute_02=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_CTRY_CD,P1110_ADD_CTRY_CD,P1110_ADD_CRTY_ARBC_NAME,P1110_BUS_ID_TYPE_NAME,P1110_CRTY_ARBC_NAME'
+,p_attribute_03=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_CTRY_CD,P1110_ADD_CTRY_CD,P1110_BUS_ID_TYPE_NAME,P1110_CRTY_ARBC_NAME,P1110_ADD_CRTY_ARBC_NAME'
+,p_attribute_05=>'#SQLERRM#'
+,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_wait_for_result=>'Y'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726563910)
+,p_event_id=>wwv_flow_api.id(460632572725563870)
+,p_event_result=>'TRUE'
 ,p_action_sequence=>30
+,p_execute_on_page_init=>'N'
+,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_attribute_01=>'IMPR1110.IMPR_TYPE_CD_VALIDATE_ITEM(P_IMPR_NBR => :P1110_IMPR_NBR, P_IMPR_TYPE_CD => :P1110_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1110_BUS_ID_TYPE_CD, P_BUS_ID => :P1110_BUS_ID, P_CTRY_CD => :P1110_CTRY_CD, P_ADD_CTRY_CD => :P1110_ADD_CTRY_CD, P_BUS_ID_TYPE_NAME => :P1110_BUS_ID_TYPE_NAME, P_CRTY_ARBC_NAME => :P1110_CRTY_ARBC_NAME, P_ITIDT_NOTE => :P1110_ITIDT_NOTE, P_STATUS => :P1110_STATUS, P_ADD_CRTY_ARBC_NAME => :P1110_ADD_CRTY_ARBC_NAME, P_CURR_PORT_CD => :P_CURR_PORT_CD);'
+,p_attribute_02=>'P1110_IMPR_NBR,P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_BUS_ID,P1110_CTRY_CD,P1110_ADD_CTRY_CD,P_CURR_PORT_CD,P1110_ADD_CRTY_ARBC_NAME,P1110_BUS_ID_TYPE_NAME,P1110_CRTY_ARBC_NAME,P1110_ITIDT_NOTE,P1110_STATUS'
+,p_attribute_03=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_BUS_ID,P1110_CTRY_CD,P1110_ADD_CTRY_CD,P1110_BUS_ID_TYPE_NAME,P1110_CRTY_ARBC_NAME,P1110_ITIDT_NOTE,P1110_STATUS,P1110_ADD_CRTY_ARBC_NAME'
+,p_attribute_05=>'#SQLERRM#'
+,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_wait_for_result=>'Y'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726563920)
+,p_event_id=>wwv_flow_api.id(460632572725563870)
+,p_event_result=>'TRUE'
+,p_action_sequence=>40
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1110.READ_ONLY_FLAGS(P_IMPR_NBR => :P1110_IMPR_NBR, P_CODE => :P1110_P_CODE, P_PRSNL_IMPR => :P1110_P_PRSNL_IMPR, P_IMPR_TYPE_CD => :P1110_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1110_BUS_ID_TYPE_CD, P_COMM_RGSTRTN_TYPE => :P1110_COMM_RGSTRTN_TYPE, P_BUS_ID => :P1110_BUS_ID, P_BUS_ID_BRNCH => :P1110_BUS_ID_BRNCH, P_BUS_ID_EXPRD_DT => :P1110_BUS_ID_EXPRD_DT, P_IMPR_TEL_NBR => :P1110_IMPR_TEL_NBR, P_ACTIVITY => :P1110_ACTIVITY, IMPR_TYPE_CD_LOCKED => :P1110_IMPR_TYPE_CD_LOCKED, BUS_ID_EXPRD_DT_LOCKED => :P1110_BUS_ID_EXPRD_DT_LOCKED, COMM_RGSTRTN_TYPE_LOCKED => :P1110_COMM_RGSTRTN_TYPE_LOCKED, CITY_CODE_OF_ID_LOCKED => :P1110_CITY_CODE_OF_ID_LOCKED, BUS_ID_LOCKED => :P1110_BUS_ID_LOCKED, BRNH_CITY_CD_LOCKED => :P1110_BRNH_CITY_CD_LOCKED, BUS_ID_BRNCH_LOCKED => :P1110_BUS_ID_BRNCH_LOCKED, CTRY_CD_LOCKED => :P1110_CTRY_CD_LOCKED, ARBC_IMPR_NAME_LOCKED => :P1110_ARBC_IMPR_NAME_LOCKED, REGISTER_ITEMS_LOCKED => :P1110_REGISTER_ITEMS_LOCKED, IMPR_TEL_NBR_LOCKED => :P1110_IMPR_TEL_NBR_LOCKED, ACTIVITY_LOCKED => :P1110_ACTIVITY_LOCKED, B_ID_NBR_LOCKED => :P1110_B_ID_NBR_LOCKED, CAR_AGENT_FLAG_LOCKED => :P1110_CAR_AGENT_FLAG_LOCKED);'
@@ -97379,7 +97434,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_EXPRD_DT.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563910)
+ p_id=>wwv_flow_api.id(460632572726563930)
 ,p_event_id=>wwv_flow_api.id(460632572725563880)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97392,7 +97447,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563920)
+ p_id=>wwv_flow_api.id(460632572726563940)
 ,p_event_id=>wwv_flow_api.id(460632572725563880)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -97416,7 +97471,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_TYPE_CD.POST-CHANGE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563930)
+ p_id=>wwv_flow_api.id(460632572726563950)
 ,p_event_id=>wwv_flow_api.id(460632572725563890)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97430,7 +97485,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563940)
+ p_id=>wwv_flow_api.id(460632572726563960)
 ,p_event_id=>wwv_flow_api.id(460632572725563890)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -97454,15 +97509,25 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.CITY_CODE_OF_ID.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563950)
+ p_id=>wwv_flow_api.id(460632572726563970)
 ,p_event_id=>wwv_flow_api.id(460632572725563900)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1110_ID_CITY_NAME,P1110_ID_MINS_COMM_CD'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726563980)
+,p_event_id=>wwv_flow_api.id(460632572725563900)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.CITY_CODE_OF_ID_VALIDATE_ITEM(P_CITY_CODE_OF_ID => :P1110_CITY_CODE_OF_ID, P_CTRY_CD_OF_ID => :P1110_CTRY_CD_OF_ID, P_ID_CITY_NAME => :P1110_ID_CITY_NAME, P_ID_MINS_COMM_CD => :P1110_ID_MINS_COMM_CD, P_L_CT_CITY_STATUS2 => :P1110_L_CT_CITY_STATUS2, P_ROW_ID => :P1110_ROW_ID);'
-,p_attribute_02=>'P1110_CITY_CODE_OF_ID,P1110_CTRY_CD_OF_ID,P1110_ID_CITY_NAME,P1110_ID_MINS_COMM_CD,P1110_L_CT_CITY_STATUS2,P1110_ROW_ID'
-,p_attribute_03=>'P1110_CITY_CODE_OF_ID,P1110_CTRY_CD_OF_ID,P1110_ID_CITY_NAME,P1110_ID_MINS_COMM_CD,P1110_L_CT_CITY_STATUS2'
+,p_attribute_01=>'IMPR1110.CITY_CODE_OF_ID_VALIDATE_ITEM(P_CITY_CODE_OF_ID => :P1110_CITY_CODE_OF_ID, P_CTRY_CD_OF_ID => :P1110_CTRY_CD_OF_ID, P_L_CT_CITY_STATUS2 => :P1110_L_CT_CITY_STATUS2, P_ROW_ID => :P1110_ROW_ID);'
+,p_attribute_02=>'P1110_CITY_CODE_OF_ID,P1110_CTRY_CD_OF_ID,P1110_L_CT_CITY_STATUS2,P1110_ROW_ID'
+,p_attribute_03=>'P1110_CITY_CODE_OF_ID,P1110_CTRY_CD_OF_ID,P1110_L_CT_CITY_STATUS2'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -97478,7 +97543,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID.POST-CHANGE + WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563960)
+ p_id=>wwv_flow_api.id(460632572726563990)
 ,p_event_id=>wwv_flow_api.id(460632572725563910)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97492,7 +97557,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563970)
+ p_id=>wwv_flow_api.id(460632572726564000)
 ,p_event_id=>wwv_flow_api.id(460632572725563910)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -97514,7 +97579,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID.POST-CHANGE + WHEN-VALIDATE-ITEM (after the suspended-importer question) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563980)
+ p_id=>wwv_flow_api.id(460632572726564010)
 ,p_event_id=>wwv_flow_api.id(460632572725563920)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97528,7 +97593,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726563990)
+ p_id=>wwv_flow_api.id(460632572726564020)
 ,p_event_id=>wwv_flow_api.id(460632572725563920)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -97552,15 +97617,24 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BRNH_CITY_CD.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564000)
+ p_id=>wwv_flow_api.id(460632572726564030)
 ,p_event_id=>wwv_flow_api.id(460632572725563930)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1110_BRNH_CITY_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726564040)
+,p_event_id=>wwv_flow_api.id(460632572725563930)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.BRNH_CITY_CD_VALIDATE_ITEM(P_CTRY_CD_OF_ID => :P1110_CTRY_CD_OF_ID, P_BRNH_CITY_CD => :P1110_BRNH_CITY_CD, P_BRNH_CITY_NAME => :P1110_BRNH_CITY_NAME);'
-,p_attribute_02=>'P1110_BRNH_CITY_CD,P1110_BRNH_CITY_NAME,P1110_CTRY_CD_OF_ID'
-,p_attribute_03=>'P1110_BRNH_CITY_NAME'
+,p_attribute_01=>'IMPR1110.BRNH_CITY_CD_VALIDATE_ITEM(P_CTRY_CD_OF_ID => :P1110_CTRY_CD_OF_ID, P_BRNH_CITY_CD => :P1110_BRNH_CITY_CD);'
+,p_attribute_02=>'P1110_BRNH_CITY_CD,P1110_CTRY_CD_OF_ID'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -97576,7 +97650,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_BRNCH.POST-CHANGE + WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564010)
+ p_id=>wwv_flow_api.id(460632572726564050)
 ,p_event_id=>wwv_flow_api.id(460632572725563940)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97590,7 +97664,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564020)
+ p_id=>wwv_flow_api.id(460632572726564060)
 ,p_event_id=>wwv_flow_api.id(460632572725563940)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -97614,15 +97688,25 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.CTRY_CD.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564030)
+ p_id=>wwv_flow_api.id(460632572726564070)
 ,p_event_id=>wwv_flow_api.id(460632572725563950)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1110_CRTY_ARBC_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726564080)
+,p_event_id=>wwv_flow_api.id(460632572725563950)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.CTRY_CD_WHEN_VALIDATE_ITEM(P_IMPR_TYPE_CD => :P1110_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1110_BUS_ID_TYPE_CD, P_CTRY_CD => :P1110_CTRY_CD, P_CTRY_CD_OF_ID => :P1110_CTRY_CD_OF_ID, P_CRTY_ARBC_NAME => :P1110_CRTY_ARBC_NAME, P_CTRY_CTRY_STATUS => :P1110_CTRY_CTRY_STATUS);'
-,p_attribute_02=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_CTRY_CD,P1110_CRTY_ARBC_NAME,P1110_CTRY_CD_OF_ID,P1110_CTRY_CTRY_STATUS'
-,p_attribute_03=>'P1110_CTRY_CD_OF_ID,P1110_CRTY_ARBC_NAME,P1110_CTRY_CTRY_STATUS'
+,p_attribute_01=>'IMPR1110.CTRY_CD_WHEN_VALIDATE_ITEM(P_IMPR_TYPE_CD => :P1110_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1110_BUS_ID_TYPE_CD, P_CTRY_CD => :P1110_CTRY_CD, P_CTRY_CD_OF_ID => :P1110_CTRY_CD_OF_ID, P_CTRY_CTRY_STATUS => :P1110_CTRY_CTRY_STATUS);'
+,p_attribute_02=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_CTRY_CD,P1110_CTRY_CD_OF_ID,P1110_CTRY_CTRY_STATUS'
+,p_attribute_03=>'P1110_CTRY_CD_OF_ID,P1110_CTRY_CTRY_STATUS'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -97638,7 +97722,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.IMPR_EXPR_TYPE.POST-CHANGE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564040)
+ p_id=>wwv_flow_api.id(460632572726564090)
 ,p_event_id=>wwv_flow_api.id(460632572725563960)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97660,7 +97744,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.ARBC_IMPR_NAME.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564050)
+ p_id=>wwv_flow_api.id(460632572726564100)
 ,p_event_id=>wwv_flow_api.id(460632572725563970)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97684,7 +97768,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.ENG_IMPR_NAME.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564060)
+ p_id=>wwv_flow_api.id(460632572726564110)
 ,p_event_id=>wwv_flow_api.id(460632572725563980)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97708,7 +97792,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_ISSUE_DT.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564070)
+ p_id=>wwv_flow_api.id(460632572726564120)
 ,p_event_id=>wwv_flow_api.id(460632572725563990)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97731,15 +97815,24 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.IMPR_NBR_PARENT.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564080)
+ p_id=>wwv_flow_api.id(460632572726564130)
 ,p_event_id=>wwv_flow_api.id(460632572725564000)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1110_IMPR_NAME_PARENT'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726564140)
+,p_event_id=>wwv_flow_api.id(460632572725564000)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.IMPR_NBR_PARENT_VALIDATE_ITEM(P_IMPR_NBR_PARENT => :P1110_IMPR_NBR_PARENT, P_IMPR_NAME_PARENT => :P1110_IMPR_NAME_PARENT);'
-,p_attribute_02=>'P1110_IMPR_NBR_PARENT,P1110_IMPR_NAME_PARENT'
-,p_attribute_03=>'P1110_IMPR_NAME_PARENT'
+,p_attribute_01=>'IMPR1110.IMPR_NBR_PARENT_VALIDATE_ITEM(P_IMPR_NBR_PARENT => :P1110_IMPR_NBR_PARENT);'
+,p_attribute_02=>'P1110_IMPR_NBR_PARENT'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -97755,15 +97848,25 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.ADD_CTRY_CD.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564090)
+ p_id=>wwv_flow_api.id(460632572726564150)
 ,p_event_id=>wwv_flow_api.id(460632572725564010)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1110_ADD_CRTY_ARBC_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726564160)
+,p_event_id=>wwv_flow_api.id(460632572725564010)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.ADD_CTRY_CD_WHEN_VALIDATE_ITEM(P_ADD_CTRY_CD => :P1110_ADD_CTRY_CD, P_CITY_CODE => :P1110_CITY_CODE, P_ADD_CRTY_ARBC_NAME => :P1110_ADD_CRTY_ARBC_NAME, P_CITY_NAME => :P1110_CITY_NAME, P_L_CT_CITY_STATUS => :P1110_L_CT_CITY_STATUS);'
-,p_attribute_02=>'P1110_ADD_CTRY_CD,P1110_CITY_CODE,P1110_ADD_CRTY_ARBC_NAME,P1110_CITY_NAME,P1110_L_CT_CITY_STATUS'
-,p_attribute_03=>'P1110_ADD_CRTY_ARBC_NAME,P1110_CITY_NAME,P1110_L_CT_CITY_STATUS'
+,p_attribute_01=>'IMPR1110.ADD_CTRY_CD_WHEN_VALIDATE_ITEM(P_ADD_CTRY_CD => :P1110_ADD_CTRY_CD, P_CITY_CODE => :P1110_CITY_CODE, P_CITY_NAME => :P1110_CITY_NAME, P_L_CT_CITY_STATUS => :P1110_L_CT_CITY_STATUS);'
+,p_attribute_02=>'P1110_ADD_CTRY_CD,P1110_CITY_CODE,P1110_CITY_NAME,P1110_L_CT_CITY_STATUS'
+,p_attribute_03=>'P1110_CITY_NAME,P1110_L_CT_CITY_STATUS'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -97779,15 +97882,25 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.CITY_CODE.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564100)
+ p_id=>wwv_flow_api.id(460632572726564170)
 ,p_event_id=>wwv_flow_api.id(460632572725564020)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1110_CITY_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632572726564180)
+,p_event_id=>wwv_flow_api.id(460632572725564020)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1110.CITY_CODE_WHEN_VALIDATE_ITEM(P_ADD_CTRY_CD => :P1110_ADD_CTRY_CD, P_CITY_CODE => :P1110_CITY_CODE, P_ADD_CRTY_ARBC_NAME => :P1110_ADD_CRTY_ARBC_NAME, P_CITY_NAME => :P1110_CITY_NAME, P_L_CT_CITY_STATUS => :P1110_L_CT_CITY_STATUS);'
-,p_attribute_02=>'P1110_ADD_CTRY_CD,P1110_CITY_CODE,P1110_ADD_CRTY_ARBC_NAME,P1110_CITY_NAME,P1110_L_CT_CITY_STATUS'
-,p_attribute_03=>'P1110_ADD_CRTY_ARBC_NAME,P1110_CITY_NAME,P1110_L_CT_CITY_STATUS'
+,p_attribute_01=>'IMPR1110.CITY_CODE_WHEN_VALIDATE_ITEM(P_ADD_CTRY_CD => :P1110_ADD_CTRY_CD, P_CITY_CODE => :P1110_CITY_CODE, P_ADD_CRTY_ARBC_NAME => :P1110_ADD_CRTY_ARBC_NAME, P_L_CT_CITY_STATUS => :P1110_L_CT_CITY_STATUS);'
+,p_attribute_02=>'P1110_ADD_CTRY_CD,P1110_CITY_CODE,P1110_ADD_CRTY_ARBC_NAME,P1110_L_CT_CITY_STATUS'
+,p_attribute_03=>'P1110_ADD_CRTY_ARBC_NAME,P1110_L_CT_CITY_STATUS'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -97803,7 +97916,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.IMPR_TEL_NBR.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564110)
+ p_id=>wwv_flow_api.id(460632572726564190)
 ,p_event_id=>wwv_flow_api.id(460632572725564030)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97826,7 +97939,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.B_EMAIL.POST-CHANGE + WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564120)
+ p_id=>wwv_flow_api.id(460632572726564200)
 ,p_event_id=>wwv_flow_api.id(460632572725564040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97850,7 +97963,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.EMAIL.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564130)
+ p_id=>wwv_flow_api.id(460632572726564210)
 ,p_event_id=>wwv_flow_api.id(460632572725564050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97873,7 +97986,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.B_MOBILE_NO.POST-CHANGE + WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564140)
+ p_id=>wwv_flow_api.id(460632572726564220)
 ,p_event_id=>wwv_flow_api.id(460632572725564060)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97897,7 +98010,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BANK_IBAN.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564150)
+ p_id=>wwv_flow_api.id(460632572726564230)
 ,p_event_id=>wwv_flow_api.id(460632572725564070)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97921,7 +98034,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.B_ID_NBR.POST-CHANGE + WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564160)
+ p_id=>wwv_flow_api.id(460632572726564240)
 ,p_event_id=>wwv_flow_api.id(460632572725564080)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97945,7 +98058,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.CTRY_CD_OF_ID.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564170)
+ p_id=>wwv_flow_api.id(460632572726564250)
 ,p_event_id=>wwv_flow_api.id(460632572725564090)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97969,7 +98082,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.IMPR_TYPE_CD.WHEN-NEW-ITEM-INSTANCE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564180)
+ p_id=>wwv_flow_api.id(460632572726564260)
 ,p_event_id=>wwv_flow_api.id(460632572725564100)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -97993,7 +98106,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID.WHEN-NEW-ITEM-INSTANCE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564190)
+ p_id=>wwv_flow_api.id(460632572726564270)
 ,p_event_id=>wwv_flow_api.id(460632572725564110)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98016,7 +98129,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_BRNCH.WHEN-NEW-ITEM-INSTANCE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564200)
+ p_id=>wwv_flow_api.id(460632572726564280)
 ,p_event_id=>wwv_flow_api.id(460632572725564120)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98039,7 +98152,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BANK_IBAN.WHEN-NEW-ITEM-INSTANCE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564210)
+ p_id=>wwv_flow_api.id(460632572726564290)
 ,p_event_id=>wwv_flow_api.id(460632572725564130)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98063,7 +98176,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.ARBC_IMPR_NAME.KEY-NEXT-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564220)
+ p_id=>wwv_flow_api.id(460632572726564300)
 ,p_event_id=>wwv_flow_api.id(460632572725564140)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98087,7 +98200,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.COMM_RGSTRTN_TYPE.WHEN-LIST-CHANGED / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564230)
+ p_id=>wwv_flow_api.id(460632572726564310)
 ,p_event_id=>wwv_flow_api.id(460632572725564150)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98101,7 +98214,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564240)
+ p_id=>wwv_flow_api.id(460632572726564320)
 ,p_event_id=>wwv_flow_api.id(460632572725564150)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -98129,7 +98242,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564250)
+ p_id=>wwv_flow_api.id(460632572726564330)
 ,p_event_id=>wwv_flow_api.id(460632572725564160)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98140,7 +98253,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564260)
+ p_id=>wwv_flow_api.id(460632572726564340)
 ,p_event_id=>wwv_flow_api.id(460632572725564160)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98165,7 +98278,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564270)
+ p_id=>wwv_flow_api.id(460632572726564350)
 ,p_event_id=>wwv_flow_api.id(460632572725564170)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98176,7 +98289,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564280)
+ p_id=>wwv_flow_api.id(460632572726564360)
 ,p_event_id=>wwv_flow_api.id(460632572725564170)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98201,7 +98314,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564290)
+ p_id=>wwv_flow_api.id(460632572726564370)
 ,p_event_id=>wwv_flow_api.id(460632572725564180)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98212,7 +98325,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564300)
+ p_id=>wwv_flow_api.id(460632572726564380)
 ,p_event_id=>wwv_flow_api.id(460632572725564180)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98237,7 +98350,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564310)
+ p_id=>wwv_flow_api.id(460632572726564390)
 ,p_event_id=>wwv_flow_api.id(460632572725564190)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98248,7 +98361,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564320)
+ p_id=>wwv_flow_api.id(460632572726564400)
 ,p_event_id=>wwv_flow_api.id(460632572725564190)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98273,7 +98386,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564330)
+ p_id=>wwv_flow_api.id(460632572726564410)
 ,p_event_id=>wwv_flow_api.id(460632572725564200)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98284,7 +98397,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564340)
+ p_id=>wwv_flow_api.id(460632572726564420)
 ,p_event_id=>wwv_flow_api.id(460632572725564200)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98309,7 +98422,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564350)
+ p_id=>wwv_flow_api.id(460632572726564430)
 ,p_event_id=>wwv_flow_api.id(460632572725564210)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98320,7 +98433,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564360)
+ p_id=>wwv_flow_api.id(460632572726564440)
 ,p_event_id=>wwv_flow_api.id(460632572725564210)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98345,7 +98458,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564370)
+ p_id=>wwv_flow_api.id(460632572726564450)
 ,p_event_id=>wwv_flow_api.id(460632572725564220)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98356,7 +98469,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564380)
+ p_id=>wwv_flow_api.id(460632572726564460)
 ,p_event_id=>wwv_flow_api.id(460632572725564220)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98381,7 +98494,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564390)
+ p_id=>wwv_flow_api.id(460632572726564470)
 ,p_event_id=>wwv_flow_api.id(460632572725564230)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98392,7 +98505,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564400)
+ p_id=>wwv_flow_api.id(460632572726564480)
 ,p_event_id=>wwv_flow_api.id(460632572725564230)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98417,7 +98530,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564410)
+ p_id=>wwv_flow_api.id(460632572726564490)
 ,p_event_id=>wwv_flow_api.id(460632572725564240)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98428,7 +98541,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564420)
+ p_id=>wwv_flow_api.id(460632572726564500)
 ,p_event_id=>wwv_flow_api.id(460632572725564240)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98453,7 +98566,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564430)
+ p_id=>wwv_flow_api.id(460632572726564510)
 ,p_event_id=>wwv_flow_api.id(460632572725564250)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98464,7 +98577,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564440)
+ p_id=>wwv_flow_api.id(460632572726564520)
 ,p_event_id=>wwv_flow_api.id(460632572725564250)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98489,7 +98602,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564450)
+ p_id=>wwv_flow_api.id(460632572726564530)
 ,p_event_id=>wwv_flow_api.id(460632572725564260)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98500,7 +98613,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564460)
+ p_id=>wwv_flow_api.id(460632572726564540)
 ,p_event_id=>wwv_flow_api.id(460632572725564260)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98525,7 +98638,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564470)
+ p_id=>wwv_flow_api.id(460632572726564550)
 ,p_event_id=>wwv_flow_api.id(460632572725564270)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98536,7 +98649,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564480)
+ p_id=>wwv_flow_api.id(460632572726564560)
 ,p_event_id=>wwv_flow_api.id(460632572725564270)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98561,7 +98674,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564490)
+ p_id=>wwv_flow_api.id(460632572726564570)
 ,p_event_id=>wwv_flow_api.id(460632572725564280)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98572,7 +98685,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564500)
+ p_id=>wwv_flow_api.id(460632572726564580)
 ,p_event_id=>wwv_flow_api.id(460632572725564280)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98597,7 +98710,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: read_only_rules.md (Make_Field_Entrable / SET_ITEM_PROPERTY ENABLED) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564510)
+ p_id=>wwv_flow_api.id(460632572726564590)
 ,p_event_id=>wwv_flow_api.id(460632572725564290)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98608,7 +98721,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564520)
+ p_id=>wwv_flow_api.id(460632572726564600)
 ,p_event_id=>wwv_flow_api.id(460632572725564290)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -98630,7 +98743,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR1110F1) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564530)
+ p_id=>wwv_flow_api.id(460632572726564610)
 ,p_event_id=>wwv_flow_api.id(460632572725564300)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98644,7 +98757,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564540)
+ p_id=>wwv_flow_api.id(460632572726564620)
 ,p_event_id=>wwv_flow_api.id(460632572725564300)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -98658,7 +98771,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564550)
+ p_id=>wwv_flow_api.id(460632572726564630)
 ,p_event_id=>wwv_flow_api.id(460632572725564300)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
@@ -98678,7 +98791,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR1110F2) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564560)
+ p_id=>wwv_flow_api.id(460632572726564640)
 ,p_event_id=>wwv_flow_api.id(460632572725564310)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98692,7 +98805,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564570)
+ p_id=>wwv_flow_api.id(460632572726564650)
 ,p_event_id=>wwv_flow_api.id(460632572725564310)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -98706,7 +98819,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564580)
+ p_id=>wwv_flow_api.id(460632572726564660)
 ,p_event_id=>wwv_flow_api.id(460632572725564310)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
@@ -98726,7 +98839,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR1110F3) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564590)
+ p_id=>wwv_flow_api.id(460632572726564670)
 ,p_event_id=>wwv_flow_api.id(460632572725564320)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98740,7 +98853,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564600)
+ p_id=>wwv_flow_api.id(460632572726564680)
 ,p_event_id=>wwv_flow_api.id(460632572725564320)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -98754,7 +98867,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564610)
+ p_id=>wwv_flow_api.id(460632572726564690)
 ,p_event_id=>wwv_flow_api.id(460632572725564320)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
@@ -98774,7 +98887,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR1110F5) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564620)
+ p_id=>wwv_flow_api.id(460632572726564700)
 ,p_event_id=>wwv_flow_api.id(460632572725564330)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98788,7 +98901,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564630)
+ p_id=>wwv_flow_api.id(460632572726564710)
 ,p_event_id=>wwv_flow_api.id(460632572725564330)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -98802,7 +98915,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564640)
+ p_id=>wwv_flow_api.id(460632572726564720)
 ,p_event_id=>wwv_flow_api.id(460632572725564330)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
@@ -98822,7 +98935,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR1110F4) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564650)
+ p_id=>wwv_flow_api.id(460632572726564730)
 ,p_event_id=>wwv_flow_api.id(460632572725564340)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98835,7 +98948,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564660)
+ p_id=>wwv_flow_api.id(460632572726564740)
 ,p_event_id=>wwv_flow_api.id(460632572725564340)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -98860,7 +98973,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR_CAR_AGENT) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564670)
+ p_id=>wwv_flow_api.id(460632572726564750)
 ,p_event_id=>wwv_flow_api.id(460632572725564350)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98873,7 +98986,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564680)
+ p_id=>wwv_flow_api.id(460632572726564760)
 ,p_event_id=>wwv_flow_api.id(460632572725564350)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -98898,7 +99011,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (CREATE_BRKR_IMPR_AUTH) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564690)
+ p_id=>wwv_flow_api.id(460632572726564770)
 ,p_event_id=>wwv_flow_api.id(460632572725564360)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98923,7 +99036,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR1115_GZT) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564700)
+ p_id=>wwv_flow_api.id(460632572726564780)
 ,p_event_id=>wwv_flow_api.id(460632572725564370)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98948,7 +99061,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR_MCI_SERVICE) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564710)
+ p_id=>wwv_flow_api.id(460632572726564790)
 ,p_event_id=>wwv_flow_api.id(460632572725564380)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98962,7 +99075,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564720)
+ p_id=>wwv_flow_api.id(460632572726564800)
 ,p_event_id=>wwv_flow_api.id(460632572725564380)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -98984,7 +99097,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / TMPLT EXECUTE_FUNCTION (IMPR1110_MOB) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564730)
+ p_id=>wwv_flow_api.id(460632572726564810)
 ,p_event_id=>wwv_flow_api.id(460632572725564390)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -98998,7 +99111,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564740)
+ p_id=>wwv_flow_api.id(460632572726564820)
 ,p_event_id=>wwv_flow_api.id(460632572725564390)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -99019,7 +99132,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: CALL_FORM(SUPPORT_ENTRY) return (functions F1, F2, F3, F5) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564750)
+ p_id=>wwv_flow_api.id(460632572726564830)
 ,p_event_id=>wwv_flow_api.id(460632572725564400)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -99032,7 +99145,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564760)
+ p_id=>wwv_flow_api.id(460632572726564840)
 ,p_event_id=>wwv_flow_api.id(460632572725564400)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -99059,7 +99172,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS + IMPORTERS.WHEN-NEW-RECORD-INSTANCE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564770)
+ p_id=>wwv_flow_api.id(460632572726564850)
 ,p_event_id=>wwv_flow_api.id(460632572725564410)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -99073,7 +99186,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564780)
+ p_id=>wwv_flow_api.id(460632572726564860)
 ,p_event_id=>wwv_flow_api.id(460632572725564410)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -99087,7 +99200,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564790)
+ p_id=>wwv_flow_api.id(460632572726564870)
 ,p_event_id=>wwv_flow_api.id(460632572725564410)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
@@ -99109,7 +99222,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.PRE-RECORD + WHEN-NEW-RECORD-INSTANCE after a function / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564800)
+ p_id=>wwv_flow_api.id(460632572726564880)
 ,p_event_id=>wwv_flow_api.id(460632572725564420)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -99123,7 +99236,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564810)
+ p_id=>wwv_flow_api.id(460632572726564890)
 ,p_event_id=>wwv_flow_api.id(460632572725564420)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -99148,7 +99261,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU UPDATE_IMPORTER (function IMPR_MCI_SERVICE) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564820)
+ p_id=>wwv_flow_api.id(460632572726564900)
 ,p_event_id=>wwv_flow_api.id(460632572725564430)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -99173,7 +99286,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU LOV_UPDATE_MOBLIE after CALL_FORM(LOV_UPDATE_IMPR_MOBILE) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564830)
+ p_id=>wwv_flow_api.id(460632572726564910)
 ,p_event_id=>wwv_flow_api.id(460632572725564440)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -99196,7 +99309,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.PRE-INSERT (CONFIRM for brokers, class 1 / type 3) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632572726564840)
+ p_id=>wwv_flow_api.id(460632572726564920)
 ,p_event_id=>wwv_flow_api.id(460632572725564450)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -100562,6 +100675,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'PORT_NAME:P1120_PORT_NAME'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.PORT_CD (WHEN-NEW-FORM-INSTANCE: editable for port 99; KEY-LISTVAL LOV_SD_PORTS)'
 );
 wwv_flow_api.create_page_item(
@@ -100569,16 +100683,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1120_PORT_NAME'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(460632573718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.PORT_NAME (POST-QUERY / WHEN-CREATE-RECORD); sent: POST-INSERT notification'
 );
 wwv_flow_api.create_page_item(
@@ -102461,6 +102578,7 @@ wwv_flow_api.create_page_item(
 ,p_cMaxlength=>23
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
+,p_attribute_10=>'PORT_NAME:P9001_P_PORT_NAME'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
@@ -102468,6 +102586,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'PORT_NAME:P9001_P_PORT_NAME'
 ,p_item_comment=>'Source: SUPPORT_ENTRY.RP.P_PORT_CD (LOV LOV_SD_PORTS) / spec 4'
 );
 wwv_flow_api.create_page_item(
@@ -102475,16 +102594,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P9001_P_PORT_NAME'
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(460633361818563840)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SUPPORT_ENTRY.RP.P_PORT_NAME (display, Enabled = false) / spec 4'
 );
 wwv_flow_api.create_page_item(
@@ -102500,6 +102622,7 @@ wwv_flow_api.create_page_item(
 ,p_cMaxlength=>23
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
+,p_attribute_10=>'SUPP_TITLE_NM:P9001_SUPP_TITLE_NM'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
@@ -102507,6 +102630,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'SUPP_TITLE_NM:P9001_SUPP_TITLE_NM'
 ,p_item_comment=>'Source: SUPPORT_ENTRY.RP.SUPP_TITLE_CD (LOV LOV_SUPP_TITLES) / spec 4'
 );
 wwv_flow_api.create_page_item(
@@ -102514,16 +102638,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P9001_SUPP_TITLE_NM'
 ,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(460633361818563840)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SUPPORT_ENTRY.RP.SUPP_TITLE_NM (display, Enabled = false) / spec 4'
 );
 wwv_flow_api.create_page_item(
@@ -102653,12 +102780,9 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SUPPORT_ENTRY.P_PORT_CD_VALIDATION(P_PORT_CD => :P9001_P_PORT_CD));'
-,p_attribute_02=>'P9001_P_PORT_CD'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P9001_P_PORT_NAME'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460633361826563850)
@@ -102667,9 +102791,8 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SUPPORT_ENTRY.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P9001_P_PORT_CD, P_PORT_NAME => :P9001_P_PORT_NAME);'
-,p_attribute_02=>'P9001_P_PORT_CD,P9001_P_PORT_NAME'
-,p_attribute_03=>'P9001_P_PORT_NAME'
+,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SUPPORT_ENTRY.P_PORT_CD_VALIDATION(P_PORT_CD => :P9001_P_PORT_CD));'
+,p_attribute_02=>'P9001_P_PORT_CD'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -102690,12 +102813,9 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SUPPORT_ENTRY.SUPP_TITLE_CD_VALIDATION(P_SUPP_TITLE_CD => :P9001_SUPP_TITLE_CD));'
-,p_attribute_02=>'P9001_SUPP_TITLE_CD'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P9001_SUPP_TITLE_NM'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460633361826563870)
@@ -102704,9 +102824,8 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SUPPORT_ENTRY.SUPP_TITLE_CD_VALIDATE_ITEM(P_SUPP_TITLE_CD => :P9001_SUPP_TITLE_CD, P_SUPP_TITLE_NM => :P9001_SUPP_TITLE_NM);'
-,p_attribute_02=>'P9001_SUPP_TITLE_CD,P9001_SUPP_TITLE_NM'
-,p_attribute_03=>'P9001_SUPP_TITLE_NM'
+,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SUPPORT_ENTRY.SUPP_TITLE_CD_VALIDATION(P_SUPP_TITLE_CD => :P9001_SUPP_TITLE_CD));'
+,p_attribute_02=>'P9001_SUPP_TITLE_CD'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -106484,6 +106603,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'IMPR_TYPE_NAME:P1130_IMPR_TYPE_NAME'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.IMPR_TYPE_CD (CGSO$CHAR_ARB)'
 );
 wwv_flow_api.create_page_item(
@@ -106491,16 +106611,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1130_IMPR_TYPE_NAME'
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(460632574718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.IMPR_TYPE_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -106626,6 +106749,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'CRTY_ARBC_NAME:P1130_CRTY_ARBC_NAME'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.CTRY_CD (CGSO$CHAR_ARB) - KEY-LISTVAL: CALL_LOV_COUN_GULF for type 4 / identity 16 and type 12, else CALL_LOV_COUNTRIES'
 );
 wwv_flow_api.create_page_item(
@@ -106633,16 +106757,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1130_CRTY_ARBC_NAME'
 ,p_item_sequence=>140
 ,p_item_plug_id=>wwv_flow_api.id(460632574718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>10
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.CRTY_ARBC_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -106947,6 +107074,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P1130_IMPR_NAME_PARENT'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.IMPR_NBR_PARENT (CGSO$CHAR_ARB)'
 );
 wwv_flow_api.create_page_item(
@@ -106954,16 +107082,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1130_IMPR_NAME_PARENT'
 ,p_item_sequence=>270
 ,p_item_plug_id=>wwv_flow_api.id(460632574718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>10
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.IMPR_NAME_PARENT (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -106991,6 +107122,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'CRTY_ARBC_NAME:P1130_ADD_CRTY_ARBC_NAME'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.ADD_CTRY_CD (CGSO$CHAR_ARB) - value 100 from WHEN-NEW-FORM-INSTANCE'
 );
 wwv_flow_api.create_page_item(
@@ -106998,16 +107130,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1130_ADD_CRTY_ARBC_NAME'
 ,p_item_sequence=>290
 ,p_item_plug_id=>wwv_flow_api.id(460632574718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>10
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.ADD_CRTY_ARBC_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -107035,6 +107170,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'CITY_ARB_NAME:P1130_CITY_NAME'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.CITY_CODE (CGSO$CHAR_ARB) - required by CITY_CODE VALIDATION (Forms WVI)'
 );
 wwv_flow_api.create_page_item(
@@ -107042,16 +107178,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1130_CITY_NAME'
 ,p_item_sequence=>310
 ,p_item_plug_id=>wwv_flow_api.id(460632574718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>10
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1130.IMPORTERS.CITY_NAME (CGSO$CHAR_ARB_DO)'
 );
 wwv_flow_api.create_page_item(
@@ -108379,19 +108518,29 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1130.IMPR_TYPE_CD_VALIDATE_ITEM(P_IMPR_TYPE_CD => :P1130_IMPR_TYPE_CD, P_IMPR_TYPE_NAME => :P1130_IMPR_TYPE_NAME, P_BUS_ID_TYPE_CD => :P1130_BUS_ID_TYPE_CD, P_BUS_ID_TYPE_NAME => :P1130_BUS_ID_TYPE_NAME, P_BUS_ID => :P1130_BUS_ID, P_CTRY_CD => :P1130_CTRY_CD, P_CRTY_ARBC_NAME => :P1130_CRTY_ARBC_NAME, P_ADD_CTRY_CD => :P1130_ADD_CTRY_CD, P_ADD_CRTY_ARBC_NAME => :P1130_ADD_CRTY_ARBC_NAME, P_CURR_PORT_CD => :P_CURR_PORT_CD);'
-,p_attribute_02=>'P1130_ADD_CRTY_ARBC_NAME,P1130_ADD_CTRY_CD,P1130_BUS_ID,P1130_BUS_ID_TYPE_CD,P1130_BUS_ID_TYPE_NAME,P1130_CRTY_ARBC_NAME,P1130_CTRY_CD,P1130_IMPR_TYPE_CD,P1130_IMPR_TYPE_NAME'
-,p_attribute_03=>'P1130_IMPR_TYPE_CD,P1130_IMPR_TYPE_NAME,P1130_BUS_ID_TYPE_CD,P1130_BUS_ID_TYPE_NAME,P1130_BUS_ID,P1130_CTRY_CD,P1130_CRTY_ARBC_NAME,P1130_ADD_CTRY_CD,P1130_ADD_CRTY_ARBC_NAME'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1130_IMPR_TYPE_NAME'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632574726563870)
 ,p_event_id=>wwv_flow_api.id(460632574725563850)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_attribute_01=>'IMPR1130.IMPR_TYPE_CD_VALIDATE_ITEM(P_IMPR_TYPE_CD => :P1130_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1130_BUS_ID_TYPE_CD, P_BUS_ID_TYPE_NAME => :P1130_BUS_ID_TYPE_NAME, P_BUS_ID => :P1130_BUS_ID, P_CTRY_CD => :P1130_CTRY_CD, P_CRTY_ARBC_NAME => :P1130_CRTY_ARBC_NAME, P_ADD_CTRY_CD => :P1130_ADD_CTRY_CD, P_ADD_CRTY_ARBC_NAME => :P1130_ADD_CRTY_ARBC_NAME, P_CURR_PORT_CD => :P_CURR_PORT_CD);'
+,p_attribute_02=>'P1130_ADD_CRTY_ARBC_NAME,P1130_ADD_CTRY_CD,P1130_BUS_ID,P1130_BUS_ID_TYPE_CD,P1130_BUS_ID_TYPE_NAME,P1130_CRTY_ARBC_NAME,P1130_CTRY_CD,P1130_IMPR_TYPE_CD'
+,p_attribute_03=>'P1130_IMPR_TYPE_CD,P1130_BUS_ID_TYPE_CD,P1130_BUS_ID_TYPE_NAME,P1130_BUS_ID,P1130_CTRY_CD,P1130_CRTY_ARBC_NAME,P1130_ADD_CTRY_CD,P1130_ADD_CRTY_ARBC_NAME'
+,p_attribute_05=>'#SQLERRM#'
+,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_wait_for_result=>'Y'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632574726563880)
+,p_event_id=>wwv_flow_api.id(460632574725563850)
+,p_event_result=>'TRUE'
+,p_action_sequence=>30
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
 ,p_attribute_01=>'IMPR1130.READ_ONLY_FLAGS(P_ROW_ID => :P1130_ROW_ID, P_PRSNL_IMPR => :P1130_P_PRSNL_IMPR, P_IMPR_TYPE_CD => :P1130_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1130_BUS_ID_TYPE_CD, P_COMM_RGSTRTN_TYPE => :P1130_COMM_RGSTRTN_TYPE, P_BUS_ID => :P1130_BUS_ID, P_BUS_ID_BRNCH => :P1130_BUS_ID_BRNCH, P_BUS_ID_EXPRD_DT => :P1130_BUS_ID_EXPRD_DT, P_CREATION_FLAG => :P1130_CREATION_FLAG, G_ALLOW_MCI => :G_ALLOW_MCI, P_COMM_RGSTRTN_TYPE_LOCKED => :P1130_COMM_RGSTRTN_TYPE_LOCKED, P_CTRY_CD_LOCKED => :P1130_CTRY_CD_LOCKED, P_ADD_CTRY_CD_LOCKED => :P1130_ADD_CTRY_CD_LOCKED, P_CITY_CODE_OF_ID_LOCKED => :P1130_CITY_CODE_OF_ID_LOCKED, P_BUS_ID_LOCKED => :P1130_BUS_ID_LOCKED, P_BUS_ID_BRNCH_LOCKED => :P1130_BUS_ID_BRNCH_LOCKED, P_BUS_ID_EXPRD_DT_LOCKED => :P1130_BUS_ID_EXPRD_DT_LOCKED, P_REGISTER_ITEMS_LOCKED => :P1130_REGISTER_ITEMS_LOCKED);'
@@ -108412,7 +108561,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_EXPRD_DT.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563880)
+ p_id=>wwv_flow_api.id(460632574726563890)
 ,p_event_id=>wwv_flow_api.id(460632574725563860)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108435,7 +108584,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_TYPE_CD.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL return values) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563890)
+ p_id=>wwv_flow_api.id(460632574726563900)
 ,p_event_id=>wwv_flow_api.id(460632574725563870)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108449,7 +108598,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563900)
+ p_id=>wwv_flow_api.id(460632574726563910)
 ,p_event_id=>wwv_flow_api.id(460632574725563870)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -108473,7 +108622,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.COMM_RGSTRTN_TYPE.WHEN-LIST-CHANGED / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563910)
+ p_id=>wwv_flow_api.id(460632574726563920)
 ,p_event_id=>wwv_flow_api.id(460632574725563880)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108487,7 +108636,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563920)
+ p_id=>wwv_flow_api.id(460632574726563930)
 ,p_event_id=>wwv_flow_api.id(460632574725563880)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -108511,15 +108660,24 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.CTRY_CD.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL return values) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563930)
+ p_id=>wwv_flow_api.id(460632574726563940)
 ,p_event_id=>wwv_flow_api.id(460632574725563890)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1130_CRTY_ARBC_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632574726563950)
+,p_event_id=>wwv_flow_api.id(460632574725563890)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1130.CTRY_CD_WHEN_VALIDATE_ITEM(P_IMPR_TYPE_CD => :P1130_IMPR_TYPE_CD, P_CTRY_CD => :P1130_CTRY_CD, P_CRTY_ARBC_NAME => :P1130_CRTY_ARBC_NAME);'
-,p_attribute_02=>'P1130_CRTY_ARBC_NAME,P1130_CTRY_CD,P1130_IMPR_TYPE_CD'
-,p_attribute_03=>'P1130_CRTY_ARBC_NAME'
+,p_attribute_01=>'IMPR1130.CTRY_CD_WHEN_VALIDATE_ITEM(P_IMPR_TYPE_CD => :P1130_IMPR_TYPE_CD, P_CTRY_CD => :P1130_CTRY_CD);'
+,p_attribute_02=>'P1130_CTRY_CD,P1130_IMPR_TYPE_CD'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -108535,7 +108693,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.CITY_CODE_OF_ID.WHEN-VALIDATE-ITEM (question 9-120) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563940)
+ p_id=>wwv_flow_api.id(460632574726563960)
 ,p_event_id=>wwv_flow_api.id(460632574725563900)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108549,7 +108707,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563950)
+ p_id=>wwv_flow_api.id(460632574726563970)
 ,p_event_id=>wwv_flow_api.id(460632574725563900)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -108571,7 +108729,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.CITY_CODE_OF_ID.WHEN-VALIDATE-ITEM (after the answer) + WHEN-NEW-ITEM-INSTANCE + CTRY_CD_OF_ID.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563960)
+ p_id=>wwv_flow_api.id(460632574726563980)
 ,p_event_id=>wwv_flow_api.id(460632574725563910)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108585,7 +108743,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563970)
+ p_id=>wwv_flow_api.id(460632574726563990)
 ,p_event_id=>wwv_flow_api.id(460632574725563910)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -108609,7 +108767,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.NATIONAL_NBR.WHEN-VALIDATE-ITEM (GET_MAIN_CR_DATA / GET_BRANCH_CR_DATA / GET_CR_DATA) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563980)
+ p_id=>wwv_flow_api.id(460632574726564000)
 ,p_event_id=>wwv_flow_api.id(460632574725563920)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108623,7 +108781,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726563990)
+ p_id=>wwv_flow_api.id(460632574726564010)
 ,p_event_id=>wwv_flow_api.id(460632574725563920)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -108647,7 +108805,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564000)
+ p_id=>wwv_flow_api.id(460632574726564020)
 ,p_event_id=>wwv_flow_api.id(460632574725563930)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108661,7 +108819,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564010)
+ p_id=>wwv_flow_api.id(460632574726564030)
 ,p_event_id=>wwv_flow_api.id(460632574725563930)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -108685,7 +108843,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_BRNCH.WHEN-VALIDATE-ITEM + KEY-NEXT-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564020)
+ p_id=>wwv_flow_api.id(460632574726564040)
 ,p_event_id=>wwv_flow_api.id(460632574725563940)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108699,7 +108857,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564030)
+ p_id=>wwv_flow_api.id(460632574726564050)
 ,p_event_id=>wwv_flow_api.id(460632574725563940)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -108723,7 +108881,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.ENG_IMPR_NAME.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564040)
+ p_id=>wwv_flow_api.id(460632574726564060)
 ,p_event_id=>wwv_flow_api.id(460632574725563950)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108747,7 +108905,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.BUS_ID_ISSUE_DT.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564050)
+ p_id=>wwv_flow_api.id(460632574726564070)
 ,p_event_id=>wwv_flow_api.id(460632574725563960)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108770,15 +108928,24 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.IMPR_NBR_PARENT.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564060)
+ p_id=>wwv_flow_api.id(460632574726564080)
 ,p_event_id=>wwv_flow_api.id(460632574725563970)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1130_IMPR_NAME_PARENT'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632574726564090)
+,p_event_id=>wwv_flow_api.id(460632574725563970)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1130.IMPR_NBR_PARENT_VALIDATE_ITEM(P_IMPR_NBR_PARENT => :P1130_IMPR_NBR_PARENT, P_IMPR_NAME_PARENT => :P1130_IMPR_NAME_PARENT, P_CURR_PORT_CD => :P_CURR_PORT_CD);'
-,p_attribute_02=>'P1130_IMPR_NAME_PARENT,P1130_IMPR_NBR_PARENT'
-,p_attribute_03=>'P1130_IMPR_NAME_PARENT'
+,p_attribute_01=>'IMPR1130.IMPR_NBR_PARENT_VALIDATE_ITEM(P_IMPR_NBR_PARENT => :P1130_IMPR_NBR_PARENT, P_CURR_PORT_CD => :P_CURR_PORT_CD);'
+,p_attribute_02=>'P1130_IMPR_NBR_PARENT'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -108794,15 +108961,25 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.ADD_CTRY_CD.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564070)
+ p_id=>wwv_flow_api.id(460632574726564100)
 ,p_event_id=>wwv_flow_api.id(460632574725563980)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1130_ADD_CRTY_ARBC_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632574726564110)
+,p_event_id=>wwv_flow_api.id(460632574725563980)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1130.ADD_CTRY_CD_WHEN_VALIDATE_ITEM(P_ADD_CTRY_CD => :P1130_ADD_CTRY_CD, P_CITY_CODE => :P1130_CITY_CODE, P_ADD_CRTY_ARBC_NAME => :P1130_ADD_CRTY_ARBC_NAME, P_CITY_NAME => :P1130_CITY_NAME);'
-,p_attribute_02=>'P1130_ADD_CRTY_ARBC_NAME,P1130_ADD_CTRY_CD,P1130_CITY_CODE,P1130_CITY_NAME'
-,p_attribute_03=>'P1130_ADD_CRTY_ARBC_NAME,P1130_CITY_NAME'
+,p_attribute_01=>'IMPR1130.ADD_CTRY_CD_WHEN_VALIDATE_ITEM(P_ADD_CTRY_CD => :P1130_ADD_CTRY_CD, P_CITY_CODE => :P1130_CITY_CODE, P_CITY_NAME => :P1130_CITY_NAME);'
+,p_attribute_02=>'P1130_ADD_CTRY_CD,P1130_CITY_CODE,P1130_CITY_NAME'
+,p_attribute_03=>'P1130_CITY_NAME'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -108818,15 +108995,25 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.CITY_CODE.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564080)
+ p_id=>wwv_flow_api.id(460632574726564120)
 ,p_event_id=>wwv_flow_api.id(460632574725563990)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1130_CITY_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632574726564130)
+,p_event_id=>wwv_flow_api.id(460632574725563990)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1130.CITY_CODE_WHEN_VALIDATE_ITEM(P_ADD_CTRY_CD => :P1130_ADD_CTRY_CD, P_CITY_CODE => :P1130_CITY_CODE, P_CITY_NAME => :P1130_CITY_NAME, P_ADD_CRTY_ARBC_NAME => :P1130_ADD_CRTY_ARBC_NAME);'
-,p_attribute_02=>'P1130_ADD_CRTY_ARBC_NAME,P1130_ADD_CTRY_CD,P1130_CITY_CODE,P1130_CITY_NAME'
-,p_attribute_03=>'P1130_CITY_NAME,P1130_ADD_CRTY_ARBC_NAME'
+,p_attribute_01=>'IMPR1130.CITY_CODE_WHEN_VALIDATE_ITEM(P_ADD_CTRY_CD => :P1130_ADD_CTRY_CD, P_CITY_CODE => :P1130_CITY_CODE, P_ADD_CRTY_ARBC_NAME => :P1130_ADD_CRTY_ARBC_NAME);'
+,p_attribute_02=>'P1130_ADD_CRTY_ARBC_NAME,P1130_ADD_CTRY_CD,P1130_CITY_CODE'
+,p_attribute_03=>'P1130_ADD_CRTY_ARBC_NAME'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -108842,7 +109029,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.IMPR_TEL_NBR.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564090)
+ p_id=>wwv_flow_api.id(460632574726564140)
 ,p_event_id=>wwv_flow_api.id(460632574725564000)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108865,7 +109052,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.EMAIL.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564100)
+ p_id=>wwv_flow_api.id(460632574726564150)
 ,p_event_id=>wwv_flow_api.id(460632574725564010)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108888,7 +109075,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPORTERS.MOBILE_NO.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564110)
+ p_id=>wwv_flow_api.id(460632574726564160)
 ,p_event_id=>wwv_flow_api.id(460632574725564020)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108915,7 +109102,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: INTRFACE.Make_Field_Entrable (COMM_RGSTRTN_TYPE): READ_ONLY_FLAGS / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564120)
+ p_id=>wwv_flow_api.id(460632574726564170)
 ,p_event_id=>wwv_flow_api.id(460632574725564030)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108926,7 +109113,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564130)
+ p_id=>wwv_flow_api.id(460632574726564180)
 ,p_event_id=>wwv_flow_api.id(460632574725564030)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -108951,7 +109138,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: INTRFACE.Make_Field_Entrable (CTRY_CD): READ_ONLY_FLAGS / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564140)
+ p_id=>wwv_flow_api.id(460632574726564190)
 ,p_event_id=>wwv_flow_api.id(460632574725564040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108962,7 +109149,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564150)
+ p_id=>wwv_flow_api.id(460632574726564200)
 ,p_event_id=>wwv_flow_api.id(460632574725564040)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -108987,7 +109174,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: INTRFACE.Make_Field_Entrable (ADD_CTRY_CD): READ_ONLY_FLAGS / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564160)
+ p_id=>wwv_flow_api.id(460632574726564210)
 ,p_event_id=>wwv_flow_api.id(460632574725564050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -108998,7 +109185,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564170)
+ p_id=>wwv_flow_api.id(460632574726564220)
 ,p_event_id=>wwv_flow_api.id(460632574725564050)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -109023,7 +109210,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: INTRFACE.Make_Field_Entrable (CITY_CODE_OF_ID): READ_ONLY_FLAGS / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564180)
+ p_id=>wwv_flow_api.id(460632574726564230)
 ,p_event_id=>wwv_flow_api.id(460632574725564060)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109034,7 +109221,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564190)
+ p_id=>wwv_flow_api.id(460632574726564240)
 ,p_event_id=>wwv_flow_api.id(460632574725564060)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -109059,7 +109246,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: INTRFACE.Make_Field_Entrable (BUS_ID): READ_ONLY_FLAGS / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564200)
+ p_id=>wwv_flow_api.id(460632574726564250)
 ,p_event_id=>wwv_flow_api.id(460632574725564070)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109070,7 +109257,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564210)
+ p_id=>wwv_flow_api.id(460632574726564260)
 ,p_event_id=>wwv_flow_api.id(460632574725564070)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -109095,7 +109282,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: INTRFACE.Make_Field_Entrable (BUS_ID_BRNCH): READ_ONLY_FLAGS / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564220)
+ p_id=>wwv_flow_api.id(460632574726564270)
 ,p_event_id=>wwv_flow_api.id(460632574725564080)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109106,7 +109293,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564230)
+ p_id=>wwv_flow_api.id(460632574726564280)
 ,p_event_id=>wwv_flow_api.id(460632574725564080)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -109131,7 +109318,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: INTRFACE.Make_Field_Entrable (BUS_ID_EXPRD_DT): READ_ONLY_FLAGS / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564240)
+ p_id=>wwv_flow_api.id(460632574726564290)
 ,p_event_id=>wwv_flow_api.id(460632574725564090)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109142,7 +109329,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564250)
+ p_id=>wwv_flow_api.id(460632574726564300)
 ,p_event_id=>wwv_flow_api.id(460632574725564090)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -109167,7 +109354,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: INTRFACE.Make_Field_Entrable (IMPR_POB_NBR, IMPR_ZIP_CD, IMPR_FAX_NBR, IMPR_TELEX_NBR): READ_ONLY_FLAGS / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564260)
+ p_id=>wwv_flow_api.id(460632574726564310)
 ,p_event_id=>wwv_flow_api.id(460632574725564100)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109178,7 +109365,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'$(this.affectedElements).addClass("apex_disabled").attr("tabindex", "-1").closest(".t-Form-fieldContainer").css("pointer-events", "none");'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564270)
+ p_id=>wwv_flow_api.id(460632574726564320)
 ,p_event_id=>wwv_flow_api.id(460632574725564100)
 ,p_event_result=>'FALSE'
 ,p_action_sequence=>20
@@ -109199,7 +109386,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: FORM.WHEN-NEW-FORM-INSTANCE CALL_FORM(SUPPORT_ENTRY) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564280)
+ p_id=>wwv_flow_api.id(460632574726564330)
 ,p_event_id=>wwv_flow_api.id(460632574725564110)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109213,7 +109400,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564290)
+ p_id=>wwv_flow_api.id(460632574726564340)
 ,p_event_id=>wwv_flow_api.id(460632574725564110)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -109232,7 +109419,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: FORM.WHEN-NEW-FORM-INSTANCE OPEN_FORM(SUPPORT_ENTRY) (edit mode, modeless window in Forms) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564300)
+ p_id=>wwv_flow_api.id(460632574726564350)
 ,p_event_id=>wwv_flow_api.id(460632574725564120)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109246,7 +109433,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564310)
+ p_id=>wwv_flow_api.id(460632574726564360)
 ,p_event_id=>wwv_flow_api.id(460632574725564120)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -109267,7 +109454,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: FORM.WHEN-NEW-FORM-INSTANCE after CALL_FORM(SUPPORT_ENTRY) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564320)
+ p_id=>wwv_flow_api.id(460632574726564370)
 ,p_event_id=>wwv_flow_api.id(460632574725564130)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109292,7 +109479,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU EXEC_FUNS / UPDATE_IMPORTER (function IMPR_MCI_SERVICE, enabled by ADJ_FUNS) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564330)
+ p_id=>wwv_flow_api.id(460632574726564380)
 ,p_event_id=>wwv_flow_api.id(460632574725564140)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109306,7 +109493,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564340)
+ p_id=>wwv_flow_api.id(460632574726564390)
 ,p_event_id=>wwv_flow_api.id(460632574725564140)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -109328,7 +109515,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: PU UPDATE_IMPORTER (LIB_USR.IMPR_UTILITIES.UPDATE_IMPORTERS_NAMES, then re-query) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564350)
+ p_id=>wwv_flow_api.id(460632574726564400)
 ,p_event_id=>wwv_flow_api.id(460632574725564150)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -109341,7 +109528,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632574726564360)
+ p_id=>wwv_flow_api.id(460632574726564410)
 ,p_event_id=>wwv_flow_api.id(460632574725564150)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -109962,9 +110149,36 @@ wwv_flow_api.create_list_of_values_cols(
 wwv_flow_api.create_list_of_values_cols(
  p_id=>wwv_flow_api.id(460633375723563870)
 ,p_lov_id=>wwv_flow_api.id(460633375722563870)
+,p_query_column_name=>'BUS_ID_BRNCH'
+,p_heading=>unistr('\0627\0644\0641\0631\0639')
+,p_display_sequence=>40
+,p_data_type=>'VARCHAR2'
+,p_is_visible=>'N'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(460633375723563880)
+,p_lov_id=>wwv_flow_api.id(460633375722563870)
+,p_query_column_name=>'BUS_ID_TYPE_CD'
+,p_heading=>unistr('\0646\0648\0639 \0627\0644\0631\0642\0645 \0627\0644\0627\0633\062A\062F\0644\0627\0644\0649')
+,p_display_sequence=>50
+,p_data_type=>'VARCHAR2'
+,p_is_visible=>'N'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(460633375723563890)
+,p_lov_id=>wwv_flow_api.id(460633375722563870)
+,p_query_column_name=>'BUS_ID_TYPE_NAME'
+,p_heading=>unistr('\0627\0633\0645 \0646\0648\0639 \0627\0644\0631\0642\0645 \0627\0644\0627\0633\062A\062F\0644\0627\0644\0649')
+,p_display_sequence=>60
+,p_data_type=>'VARCHAR2'
+,p_is_visible=>'N'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(460633375723563900)
+,p_lov_id=>wwv_flow_api.id(460633375722563870)
 ,p_query_column_name=>'R'
 ,p_heading=>unistr('\0631\0642\0645 \0627\0644\0645\0633\062A\0648\0631\062F \0627\0644\0645\0648\062D\062F')
-,p_display_sequence=>40
+,p_display_sequence=>70
 ,p_data_type=>'NUMBER'
 ,p_is_visible=>'N'
 );
@@ -109984,7 +110198,7 @@ wwv_flow_api.create_list_of_values(
 ,p_display_column_name=>'D'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(460633375723563880)
+ p_id=>wwv_flow_api.id(460633375723563910)
 ,p_lov_id=>wwv_flow_api.id(460633375722563880)
 ,p_query_column_name=>'D'
 ,p_heading=>unistr('\0631\0645\0632 \0628\0646\062F \0627\0644\062A\0639\0631\064A\0641\0629')
@@ -109992,7 +110206,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_data_type=>'VARCHAR2'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(460633375723563890)
+ p_id=>wwv_flow_api.id(460633375723563920)
 ,p_lov_id=>wwv_flow_api.id(460633375722563880)
 ,p_query_column_name=>'ITEM_ARBC_DESC'
 ,p_heading=>unistr('\0627\0644\0648\0635\0641')
@@ -110000,7 +110214,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_data_type=>'VARCHAR2'
 );
 wwv_flow_api.create_list_of_values_cols(
- p_id=>wwv_flow_api.id(460633375723563900)
+ p_id=>wwv_flow_api.id(460633375723563930)
 ,p_lov_id=>wwv_flow_api.id(460633375722563880)
 ,p_query_column_name=>'R'
 ,p_heading=>unistr('\0631\0645\0632 \0628\0646\062F \0627\0644\062A\0639\0631\064A\0641\0629')
@@ -110021,13 +110235,13 @@ wwv_flow_api.create_list_of_values(
 ,p_location=>'STATIC'
 );
 wwv_flow_api.create_static_lov_data(
- p_id=>wwv_flow_api.id(460633375723563910)
+ p_id=>wwv_flow_api.id(460633375723563940)
 ,p_lov_disp_sequence=>1
 ,p_lov_disp_value=>unistr('\062C\0645\064A\0639 \0627\0644\062C\0645\0627\0631\0643')
 ,p_lov_return_value=>'1'
 );
 wwv_flow_api.create_static_lov_data(
- p_id=>wwv_flow_api.id(460633375723563920)
+ p_id=>wwv_flow_api.id(460633375723563950)
 ,p_lov_disp_sequence=>2
 ,p_lov_disp_value=>unistr('\062C\0645\0631\0643 \0645\062D\062F\062F')
 ,p_lov_return_value=>'0'
@@ -111030,6 +111244,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P1140_L_SI_ARBC_IMPR_NAME,BUS_ID:P1140_BUS_ID,BUS_ID_BRNCH:P1140_BUS_ID_BRNCH,BUS_ID_TYPE_CD:P1140_BUS_ID_TYPE_CD,BUS_ID_TYPE_NAME:P1140_BUS_ID_TYPE_NAME'
 ,p_item_comment=>'Source: IMPR1140.IMPR_RULES.HQ_IMPR_NBR (KEY-LISTVAL / B_IMP -> SINGLE_IMP_LOV: LOV_IMPORT_HQ_NBR or LOV_IMPORT_HQ_N12)'
 );
 wwv_flow_api.create_page_item(
@@ -111037,16 +111252,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1140_L_SI_ARBC_IMPR_NAME'
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(460632575718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1140.IMPR_RULES.L_SI_ARBC_IMPR_NAME (non-database; POST-QUERY / HQ_IMPR_NBR WHEN-VALIDATE-ITEM)'
 );
 wwv_flow_api.create_page_item(
@@ -111081,16 +111299,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1140_BUS_ID_TYPE_NAME'
 ,p_item_sequence=>90
 ,p_item_plug_id=>wwv_flow_api.id(460632575718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1140.IMPR_RULES.BUS_ID_TYPE_NAME (non-database; POST-QUERY CGFK$QRY_IMPR_RULES_IR_BIT_FK)'
 );
 wwv_flow_api.create_page_item(
@@ -111557,9 +111778,6 @@ wwv_flow_api.create_page_da_event(
 ,p_event_sequence=>30
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P1140_HQ_IMPR_NBR'
-,p_condition_element_type=>'ITEM'
-,p_condition_element=>'P1140_HQ_IMPR_NBR'
-,p_triggering_condition_type=>'NOT_NULL'
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'change'
 ,p_da_event_comment=>'Source: IMPR1140.IMPR_RULES.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM / spec 10'
@@ -111570,10 +111788,19 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1140_BUS_ID,P1140_BUS_ID_BRNCH,P1140_BUS_ID_TYPE_CD,P1140_L_SI_ARBC_IMPR_NAME,P1140_BUS_ID_TYPE_NAME'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632575726563890)
+,p_event_id=>wwv_flow_api.id(460632575725563860)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1140.HQ_IMPR_NBR_VALIDATE_ITEM(P_HQ_IMPR_NBR => :P1140_HQ_IMPR_NBR, P_RULE_TYPE => :P1140_RULE_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD, P_BUS_ID => :P1140_BUS_ID, P_BUS_ID_BRNCH => :P1140_BUS_ID_BRNCH, P_BUS_ID_TYPE_CD => :P1140_BUS_ID_TYPE_CD, P_L_SI_ARBC_IMPR_NAME => :P1140_L_SI_ARBC_IMPR_NAME, P_BUS_ID_TYPE_NAME => :P1140_BUS_ID_TYPE_NAME);'
-,p_attribute_02=>'P1140_HQ_IMPR_NBR,P1140_RULE_TYPE,P1140_BUS_ID,P1140_BUS_ID_BRNCH,P1140_BUS_ID_TYPE_CD,P1140_BUS_ID_TYPE_NAME,P1140_L_SI_ARBC_IMPR_NAME'
-,p_attribute_03=>'P1140_BUS_ID,P1140_BUS_ID_BRNCH,P1140_BUS_ID_TYPE_CD,P1140_L_SI_ARBC_IMPR_NAME,P1140_BUS_ID_TYPE_NAME'
+,p_attribute_01=>'IF :P1140_HQ_IMPR_NBR IS NOT NULL THEN FORMS_APX.CHECK_ERROR(IMPR1140.HQ_IMPR_NBR_VALIDATION(P_HQ_IMPR_NBR => :P1140_HQ_IMPR_NBR, P_RULE_TYPE => :P1140_RULE_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD)); END IF;'
+,p_attribute_02=>'P1140_HQ_IMPR_NBR,P1140_RULE_TYPE'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -111590,7 +111817,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1140.IMPR_RULE_PORTS.PORT_CD.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632575726563890)
+ p_id=>wwv_flow_api.id(460632575726563900)
 ,p_event_id=>wwv_flow_api.id(460632575725563870)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -111615,7 +111842,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1140.IMPR_RULE_TARIFF.HRMNZD_CODE.WHEN-VALIDATE-ITEM + POST-CHANGE / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632575726563900)
+ p_id=>wwv_flow_api.id(460632575726563910)
 ,p_event_id=>wwv_flow_api.id(460632575725563880)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -111640,7 +111867,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1140.IMPR_RULE_TARIFF.EXEPTION_QTY.WHEN-VALIDATE-ITEM (INFORMATION alert) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632575726563910)
+ p_id=>wwv_flow_api.id(460632575726563920)
 ,p_event_id=>wwv_flow_api.id(460632575725563890)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -111654,7 +111881,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632575726563920)
+ p_id=>wwv_flow_api.id(460632575726563930)
 ,p_event_id=>wwv_flow_api.id(460632575725563890)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -114540,6 +114767,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P1160_IMPR_NAME'
 ,p_item_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.IMPR_NBR (CGSO$NUMBER_MD Required, Update Allowed = false; KEY-LISTVAL / IMPR_BUT -> CALL_IMPR_LOV: LOV form LOV_IMPR_P)'
 );
 wwv_flow_api.create_page_item(
@@ -114547,16 +114775,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1160_IMPR_NAME'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(460632577718563850)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>6
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.IMPR_NAME (non-database; IMPR_NBR KEY-NEXT-ITEM / POST-QUERY)'
 );
 wwv_flow_api.create_page_item(
@@ -115172,19 +115403,28 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1160.IMPR_NBR_KEY_NEXT_ITEM(P_PORT_CD => :P1160_PORT_CD, P_IMPR_NBR => :P1160_IMPR_NBR, P_IMPR_NAME => :P1160_IMPR_NAME);'
-,p_attribute_02=>'P1160_PORT_CD,P1160_IMPR_NBR,P1160_IMPR_NAME'
-,p_attribute_03=>'P1160_IMPR_NAME'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1160_IMPR_NAME'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632577726563850)
 ,p_event_id=>wwv_flow_api.id(460632577725563840)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_attribute_01=>'IMPR1160.IMPR_NBR_KEY_NEXT_ITEM(P_PORT_CD => :P1160_PORT_CD, P_IMPR_NBR => :P1160_IMPR_NBR);'
+,p_attribute_02=>'P1160_PORT_CD,P1160_IMPR_NBR'
+,p_attribute_05=>'#SQLERRM#'
+,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_wait_for_result=>'Y'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632577726563860)
+,p_event_id=>wwv_flow_api.id(460632577725563840)
+,p_event_result=>'TRUE'
+,p_action_sequence=>30
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_SET_FOCUS'
 ,p_affected_elements_type=>'ITEM'
@@ -115204,7 +115444,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.DCLTN_NBR.POST-CHANGE (+ CALL_IMPR_DCLTN_LOV GO_ITEM AWARD_NBR) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632577726563860)
+ p_id=>wwv_flow_api.id(460632577726563870)
 ,p_event_id=>wwv_flow_api.id(460632577725563850)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -115218,7 +115458,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632577726563870)
+ p_id=>wwv_flow_api.id(460632577726563880)
 ,p_event_id=>wwv_flow_api.id(460632577725563850)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -115241,7 +115481,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.AWARD_NBR.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632577726563880)
+ p_id=>wwv_flow_api.id(460632577726563890)
 ,p_event_id=>wwv_flow_api.id(460632577725563860)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -115267,7 +115507,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.AWARD_DATE.WHEN-VALIDATE-ITEM (HIJDATE.VALID_HIJ_DATE) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632577726563890)
+ p_id=>wwv_flow_api.id(460632577726563900)
 ,p_event_id=>wwv_flow_api.id(460632577725563870)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -115293,7 +115533,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.NO_OF_CARS.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632577726563900)
+ p_id=>wwv_flow_api.id(460632577726563910)
 ,p_event_id=>wwv_flow_api.id(460632577725563880)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -118046,6 +118286,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P1210_IMPR_NAME'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.IMPR_NBR (Required; KEY-LISTVAL / button IMP_LOV -> LOV form LOV_IMPR, PORT_CD = P_CURR_PORT_CD)'
 );
 wwv_flow_api.create_page_item(
@@ -118074,16 +118315,19 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(460632582718563850)
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\0645\0633\062A\0648\0631\062F')
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.IMPR_NAME (non-database; IMPR_NBR WHEN-VALIDATE-ITEM / POST-QUERY)'
 );
 wwv_flow_api.create_page_item(
@@ -118114,6 +118358,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P1210_IMPR_NAME_AG'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.IMPR_NBR_AG (column IMPR_NBR_AGENT_ID, Required; KEY-LISTVAL / button AGNT_LOV -> LOV form LOV_IMPR)'
 );
 wwv_flow_api.create_page_item(
@@ -118142,16 +118387,19 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>100
 ,p_item_plug_id=>wwv_flow_api.id(460632582718563850)
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\0634\0631\0643\0629 \0627\0644\0648\0633\064A\0637\0629')
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1210.AGNTS.IMPR_NAME_AG (non-database; IMPR_NBR_AG WHEN-VALIDATE-ITEM / POST-QUERY)'
 );
 wwv_flow_api.create_page_item(
@@ -118650,13 +118898,9 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1210.IMPR_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P1210_PORT_CD, P_IMPR_NBR => :P1210_IMPR_NBR, P_IMPR_NBR_AG => :P1210_IMPR_NBR_AG, P_IMPR_NAME => :P1210_IMPR_NAME, P_IMPR_EXPR_TYPE => :P1210_IMPR_EXPR_TYPE);'
-,p_attribute_02=>'P1210_PORT_CD,P1210_IMPR_NBR,P1210_IMPR_NBR_AG,P1210_IMPR_EXPR_TYPE,P1210_IMPR_NAME'
-,p_attribute_03=>'P1210_IMPR_NAME,P1210_IMPR_EXPR_TYPE'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1210_IMPR_NAME,P1210_IMPR_EXPR_TYPE'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632582726563870)
@@ -118664,15 +118908,29 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
-,p_action=>'NATIVE_REFRESH'
-,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(460632582718563860)
+,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_attribute_01=>'IMPR1210.IMPR_NBR_WHEN_VALIDATE_ITEM(P_PORT_CD => :P1210_PORT_CD, P_IMPR_NBR => :P1210_IMPR_NBR, P_IMPR_NBR_AG => :P1210_IMPR_NBR_AG, P_IMPR_EXPR_TYPE => :P1210_IMPR_EXPR_TYPE);'
+,p_attribute_02=>'P1210_PORT_CD,P1210_IMPR_NBR,P1210_IMPR_NBR_AG,P1210_IMPR_EXPR_TYPE'
+,p_attribute_03=>'P1210_IMPR_EXPR_TYPE'
+,p_attribute_05=>'#SQLERRM#'
+,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(460632582726563880)
 ,p_event_id=>wwv_flow_api.id(460632582725563850)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(460632582718563860)
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632582726563890)
+,p_event_id=>wwv_flow_api.id(460632582725563850)
+,p_event_result=>'TRUE'
+,p_action_sequence=>40
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_SET_FOCUS'
 ,p_affected_elements_type=>'ITEM'
@@ -118692,24 +118950,34 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1210.AGNTS.IMPR_NBR_AG.WHEN-VALIDATE-ITEM (name, CHECK_SUSPENSION, <> IMPR_NBR) + KEY-LISTVAL GO_ITEM(''ATHRZTN_NOTE'') / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632582726563890)
+ p_id=>wwv_flow_api.id(460632582726563900)
 ,p_event_id=>wwv_flow_api.id(460632582725563860)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1210_IMPR_NAME_AG,P1210_IMPR_EXPR_TYPE_AG'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(460632582726563910)
+,p_event_id=>wwv_flow_api.id(460632582725563860)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1210.IMPR_NBR_AG_WHEN_VALIDATE_ITEM(P_PORT_CD => :P1210_PORT_CD, P_IMPR_NBR => :P1210_IMPR_NBR, P_IMPR_NBR_AG => :P1210_IMPR_NBR_AG, P_IMPR_NAME_AG => :P1210_IMPR_NAME_AG, P_IMPR_EXPR_TYPE_AG => :P1210_IMPR_EXPR_TYPE_AG);'
-,p_attribute_02=>'P1210_PORT_CD,P1210_IMPR_NBR,P1210_IMPR_NBR_AG,P1210_IMPR_EXPR_TYPE_AG,P1210_IMPR_NAME_AG'
-,p_attribute_03=>'P1210_IMPR_NAME_AG,P1210_IMPR_EXPR_TYPE_AG'
+,p_attribute_01=>'IMPR1210.IMPR_NBR_AG_WHEN_VALIDATE_ITEM(P_PORT_CD => :P1210_PORT_CD, P_IMPR_NBR => :P1210_IMPR_NBR, P_IMPR_NBR_AG => :P1210_IMPR_NBR_AG, P_IMPR_EXPR_TYPE_AG => :P1210_IMPR_EXPR_TYPE_AG);'
+,p_attribute_02=>'P1210_PORT_CD,P1210_IMPR_NBR,P1210_IMPR_NBR_AG,P1210_IMPR_EXPR_TYPE_AG'
+,p_attribute_03=>'P1210_IMPR_EXPR_TYPE_AG'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632582726563900)
+ p_id=>wwv_flow_api.id(460632582726563920)
 ,p_event_id=>wwv_flow_api.id(460632582725563860)
 ,p_event_result=>'TRUE'
-,p_action_sequence=>20
+,p_action_sequence=>30
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_SET_FOCUS'
 ,p_affected_elements_type=>'ITEM'
@@ -118729,7 +118997,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1210.PU EXEC_FUNS(CD1_STOPIMPRAUTH): ATHRZTN_SEQ_NBR shown and status 1 -> STR.DispArbMsg(9, 50, CONFIRM) -> request (event of the f345 Page Functions list) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632582726563910)
+ p_id=>wwv_flow_api.id(460632582726563930)
 ,p_event_id=>wwv_flow_api.id(460632582725563870)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -118738,7 +119006,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'&P1210_CONFIRM_STOP.'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632582726563920)
+ p_id=>wwv_flow_api.id(460632582726563940)
 ,p_event_id=>wwv_flow_api.id(460632582725563870)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -118761,7 +119029,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1210.PU EXEC_FUNS(CD2_REUSEIMPRAUTH): ATHRZTN_SEQ_NBR shown and status 2 -> STR.DispALERT(... CONFIRM) -> request / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632582726563930)
+ p_id=>wwv_flow_api.id(460632582726563950)
 ,p_event_id=>wwv_flow_api.id(460632582725563880)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -118770,7 +119038,7 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>unistr('\0633\064A\062A\0645 \0625\0633\062A\0631\062C\0627\0639 \0627\0644\062A\0641\0648\064A\0636 - \0647\0644 \062A\0631\063A\0628 \0641\064A \0625\0633\062A\0643\0645\0627\0644 \0627\0644\0625\0633\062A\0631\062C\0627\0639')
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(460632582726563940)
+ p_id=>wwv_flow_api.id(460632582726563960)
 ,p_event_id=>wwv_flow_api.id(460632582725563880)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20

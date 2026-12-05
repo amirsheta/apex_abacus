@@ -382,8 +382,8 @@ GRIDS = [   # key, static id / name, tab title, sql, columns, edit ops, uid, emp
 PROCESSES = [   # point, seq, name, code, condition, source[, success]
     ('BEFORE_HEADER', 15, 'PARAMETERS ENTRY',
      ':P0_PAGE_PK := SPSS4140.PARAMETERS_ENTRY(P_PORT_CD => :P4140_P_PORT_CD, P_REQ_NBR => :P4140_P_REQ_NBR, '
-     'P_REQ_DT => :P4140_P_REQ_DT);', None,
-     'FORM.WHEN-NEW-FORM-INSTANCE (P_REQ_NBR not null -> EXECUTE_QUERY) + BA_STRG_REQS.PRE-QUERY (caller parameters)'),
+     'P_REQ_DT => :P4140_P_REQ_DT);', ':P4140_P_PORT_CD IS NOT NULL OR :P4140_P_REQ_NBR IS NOT NULL OR :P4140_P_REQ_DT IS NOT NULL',
+     'FORM.WHEN-NEW-FORM-INSTANCE EXECUTE_QUERY + BA_STRG_REQS.PRE-QUERY (caller parameters; only when they are sent: the redirect after SAVE / a function keeps P0_PAGE_PK, SCREEN ENTRY RESET clears it on entry from another screen)'),
     ('BEFORE_HEADER', 40, 'PARAMETERS',
      ":P4140_MODULE_ID := FORMS_APX.GET_MODULE_ID(P_MODULE_ID => :P4140_MODULE_ID, FORM_NAME => 'SPSS4140');", None,
      'f345 module id of the Page Functions list'),

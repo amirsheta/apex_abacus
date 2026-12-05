@@ -88,3 +88,7 @@ Deviations D1–D7 of the page spec §13, pending business confirmation.
 - shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)
 - wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa
 - the package keeps one value in package state for the request (`g_inserted_page_pk`: the grid save inserted a row → POST-INSERT); check at UAT with connection pooling
+
+## Update 2026-12-05: Popup LOV Additional Outputs (no second lookup)
+
+The Popup LOV Additional Output targets are converted to readonly Text Fields (`scripts/page_popup_lov.py`). The self-check flags a change DA that still returns a target. There is no package change.

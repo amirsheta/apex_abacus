@@ -154,9 +154,8 @@ GRID_SAVE = ('SPSS4121.BA_STRG_REQ_ITEMS_SAVE_ROW(APEX$ROW_STATUS => :APEX$ROW_S
 PROCESSES = [   # point, seq, name, code, condition, source[, success]
     ('BEFORE_HEADER', 15, 'PARAMETERS ENTRY',
      ':P0_PAGE_PK := SPSS4121.PARAMETERS_ENTRY(P_PORT_CD => :P4121_P_PORT_CD, P_STRG_REQ_NBR => :P4121_P_STRG_REQ_NBR, '
-     'P_STRG_REQ_DT => :P4121_P_STRG_REQ_DT);', None,
-     'FORM.WHEN-NEW-FORM-INSTANCE EXECUTE_QUERY with the block WHERE of BA_STRG_REQS (caller parameters; a P0_PAGE_PK '
-     'of another page is replaced)'),
+     'P_STRG_REQ_DT => :P4121_P_STRG_REQ_DT);', ':P4121_P_PORT_CD IS NOT NULL OR :P4121_P_STRG_REQ_NBR IS NOT NULL OR :P4121_P_STRG_REQ_DT IS NOT NULL',
+     'FORM.WHEN-NEW-FORM-INSTANCE EXECUTE_QUERY + BA_STRG_REQS.PRE-QUERY (caller parameters; only when they are sent: the redirect after SAVE / a function keeps P0_PAGE_PK, SCREEN ENTRY RESET clears it on entry from another screen)'),
     ('BEFORE_HEADER', 40, 'PARAMETERS',
      ":P4121_MODULE_ID := FORMS_APX.GET_MODULE_ID(P_MODULE_ID => :P4121_MODULE_ID, FORM_NAME => 'SPSS4121');", None,
      'f345 module id of the Page Functions list'),

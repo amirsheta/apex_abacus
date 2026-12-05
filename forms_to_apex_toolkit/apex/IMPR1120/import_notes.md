@@ -205,3 +205,7 @@ Fix 2026-11-23: the import error "Interactive Grid Column 'SUSPN_STRT_DT' specif
 Module 2801 = side 2, 5930 = 3 (IMPR1125). The application process `MODULE NAME` also fills `P1120_P_CURRENT_SIDE` from
 the menu link's module (`apex/f202530_full.sql`). Install `plsql/IMPR1120/impr1120_spec.sql` / `_body.sql`; previous
 version `rollback/IMPR1120/v010/`.
+
+## Update 2026-12-05: Popup LOV Additional Outputs (no second lookup)
+
+PORT_CD fills PORT_NAME through the Popup LOV Additional Output (`PORT_NAME:P1120_PORT_NAME`). The target is a readonly Text Field. There is no package change.

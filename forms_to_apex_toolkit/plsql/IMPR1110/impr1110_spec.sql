@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Package     : IMPR1110  (form IMPR1110.fmb "إضافة وتعديل بيانات مستورد")
 -- Owner       : LIB_APX_USR (public synonym IMPR1110; EXECUTE granted to LIB_USR, SECURITY_DEFAULT, SECURITY_PROD, CUSTOMS)
--- Version     : 014 (24-11-2026: 006 = step 02 revision 2 + step 03 changes (DATE items as text, ROWID page key);
+-- Version     : 015 (24-11-2026: 006 = step 02 revision 2 + step 03 changes (DATE items as text, ROWID page key);
 --               007 = parameter names by scripts/parameter_names.py; 008 = no doubled P_P_ (P_CODE => :P1110_P_CODE),
 --               APP_P_PRSNL_IMPR / APP_P_LETTER_NBR in PARAMETERS_ENTRY. No logic change. 007: rollback/IMPR1110/step04_v007/;
 --               009 = P0_PAGE_PK_CHECK restores the URL-safe ROWID of page 111001 ('-' / '_' -> '+' / '/'; a '+'
@@ -31,17 +31,25 @@
 -- Generated   : by work/step02/build_package.py (re-run after a change; do not edit by hand)
 -- Change      : 29-11-2026 Claude Code 014 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
 --               not the English Designer default; previous version: rollback/IMPR1110/messages_v013/
+-- Change      : 05-12-2026 Claude Code 015 - Popup LOV Additional Outputs (user request 2026-12-05, no second lookup):
+--               PORT_NAME, IMPR_TYPE_NAME, ID_CITY_NAME / ID_MINS_COMM_CD, BRNH_CITY_NAME, CRTY_ARBC_NAME,
+--               IMPR_NAME_PARENT, ADD_CRTY_ARBC_NAME (ADD_CTRY_CD) and CITY_NAME (CITY_CODE) come from the LOV of their
+--               code item; the parameter is removed from the public wrappers PORT_CD_WHEN_VALIDATE_ITEM,
+--               IMPR_TYPE_CD_LOV_RETURN, IMPR_TYPE_CD_VALIDATE_ITEM, CITY_CODE_OF_ID_VALIDATE_ITEM,
+--               BRNH_CITY_CD_VALIDATE_ITEM, CTRY_CD_WHEN_VALIDATE_ITEM, IMPR_NBR_PARENT_VALIDATE_ITEM,
+--               ADD_CTRY_CD_WHEN_VALIDATE_ITEM, CITY_CODE_WHEN_VALIDATE_ITEM (the private p_rec Forms logic is
+--               unchanged); previous version: rollback/IMPR1110/v014/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '014';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '015';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1110';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '29-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -246,7 +254,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
     -- Source: IMPORTERS.PORT_CD.WHEN-VALIDATE-ITEM
     -- APEX  : DA "PORT_CD WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
     PROCEDURE PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD          IN     importers.port_cd%TYPE,
-                                          P_PORT_NAME       IN OUT VARCHAR2,
                                           P_SDP_PORT_STATUS IN OUT NUMBER);
 
     -- =========================================================================
@@ -306,7 +313,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
                                           P_BUS_ID             IN OUT importers.bus_id%TYPE,
                                           P_CTRY_CD            IN OUT importers.ctry_cd%TYPE,
                                           P_ADD_CTRY_CD        IN OUT importers.add_ctry_cd%TYPE,
-                                          P_IMPR_TYPE_NAME     IN OUT VARCHAR2,
                                           P_BUS_ID_TYPE_NAME   IN OUT VARCHAR2,
                                           P_CRTY_ARBC_NAME     IN OUT VARCHAR2,
                                           P_ITIDT_NOTE         IN OUT VARCHAR2,
@@ -329,7 +335,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
                                        P_BUS_ID_TYPE_CD     IN OUT importers.bus_id_type_cd%TYPE,
                                        P_CTRY_CD            IN OUT importers.ctry_cd%TYPE,
                                        P_ADD_CTRY_CD        IN OUT importers.add_ctry_cd%TYPE,
-                                       P_IMPR_TYPE_NAME     IN OUT VARCHAR2,
                                        P_BUS_ID_TYPE_NAME   IN OUT VARCHAR2,
                                        P_CRTY_ARBC_NAME     IN OUT VARCHAR2,
                                        P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2);
@@ -438,8 +443,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
     -- APEX  : DA "CITY_CODE_OF_ID WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
     PROCEDURE CITY_CODE_OF_ID_VALIDATE_ITEM (P_CITY_CODE_OF_ID   IN OUT importers.city_code_of_id%TYPE,
                                              P_CTRY_CD_OF_ID     IN OUT importers.ctry_cd_of_id%TYPE,
-                                             P_ID_CITY_NAME      IN OUT VARCHAR2,
-                                             P_ID_MINS_COMM_CD   IN OUT NUMBER,
                                              P_L_CT_CITY_STATUS2 IN OUT NUMBER,
                                              P_ROW_ID             IN     VARCHAR2);
 
@@ -569,8 +572,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
     -- Source: IMPORTERS.BRNH_CITY_CD.WHEN-VALIDATE-ITEM
     -- APEX  : DA "BRNH_CITY_CD WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
     PROCEDURE BRNH_CITY_CD_VALIDATE_ITEM (P_CTRY_CD_OF_ID   IN     importers.ctry_cd_of_id%TYPE,
-                                          P_BRNH_CITY_CD    IN     NUMBER,
-                                          P_BRNH_CITY_NAME IN OUT VARCHAR2);
+                                          P_BRNH_CITY_CD    IN     NUMBER);
 
     -- Section: ITEM BRNH_CITY_CD
     -- Source: COMM_RGSTRTN_TYPE WHEN-LIST-CHANGED (1 = read-only, 2 = editable), WNRI (lock, IMPR1110F2)
@@ -696,7 +698,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
                                           P_BUS_ID_TYPE_CD    IN     importers.bus_id_type_cd%TYPE,
                                           P_CTRY_CD           IN     importers.ctry_cd%TYPE,
                                           P_CTRY_CD_OF_ID    IN OUT importers.ctry_cd_of_id%TYPE,
-                                          P_CRTY_ARBC_NAME   IN OUT VARCHAR2,
                                           P_CTRY_CTRY_STATUS IN OUT NUMBER);
 
     -- Section: ITEM CTRY_CD
@@ -796,8 +797,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
 
     -- Source: IMPORTERS.IMPR_NBR_PARENT.WHEN-VALIDATE-ITEM
     -- APEX  : DA "IMPR_NBR_PARENT WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
-    PROCEDURE IMPR_NBR_PARENT_VALIDATE_ITEM (P_IMPR_NBR_PARENT   IN     importers.impr_nbr_parent%TYPE,
-                                             P_IMPR_NAME_PARENT IN OUT VARCHAR2);
+    PROCEDURE IMPR_NBR_PARENT_VALIDATE_ITEM (P_IMPR_NBR_PARENT   IN     importers.impr_nbr_parent%TYPE);
 
     -- =========================================================================
     -- ITEM ADD_CTRY_CD
@@ -816,7 +816,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
     -- APEX  : DA "ADD_CTRY_CD WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
     PROCEDURE ADD_CTRY_CD_WHEN_VALIDATE_ITEM (P_ADD_CTRY_CD         IN     importers.add_ctry_cd%TYPE,
                                               P_CITY_CODE           IN     importers.city_code%TYPE,
-                                              P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2,
                                               P_CITY_NAME          IN OUT VARCHAR2,
                                               P_L_CT_CITY_STATUS   IN OUT NUMBER);
 
@@ -838,7 +837,6 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1110 AS
     PROCEDURE CITY_CODE_WHEN_VALIDATE_ITEM (P_ADD_CTRY_CD         IN     importers.add_ctry_cd%TYPE,
                                             P_CITY_CODE           IN     importers.city_code%TYPE,
                                             P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2,
-                                            P_CITY_NAME          IN OUT VARCHAR2,
                                             P_L_CT_CITY_STATUS   IN OUT NUMBER);
 
     -- Section: ITEM CITY_CODE

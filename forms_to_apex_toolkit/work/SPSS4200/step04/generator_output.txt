@@ -1,0 +1,46 @@
+written /Volumes/Volume E/apex_abacus/forms_to_apex_toolkit/apex/SPSS4200/f345_spss4200.sql 3006 lines
+  create_page                      2
+  create_page_plug                 7
+  create_page_item                 34
+  create_page_button               2
+  create_page_validation           17
+  create_page_process              22
+  create_page_da_event             18
+  create_page_da_action            31
+  create_page_computation          1
+  create_page_branch               1
+  create_region_column             18
+  create_interactive_grid          2
+  create_ig_report_column          16
+  create_list_of_values            2
+  create_flow_item                 0
+  create_message                   6
+  NATIVE_JAVASCRIPT_CODE actions   10
+  FOS actions                      13
+placeholders: __APP_ID__, __ID_OFFSET__, __SCHEMA_NAME__, __WORKSPACE_ID__
+uncertain parameters (import_notes.md):
+  - CALL_FUNCTION: APEX_PAGE.GET_URL of a module page; the report link opens in a new tab (as SPSS2400)
+  - DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)
+  - DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)
+  - IG Popup LOV column p_attribute_10 Additional Outputs LOV_COLUMN:GRID_COLUMN (as SPSS2110)
+  - IG column Custom Attributes p_item_attributes readonly tabindex="-1" (Text Field set by Additional Outputs / a column DA; as SPSS2110)
+  - IG column default from a page item: p_default_type => ITEM + p_default_expression (as IMPR1140)
+  - IG column read-only condition EXPRESSION / PLSQL: p_readonly_for_each_row false = one test for the grid (MAKE_BLOCK_QUERY_ONLY for REQ_STA_CD 4 / 6), true = per row (container status <> 3; as SPSS3140)
+  - IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog
+  - IG popup LOV column on a shared LOV: p_lov_type => SHARED + p_lov_id (f345 shows only SQL_QUERY; IMPR1120 / IMPR1140 / SPSS2110 use it)
+  - IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as SPSS1600)
+  - NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)
+  - NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)
+  - Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows 04 N / 05 Y; the unique Forms keys BL_SEQ / ITEM_SEQ are also typed)
+  - Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)
+  - Popup LOV p_lov_cascade_parent_items + p_ajax_optimize_refresh Y (as the real 21.2 export f202604, page 2210 DCLTN_STA_CD)
+  - Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD (Mode) / 02 Y (Include Show All) / 03 N (Remember Last Selection) - f202604 DCLN2150 shows only 02 = N; region template Tabs Container on a selector region (no example); p_include_in_reg_disp_sel_yn on the detail regions; cg-rds has no rule in f345
+  - create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)
+  - create_page_computation EXPRESSION / PLSQL (as SUPPORT_ENTRY P9001_HIJRI_DATE_FORMAT)
+  - decimal grid columns (RPKG_WGT / RSLTD_WGT): Text Field on NUMBER data without the number_only class (the page 0 handler keeps digits only), as SPSS4121
+  - grid column DA (Change of RPKG_QTY) with NATIVE_EXECUTE_PLSQL_CODE returning the column RPKG_WGT
+  - p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)
+  - shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)
+  - two native Form regions on one page: BA_REPKG_REQS i:u:d with its Process form (p_region_id), BA_STRG_REQ_ITEM2 not editable (p_is_editable false) with NATIVE_FORM_INIT only - the save is a package call, as SPSS4120
+  - wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa
+problems: none

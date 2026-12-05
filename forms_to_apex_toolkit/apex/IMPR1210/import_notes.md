@@ -88,3 +88,11 @@ All of `work/IMPR1210/step04/uncertain.json`. The ones that matter most:
 
 Inventory §15: `LIB_USR.IMPR` / `DCLTN` sources and owner (#1), AGNTS DDL and constraint names (#2), the status radio on SAVE (#3),
 the authorization list instead of the LOV form copy-back (#4), the IMP_NEW target form (#5).
+
+## Update 2026-12-05: Popup LOV Additional Outputs (no second lookup)
+
+`IMPR1210` **002**: IMPR_NBR → IMPR_NAME and IMPR_NBR_AG → IMPR_NAME_AG come from the Popup LOV Additional Outputs (ARBC_IMPR_NAME of LOV_IMPR). The two *_WHEN_VALIDATE_ITEM wrappers lost the name parameter. Each DA clears the name and the activity type first.
+
+IMPR_EXPR_TYPE(_AG) stays in the FOS: it is a Display Only item that shows an LOV meaning.
+
+The previous version is in `rollback/IMPR1210/v001/`.

@@ -369,3 +369,25 @@ Reported only — nothing in this step changes them.
 ---
 
 Generated 2026-11-19. Not imported, not compiled against a database.
+
+## Update 2026-12-05: Popup LOV Additional Outputs (no second lookup)
+
+`IMPR1110` **015**: every Popup LOV fills its name from the chosen row through Additional Outputs (`p_attribute_10`), with no second lookup. The mapping is:
+- PORT_CD → PORT_NAME
+- IMPR_TYPE_CD → IMPR_TYPE_NAME
+- CITY_CODE_OF_ID → ID_CITY_NAME + ID_MINS_COMM_CD
+- BRNH_CITY_CD → BRNH_CITY_NAME
+- CTRY_CD → CRTY_ARBC_NAME
+- IMPR_NBR_PARENT → IMPR_NAME_PARENT
+- ADD_CTRY_CD → ADD_CRTY_ARBC_NAME
+- CITY_CODE → CITY_NAME
+
+The targets are readonly Text Fields. Each change DA:
+- first runs a synchronous Clear of its targets;
+- its FOS no longer passes or returns the name.
+
+The public wrappers lost those parameters. The private p_rec Forms logic is unchanged. Values that are not LOV columns stay in the FOS (SDP_PORT_STATUS, status items, the defaults IMPR_TYPE_CD sets).
+
+The generator patches `work/step03/page_design.json` at load (`POPUP_OUTPUTS`).
+
+Install `plsql/IMPR1110/impr1110_spec.sql` / `_body.sql`. The previous version is in `rollback/IMPR1110/v014/`.

@@ -119,3 +119,18 @@ adds a DA on Page Load without a triggering element (`p_bind_event_type 'ready'`
 | 1 | LOV_APX change request (Gulf list for type 12): `work/IMPR1130/step03/lov_apx_change_request.md` |
 | 2 | Not compiled / not imported (no database in this session) |
 | 3 | Open questions of the inventory §15 and the logic report §8 |
+
+## Update 2026-12-05: Popup LOV Additional Outputs (no second lookup)
+
+`IMPR1130` **003**: Popup LOV Additional Outputs, with no second lookup. The mapping is:
+- IMPR_TYPE_CD → IMPR_TYPE_NAME
+- CTRY_CD → CRTY_ARBC_NAME
+- IMPR_NBR_PARENT → IMPR_NAME_PARENT
+- ADD_CTRY_CD → ADD_CRTY_ARBC_NAME
+- CITY_CODE → CITY_NAME
+
+Each change DA clears its target first. Its FOS keeps the check and the values that are not LOV columns.
+
+CITY_CODE_OF_ID is unchanged: its value is accepted only after the 9-120 question, so the LOV must not fill ID_CITY_NAME / ID_MINS_COMM_CD beforehand.
+
+The generator patches `work/IMPR1130/step03/page_design.json` at load. Install `plsql/IMPR1130/*`. The previous version is in `rollback/IMPR1130/v002/`.

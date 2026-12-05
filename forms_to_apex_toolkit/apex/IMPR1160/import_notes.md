@@ -76,3 +76,11 @@ See `work/IMPR1160/step04/uncertain.json`. The ones that matter most:
 
 Inventory §15: suspension check at save (decided, to confirm), delete, query scope (all ports), declaration type 3, table DDL,
 GNRL source, constraint texts.
+
+## Update 2026-12-05: Popup LOV Additional Outputs (no second lookup)
+
+`IMPR1160` **003**: IMPR_NBR fills IMPR_NAME through the Popup LOV Additional Output (ARBC_IMPR_NAME of LOV_IMPR_P). `IMPR_NBR_KEY_NEXT_ITEM` lost P_IMPR_NAME and its SELECT, and keeps only the suspension check. The DA clears IMPR_NAME first.
+
+DCLTN_NBR is unchanged: its FOS is the Forms POST-CHANGE (ISN, statistics ISN, number of cars by declaration type), not a name lookup.
+
+The previous version is in `rollback/IMPR1160/v002/`.

@@ -145,3 +145,7 @@ Omitted on purpose: Popup LOV *Manual Entry* (attribute not in f345 / IMPR1110):
 4. After the IMPR1110 update: function F1 on 1110 with an importer open → dialog → AGREE → `EXEC_FUNS` continues; the
    importer stays open on 1110 (P0_PAGE_PK kept); CANCEL / X → nothing happens on 1110.
 5. Run APEX Advisor on page 9001.
+
+## Update 2026-12-05: Popup LOV Additional Outputs (no second lookup)
+
+P_PORT_CD → P_PORT_NAME and SUPP_TITLE_CD → SUPP_TITLE_NM come from the Popup LOV Additional Outputs. The name FOS is replaced by a Clear of the target, as the first action. `SUPPORT_ENTRY` **004** changes comments only. The previous version is in `rollback/SUPPORT_ENTRY/v003/`.

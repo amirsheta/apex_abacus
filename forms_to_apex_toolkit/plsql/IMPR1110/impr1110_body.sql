@@ -1,11 +1,19 @@
 -- =============================================================================
--- Package body: IMPR1110 (version 014, 29-11-2026) - see the spec header. NOT COMPILED.
+-- Package body: IMPR1110 (version 015, 05-12-2026) - see the spec header. NOT COMPILED.
 -- Layout      : 1 private types and declarations, 2 forward declarations, 3 private helpers and the
 --               converted Forms logic (record based, Forms order, Forms UI calls kept as "-- APEX-DA:" comments),
 --               4 read-only / required rules, 5 f345 helpers, 6 APEX entry points (spec order), 7 version.
 -- Generated   : by work/step02/build_package.py from rollback/IMPR1110/step02_rev1/ (do not edit by hand)
 -- Change      : 29-11-2026 Claude Code 014 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
 --               not the English Designer default; previous version: rollback/IMPR1110/messages_v013/
+-- Change      : 05-12-2026 Claude Code 015 - Popup LOV Additional Outputs (user request 2026-12-05, no second lookup):
+--               PORT_NAME, IMPR_TYPE_NAME, ID_CITY_NAME / ID_MINS_COMM_CD, BRNH_CITY_NAME, CRTY_ARBC_NAME,
+--               IMPR_NAME_PARENT, ADD_CRTY_ARBC_NAME (ADD_CTRY_CD) and CITY_NAME (CITY_CODE) come from the LOV of their
+--               code item; the parameter is removed from the public wrappers PORT_CD_WHEN_VALIDATE_ITEM,
+--               IMPR_TYPE_CD_LOV_RETURN, IMPR_TYPE_CD_VALIDATE_ITEM, CITY_CODE_OF_ID_VALIDATE_ITEM,
+--               BRNH_CITY_CD_VALIDATE_ITEM, CTRY_CD_WHEN_VALIDATE_ITEM, IMPR_NBR_PARENT_VALIDATE_ITEM,
+--               ADD_CTRY_CD_WHEN_VALIDATE_ITEM, CITY_CODE_WHEN_VALIDATE_ITEM (the private p_rec Forms logic is
+--               unchanged); previous version: rollback/IMPR1110/v014/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -7144,16 +7152,13 @@ AS
     -- Source: IMPORTERS.PORT_CD.WHEN-VALIDATE-ITEM
     -- APEX  : DA "PORT_CD WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
     PROCEDURE PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD          IN     importers.port_cd%TYPE,
-                                          P_PORT_NAME       IN OUT VARCHAR2,
                                           P_SDP_PORT_STATUS IN OUT NUMBER)
     IS
         r T_RECORD;
     BEGIN
         r.port_cd := P_PORT_CD;
-        r.port_name := P_PORT_NAME;
         r.sdp_port_status := P_SDP_PORT_STATUS;
         PORT_CD_WHEN_VALIDATE_ITEM(r);
-        P_PORT_NAME := r.port_name;
         P_SDP_PORT_STATUS := r.sdp_port_status;
     END PORT_CD_WHEN_VALIDATE_ITEM;
 
@@ -7258,7 +7263,6 @@ AS
                                           P_BUS_ID             IN OUT importers.bus_id%TYPE,
                                           P_CTRY_CD            IN OUT importers.ctry_cd%TYPE,
                                           P_ADD_CTRY_CD        IN OUT importers.add_ctry_cd%TYPE,
-                                          P_IMPR_TYPE_NAME     IN OUT VARCHAR2,
                                           P_BUS_ID_TYPE_NAME   IN OUT VARCHAR2,
                                           P_CRTY_ARBC_NAME     IN OUT VARCHAR2,
                                           P_ITIDT_NOTE         IN OUT VARCHAR2,
@@ -7276,7 +7280,6 @@ AS
         r.bus_id := P_BUS_ID;
         r.ctry_cd := P_CTRY_CD;
         r.add_ctry_cd := P_ADD_CTRY_CD;
-        r.impr_type_name := P_IMPR_TYPE_NAME;
         r.bus_id_type_name := P_BUS_ID_TYPE_NAME;
         r.crty_arbc_name := P_CRTY_ARBC_NAME;
         r.itidt_note := P_ITIDT_NOTE;
@@ -7289,7 +7292,6 @@ AS
         P_BUS_ID := r.bus_id;
         P_CTRY_CD := r.ctry_cd;
         P_ADD_CTRY_CD := r.add_ctry_cd;
-        P_IMPR_TYPE_NAME := r.impr_type_name;
         P_BUS_ID_TYPE_NAME := r.bus_id_type_name;
         P_CRTY_ARBC_NAME := r.crty_arbc_name;
         P_ITIDT_NOTE := r.itidt_note;
@@ -7327,7 +7329,6 @@ AS
                                        P_BUS_ID_TYPE_CD     IN OUT importers.bus_id_type_cd%TYPE,
                                        P_CTRY_CD            IN OUT importers.ctry_cd%TYPE,
                                        P_ADD_CTRY_CD        IN OUT importers.add_ctry_cd%TYPE,
-                                       P_IMPR_TYPE_NAME     IN OUT VARCHAR2,
                                        P_BUS_ID_TYPE_NAME   IN OUT VARCHAR2,
                                        P_CRTY_ARBC_NAME     IN OUT VARCHAR2,
                                        P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2)
@@ -7338,7 +7339,6 @@ AS
         r.bus_id_type_cd := P_BUS_ID_TYPE_CD;
         r.ctry_cd := P_CTRY_CD;
         r.add_ctry_cd := P_ADD_CTRY_CD;
-        r.impr_type_name := P_IMPR_TYPE_NAME;
         r.bus_id_type_name := P_BUS_ID_TYPE_NAME;
         r.crty_arbc_name := P_CRTY_ARBC_NAME;
         r.add_crty_arbc_name := P_ADD_CRTY_ARBC_NAME;
@@ -7347,7 +7347,6 @@ AS
         P_BUS_ID_TYPE_CD := r.bus_id_type_cd;
         P_CTRY_CD := r.ctry_cd;
         P_ADD_CTRY_CD := r.add_ctry_cd;
-        P_IMPR_TYPE_NAME := r.impr_type_name;
         P_BUS_ID_TYPE_NAME := r.bus_id_type_name;
         P_CRTY_ARBC_NAME := r.crty_arbc_name;
         P_ADD_CRTY_ARBC_NAME := r.add_crty_arbc_name;
@@ -7470,8 +7469,6 @@ AS
     -- APEX  : DA "CITY_CODE_OF_ID WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
     PROCEDURE CITY_CODE_OF_ID_VALIDATE_ITEM (P_CITY_CODE_OF_ID   IN OUT importers.city_code_of_id%TYPE,
                                              P_CTRY_CD_OF_ID     IN OUT importers.ctry_cd_of_id%TYPE,
-                                             P_ID_CITY_NAME      IN OUT VARCHAR2,
-                                             P_ID_MINS_COMM_CD   IN OUT NUMBER,
                                              P_L_CT_CITY_STATUS2 IN OUT NUMBER,
                                              P_ROW_ID             IN     VARCHAR2)
     IS
@@ -7479,16 +7476,12 @@ AS
     BEGIN
         r.city_code_of_id := P_CITY_CODE_OF_ID;
         r.ctry_cd_of_id := P_CTRY_CD_OF_ID;
-        r.id_city_name := P_ID_CITY_NAME;
-        r.id_mins_comm_cd := P_ID_MINS_COMM_CD;
         r.l_ct_city_status2 := P_L_CT_CITY_STATUS2;
         r.row_id := P_ROW_ID;
         r.rec_status := CASE WHEN r.row_id IS NULL THEN 'NEW' ELSE 'QUERY' END;
         CITY_CODE_OF_ID_VALIDATE_ITEM(r);
         P_CITY_CODE_OF_ID := r.city_code_of_id;
         P_CTRY_CD_OF_ID := r.ctry_cd_of_id;
-        P_ID_CITY_NAME := r.id_city_name;
-        P_ID_MINS_COMM_CD := r.id_mins_comm_cd;
         P_L_CT_CITY_STATUS2 := r.l_ct_city_status2;
     END CITY_CODE_OF_ID_VALIDATE_ITEM;
 
@@ -7727,16 +7720,13 @@ AS
     -- Source: IMPORTERS.BRNH_CITY_CD.WHEN-VALIDATE-ITEM
     -- APEX  : DA "BRNH_CITY_CD WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
     PROCEDURE BRNH_CITY_CD_VALIDATE_ITEM (P_CTRY_CD_OF_ID   IN     importers.ctry_cd_of_id%TYPE,
-                                          P_BRNH_CITY_CD    IN     NUMBER,
-                                          P_BRNH_CITY_NAME IN OUT VARCHAR2)
+                                          P_BRNH_CITY_CD    IN     NUMBER)
     IS
         r T_RECORD;
     BEGIN
         r.ctry_cd_of_id := P_CTRY_CD_OF_ID;
         r.brnh_city_cd := P_BRNH_CITY_CD;
-        r.brnh_city_name := P_BRNH_CITY_NAME;
         BRNH_CITY_CD_VALIDATE_ITEM(r);
-        P_BRNH_CITY_NAME := r.brnh_city_name;
     END BRNH_CITY_CD_VALIDATE_ITEM;
 
     -- Source: IMPORTERS.BUS_ID_BRNCH.POST-CHANGE + WHEN-VALIDATE-ITEM
@@ -7956,7 +7946,6 @@ AS
                                           P_BUS_ID_TYPE_CD    IN     importers.bus_id_type_cd%TYPE,
                                           P_CTRY_CD           IN     importers.ctry_cd%TYPE,
                                           P_CTRY_CD_OF_ID    IN OUT importers.ctry_cd_of_id%TYPE,
-                                          P_CRTY_ARBC_NAME   IN OUT VARCHAR2,
                                           P_CTRY_CTRY_STATUS IN OUT NUMBER)
     IS
         r T_RECORD;
@@ -7965,11 +7954,9 @@ AS
         r.bus_id_type_cd := P_BUS_ID_TYPE_CD;
         r.ctry_cd := P_CTRY_CD;
         r.ctry_cd_of_id := P_CTRY_CD_OF_ID;
-        r.crty_arbc_name := P_CRTY_ARBC_NAME;
         r.ctry_ctry_status := P_CTRY_CTRY_STATUS;
         CTRY_CD_WHEN_VALIDATE_ITEM(r);
         P_CTRY_CD_OF_ID := r.ctry_cd_of_id;
-        P_CRTY_ARBC_NAME := r.crty_arbc_name;
         P_CTRY_CTRY_STATUS := r.ctry_ctry_status;
     END CTRY_CD_WHEN_VALIDATE_ITEM;
 
@@ -8122,15 +8109,12 @@ AS
 
     -- Source: IMPORTERS.IMPR_NBR_PARENT.WHEN-VALIDATE-ITEM
     -- APEX  : DA "IMPR_NBR_PARENT WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
-    PROCEDURE IMPR_NBR_PARENT_VALIDATE_ITEM (P_IMPR_NBR_PARENT   IN     importers.impr_nbr_parent%TYPE,
-                                             P_IMPR_NAME_PARENT IN OUT VARCHAR2)
+    PROCEDURE IMPR_NBR_PARENT_VALIDATE_ITEM (P_IMPR_NBR_PARENT   IN     importers.impr_nbr_parent%TYPE)
     IS
         r T_RECORD;
     BEGIN
         r.impr_nbr_parent := P_IMPR_NBR_PARENT;
-        r.impr_name_parent := P_IMPR_NAME_PARENT;
         IMPR_NBR_PARENT_VALIDATE_ITEM(r);
-        P_IMPR_NAME_PARENT := r.impr_name_parent;
     END IMPR_NBR_PARENT_VALIDATE_ITEM;
 
     -- Source: IMPORTERS.ADD_CTRY_CD.WHEN-VALIDATE-ITEM
@@ -8160,7 +8144,6 @@ AS
     -- APEX  : DA "ADD_CTRY_CD WHEN-VALIDATE-ITEM" (Change): FOS, Items to Submit = the IN items, Items to Return = the IN OUT / OUT items
     PROCEDURE ADD_CTRY_CD_WHEN_VALIDATE_ITEM (P_ADD_CTRY_CD         IN     importers.add_ctry_cd%TYPE,
                                               P_CITY_CODE           IN     importers.city_code%TYPE,
-                                              P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2,
                                               P_CITY_NAME          IN OUT VARCHAR2,
                                               P_L_CT_CITY_STATUS   IN OUT NUMBER)
     IS
@@ -8168,11 +8151,9 @@ AS
     BEGIN
         r.add_ctry_cd := P_ADD_CTRY_CD;
         r.city_code := P_CITY_CODE;
-        r.add_crty_arbc_name := P_ADD_CRTY_ARBC_NAME;
         r.city_name := P_CITY_NAME;
         r.l_ct_city_status := P_L_CT_CITY_STATUS;
         ADD_CTRY_CD_WHEN_VALIDATE_ITEM(r);
-        P_ADD_CRTY_ARBC_NAME := r.add_crty_arbc_name;
         P_CITY_NAME := r.city_name;
         P_L_CT_CITY_STATUS := r.l_ct_city_status;
     END ADD_CTRY_CD_WHEN_VALIDATE_ITEM;
@@ -8205,7 +8186,6 @@ AS
     PROCEDURE CITY_CODE_WHEN_VALIDATE_ITEM (P_ADD_CTRY_CD         IN     importers.add_ctry_cd%TYPE,
                                             P_CITY_CODE           IN     importers.city_code%TYPE,
                                             P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2,
-                                            P_CITY_NAME          IN OUT VARCHAR2,
                                             P_L_CT_CITY_STATUS   IN OUT NUMBER)
     IS
         r T_RECORD;
@@ -8213,11 +8193,9 @@ AS
         r.add_ctry_cd := P_ADD_CTRY_CD;
         r.city_code := P_CITY_CODE;
         r.add_crty_arbc_name := P_ADD_CRTY_ARBC_NAME;
-        r.city_name := P_CITY_NAME;
         r.l_ct_city_status := P_L_CT_CITY_STATUS;
         CITY_CODE_WHEN_VALIDATE_ITEM(r);
         P_ADD_CRTY_ARBC_NAME := r.add_crty_arbc_name;
-        P_CITY_NAME := r.city_name;
         P_L_CT_CITY_STATUS := r.l_ct_city_status;
     END CITY_CODE_WHEN_VALIDATE_ITEM;
 

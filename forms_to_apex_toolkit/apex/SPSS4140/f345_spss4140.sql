@@ -2932,7 +2932,10 @@ wwv_flow_api.create_page_process(
 ,p_process_sql_clob=>':P0_PAGE_PK := SPSS4140.PARAMETERS_ENTRY(P_PORT_CD => :P4140_P_PORT_CD, P_REQ_NBR => :P4140_P_REQ_NBR, P_REQ_DT => :P4140_P_REQ_DT);'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_comment=>'Source: SPSS4140 FORM.WHEN-NEW-FORM-INSTANCE (P_REQ_NBR not null -> EXECUTE_QUERY) + BA_STRG_REQS.PRE-QUERY (caller parameters) / spec 8'
+,p_process_when=>':P4140_P_PORT_CD IS NOT NULL OR :P4140_P_REQ_NBR IS NOT NULL OR :P4140_P_REQ_DT IS NOT NULL'
+,p_process_when_type=>'EXPRESSION'
+,p_process_when2=>'PLSQL'
+,p_process_comment=>'Source: SPSS4140 FORM.WHEN-NEW-FORM-INSTANCE EXECUTE_QUERY + BA_STRG_REQS.PRE-QUERY (caller parameters; only when they are sent: the redirect after SAVE / a function keeps P0_PAGE_PK, SCREEN ENTRY RESET clears it on entry from another screen) / spec 8'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(84140007000020)

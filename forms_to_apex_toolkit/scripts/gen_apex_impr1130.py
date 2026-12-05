@@ -129,6 +129,36 @@ def plsql_cond(cond):
     return (cond, 'EXPRESSION', 'PLSQL')
 
 D = json.load(open(DESIGN, encoding='utf-8'))
+
+# Popup LOV Additional Outputs (user request 2026-12-05, no second lookup; IMPR1130 package 003): the name of the
+# chosen code comes from the LOV row; the change DA clears it first (synchronous, before the outputs are set) and its
+# FOS keeps only the Forms check and the values that are not LOV columns. CITY_CODE_OF_ID is left as it is: its value
+# is accepted only after the 9-120 question, so its LOV cannot fill ID_CITY_NAME / ID_MINS_COMM_CD beforehand.
+POPUP_OUTPUTS = {
+    PI + 'IMPR_TYPE_CD': 'IMPR_TYPE_NAME:P1130_IMPR_TYPE_NAME',
+    PI + 'CTRY_CD': 'CRTY_ARBC_NAME:P1130_CRTY_ARBC_NAME',
+    PI + 'IMPR_NBR_PARENT': 'ARBC_IMPR_NAME:P1130_IMPR_NAME_PARENT',
+    PI + 'ADD_CTRY_CD': 'CRTY_ARBC_NAME:P1130_ADD_CRTY_ARBC_NAME',
+    PI + 'CITY_CODE': 'CITY_ARB_NAME:P1130_CITY_NAME',
+}
+# DA name: (parameter text removed from the first FOS call, item no longer submitted / returned)
+_OUTPUT_DAS = {
+    'IMPR_TYPE_CD WHEN-VALIDATE-ITEM': ('P_IMPR_TYPE_NAME => :P1130_IMPR_TYPE_NAME, ', 'P1130_IMPR_TYPE_NAME'),
+    'CTRY_CD WHEN-VALIDATE-ITEM': (', P_CRTY_ARBC_NAME => :P1130_CRTY_ARBC_NAME', 'P1130_CRTY_ARBC_NAME'),
+    'IMPR_NBR_PARENT WHEN-VALIDATE-ITEM': ('P_IMPR_NAME_PARENT => :P1130_IMPR_NAME_PARENT, ', 'P1130_IMPR_NAME_PARENT'),
+    'ADD_CTRY_CD WHEN-VALIDATE-ITEM': ('P_ADD_CRTY_ARBC_NAME => :P1130_ADD_CRTY_ARBC_NAME, ', 'P1130_ADD_CRTY_ARBC_NAME'),
+    'CITY_CODE WHEN-VALIDATE-ITEM': ('P_CITY_NAME => :P1130_CITY_NAME, ', 'P1130_CITY_NAME'),
+}
+for _d in D['das']:
+    if _d['name'] in _OUTPUT_DAS:
+        _text, _item = _OUTPUT_DAS[_d['name']]
+        _fos = _d['actions'][0]
+        assert _fos['action'].startswith('FOS') and _text in _fos['code'], _d['name']
+        _fos['code'] = _fos['code'].replace(_text, '')
+        _fos['submit'] = [x for x in _fos['submit'] if x != _item]
+        _fos['ret'] = [x for x in _fos['ret'] if x != _item]
+        _d['actions'].insert(0, dict(action='Clear', code='items ' + _item, submit=[], ret=[],
+                                     note='the Additional Output target, emptied before the LOV sets it'))
 UNCERTAIN = set()      # parameters that f345 does not show: listed in import_notes.md
 
 # ----------------------------------------------------------------------------- item data types (XML)
@@ -252,6 +282,8 @@ def design_item(i, seq_hidden):
     it['mask'] = None if i['mask'] in ('-', '') else i['mask']
     it['default'] = i['default'].split(':', 1)[1].strip() if i['default'].startswith('Static:') else None
     it['lov'] = None if i['lov'] in ('-', '') else i['lov']
+    if i['name'] in POPUP_OUTPUTS:
+        it['outputs'] = POPUP_OUTPUTS[i['name']]
     if i['parents'] not in ('-', ''):
         it['cascade'] = ','.join(x.strip() if x.strip().startswith(PI) else PI + x.strip()
                                  for x in i['parents'].split(','))
@@ -352,6 +384,9 @@ def da_event(page, n, d):
                      ('p_wait_for_result', q('Y'))]
         elif act == 'Execute JavaScript Code':
             base += [('p_action', q('NATIVE_JAVASCRIPT_CODE')), ('p_attribute_01', lit(a['code']))]
+        elif act == 'Clear':
+            base += [('p_action', q('NATIVE_CLEAR')), ('p_affected_elements_type', q('ITEM')),
+                     ('p_affected_elements', q(a['code'].replace('items ', '').replace(' ', '')))]
         elif act in ('Disable', 'Enable'):
             base += [('p_action', q('NATIVE_' + act.upper())), ('p_affected_elements_type', q('ITEM')),
                      ('p_affected_elements', q(a['code'].replace('items ', '').replace(' ', '')))]

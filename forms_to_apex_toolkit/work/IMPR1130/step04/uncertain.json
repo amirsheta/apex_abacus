@@ -4,6 +4,7 @@
  "NATIVE_CLEAR action with p_affected_elements (page 113001 CLEAR; not in f345)",
  "NATIVE_ENABLE / NATIVE_DISABLE with p_affected_elements (not in f345)",
  "NATIVE_SUBMIT_PAGE attributes 01 / 02 (not in f345)",
+ "Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)",
  "ROWID primary key of the Form region: p_include_rowid_column, item p_source ROWID / p_source_data_type ROWID",
  "button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)",
  "p_lov_cascade_parent_items / p_ajax_optimize_refresh (cascading LOV parents)",

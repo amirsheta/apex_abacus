@@ -89,3 +89,15 @@ Regenerate: `python3 -I scripts/gen_apex_impr1140.py --workspace-id=23232323 --a
 - Every grid column has Static ID = its name (`scripts/ig_popup_lov.py`). Columns set in the row by the column DAs (`PORT_NAME`, `HT_ITEM_ARBC_DESC`, `INTL_UNIT`, `REMAINED_QTY`) were Display Only: now readonly Text Fields (`readonly tabindex="-1"`), Query Only = No, so they take the returned value. `scripts/static_ids.py` refuses `$` in Static IDs.
 - Generator: `ig_popup_lov.fix` + `static_ids.fix` run after `ig_column_action.fix` (its Items to Return are the targets); both checks in the self-check. The grid number_only check skips readonly columns (not typeable).
 - Rebuild / re-import the full application `f202530_full.sql`. Test: tabs switch; choose a port / tariff item / exception quantity and see the name, description, unit and remaining quantity filled and saved.
+
+## Update 2026-12-05: Popup LOV Additional Outputs (no second lookup)
+
+`IMPR1140` **003** + `LOV_APX` **025**: HQ_IMPR_NBR fills L_SI_ARBC_IMPR_NAME, BUS_ID, BUS_ID_BRNCH, BUS_ID_TYPE_CD and BUS_ID_TYPE_NAME through the Popup LOV Additional Outputs.
+
+`LOV_APX.SINGLE_IMPORTERS` changes in 025:
+- With a rule type it now returns the same 7 columns in both UNION branches.
+- Rule type 12 takes one IMPORTERS row per HQ_IMPR_NBR (`KEEP (DENSE_RANK FIRST ORDER BY ROWID)`, as the Forms `ROWNUM = 1`), not MAX per column.
+
+Procedure `HQ_IMPR_NBR_VALIDATE_ITEM` is removed. The change DA (now without a client condition) clears the five items, then calls `CHECK_ERROR(HQ_IMPR_NBR_VALIDATION)` when there is a number.
+
+Install `LOV_APX` first, then `plsql/IMPR1140/*`. The previous versions are in `rollback/LOV_APX/v024/` and `rollback/IMPR1140/v002/`.

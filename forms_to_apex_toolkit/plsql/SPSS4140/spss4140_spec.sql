@@ -15,6 +15,7 @@
 -- Author      : Claude Code
 -- Created     : 2026-12-05
 -- Version     : 001 (2026-12-05) initial migration
+--               002 (2026-12-05) BA_STRG_REQ_ITEMS_SAVE_ROW: a deleted row of a BL already detached in the same save is skipped
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> FORM LEVEL -> BLOCK BA_STRG_REQS -> BLOCK BA_STRG_REQ_ITEMS -> BLOCK BA_STRG_CNTNRS -> FUNCTIONS
 --               (docs/f345_reference_standard.md §10). No UI state, no session-state reads: every value comes in as a
@@ -35,9 +36,9 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4140 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

@@ -787,7 +787,10 @@ wwv_flow_api.create_page_process(
 ,p_process_sql_clob=>':P0_PAGE_PK := SPSS4121.PARAMETERS_ENTRY(P_PORT_CD => :P4121_P_PORT_CD, P_STRG_REQ_NBR => :P4121_P_STRG_REQ_NBR, P_STRG_REQ_DT => :P4121_P_STRG_REQ_DT);'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_comment=>'Source: SPSS4121 FORM.WHEN-NEW-FORM-INSTANCE EXECUTE_QUERY with the block WHERE of BA_STRG_REQS (caller parameters; a P0_PAGE_PK of another page is replaced) / spec 8'
+,p_process_when=>':P4121_P_PORT_CD IS NOT NULL OR :P4121_P_STRG_REQ_NBR IS NOT NULL OR :P4121_P_STRG_REQ_DT IS NOT NULL'
+,p_process_when_type=>'EXPRESSION'
+,p_process_when2=>'PLSQL'
+,p_process_comment=>'Source: SPSS4121 FORM.WHEN-NEW-FORM-INSTANCE EXECUTE_QUERY + BA_STRG_REQS.PRE-QUERY (caller parameters; only when they are sent: the redirect after SAVE / a function keeps P0_PAGE_PK, SCREEN ENTRY RESET clears it on entry from another screen) / spec 8'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(84121007000020)

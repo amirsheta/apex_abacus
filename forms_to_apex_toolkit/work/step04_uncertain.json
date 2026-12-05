@@ -6,6 +6,7 @@
  "NATIVE_ENABLE / NATIVE_DISABLE with p_affected_elements (not in f345)",
  "NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345)",
  "NATIVE_SUBMIT_PAGE attributes 01 / 02 (not in f345)",
+ "Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)",
  "ROWID primary key of the Form region: p_include_rowid_column, item p_source ROWID / p_source_data_type ROWID",
  "button DA: p_triggering_button_id (page 111001 SEARCH)",
  "create_app_setting (Application Setting HIJRI_DATE_FORMAT; not in f345): p_name, p_value, p_is_required, p_comments",

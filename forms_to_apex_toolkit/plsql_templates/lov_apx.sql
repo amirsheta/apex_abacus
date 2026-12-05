@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 025
+-- Version     : 027
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -129,13 +129,24 @@
 --                          BUS_ID_TYPE_NAME added); the rule type 12 branch (IMPORTERS of the port, one row per
 --                          HQ_IMPR_NBR) takes every value from ONE importer row (KEEP DENSE_RANK FIRST ORDER BY ROWID, as
 --                          the Forms ROWNUM = 1) instead of MAX per column. Previous version: rollback/LOV_APX/v024/
+--               2026-12-05 Claude Code 026 SPSS4200: new LOV_BA_STRG_REQS (LOV form LOV_BA_STRG_REQS with
+--                          P_REQ_STA_CD 4 of STRG_REQ_NBR.KEY-LISTVAL: the accepted storage requests of a port; R =
+--                          STRG_REQ_NBR, STRG_REQ_DT Hijri text / OWNER_NAME / GOODS_ORIGIN / STRG_DIRECTION as Additional
+--                          Outputs) and LOV_BA_STRG_ITEMS (LOV form LOV_BA_STRG_ITEMS of STRD_ITEM_SEQ.KEY-LISTVAL: the
+--                          items of a storage request with container mark / type and balances; R = STRD_ITEM_SEQ).
+--                          Previous version: rollback/LOV_APX/v025/
+--               2026-12-05 Claude Code 027 SPSS4300: new LOV_REPACKAGED_RESULTS (master-detail relation CGFK$OTI_RRI_FK of
+--                          BA_OUT_ITEMS on BA_RPKG_RSLTD_ITEMS: the results of an accepted repackaging of a storage
+--                          item, the block WHERE of BA_RPKG_RSLTD_ITEMS; R = RSLTD_ITEM_SEQ, columns RSLTD_ITEM_DESC,
+--                          package type, RSLTD_QTY_BALC, RSLTD_WGT_BALC). Existing functions unchanged.
+--                          Previous version: rollback/LOV_APX/v026/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '025';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '025';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '025';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '027';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '027';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '027';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
@@ -504,6 +515,41 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     FUNCTION LOV_BA_ALTERNATE_CNTNRS (P_PORT_ITEM    IN VARCHAR2,
                                       P_REQ_NBR_ITEM IN VARCHAR2,
                                       P_REQ_DT_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- BONDED AREA REPACKAGING REQUEST LISTS (SPSS4200, version 026)
+    -- =========================================================================
+    -- Source: SPSS4200 BA_REPKG_REQS.STRG_REQ_NBR.KEY-LISTVAL / STRG_LOV_BUT -> LOV form LOV_BA_STRG_REQS (P_PORT_CD,
+    --         P_REQ_STA_CD := 4; WHERE NVL of each parameter; ORDER BY STRG_REQ_DT DESC, STRG_REQ_NBR DESC).
+    --         R = STRG_REQ_NBR; STRG_REQ_DT (Hijri text), OWNER_NAME, GOODS_ORIGIN, STRG_DIRECTION (CG_REF_CODES
+    --         meanings) = the :GLOBAL values of the LOV form (Additional Outputs). P_REQ_STA_CD NULL = every status.
+    FUNCTION LOV_BA_STRG_REQS (P_PORT_ITEM  IN VARCHAR2,
+                               P_REQ_STA_CD IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS4200 BA_STRG_REQ_ITEM2.STRD_ITEM_SEQ.KEY-LISTVAL / STRD_ITEM_LOV -> LOV form LOV_BA_STRG_ITEMS
+    --         (P_PORT_CD, P_REQ_NBR, P_REQ_DT; ORDER BY STRD_ITEM_SEQ). The request date item holds the Hijri text.
+    --         R = STRD_ITEM_SEQ; columns of the LOV form: GDS_DESC, container mark / type (BA_STRG_CNTNRS,
+    --         CNTNR_TYPES), ITEM_MARK, PKGS_WGT_BALC, PKGS_QTY_BALC.
+    FUNCTION LOV_BA_STRG_ITEMS (P_PORT_ITEM    IN VARCHAR2,
+                                P_REQ_NBR_ITEM IN VARCHAR2,
+                                P_REQ_DT_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- BONDED AREA OUT REQUEST LISTS (SPSS4300, version 027)
+    -- =========================================================================
+    -- Source: SPSS4300 relation CGFK$OTI_RRI_FK (BA_OUT_ITEMS detail of BA_RPKG_RSLTD_ITEMS) + the block WHERE of
+    --         BA_RPKG_RSLTD_ITEMS (the storage item is attached to a repackaging request of REQ_STA_CD NULL or 4;
+    --         ORDER BY RSLTD_ITEM_SEQ): the results an out item of a repackaged storage item is taken from. The
+    --         request date item holds the Hijri text. R = RSLTD_ITEM_SEQ; columns RSLTD_ITEM_DESC, PKG_TYPE_DESC,
+    --         RSLTD_QTY_BALC, RSLTD_WGT_BALC.
+    -- Used by: SPSS4300_REPACKAGED_RESULTS (grid column RSLTD_ITEM_SEQ of BA_OUT_ITEMS).
+    FUNCTION LOV_REPACKAGED_RESULTS (P_PORT_ITEM      IN VARCHAR2,
+                                     P_REQ_NBR_ITEM   IN VARCHAR2,
+                                     P_REQ_DT_ITEM    IN VARCHAR2,
+                                     P_ITEM_SEQ_ITEM  IN VARCHAR2)
        RETURN VARCHAR2;
 
 END LOV_APX;
@@ -1249,6 +1295,66 @@ AS
               || ' AND bsc.strd_cntnr_sta = 3'
               || ' ORDER BY bsc.strd_cntnr_seq';
     END LOV_BA_ALTERNATE_CNTNRS;
+
+    -- =========================================================================
+    -- BONDED AREA REPACKAGING REQUEST LISTS (SPSS4200, version 026)
+    -- =========================================================================
+    FUNCTION LOV_BA_STRG_REQS (P_PORT_ITEM  IN VARCHAR2,
+                               P_REQ_STA_CD IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'bsr.strg_req_nbr d, bsr.strg_req_nbr r, ' || HIJRI_TEXT_SQL ('bsr.strg_req_dt')
+              || ' strg_req_dt, bsr.owner_name, gdo.rv_meaning goods_origin, dir.rv_meaning strg_direction'
+              || ' FROM ba_strg_reqs bsr, cg_ref_codes gdo, cg_ref_codes dir'
+              || ' WHERE bsr.port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', bsr.port_cd)'
+              || CASE WHEN P_REQ_STA_CD IS NOT NULL
+                      THEN ' AND bsr.req_sta_cd = ' || DBMS_ASSERT.ENQUOTE_LITERAL (P_REQ_STA_CD) END
+              || ' AND gdo.rv_domain (+) = ''BA_GDS_ORIGINS'' AND gdo.rv_low_value (+) = TO_CHAR(bsr.goods_origin_cd)'
+              || ' AND dir.rv_domain (+) = ''BA_DIRECTION_TYPES'''
+              || ' AND dir.rv_low_value (+) = TO_CHAR(bsr.strg_direction_cd)'
+              || ' ORDER BY bsr.strg_req_dt DESC, bsr.strg_req_nbr DESC';
+    END LOV_BA_STRG_REQS;
+
+    FUNCTION LOV_BA_STRG_ITEMS (P_PORT_ITEM    IN VARCHAR2,
+                                P_REQ_NBR_ITEM IN VARCHAR2,
+                                P_REQ_DT_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'sri.strd_item_seq d, sri.strd_item_seq r, sri.gds_desc, bsc.cntnr_mrk,'
+              || ' cntt.cntnr_type, sri.item_mark, sri.pkgs_wgt_balc, sri.pkgs_qty_balc'
+              || ' FROM ba_strg_req_items sri, ba_strg_cntnrs bsc, cntnr_types cntt'
+              || ' WHERE sri.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND sri.strg_req_nbr = ' || BIND_VARIABLE (P_REQ_NBR_ITEM)
+              || ' AND sri.strg_req_dt = ' || HIJRI_DATE_SQL (P_REQ_DT_ITEM)
+              || ' AND bsc.port_cd (+) = sri.port_cd AND bsc.strg_req_nbr (+) = sri.strg_req_nbr'
+              || ' AND bsc.strg_req_dt (+) = sri.strg_req_dt AND bsc.strd_cntnr_seq (+) = sri.strd_cntnr_seq'
+              || ' AND cntt.cntnr_type_cd (+) = bsc.cntnr_type_cd'
+              || ' ORDER BY sri.strd_item_seq';
+    END LOV_BA_STRG_ITEMS;
+
+    FUNCTION LOV_REPACKAGED_RESULTS (P_PORT_ITEM      IN VARCHAR2,
+                                     P_REQ_NBR_ITEM   IN VARCHAR2,
+                                     P_REQ_DT_ITEM    IN VARCHAR2,
+                                     P_ITEM_SEQ_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'rri.rsltd_item_seq d, rri.rsltd_item_seq r, rri.rsltd_item_desc, pt.pkg_type_desc,'
+              || ' rri.rsltd_qty_balc, rri.rsltd_wgt_balc'
+              || ' FROM ba_rpkg_rsltd_items rri, ba_strg_req_items sri, ba_repkg_reqs reprq, pkg_types pt'
+              || ' WHERE sri.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND sri.strg_req_nbr = ' || BIND_VARIABLE (P_REQ_NBR_ITEM)
+              || ' AND sri.strg_req_dt = ' || HIJRI_DATE_SQL (P_REQ_DT_ITEM)
+              || ' AND sri.strd_item_seq = ' || BIND_VARIABLE (P_ITEM_SEQ_ITEM)
+              || ' AND reprq.port_cd = sri.port_cd AND reprq.repkg_req_nbr = sri.repkg_req_nbr'
+              || ' AND reprq.repkg_req_dt = sri.repkg_req_dt AND (reprq.req_sta_cd IS NULL OR reprq.req_sta_cd = 4)'
+              || ' AND rri.port_cd = sri.port_cd AND rri.strg_req_nbr = sri.strg_req_nbr'
+              || ' AND rri.strg_req_dt = sri.strg_req_dt AND rri.strd_item_seq = sri.strd_item_seq'
+              || ' AND pt.pkg_type_cd (+) = rri.pkg_type_cd'
+              || ' ORDER BY rri.rsltd_item_seq';
+    END LOV_REPACKAGED_RESULTS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

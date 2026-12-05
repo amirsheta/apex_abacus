@@ -26,6 +26,7 @@ import query_only       # Forms Database Item = No -> Query Only = Yes on every 
 import ig_popup_lov     # grid Popup LOV: column Static ID = name, settable Additional Output targets (user 2026-12-03)
 import screen_entry_reset  # SCREEN ENTRY RESET skips modal dialogs (user report 2026-12-03: P0_PAGE_PK null on SPSS3120)
 import user_parameters  # Forms login / BUTTON_LAST user parameters P_JOB_ID, P_SHPG_AGNT_NBR ... (user request 2026-12-03)
+import per_request_items  # Per Request items read by Before Header processes: warning (2026-12-05)
 import module_name     # hero title = Forms :PARAMETER.P_MODULE_NAME in page 0 item P0_MODULE_NAME (user request 2026-12-03)
 APP_NAMES = {'202530': 'IMPR', '203530': 'SPSS'}   # default --name per application id
 REF = os.path.join(ROOT, 'apex', 'Reference', 'f345.sql')
@@ -112,6 +113,10 @@ def main(argv):
         body = module_name.fix(body)
         if module_name.check(body):
             sys.exit('%s: %s' % (c, module_name.check(body)[0]))
+        # warning only: a Per Request item read by a Before Header process is empty after the redirect (review findings
+        # SPSS4140 / SPSS4200, scripts/per_request_items.py); new generators refuse it in their self-check
+        for w in per_request_items.check(t):
+            print('WARNING %s: %s' % (os.path.basename(c), w))
         if functions_drawer.check_form_page(body):
             sys.exit('%s: %s' % (c, functions_drawer.check_form_page(body)[0]))
         if re.search(r'component_(begin|end)|import_(begin|end)', body):

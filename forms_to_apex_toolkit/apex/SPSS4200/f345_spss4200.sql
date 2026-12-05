@@ -362,8 +362,8 @@ wwv_flow_api.create_page_plug(
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
 ,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
-,p_plug_display_when_condition=>'P0_PAGE_PK'
-,p_plug_comment=>'Source: SPSS4200.BA_RPKG_RSLTD_ITEMS (base table BA_RPKG_RSLTD_ITEMS, 3 rows, detail of BA_STRG_REQ_ITEM2, insert / update / delete; query only by SET_REPKG_ORDER_STATUS, a BL of EDI_STA_CD 4 or transhipment, exit items of the item / the result - spec D12) / spec 3'
+,p_plug_display_when_condition=>'P4200_ITEM_ROW_ID'
+,p_plug_comment=>'Source: SPSS4200.BA_RPKG_RSLTD_ITEMS (base table BA_RPKG_RSLTD_ITEMS, 3 rows, detail of BA_STRG_REQ_ITEM2, insert / update / delete; query only by SET_REPKG_ORDER_STATUS, a BL of EDI_STA_CD 4 or transhipment, exit items of the item / the result - spec D12) / spec 3; shown only with a storage item (P4200_ITEM_ROW_ID)'
 ,p_ajax_items_to_submit=>'P4200_ITEM_ROW_ID'
 );
 wwv_flow_api.create_region_column(
@@ -1130,13 +1130,13 @@ wwv_flow_api.create_page_item(
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
-,p_is_persistent=>'N'
+,p_is_persistent=>'Y'
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
 ,p_attribute_04=>'Y'
 ,p_attribute_05=>'Y'
-,p_item_comment=>'Source: SPSS4200.BA_STRG_REQ_ITEM2.STRD_ITEM_SEQ (Insert / Update Allowed = false: the item is chosen, not entered; KEY-LISTVAL / STRD_ITEM_LOV LOV form LOV_BA_STRG_ITEMS; WHEN-VALIDATE-ITEM 18-345 + EXECUTE_QUERY of the item - spec D3)'
+,p_item_comment=>'Source: SPSS4200.BA_STRG_REQ_ITEM2.STRD_ITEM_SEQ (Insert / Update Allowed = false: the item is chosen, not entered; KEY-LISTVAL / STRD_ITEM_LOV LOV form LOV_BA_STRG_ITEMS; WHEN-VALIDATE-ITEM 18-345 + EXECUTE_QUERY of the item - spec D3; Per Session: the chosen item survives the ITEM_QUERY / SAVE redirect, review fix 1)'
 ,p_ajax_items_to_submit=>'P4200_PORT_CD,P4200_STRG_REQ_DT,P4200_STRG_REQ_NBR'
 );
 wwv_flow_api.create_page_item(
@@ -1438,6 +1438,16 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS4200 - BA_STRG_REQ_ITEMS ROWID (Form region BA_STRG_REQ_ITEM2 primary key; SPSS4200.BA_STRG_REQ_ITEM2_PRE_QUERY)'
+);
+wwv_flow_api.create_page_item(
+ p_id=>wwv_flow_api.id(84200004000320)
+,p_name=>'P4200_ITEM_PAGE_PK'
+,p_item_sequence=>1130
+,p_item_plug_id=>wwv_flow_api.id(84200001000040)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_is_persistent=>'Y'
+,p_attribute_01=>'Y'
+,p_item_comment=>'Source: SPSS4200 - P0_PAGE_PK of the request P4200_STRD_ITEM_SEQ was chosen on (Per Session; another request = the chosen item is forgotten, as EXECUTE_QUERY resets :GLOBAL.STRD_ITEM_SEQ - review fix 1)'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(84200005000010)
@@ -1782,10 +1792,12 @@ wwv_flow_api.create_page_process(
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'BA_STRG_REQ_ITEM2 PRE-QUERY'
-,p_process_sql_clob=>':P4200_ITEM_ROW_ID := SPSS4200.BA_STRG_REQ_ITEM2_PRE_QUERY(P_PAGE_PK => :P0_PAGE_PK, P_STRD_ITEM_SEQ => :P4200_STRD_ITEM_SEQ);'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+':P4200_ITEM_ROW_ID := SPSS4200.BA_STRG_REQ_ITEM2_PRE_QUERY(P_PAGE_PK => :P0_PAGE_PK, P_STRD_ITEM_SEQ => CASE WHEN :P4200_ITEM_PAGE_PK = :P0_PAGE_PK THEN :P4200_STRD_ITEM_SEQ END);',
+':P4200_ITEM_PAGE_PK := :P0_PAGE_PK;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_comment=>'Source: SPSS4200 relation of BA_STRG_REQ_ITEM2 (REPKG_REQ_NBR / DT) + PRE-QUERY with the chosen STRD_ITEM_SEQ / spec 8'
+,p_process_comment=>'Source: SPSS4200 relation of BA_STRG_REQ_ITEM2 (REPKG_REQ_NBR / DT) + PRE-QUERY with the chosen STRD_ITEM_SEQ (Per Session, only while the request is the one it was chosen on - review fix 1) / spec 8'
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(84200007000080)

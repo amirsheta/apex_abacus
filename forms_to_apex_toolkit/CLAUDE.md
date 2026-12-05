@@ -554,3 +554,9 @@ forms_to_apex_toolkit/
 5. `prompt_templates/05_test_generation.md` → utPLSQL, UAT, data compare
 
 Before finishing any step: list the files written, open TODOs, and assumptions made.
+
+**Token-saving setup (user decision 2026-12-05) - read `docs/conversion_checklist.md` first.** Read the digest of
+`scripts/forms_digest.py` (`work/<FORM>/digest.txt`) instead of the XML; clone the slim generator that loads the shared
+code of `scripts/gen_common/` (`gen_common.load(globals(), 'head' / 'body')`, model `gen_apex_spss4200.py`) and never
+copy that code into a generator; the self-check includes `scripts/per_request_items.py` (a Before Header process never
+reads a Per Request item emptied by the redirect after SAVE / a function).

@@ -85,14 +85,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4300 AS
                                   P_OUT_REQ_DT         OUT VARCHAR2,
                                   P_L_SDP_PORT_NAME    OUT VARCHAR2);
 
-    -- Source: BA_OUT_REQS.POST-QUERY (CGFK$QRY_BA_OUT_REQS_OTRQ_SDP_ port name; CGFK$QRY_BA_OUT_REQS_OTRQ_BASR goods
-    --         origin of the storage request of the request; NO_DATA_FOUND -> the values stay empty)
+    -- Source: BA_OUT_REQS.POST-QUERY (CGFK$QRY_BA_OUT_REQS_OTRQ_SDP_ port name; the goods origin of the storage
+    --         request (GOODS_ORIGIN_CD, not on the canvas) is read by ADJ_FUNS only)
     -- APEX  : Process "POST-QUERY" (Before Header, request open)
     PROCEDURE POST_QUERY (P_PORT_CD           IN     NUMBER,
-                          P_OUT_STRG_REQ_NBR  IN     NUMBER,
-                          P_OUT_STRG_REQ_DT   IN     VARCHAR2,
-                          P_L_SDP_PORT_NAME      OUT VARCHAR2,
-                          P_GOODS_ORIGIN_CD      OUT NUMBER);
+                          P_L_SDP_PORT_NAME      OUT VARCHAR2);
 
     -- Source: PU SET_OUT_ORDER_STATUS (queried request: OUT_DIRECTION_CD, OUT_OWNR_NM, IMPR_NBR, REQ_RMRKS, the storage
     --         item keys and the out items editable only for REQ_STA_CD 1 / 3 with P_USER_TYPE 3 or JOB_ID 1 / 2,
@@ -112,7 +109,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4300 AS
        RETURN BOOLEAN;
 
     -- Source: BA_OUT_REQS.WHEN-NEW-RECORD-INSTANCE (MFST_NBR / BL_SEQ entrable for OUT_DIRECTION_CD 3 and REQ_STA_CD 1;
-    --         the direction part is the client lock of DA "OUT_DIRECTION_CD LOCK")
+    --         before the first save the direction DA clears the values, no client lock - spec D6)
     -- APEX  : Read Only condition of P4300_MFST_NBR / P4300_BL_SEQ
     FUNCTION MANIFEST_IS_READ_ONLY (P_PAGE_PK   IN VARCHAR2,
                                     P_JOB_ID    IN NUMBER,
@@ -145,8 +142,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4300 AS
 
     -- Source: BA_OUT_REQS.OUT_REQ_DT.WHEN-VALIDATE-ITEM (Hijri date; > today -> 18-290; STRG_REQ_DT > OUT_REQ_DT -> 18-380)
     -- APEX  : Validation "OUT_REQ_DT VALIDATION" (CREATE) + DA "OUT_REQ_DT WHEN-VALIDATE-ITEM"
-    FUNCTION OUT_REQ_DT_VALIDATION (P_OUT_REQ_DT      IN VARCHAR2,
-                                    P_OUT_STRG_REQ_DT IN VARCHAR2)
+    FUNCTION OUT_REQ_DT_VALIDATION (P_OUT_REQ_DT  IN VARCHAR2,
+                                    P_STRG_REQ_DT IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: BA_OUT_REQS.OUT_DIRECTION_CD.WHEN-VALIDATE-ITEM (out items of a storage request with STRG_DIRECTION_CD 4
@@ -158,7 +155,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4300 AS
 
     -- Source: BA_OUT_REQS.OUT_DIRECTION_CD.WHEN-VALIDATE-ITEM (3 export: owner / importer cleared, MFST_TYPE 2; other
     --         directions: MFST_NBR / MFST_TYPE / MFST_DT / BL_SEQ cleared)
-    -- APEX  : DA "OUT_DIRECTION_CD WHEN-VALIDATE-ITEM" (FOS) - the entrable part is DA "OUT_DIRECTION_CD LOCK"
+    -- APEX  : DA "OUT_DIRECTION_CD WHEN-VALIDATE-ITEM" (FOS) - the entrable part is the Read Only conditions (spec D6)
     PROCEDURE OUT_DIRECTION_CD_VALIDATE_ITEM (P_PAGE_PK          IN     VARCHAR2,
                                               P_OUT_DIRECTION_CD IN     NUMBER,
                                               P_OUT_OWNR_NM      IN OUT VARCHAR2,
@@ -362,9 +359,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4300 AS
     -- Source: PU ADJ_FUNS (TMPLT.DISABLE_ALL_FUNS, then ENABLE_FUN by status, goods origin of the storage request,
     --         export declaration and delivery)
     -- APEX  : Process "ADJ_FUNS" (Before Header) -> P4300_ADJ_FUNS (Page Functions allow-list)
-    FUNCTION ADJ_FUNS (P_PAGE_PK      IN VARCHAR2,
-                       P_STRG_REQ_NBR IN NUMBER,
-                       P_STRG_REQ_DT  IN VARCHAR2)
+    FUNCTION ADJ_FUNS (P_PAGE_PK     IN VARCHAR2,
+                       P_ITEM_ROW_ID IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: PU EXEC_FUNS / OUT_ALL_ITEMS_PROC / DEL_ALL_ITEMS_PROC / CHECK_MOVING_BL (ADJ_FUNS rules; 18-350 no out
@@ -373,20 +369,16 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4300 AS
     -- APEX  : DA "<CODE> EXECUTE-FUNCTION" (FOS) -> P4300_CONFIRM_TEXT
     PROCEDURE CHECK_FUNCTION (FUNCTION_CODE   IN     VARCHAR2,
                               P_PAGE_PK       IN     VARCHAR2,
-                              P_STRG_REQ_NBR  IN     NUMBER,
-                              P_STRG_REQ_DT   IN     VARCHAR2,
-                              P_STRD_ITEM_SEQ IN     NUMBER,
+                              P_ITEM_ROW_ID   IN     VARCHAR2,
                               P_CONFIRM_TEXT     OUT VARCHAR2);
 
     -- Source: TMPLT EXECUTE_FUNCTION: EXEC_FUNS of a data function (submit), CALL_FORM of a module (OPEN_OUT_ITEMS /
     --         OPEN_IN_ITEMS: P_PORT_CD, P_REQ_NBR, P_REQ_DT of the storage request), REP.Run_Product of the report
-    --         (PRINT_REQ: P_PORT_CD, P_REQ_NBR, P_REQ_DT 'MI-MM-RRRR'); RELEAS_EXP_DCLT not converted (spec D6)
+    --         (PRINT_REQ: P_PORT_CD, P_REQ_NBR, P_REQ_DT 'MI-MM-RRRR'); RELEAS_EXP_DCLT not converted (spec D9)
     -- APEX  : DA "FUNCTION CONFIRMED" (FOS) -> P4300_CALL_URL / P4300_CALL_TARGET (SUBMIT / REDIRECT / _blank / NONE)
     PROCEDURE CALL_FUNCTION (FUNCTION_CODE   IN     VARCHAR2,
                              P_PAGE_PK       IN     VARCHAR2,
-                             P_STRG_REQ_NBR  IN     NUMBER,
-                             P_STRG_REQ_DT   IN     VARCHAR2,
-                             P_STRD_ITEM_SEQ IN     NUMBER,
+                             P_ITEM_ROW_ID   IN     VARCHAR2,
                              P_MODULE_ID     IN     NUMBER,
                              P_CURR_PORT_CD  IN     NUMBER,
                              APP_ID          IN     NUMBER,
@@ -394,15 +386,13 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4300 AS
                              P_CALL_TARGET      OUT VARCHAR2);
 
     -- Source: PU EXEC_FUNS (OUT_ALL -> OUT_ALL_ITEMS_PROC, OUT_SELECTED_ITEMS -> OUT_SELECTED_ITEMS_PROC (the item shown,
-    --         spec D3), DEL_ALL -> DEL_ALL_ITEMS_PROC, TRNFR2REVIEW -> 2 / 18-11-4, REJECT_REQ -> 3 / 18-11-5,
+    --         spec D4), DEL_ALL -> DEL_ALL_ITEMS_PROC, TRNFR2REVIEW -> 2 / 18-11-4, REJECT_REQ -> 3 / 18-11-5,
     --         ACCEPT_REQ -> CHECK_MOVING_BL + 4 / 18-11-7, CRRCT_REQ -> UNCHECK_MOVING_BL + 2 / 18-11-8;
     --         DO_KEY('COMMIT_FORM') = the page commit)
     -- APEX  : Process "EXECUTE-FUNCTION" (After Submit, request EXECUTE_FUNCTION)
     PROCEDURE EXEC_FUNS (FUNCTION_CODE    IN     VARCHAR2,
                          P_PAGE_PK        IN     VARCHAR2,
-                         P_STRG_REQ_NBR   IN     NUMBER,
-                         P_STRG_REQ_DT    IN     VARCHAR2,
-                         P_STRD_ITEM_SEQ  IN     NUMBER,
+                         P_ITEM_ROW_ID    IN     VARCHAR2,
                          P_CURR_PORT_CD   IN     NUMBER,
                          SSO_APP_USER     IN     VARCHAR2,
                          P_GLOBAL_V_WS_ID IN     VARCHAR2,

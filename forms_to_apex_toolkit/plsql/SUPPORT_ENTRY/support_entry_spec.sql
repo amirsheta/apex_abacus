@@ -6,7 +6,7 @@
 --               one modal dialog page 9001 SUPPORT_ENTRY (SC subsystem; page number: user decision 2026-11-24)
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 003
+-- Version     : 004
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK RP (control block: items in navigation
 --               order, then the buttons) -> PROGRAM UNITS (none in the form)
@@ -42,17 +42,20 @@
 --                          The caller opens it with apex.navigation.redirect, so the default 'this' is not the page
 --                          document and "Dialog Closed" never reached the caller's DA on document: after AGREE the
 --                          function (IMPR1110 F1 ...) did not run (user report). Previous version: rollback/SUPPORT_ENTRY/v002/
+--               2026-12-05 Claude Code 004 Popup LOV Additional Outputs (user request 2026-12-05): the change DAs no
+--                          longer call P_PORT_CD_WHEN_VALIDATE_ITEM / SUPP_TITLE_CD_VALIDATE_ITEM (comments only; the
+--                          code is unchanged, INIT_FORM still fills the names). Previous version: rollback/SUPPORT_ENTRY/v003/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SUPPORT_ENTRY AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SUPPORT_ENTRY';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '26-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -126,9 +129,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SUPPORT_ENTRY AS
     FUNCTION  P_PORT_CD_VALIDATION (P_PORT_CD IN VARCHAR2) RETURN VARCHAR2;
 
     -- Source: RP.P_PORT_CD.WHEN-VALIDATE-ITEM - SELECT PORT_NAME INTO :P_PORT_NAME
-    -- APEX  : same DA, second line; Items to Submit P9001_P_PORT_CD, Items to Return P9001_P_PORT_NAME
-    --           SUPPORT_ENTRY.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P9001_P_PORT_CD,
-    --                                                      P_PORT_NAME => :P9001_P_PORT_NAME);
+    -- APEX  : called by INIT_FORM only (the names on opening). On a pick the name is the Additional Output
+    --         PORT_NAME:P9001_P_PORT_NAME of the Popup LOV, no second lookup (user request 2026-12-05).
     PROCEDURE P_PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD   IN     VARCHAR2,
                                             P_PORT_NAME IN OUT VARCHAR2);
 
@@ -139,7 +141,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SUPPORT_ENTRY AS
 
     -- Source: RP.SUPP_TITLE_CD.WHEN-VALIDATE-ITEM - SELECT SUPP_TITLE_NM INTO :SUPP_TITLE_NM
     --         full name SUPP_TITLE_CD_WHEN_VALIDATE_ITEM (32 bytes, WHEN_ dropped)
-    -- APEX  : same DA, second line; Items to Return P9001_SUPP_TITLE_NM
+    -- APEX  : called by INIT_FORM only; on a pick the name is the Additional Output SUPP_TITLE_NM:P9001_SUPP_TITLE_NM
+    --         (user request 2026-12-05).
     PROCEDURE SUPP_TITLE_CD_VALIDATE_ITEM (P_SUPP_TITLE_CD IN     VARCHAR2,
                                            P_SUPP_TITLE_NM IN OUT VARCHAR2);
 

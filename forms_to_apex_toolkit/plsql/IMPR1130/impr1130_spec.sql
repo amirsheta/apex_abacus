@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Package     : IMPR1130  (form IMPR1130.fmb "إضافة وتعديل بيانات مستورد", module IMPR1110_PROD_CENTRL)
 -- Owner       : LIB_APX_USR (public synonym IMPR1130; EXECUTE granted to LIB_USR, SECURITY_DEFAULT, SECURITY_PROD, CUSTOMS)
--- Version     : 002 (24-11-2026: step 02 - first version)
+-- Version     : 003 (24-11-2026: step 02 - first version)
 -- Author      : Claude Code
 -- Status      : NOT COMPILED.
 -- Source      : forms/IMPR/IMPR1130_fmb.xml; analysis analysis/IMPR1130/IMPR1130_inventory.md and
@@ -22,17 +22,23 @@
 --               longer than 30 bytes) runs the whole trigger with its side effects (FOS, Items to Return).
 -- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
 --               not the English Designer default; previous version: rollback/IMPR1130/messages_v001/
+-- Change      : 05-12-2026 Claude Code 003 - Popup LOV Additional Outputs (user request 2026-12-05, no second lookup):
+--               the names IMPR_TYPE_NAME, CRTY_ARBC_NAME, IMPR_NAME_PARENT, ADD_CRTY_ARBC_NAME (ADD_CTRY_CD) and
+--               CITY_NAME (CITY_CODE) come from the LOV of their code item; the name parameter is removed from
+--               IMPR_TYPE_CD_VALIDATE_ITEM, CTRY_CD_WHEN_VALIDATE_ITEM, IMPR_NBR_PARENT_VALIDATE_ITEM,
+--               ADD_CTRY_CD_WHEN_VALIDATE_ITEM, CITY_CODE_WHEN_VALIDATE_ITEM (the private Forms logic is unchanged);
+--               previous version: rollback/IMPR1130/v002/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1130 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1130';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '29-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -200,8 +206,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1130 AS
     -- APEX  : DA "IMPR_TYPE_CD WHEN-VALIDATE-ITEM" (Change): FOS, then READ_ONLY_FLAGS; when BUS_ID_TYPE_CD
     --         comes back empty the activity type has several identity types: Set Focus BUS_ID_TYPE_CD
     --         (Forms DO_KEY('LIST_VALUES')). The sequences KING_IMPR_SEQ / IMPORTERS_SEQ are read here only.
+    --         IMPR_TYPE_NAME = Additional Output IMPR_TYPE_NAME of the Popup LOV LOV_IMPR_TYPE (003).
     PROCEDURE IMPR_TYPE_CD_VALIDATE_ITEM (P_IMPR_TYPE_CD       IN OUT importers.impr_type_cd%TYPE,
-                                          P_IMPR_TYPE_NAME     IN OUT VARCHAR2,
                                           P_BUS_ID_TYPE_CD     IN OUT importers.bus_id_type_cd%TYPE,
                                           P_BUS_ID_TYPE_NAME   IN OUT VARCHAR2,
                                           P_BUS_ID             IN OUT importers.bus_id%TYPE,
@@ -257,9 +263,9 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1130 AS
     FUNCTION CTRY_CD_VALIDATION (P_IMPR_TYPE_CD IN importers.impr_type_cd%TYPE,
                                  P_CTRY_CD      IN importers.ctry_cd%TYPE) RETURN VARCHAR2;
     -- Source: + KEY-LISTVAL (CALL_LOV_COUNTRIES / CALL_LOV_COUN_GULF return the country name)
+    -- APEX  : the country name is the Additional Output CRTY_ARBC_NAME of the Popup LOV (003): check only.
     PROCEDURE CTRY_CD_WHEN_VALIDATE_ITEM (P_IMPR_TYPE_CD   IN     importers.impr_type_cd%TYPE,
-                                          P_CTRY_CD        IN     importers.ctry_cd%TYPE,
-                                          P_CRTY_ARBC_NAME IN OUT VARCHAR2);
+                                          P_CTRY_CD        IN     importers.ctry_cd%TYPE);
     FUNCTION CTRY_CD_IS_READ_ONLY (P_ROW_ID         IN VARCHAR2,
                                    P_IMPR_TYPE_CD   IN NUMBER,
                                    P_BUS_ID_TYPE_CD IN NUMBER) RETURN BOOLEAN;
@@ -419,18 +425,18 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1130 AS
 
     -- ---------------------------------------------------------------- IMPR_NBR_PARENT
     -- Source: IMPORTERS.IMPR_NBR_PARENT.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL LOV_IMPR); message 9-160 when not found
-    -- APEX  : DA "IMPR_NBR_PARENT WHEN-VALIDATE-ITEM" (Change): FOS, Items to Return = P1130_IMPR_NAME_PARENT
+    -- APEX  : DA "IMPR_NBR_PARENT WHEN-VALIDATE-ITEM" (Change): FOS, no Items to Return; P1130_IMPR_NAME_PARENT is the
+    --         Additional Output ARBC_IMPR_NAME of the Popup LOV LOV_IMPR (003)
     PROCEDURE IMPR_NBR_PARENT_VALIDATE_ITEM (P_IMPR_NBR_PARENT  IN     importers.impr_nbr_parent%TYPE,
-                                             P_IMPR_NAME_PARENT IN OUT VARCHAR2,
                                              P_CURR_PORT_CD     IN     NUMBER);
 
     -- ---------------------------------------------------------------- ADD_CTRY_CD
     -- Source: IMPORTERS.ADD_CTRY_CD.WHEN-VALIDATE-ITEM (CGFK$CHK_IMPORTERS_IMP_ADD_CIT, warning only)
     --         + KEY-LISTVAL (LOV_COUNTRIES returns the country name)
-    -- APEX  : DA "ADD_CTRY_CD WHEN-VALIDATE-ITEM" (Change): FOS
+    -- APEX  : DA "ADD_CTRY_CD WHEN-VALIDATE-ITEM" (Change): FOS, Items to Return = P1130_CITY_NAME; the country name
+    --         P1130_ADD_CRTY_ARBC_NAME is the Additional Output CRTY_ARBC_NAME of the Popup LOV LOV_COUNTRIES (003)
     PROCEDURE ADD_CTRY_CD_WHEN_VALIDATE_ITEM (P_ADD_CTRY_CD        IN     importers.add_ctry_cd%TYPE,
                                               P_CITY_CODE          IN     importers.city_code%TYPE,
-                                              P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2,
                                               P_CITY_NAME          IN OUT VARCHAR2);
     FUNCTION ADD_CTRY_CD_IS_READ_ONLY (P_ROW_ID         IN VARCHAR2,
                                        P_IMPR_TYPE_CD   IN NUMBER,
@@ -440,9 +446,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1130 AS
     -- Source: IMPORTERS.CITY_CODE.WHEN-VALIDATE-ITEM (required; message 18-282; CGFK warning)
     FUNCTION CITY_CODE_VALIDATION (P_ADD_CTRY_CD IN importers.add_ctry_cd%TYPE,
                                    P_CITY_CODE   IN importers.city_code%TYPE) RETURN VARCHAR2;
+    -- APEX  : FOS, Items to Return = P1130_ADD_CRTY_ARBC_NAME; the city name P1130_CITY_NAME is the Additional Output
+    --         CITY_ARB_NAME of the Popup LOV LOV_IMPR1130_CITIES (003)
     PROCEDURE CITY_CODE_WHEN_VALIDATE_ITEM (P_ADD_CTRY_CD        IN     importers.add_ctry_cd%TYPE,
                                             P_CITY_CODE          IN     importers.city_code%TYPE,
-                                            P_CITY_NAME          IN OUT VARCHAR2,
                                             P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2);
 
     -- ---------------------------------------------------------------- IMPR_POB_NBR, IMPR_ZIP_CD, IMPR_FAX_NBR, IMPR_TELEX_NBR

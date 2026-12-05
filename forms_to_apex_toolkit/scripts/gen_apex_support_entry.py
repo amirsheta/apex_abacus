@@ -30,6 +30,7 @@ import ig_column_action # a DA action with grid columns is the native Execute Se
 import ig_sort         # IG source query without ORDER BY: report column sorting (user request 2026-11-30)
 import client_condition  # an item in an item-type client-side condition has a default value (user rule 2026-11-26)
 import lov_apx         # shared LOVs: function body returning SQL, code in LOV_APX (CLAUDE.md 4d)
+import page_popup_lov   # Popup LOV Additional Outputs: readonly Text Field targets, no second lookup (user 2026-12-05)
 REF = os.path.join(ROOT, 'apex', 'Reference', 'f345.sql')
 PKG = os.path.join(ROOT, 'plsql', 'SUPPORT_ENTRY', 'support_entry_spec.sql')
 OUT_DIR = os.path.join(ROOT, 'apex', 'SUPPORT_ENTRY')
@@ -103,7 +104,9 @@ ITEMS = [  # name, display_as, label, extra params, comment
     ('P9001_P_PORT_CD', 'NATIVE_POPUP_LOV', 'جمرك الخطاب',
      [('p_named_lov', q('LOV_SD_PORTS_TYPES')), ('p_lov_display_null', q('YES')), ('p_cSize', '30'), ('p_cMaxlength', '23'),
       ('p_begin_on_new_line', q('YES')), ('p_colspan', '3'),
-      ('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))],
+      ('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N')),
+      # the name of the chosen row: Additional Output, no second lookup (user request 2026-12-05)
+      ('p_attribute_10', q('PORT_NAME:P9001_P_PORT_NAME'))],
      'SUPPORT_ENTRY.RP.P_PORT_CD (LOV LOV_SD_PORTS) / spec 4'),
     ('P9001_P_PORT_NAME', 'NATIVE_DISPLAY_ONLY', None,
      [('p_begin_on_new_line', q('NO')), ('p_colspan', '9'),
@@ -112,7 +115,8 @@ ITEMS = [  # name, display_as, label, extra params, comment
     ('P9001_SUPP_TITLE_CD', 'NATIVE_POPUP_LOV', 'جهة الخطاب',
      [('p_named_lov', q('LOV_SUPP_TITLES')), ('p_lov_display_null', q('YES')), ('p_cSize', '30'), ('p_cMaxlength', '23'),
       ('p_begin_on_new_line', q('YES')), ('p_colspan', '3'),
-      ('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))],
+      ('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N')),
+      ('p_attribute_10', q('SUPP_TITLE_NM:P9001_SUPP_TITLE_NM'))],   # Additional Output (user request 2026-12-05)
      'SUPPORT_ENTRY.RP.SUPP_TITLE_CD (LOV LOV_SUPP_TITLES) / spec 4'),
     ('P9001_SUPP_TITLE_NM', 'NATIVE_DISPLAY_ONLY', None,
      [('p_begin_on_new_line', q('NO')), ('p_colspan', '9'),
@@ -152,18 +156,19 @@ FOS = lambda code, submit=None, ret=None: [
     ('p_attribute_05', q('#SQLERRM#')), ('p_attribute_15', q('suppressChangeEvent:escape-message')),
     ('p_wait_for_result', q('Y'))]
 CLOSE = [('p_action', q('NATIVE_DIALOG_CLOSE'))]
+# empties an Additional Output target first: synchronous, before APEX sets the outputs of a pick (scripts/page_popup_lov.py)
+CLEAR = lambda items: [('p_action', q('NATIVE_CLEAR')), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q(items))]
 
 DAS = [  # name, trigger (kind, value), event, actions, comment
     ('P_PORT_CD WHEN-VALIDATE-ITEM', ('ITEM', 'P9001_P_PORT_CD'), 'change', [
-        FOS('FORMS_APX.CHECK_ERROR(SUPPORT_ENTRY.P_PORT_CD_VALIDATION(P_PORT_CD => :P9001_P_PORT_CD));', 'P9001_P_PORT_CD'),
-        FOS('SUPPORT_ENTRY.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P9001_P_PORT_CD, P_PORT_NAME => :P9001_P_PORT_NAME);',
-            'P9001_P_PORT_CD,P9001_P_PORT_NAME', 'P9001_P_PORT_NAME')],
+        CLEAR('P9001_P_PORT_NAME'),
+        FOS('FORMS_APX.CHECK_ERROR(SUPPORT_ENTRY.P_PORT_CD_VALIDATION(P_PORT_CD => :P9001_P_PORT_CD));', 'P9001_P_PORT_CD')],
+     # the name: Additional Output of the Popup LOV (P_PORT_CD_WHEN_VALIDATE_ITEM only fills it on opening, INIT_FORM)
      'SUPPORT_ENTRY.RP.P_PORT_CD.WHEN-VALIDATE-ITEM / spec 10 #1'),
     ('SUPP_TITLE_CD WHEN-VALIDATE-ITEM', ('ITEM', 'P9001_SUPP_TITLE_CD'), 'change', [
+        CLEAR('P9001_SUPP_TITLE_NM'),
         FOS('FORMS_APX.CHECK_ERROR(SUPPORT_ENTRY.SUPP_TITLE_CD_VALIDATION(P_SUPP_TITLE_CD => :P9001_SUPP_TITLE_CD));',
-            'P9001_SUPP_TITLE_CD'),
-        FOS('SUPPORT_ENTRY.SUPP_TITLE_CD_VALIDATE_ITEM(P_SUPP_TITLE_CD => :P9001_SUPP_TITLE_CD, P_SUPP_TITLE_NM => :P9001_SUPP_TITLE_NM);',
-            'P9001_SUPP_TITLE_CD,P9001_SUPP_TITLE_NM', 'P9001_SUPP_TITLE_NM')],
+            'P9001_SUPP_TITLE_CD')],
      'SUPPORT_ENTRY.RP.SUPP_TITLE_CD.WHEN-VALIDATE-ITEM / spec 10 #2'),
     ('LETTER_DT WHEN-VALIDATE-ITEM', ('ITEM', 'P9001_LETTER_DT'), 'change', [
         FOS('FORMS_APX.CHECK_ERROR(SUPPORT_ENTRY.LETTER_DT_VALIDATION(P_LETTER_DT => :P9001_LETTER_DT));', 'P9001_LETTER_DT')],
@@ -352,6 +357,7 @@ prompt  ...done
     text = never_process.fix(ig_sort.fix(client_condition.fix(items_to_submit.fix('\n'.join(out)))))   # Items to Submit = every page item read (user rule 2026-11-25)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
+    text = page_popup_lov.fix(text)   # Additional Output targets settable (user request 2026-12-05)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
     return text
@@ -365,7 +371,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text) + page_popup_lov.check(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())
     if 'wwv_flow_imp' in text: problems.append('wwv_flow_imp found')

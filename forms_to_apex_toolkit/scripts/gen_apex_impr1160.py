@@ -28,6 +28,7 @@ import os, re, sys, json, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # Number Field items: CSS class number_only + one page-load handler on page 0
+import page_popup_lov   # Popup LOV Additional Outputs: readonly Text Field targets, no second lookup (user 2026-12-05)
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
@@ -78,7 +79,7 @@ ITEMS = [
     ('EXCPT_ISN', 'IMPR_CAR_EXPTN_ISN', 'NATIVE_DISPLAY_ONLY', 'مسلسل الإستثناء', 'NUMBER', True, 2,
      dict(src='IMPR_CAR_EXCEPTION.EXCPT_ISN (column IMPR_CAR_EXPTN_ISN, CGSO$NUMBER_ARB_WT_DO; PRE-INSERT sequence)')),
     ('IMPR_NBR', 'IMPR_NBR', 'NATIVE_POPUP_LOV', 'رقم المستورد', 'NUMBER', False, 2,
-     dict(req=True, lov='LOV_IMPR_P', maxlen=11, read_only=RECORD,
+     dict(req=True, lov='LOV_IMPR_P', maxlen=11, read_only=RECORD, outputs='ARBC_IMPR_NAME:P1160_IMPR_NAME',
           src='IMPR_CAR_EXCEPTION.IMPR_NBR (CGSO$NUMBER_MD Required, Update Allowed = false; KEY-LISTVAL / IMPR_BUT -> '
               'CALL_IMPR_LOV: LOV form LOV_IMPR_P)')),
     ('IMPR_NAME', None, 'NATIVE_DISPLAY_ONLY', None, None, False, 6,
@@ -204,8 +205,9 @@ def fos(code, submit, ret=()):
 # dynamic actions: name, event, selection, client condition, fire on init, actions, source
 DAS = [
     ('IMPR_NBR KEY-NEXT-ITEM', 'change', ('ITEM', 'P1160_IMPR_NBR'), ('NOT_NULL', None), False,
-     [fos('IMPR1160.IMPR_NBR_KEY_NEXT_ITEM(P_PORT_CD => :P1160_PORT_CD, P_IMPR_NBR => :P1160_IMPR_NBR, '
-          'P_IMPR_NAME => :P1160_IMPR_NAME);', ['P1160_PORT_CD', 'P1160_IMPR_NBR'], ['P1160_IMPR_NAME']),
+     [dict(action='NATIVE_CLEAR', items='P1160_IMPR_NAME'),
+      fos('IMPR1160.IMPR_NBR_KEY_NEXT_ITEM(P_PORT_CD => :P1160_PORT_CD, P_IMPR_NBR => :P1160_IMPR_NBR);',
+          ['P1160_PORT_CD', 'P1160_IMPR_NBR']),
       dict(action='NATIVE_SET_FOCUS', items='P1160_DCLTN_TYPE')],
      'IMPR_CAR_EXCEPTION.IMPR_NBR.KEY-NEXT-ITEM (name of the importer, suspension check, go_item DCLTN_TYPE); '
      'also after the Popup LOV LOV_IMPR_P (CALL_IMPR_LOV)'),
@@ -375,6 +377,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):   # the name / values of the chosen row: no second lookup (user request 2026-12-05)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, '
+                          'as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)')
     elif k == 'NATIVE_TEXTAREA':
         p += [('p_attribute_01', q('Y')), ('p_attribute_02', q('N')), ('p_attribute_03', q('N')), ('p_attribute_04', q('BOTH'))]
     elif k == 'NATIVE_DISPLAY_ONLY':
@@ -422,7 +428,7 @@ def da(page, n, name, event, selection, condition, init, actions, source):
         elif act == 'SUBMIT':
             base += [('p_action', q('NATIVE_SUBMIT_PAGE')), ('p_attribute_01', q(a['request'])), ('p_attribute_02', q('Y'))]
             UNCERTAIN.add('NATIVE_SUBMIT_PAGE attributes 01 / 02 (not in f345)')
-        elif act in ('NATIVE_HIDE', 'NATIVE_SHOW', 'NATIVE_SET_FOCUS'):
+        elif act in ('NATIVE_HIDE', 'NATIVE_SHOW', 'NATIVE_SET_FOCUS', 'NATIVE_CLEAR'):
             base += [('p_action', q(act)), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q(a['items']))]
             if act == 'NATIVE_HIDE':
                 base.append(('p_attribute_01', q('N')))
@@ -754,6 +760,7 @@ prompt  ...done
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))))
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
+    text = page_popup_lov.fix(text)   # Additional Output targets settable (user request 2026-12-05)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -768,7 +775,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + page_popup_lov.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())

@@ -88,3 +88,19 @@ page (spec §12 item 1). Supply the RDF or confirm it can be dropped.
 - Static content region with the Form-region template *Interactive Report*.
 - `NATIVE_CLEAR` on items (IMPR1120 uses it).
 - Shared LOV `FUNC_BODY_RETURNING_SQL` (as every LOV_APX LOV).
+
+## Update 2026-12-03: report number
+
+`REPORT_NO` = `FORMS_APX.REPORT_NUMBER(P_MODULE_ID)` = system of the menu link (`G_SYSTEM_OBJ`, Forms `:GLOBAL.SYSTEM_OBJ`)
+`-` `SEQ_NO` of the module, as `BUTTON_LAST.CALL_RUN_REPORT` passes `P_SYS_ID` / `P_REP_NO` (before: read from
+SC_PORT_SETTING, where they do not exist, so the number was always `-`). Install: `plsql_templates/forms_apx.sql`
+(**007**: also `MODULE_PARAMETER`, the SC_PORT_SETTING lookup that replaced the private `parameter_value`), then `plsql/IMPR2170/impr2170_spec.sql` / `_body.sql` (**004**: ARD settings through `FORMS_APX.MODULE_PARAMETER`, user's port row first, else PORT_CD 99), then import `apex/f202530_full.sql` (it has the
+application item `G_SYSTEM_OBJ` and the process `MODULE NAME` that sets it). Previous version: `rollback/IMPR2170/`.
+
+## Update 2026-12-05: Popup LOV Additional Outputs
+
+User request 2026-12-05: every Popup LOV fills its name items from the chosen row (Additional Outputs, `p_attribute_10`),
+no second lookup: P_PORT_CD → PORT_NAME, IMPR_NBR → IMPR_NAME, HQ_IMPR_NBR → HQ_IMPR_NAME (LOV_APX **023**; member HQ_IMPR_NBR_WHEN_VALIDATE_ITEM removed, the DA keeps only the Clear). The targets are readonly Text Fields (`readonly tabindex="-1"`, `scripts/page_popup_lov.py`);
+each change DA clears them first (synchronous, before APEX sets the outputs) and its FOS keeps only the Forms check.
+Install: plsql_templates/lov_apx.sql (**023**), then `plsql/IMPR2170/impr2170_spec.sql` / `_body.sql` (**005**), then import `apex/f202530_full.sql`.
+Previous version: `rollback/IMPR2170/v004/`.

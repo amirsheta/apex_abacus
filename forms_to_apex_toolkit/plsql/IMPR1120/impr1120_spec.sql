@@ -68,19 +68,21 @@
 --                          date_format_message; calls are FORMS_APX.<NAME>, pages call FORMS_APX directly.
 --                          P0_PAGE_PK_CHECK uses FORMS_APX.ROWID_FROM_URL. No logic change.
 --                          Previous version: rollback/IMPR1120/step04_v008/
+--               2026-12-03 Claude Code 011 GET_CURRENT_SIDE: no PORT_CD = user port filter (CURRENT_SIDE of modules
+--                          2801 = 2 / 5930 = 3 is on PORT_CD 99): user port first, else 99, as BUTTON_LAST
 -- Change      : 29-11-2026 Claude Code 010 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
 --               not the English Designer default; previous version: rollback/IMPR1120/messages_v009/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1120 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '011';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '010';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1120';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '29-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -118,7 +120,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1120 AS
     -- APEX  : Process "PARAMETERS CURRENT_SIDE" (Before Header), when P1120_P_CURRENT_SIDE is null:
     --           :P1120_P_CURRENT_SIDE := IMPR1120.GET_CURRENT_SIDE(P_MODULE_ID => :P1120_MODULE_ID,
     --                                                              P_CURR_PORT_CD  => :P_CURR_PORT_CD);
-    -- TODO  : confirm the source with the data owner (inventory §15 #1).
+    --         Confirmed by plsql/Shared/SC_PORT_SETTING.md (2801 = 2, 5930 = 3, PORT_CD 99); user port row first, else 99.
     FUNCTION  GET_CURRENT_SIDE (P_MODULE_ID IN VARCHAR2,
                                 P_CURR_PORT_CD  IN NUMBER) RETURN NUMBER;
 

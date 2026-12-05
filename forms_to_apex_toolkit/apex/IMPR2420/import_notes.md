@@ -65,3 +65,11 @@ removes and re-creates page 2420 (ids `2420…`).
 - `NATIVE_CLEAR` with `p_affected_elements_type` ITEM.
 - `NATIVE_SELECT_LIST` with an inline `STATIC2` LOV (`p_lov`), no null entry (as IMPR2120 `P_TYPE`).
 - Static content region with the Form-region template *Interactive Report*.
+
+## Update 2026-12-03: report number
+
+`REPORT_NO` = `FORMS_APX.REPORT_NUMBER(P_MODULE_ID)` = system of the menu link (`G_SYSTEM_OBJ`, Forms `:GLOBAL.SYSTEM_OBJ`)
+`-` `SEQ_NO` of the module, as `BUTTON_LAST.CALL_RUN_REPORT` passes `P_SYS_ID` / `P_REP_NO` (before: read from
+SC_PORT_SETTING, where they do not exist, so the number was always `-`). Install: `plsql_templates/forms_apx.sql`
+(**007**: also `MODULE_PARAMETER`, the SC_PORT_SETTING lookup that replaced the private `parameter_value`), then `plsql/IMPR2420/impr2420_spec.sql` / `_body.sql` (**004**: ARD settings through `FORMS_APX.MODULE_PARAMETER`, user's port row first, else PORT_CD 99), then import `apex/f202530_full.sql` (it has the
+application item `G_SYSTEM_OBJ` and the process `MODULE NAME` that sets it). Previous version: `rollback/IMPR2420/`.

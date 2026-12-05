@@ -24,6 +24,7 @@ import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # Number Field items: CSS class number_only + one page-load handler
+import page_popup_lov   # Popup LOV Additional Outputs: readonly Text Field targets, no second lookup (user 2026-12-05)
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons      # Post Text icon next to every entry item, from the item name (f202604 convention)
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
@@ -171,6 +172,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_03', q('right'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):   # the name / values of the chosen row: no second lookup (user request 2026-12-05)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, '
+                          'as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)')
     elif k == 'NATIVE_DISPLAY_ONLY':
         # p_attribute_01 = Send On Page Submit; p_attribute_02 = Based On (VALUE / LOV)
         p += [('p_attribute_01', q('Y' if it.get('send') else 'N')), ('p_attribute_02', q('LOV' if it.get('lov') else 'VALUE')),
@@ -362,6 +367,7 @@ MASTER_ITEMS = [
     dict(name='P1120_ROW_ID', kind='NATIVE_HIDDEN', column='ROWID', data_type='ROWID', pk=True,
          comment='Source: IMPR1120.IMPORTERS key mode ROWID (Form region primary key, = P0_PAGE_PK)'),
     dict(name='P1120_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', column='PORT_CD', data_type='NUMBER', lov='LOV_SD_PORTS',
+         outputs='PORT_NAME:P1120_PORT_NAME',   # the name of the chosen port (no DA filled it; user request 2026-12-05)
          maxlen=4, span=2, read_only=('IMPR1120.PORT_CD_IS_READ_ONLY(P_CURR_PORT_CD => :P_CURR_PORT_CD) OR :P0_PAGE_PK IS NOT NULL',
                                       'EXPRESSION', 'PLSQL'),
          comment='Source: IMPR1120.IMPORTERS.PORT_CD (WHEN-NEW-FORM-INSTANCE: editable for port 99; KEY-LISTVAL LOV_SD_PORTS)'),
@@ -798,6 +804,7 @@ prompt  ...done
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))))   # Items to Submit = every page item read (user rule 2026-11-25)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
+    text = page_popup_lov.fix(text)   # Additional Output targets settable (user request 2026-12-05)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -819,7 +826,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + page_popup_lov.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())

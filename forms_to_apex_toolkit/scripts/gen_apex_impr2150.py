@@ -24,6 +24,7 @@ import glob, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # Number Field items: CSS class number_only + one page-load handler on page 0
+import page_popup_lov   # Popup LOV Additional Outputs: readonly Text Field targets, no second lookup (user 2026-12-05)
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons      # Post Text icon next to every entry item, from the item name (f202604 convention)
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
@@ -170,6 +171,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):   # the name / values of the chosen row: no second lookup (user request 2026-12-05)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, '
+                          'as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)')
     elif k == 'NATIVE_DISPLAY_ONLY':
         # p_attribute_01 = Send On Page Submit (N: server value, FOS / processes set it - as IMPR1110)
         p += [('p_attribute_01', q('N')), ('p_attribute_02', q('VALUE')), ('p_attribute_04', q('N')), ('p_attribute_05', q('PLAIN'))]
@@ -371,7 +376,7 @@ R_HERO, R_PARAMS = '2150:plug:TITLE', '2150:plug:CALLING_PARAMETERS'
 PARAM_ITEMS = [
     # HQ_IMPR_NBR: Number item typed or picked (KEY-LISTVAL / HQ_IMPR_NBR2 -> PU SINGLE_IMP_LOV -> LOV_IMPORT_HQ_NBR);
     # optional: empty = every importer (CHECK_VAL / the report: OR :HQ_IMPR_NBR IS NULL)
-    dict(name='P2150_HQ_IMPR_NBR', kind='NATIVE_POPUP_LOV', label='الرقم الموحد للمستورد', lov='LOV_IMPORT_HQ_NBR',
+    dict(name='P2150_HQ_IMPR_NBR', kind='NATIVE_POPUP_LOV', label='الرقم الموحد للمستورد', lov='LOV_IMPORT_HQ_NBR', outputs='ARBC_IMPR_NAME:P2150_L_SI_ARBC_IMPR_NAME,BUS_ID:P2150_BUS_ID,BUS_ID_BRNCH:P2150_BUS_ID_BRNCH,BUS_ID_TYPE_CD:P2150_BUS_ID_TYPE_CD,BUS_ID_TYPE_NAME:P2150_BUS_ID_TYPE_NAME',
          maxlen=11, span=3,
          comment='Source: IMPR2150.CALLING_PARAMETERS.HQ_IMPR_NBR (KEY-LISTVAL) / HQ_IMPR_NBR2 (button) -> PU SINGLE_IMP_LOV '
                  '-> LOV form LOV_IMPORT_HQ_NBR'),
@@ -416,7 +421,10 @@ HERO_ITEMS = [
 ]
 NEW_LOVS = [
     ('LOV_IMPORT_HQ_NBR', lov_apx.call('SINGLE_IMPORTERS'),
-     [('D', 'الرقم الموحد', 'NUMBER'), ('ARBC_IMPR_NAME', 'اسم المستورد', 'VARCHAR2'), ('BUS_ID', 'الرقم الاستدلالى', 'VARCHAR2')],
+     [('D', 'الرقم الموحد', 'NUMBER'), ('ARBC_IMPR_NAME', 'اسم المستورد', 'VARCHAR2'), ('BUS_ID', 'الرقم الاستدلالى', 'VARCHAR2'),
+      # hidden columns: Additional Outputs of P2150_HQ_IMPR_NBR (LOV_APX 023), the values HQ_IMPR_NBR.WHEN-VALIDATE-ITEM read
+      ('BUS_ID_BRNCH', 'الفرع', 'VARCHAR2', False), ('BUS_ID_TYPE_CD', 'نوع الرقم الاستدلالى', 'VARCHAR2', False),
+      ('BUS_ID_TYPE_NAME', 'اسم نوع الرقم الاستدلالى', 'VARCHAR2', False)],
      'PU SINGLE_IMP_LOV -> LOV form LOV_IMPORT_HQ_NBR (CALL_FORM in HQ_IMPR_NBR.KEY-LISTVAL / HQ_IMPR_NBR2)')]
 HQ_RETURN = ['P2150_BUS_ID', 'P2150_BUS_ID_BRNCH', 'P2150_BUS_ID_TYPE_CD', 'P2150_BUS_ID_TYPE_NAME', 'P2150_L_SI_ARBC_IMPR_NAME']
 REPORT_ARGS = ('P_HQ_IMPR_NBR => :P2150_HQ_IMPR_NBR, P_REC_STATUS => :P2150_REC_STATUS, P_RULE_TYPE => :P2150_RULE_TYPE, '
@@ -535,13 +543,11 @@ end;
     for seq, name, code, cond, s in procs:
         A(process(PG, '2150:proc:%s:%s' % (BH, name), seq, BH, name, code, cond, s))
     # dynamic actions (spec 10)
-    # Forms clears the five items when the number is wrong (EXCEPTION WHEN OTHERS) or empty: Clear first, then FOS
+    # Forms clears the five items when the number is wrong (EXCEPTION WHEN OTHERS) or empty: Clear first, then FOS (check
+    # only); the five values are the Additional Outputs of the Popup LOV, set after this synchronous Clear
     A(da(PG, 10, 'HQ_IMPR_NBR WHEN-VALIDATE-ITEM', ('ITEM', 'P2150_HQ_IMPR_NBR'), 'change', [
         item_action('NATIVE_CLEAR', ','.join(HQ_RETURN)),
-        fos('IMPR2150.HQ_IMPR_NBR_WHEN_VALIDATE_ITEM(P_HQ_IMPR_NBR => :P2150_HQ_IMPR_NBR, P_BUS_ID => :P2150_BUS_ID, '
-            'P_BUS_ID_BRNCH => :P2150_BUS_ID_BRNCH, P_BUS_ID_TYPE_CD => :P2150_BUS_ID_TYPE_CD, '
-            'P_BUS_ID_TYPE_NAME => :P2150_BUS_ID_TYPE_NAME, P_L_SI_ARBC_IMPR_NAME => :P2150_L_SI_ARBC_IMPR_NAME);',
-            ['P2150_HQ_IMPR_NBR'] + HQ_RETURN, HQ_RETURN)],
+        fos('IMPR2150.HQ_IMPR_NBR_WHEN_VALIDATE_ITEM(P_HQ_IMPR_NBR => :P2150_HQ_IMPR_NBR);', ['P2150_HQ_IMPR_NBR'])],
         'IMPR2150.CALLING_PARAMETERS.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL / HQ_IMPR_NBR2 -> LOV_IMPORT_HQ_NBR) / spec 10'))
     # report page buttons: PRINT, CLEAR, BACK only (DEC-017 / DEC-018): page 0 REPORT_SHOW is Never, so no REPORT_SHOW DA;
     # Forms VIEW / KEY-F5 (PU CHECK_VAL) open the same ARD PDF as PRINT
@@ -567,6 +573,7 @@ set verify on feedback on define on
 prompt  ...done
 ''')
     text = never_process.fix(ig_sort.fix(client_condition.fix(items_to_submit.fix('\n'.join(out)))))   # Items to Submit = every page item read (user rule 2026-11-25)
+    text = page_popup_lov.fix(text)   # Additional Output targets settable (user request 2026-12-05)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -591,7 +598,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text) + page_popup_lov.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(p, encoding='utf-8', errors='replace').read() for p in OTHER_EXPORTS)

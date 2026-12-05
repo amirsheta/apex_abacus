@@ -6,7 +6,7 @@
 --               main page 1160 (IMPR1160), search page 116001 (IMPR1160_SEARCH)
 -- Author      : Claude Code
 -- Created     : 2026-11-25
--- Version     : 002
+-- Version     : 003
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK IMPR_CAR_EXCEPTION (single record, Form region)
 --               -> PROGRAM UNITS (docs/f345_reference_standard.md §10).
@@ -28,19 +28,22 @@
 -- History     : 2026-11-25 Claude Code 001 Initial migration (step 02)
 -- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
 --               not the English Designer default; previous version: rollback/IMPR1160/messages_v001/
+-- Change      : 05-12-2026 Claude Code 003 - IMPR_NAME filled by the Popup LOV Additional Output (ARBC_IMPR_NAME of
+--               LOV_IMPR_P): P_IMPR_NAME and its SELECT removed from IMPR_NBR_KEY_NEXT_ITEM (suspension check only);
+--               previous version: rollback/IMPR1160/v002/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1160 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1160';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '29-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -98,11 +101,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1160 AS
     FUNCTION  IMPR_NBR_VALIDATION (P_PORT_CD  IN NUMBER,
                                    P_IMPR_NBR IN NUMBER) RETURN VARCHAR2;
 
-    -- Source: IMPR_CAR_EXCEPTION.IMPR_NBR.KEY-NEXT-ITEM (importer name of type 4, then the suspension check)
-    -- APEX  : DA "IMPR_NBR KEY-NEXT-ITEM" (Change, FOS, Items to Return P1160_IMPR_NAME); raises the error.
+    -- Source: IMPR_CAR_EXCEPTION.IMPR_NBR.KEY-NEXT-ITEM (suspension check; the importer name of type 4 is the
+    --         Additional Output ARBC_IMPR_NAME of the Popup LOV LOV_IMPR_P since 003)
+    -- APEX  : DA "IMPR_NBR KEY-NEXT-ITEM" (Change, FOS, no Items to Return); raises the error.
     PROCEDURE IMPR_NBR_KEY_NEXT_ITEM (P_PORT_CD   IN     NUMBER,
-                                      P_IMPR_NBR  IN     NUMBER,
-                                      P_IMPR_NAME IN OUT VARCHAR2);
+                                      P_IMPR_NBR  IN     NUMBER);
 
     -- Source: IMPR_CAR_EXCEPTION.DCLTN_NBR.POST-CHANGE (declaration ISN and date, number of cars of tariff group 76)
     -- APEX  : DA "DCLTN_NBR POST-CHANGE" (Change, FOS, Items to Return P1160_DCLTN_ISN, P1160_STATS_ISN,

@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 022
+-- Version     : 025
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -113,17 +113,33 @@
 --               2026-12-03 Claude Code 022 SPSS3130 reviewed (no _PK item): P_KEY_WITH_DATE removed from
 --                          LOV_MANIFEST_NUMBERS (no caller left; R = MFST_NBR always); SPSS3140 reviewed: LOV_BA_OUT_REQS
 --                          R = OUT_REQ_NBR (the Popup LOV on the item, no manual entry). Previous version: rollback/LOV_APX/v021/
+--               2026-12-05 Claude Code 023 IMPR report pages (user request 2026-12-05: Popup LOV Additional Outputs,
+--                          no second lookup): the SINGLE_IMPORTERS list without rule type (LOV_IMPORT_HQ_NBR of IMPR2150
+--                          / IMPR2170) also returns BUS_ID_BRNCH, BUS_ID_TYPE_CD and BUS_ID_TYPE_NAME (BUS_ID_TYPES), the
+--                          values IMPR2150 HQ_IMPR_NBR.WHEN-VALIDATE-ITEM read; the rule type list (IMPR1140) is unchanged.
+--                          Previous version: rollback/LOV_APX/v022/
+--               2026-12-05 Claude Code 024 SPSS4140: new LOV_STORAGE_REQUEST_BLS (LOV form LOV_VSSL_BLS with P_STRG_LOC_CD
+--                          3 / 1 of BL_SEQ2.KEY-LISTVAL: the BLs of a manifest for a storage purpose - transhipment
+--                          locations 3 / 5 for purpose 4, else 1 / 2; R = BL_SEQ, columns BL_NBR / BL_TOT_ITEMS /
+--                          BL_TOT_KG_WGT = the :GLOBAL values, Additional Outputs) and LOV_BA_ALTERNATE_CNTNRS (LOV form
+--                          LOV_BA_STRG_CNTNRS with P_CNTNR_STA 3 of SHOW_BA_CNTNR_LOV / SHOW_NEW_CNTNR_LOV: the alternate
+--                          containers of a storage request; R = STRD_CNTNR_SEQ). Previous version: rollback/LOV_APX/v023/
+--               2026-12-05 Claude Code 025 IMPR1140 (Popup LOV Additional Outputs, no second lookup): SINGLE_IMPORTERS
+--                          with the rule type item returns the same 7 columns as without it (BUS_ID_BRNCH, BUS_ID_TYPE_CD,
+--                          BUS_ID_TYPE_NAME added); the rule type 12 branch (IMPORTERS of the port, one row per
+--                          HQ_IMPR_NBR) takes every value from ONE importer row (KEEP DENSE_RANK FIRST ORDER BY ROWID, as
+--                          the Forms ROWNUM = 1) instead of MAX per column. Previous version: rollback/LOV_APX/v024/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '022';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '022';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '022';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '025';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '025';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '025';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -235,9 +251,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
 
     -- Source: IMPR1140 PU SINGLE_IMP_LOV -> LOV forms LOV_IMPORT_HQ_NBR (SINGLE_IMPORTERS) and LOV_IMPORT_HQ_N12
     --         (IMPORTERS, used when the rule type is 12); IMPR2150 PU SINGLE_IMP_LOV -> LOV_IMPORT_HQ_NBR only.
-    -- Columns: D = R = HQ_IMPR_NBR, ARBC_IMPR_NAME, BUS_ID.  P_RULE_TYPE_ITEM = item holding the rule type;
-    --          rule type 12 lists the importers of the port in P_PORT_ITEM (default: the user's port).
-    --          Without P_RULE_TYPE_ITEM: the SINGLE_IMPORTERS list only (LOV form LOV_IMPORT_HQ_NBR).
+    -- Columns: D = R = HQ_IMPR_NBR, ARBC_IMPR_NAME, BUS_ID, BUS_ID_BRNCH, BUS_ID_TYPE_CD, BUS_ID_TYPE_NAME (the
+    --          Additional Outputs of IMPR2150 (023) and IMPR1140 (025)). P_RULE_TYPE_ITEM = item holding the rule
+    --          type; rule type 12 lists the importers of the port in P_PORT_ITEM (default: the user's port), the
+    --          values of one importer row per HQ_IMPR_NBR (Forms ROWNUM = 1). Without P_RULE_TYPE_ITEM: the
+    --          SINGLE_IMPORTERS list only (LOV form LOV_IMPORT_HQ_NBR).
     -- Used by: LOV_SINGLE_IMPORTERS (IMPR1140), LOV_IMPORT_HQ_NBR (IMPR2150).
     FUNCTION SINGLE_IMPORTERS (P_RULE_TYPE_ITEM IN VARCHAR2 DEFAULT NULL,
                                P_PORT_ITEM      IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD')
@@ -463,6 +481,29 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
                                     P_MFST_DT_ITEM   IN VARCHAR2,
                                     P_BL_SEQ_ITEM    IN VARCHAR2,
                                     P_STORED_ONLY    IN VARCHAR2 DEFAULT 'Y')
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- BONDED AREA STORAGE REQUEST LISTS (SPSS4140, version 024)
+    -- =========================================================================
+    -- Source: SPSS4140 BA_STRG_REQ_ITEMS.BL_SEQ2.KEY-LISTVAL -> LOV form LOV_VSSL_BLS (P_PORT_CD, P_MFST_TYPE, P_MFST_NBR,
+    --         P_MFST_DT, P_STRG_LOC_CD := 3 when BA_STRG_REQS.STRG_DIRECTION_CD = 4 else 1; ORDER BY BL_SEQ). The LOV
+    --         form keeps STRG_LOC_CD IN (3, 5) for 3 and IN (1, 2) for 1, SHPG_AGNT_NBR / BL_STA_CD not null (NVL of an
+    --         empty parameter). The manifest date item holds the Hijri text. R = BL_SEQ; BL_NBR / BL_TOT_ITEMS /
+    --         BL_TOT_KG_WGT = the :GLOBAL values of the LOV form (Additional Outputs).
+    FUNCTION LOV_STORAGE_REQUEST_BLS (P_PORT_ITEM      IN VARCHAR2,
+                                      P_MFST_TYPE_ITEM IN VARCHAR2,
+                                      P_MFST_NBR_ITEM  IN VARCHAR2,
+                                      P_MFST_DT_ITEM   IN VARCHAR2,
+                                      P_DIRECTION_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS4140 PU SHOW_BA_CNTNR_LOV / SHOW_NEW_CNTNR_LOV -> LOV form LOV_BA_STRG_CNTNRS (P_PORT_CD, P_REQ_NBR,
+    --         P_REQ_DT, P_CNTNR_STA 3: the alternate containers added to the request). The request date item holds the
+    --         Hijri text. R = STRD_CNTNR_SEQ.
+    FUNCTION LOV_BA_ALTERNATE_CNTNRS (P_PORT_ITEM    IN VARCHAR2,
+                                      P_REQ_NBR_ITEM IN VARCHAR2,
+                                      P_REQ_DT_ITEM  IN VARCHAR2)
        RETURN VARCHAR2;
 
 END LOV_APX;
@@ -692,19 +733,34 @@ AS
                                P_PORT_ITEM      IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD')
        RETURN VARCHAR2
     IS
-       c_single CONSTANT VARCHAR2 (200) := c_lov_select || 'hq_impr_nbr d, hq_impr_nbr r, arbc_impr_name, bus_id FROM single_importers';
+       -- LOV form LOV_IMPORT_HQ_NBR (+ the values HQ_IMPR_NBR.WHEN-VALIDATE-ITEM reads: Additional Outputs)
+       c_single CONSTANT VARCHAR2 (400)
+          :=    c_lov_select
+             || 'si.hq_impr_nbr d, si.hq_impr_nbr r, si.arbc_impr_name, si.bus_id, si.bus_id_brnch,'
+             || ' si.bus_id_type_cd, bt.bus_id_type_name'
+             || ' FROM single_importers si, bus_id_types bt'
+             || ' WHERE bt.bus_id_type_cd (+) = si.bus_id_type_cd';
+       -- one importer row per HQ_IMPR_NBR (IMPR1140 read_importer: ROWNUM = 1), never values of two rows
+       c_first  CONSTANT VARCHAR2 (60) := ') KEEP (DENSE_RANK FIRST ORDER BY ROWID) ';
     BEGIN
        IF P_RULE_TYPE_ITEM IS NULL THEN
-          RETURN c_single;                               -- LOV form LOV_IMPORT_HQ_NBR
+          RETURN c_single;
        END IF;
        RETURN    c_single
-              || ' WHERE NVL(' || BIND_VARIABLE (P_RULE_TYPE_ITEM) || ', 0) <> 12'
+              || ' AND NVL(' || BIND_VARIABLE (P_RULE_TYPE_ITEM) || ', 0) <> 12'
               || ' UNION ALL'
-              || ' SELECT hq_impr_nbr d, hq_impr_nbr r, MAX(arbc_impr_name), MAX(bus_id) FROM importers'
+              || ' SELECT i.d, i.r, i.arbc_impr_name, i.bus_id, i.bus_id_brnch, i.bus_id_type_cd, bt.bus_id_type_name'
+              || ' FROM (SELECT hq_impr_nbr d, hq_impr_nbr r,'
+              || ' MIN(arbc_impr_name' || c_first || 'arbc_impr_name,'
+              || ' MIN(bus_id' || c_first || 'bus_id,'
+              || ' MIN(bus_id_brnch' || c_first || 'bus_id_brnch,'
+              || ' MIN(bus_id_type_cd' || c_first || 'bus_id_type_cd'
+              || ' FROM importers'
               || ' WHERE ' || BIND_VARIABLE (P_RULE_TYPE_ITEM) || ' = 12'
               || ' AND port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
               || ' AND hq_impr_nbr IS NOT NULL'
-              || ' GROUP BY hq_impr_nbr';
+              || ' GROUP BY hq_impr_nbr) i, bus_id_types bt'
+              || ' WHERE bt.bus_id_type_cd (+) = i.bus_id_type_cd';
     END SINGLE_IMPORTERS;
 
     -- =========================================================================
@@ -1155,6 +1211,44 @@ AS
               || ' AND vc.mfst_dt (+) = vbi.mfst_dt AND vc.cntnr_seq (+) = vbi.cntnr_seq'
               || ' ORDER BY vbi.bl_seq, vbi.item_seq';
     END LOV_MANIFEST_BL_ITEMS;
+
+    -- =========================================================================
+    -- BONDED AREA STORAGE REQUEST LISTS (SPSS4140, version 024)
+    -- =========================================================================
+    FUNCTION LOV_STORAGE_REQUEST_BLS (P_PORT_ITEM      IN VARCHAR2,
+                                      P_MFST_TYPE_ITEM IN VARCHAR2,
+                                      P_MFST_NBR_ITEM  IN VARCHAR2,
+                                      P_MFST_DT_ITEM   IN VARCHAR2,
+                                      P_DIRECTION_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_direction VARCHAR2 (40) := BIND_VARIABLE (P_DIRECTION_ITEM);
+    BEGIN
+       RETURN    c_lov_select || 'vb.bl_seq d, vb.bl_seq r, vb.bl_nbr, bo.owner_name, vb.bl_tot_items, vb.bl_tot_kg_wgt,'
+              || ' vb.strg_loc_cd'
+              || ' FROM vssl_bls vb, bl_owners bo'
+              || ' WHERE' || manifest_keys ('vb', P_PORT_ITEM, P_MFST_TYPE_ITEM, P_MFST_NBR_ITEM, P_MFST_DT_ITEM)
+              || ' AND vb.shpg_agnt_nbr IS NOT NULL AND vb.bl_sta_cd IS NOT NULL'
+              || ' AND ((' || v_direction || ' = 4 AND vb.strg_loc_cd IN (3, 5))'
+              || ' OR (NVL(' || v_direction || ', 0) <> 4 AND vb.strg_loc_cd IN (1, 2)))'
+              || ' AND bo.port_cd (+) = vb.port_cd AND bo.mfst_type (+) = vb.mfst_type AND bo.mfst_nbr (+) = vb.mfst_nbr'
+              || ' AND bo.mfst_dt (+) = vb.mfst_dt AND bo.owner_nbr (+) = vb.owner_nbr'
+              || ' ORDER BY vb.bl_seq';
+    END LOV_STORAGE_REQUEST_BLS;
+
+    FUNCTION LOV_BA_ALTERNATE_CNTNRS (P_PORT_ITEM    IN VARCHAR2,
+                                      P_REQ_NBR_ITEM IN VARCHAR2,
+                                      P_REQ_DT_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'bsc.strd_cntnr_seq d, bsc.strd_cntnr_seq r, bsc.cntnr_mrk, bsc.gds_wgt FROM ba_strg_cntnrs bsc'
+              || ' WHERE bsc.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND bsc.strg_req_nbr = ' || BIND_VARIABLE (P_REQ_NBR_ITEM)
+              || ' AND bsc.strg_req_dt = ' || HIJRI_DATE_SQL (P_REQ_DT_ITEM)
+              || ' AND bsc.strd_cntnr_sta = 3'
+              || ' ORDER BY bsc.strd_cntnr_seq';
+    END LOV_BA_ALTERNATE_CNTNRS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

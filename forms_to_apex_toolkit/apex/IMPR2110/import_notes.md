@@ -84,3 +84,19 @@ Importing it replaces application 202530.
 - Item display condition `p_display_when` / `p_display_when2 PLSQL` / `p_display_when_type EXPRESSION` (IMPR1110 uses it).
 - `NATIVE_CLEAR` on an item (IMPR1120 uses it); DA client condition `NOT_NULL` (IMPR1110 uses it).
 - Shared LOV `FUNC_BODY_RETURNING_SQL` (as every LOV_APX LOV).
+
+## Update 2026-12-03: report number
+
+`REPORT_NO` = `FORMS_APX.REPORT_NUMBER(P_MODULE_ID)` = system of the menu link (`G_SYSTEM_OBJ`, Forms `:GLOBAL.SYSTEM_OBJ`)
+`-` `SEQ_NO` of the module, as `BUTTON_LAST.CALL_RUN_REPORT` passes `P_SYS_ID` / `P_REP_NO` (before: read from
+SC_PORT_SETTING, where they do not exist, so the number was always `-`). Install: `plsql_templates/forms_apx.sql`
+(**007**: also `MODULE_PARAMETER`, the SC_PORT_SETTING lookup that replaced the private `parameter_value`), then `plsql/IMPR2110/impr2110_spec.sql` / `_body.sql` (**005**: ARD settings through `FORMS_APX.MODULE_PARAMETER`, user's port row first, else PORT_CD 99), then import `apex/f202530_full.sql` (it has the
+application item `G_SYSTEM_OBJ` and the process `MODULE NAME` that sets it). Previous version: `rollback/IMPR2110/`.
+
+## Update 2026-12-05: Popup LOV Additional Outputs
+
+User request 2026-12-05: every Popup LOV fills its name items from the chosen row (Additional Outputs, `p_attribute_10`),
+no second lookup: P_PORT_CD → PORT_NAME. The targets are readonly Text Fields (`readonly tabindex="-1"`, `scripts/page_popup_lov.py`);
+each change DA clears them first (synchronous, before APEX sets the outputs) and its FOS keeps only the Forms check.
+Install: `plsql/IMPR2110/impr2110_spec.sql` / `_body.sql` (**006**), then import `apex/f202530_full.sql`.
+Previous version: `rollback/IMPR2110/v005/`.

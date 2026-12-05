@@ -27,11 +27,15 @@
 --               P_REP_NO = SC_SYSTEM_OBJECTS.SEQ_NO of the module). The report packages read both from SC_PORT_SETTING,
 --               where they do not exist, so the number was always '-'.
 --               Previous version: rollback/FORMS_APX/v005/
+-- Version 007 : (2026-12-03, user decision) MODULE_PARAMETER: the SC_PORT_SETTING value of a module (the menu parameter
+--               :PARAMETER.<name> of BUTTON_LAST / TMPLT c_modudle_parameter), the row of the user's port first, else
+--               PORT_CD 99, else any row of the module; it replaces the private parameter_value copied into the 13 IMPR
+--               report packages. Previous version: rollback/FORMS_APX/v006/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
@@ -129,6 +133,17 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
     -- module), P_REP_NO = SC_SYSTEM_OBJECTS.SEQ_NO of the module. NULL when neither is known.
     -- APEX  : report package WHEN_NEW_FORM_INSTANCE: P_REPORT_NO := FORMS_APX.REPORT_NUMBER(P_MODULE_ID => P_MODULE_ID);
     FUNCTION  REPORT_NUMBER (P_MODULE_ID IN VARCHAR2) RETURN VARCHAR2;
+
+    -- Menu parameter of a module (Forms :PARAMETER.<P_NAME>, passed by BUTTON_LAST / TMPLT EXECUTE_FUNCTION from
+    -- SC_PORT_SETTING: VAR_NAME = P_NAME, SYSOBJ_ID = P_MODULE_ID): the row of P_CURR_PORT_CD first, else the central row
+    -- (PORT_CD 99), else any row of the module; P_DEFAULT (the Forms ParameterInitializeValue) when there is none or the
+    -- module / port is not a number. Settings of a shared object too (ARD_URL of SYSOBJ_ID 999 / PORT_CD 99).
+    -- APEX  : package code: v_url := FORMS_APX.MODULE_PARAMETER(P_NAME => 'ARD_URL', P_MODULE_ID => 999, P_CURR_PORT_CD => 99,
+    --                                                           P_DEFAULT => NULL);
+    FUNCTION  MODULE_PARAMETER (P_NAME         IN VARCHAR2,
+                                P_MODULE_ID    IN VARCHAR2,
+                                P_CURR_PORT_CD IN VARCHAR2,
+                                P_DEFAULT      IN VARCHAR2) RETURN VARCHAR2;
 
     -- f345 hero title (OLB block TITLE): SC_SYSTEM_OBJECTS.SYS_ANAME of the module, else DEFAULT_TITLE.
     -- APEX  : Process "HEADER TITLE": FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P<page>_MODULE_ID,
@@ -437,6 +452,25 @@ AS
         END IF;
         RETURN v_system || '-' || v_seq_no;
     END REPORT_NUMBER;
+
+    FUNCTION MODULE_PARAMETER (P_NAME         IN VARCHAR2,
+                               P_MODULE_ID    IN VARCHAR2,
+                               P_CURR_PORT_CD IN VARCHAR2,
+                               P_DEFAULT      IN VARCHAR2) RETURN VARCHAR2
+    IS
+        v_value sc_port_setting.var_value%TYPE;
+    BEGIN
+        SELECT MAX(s.var_value) KEEP (DENSE_RANK FIRST ORDER BY CASE WHEN s.port_cd = MODULE_PARAMETER.P_CURR_PORT_CD
+                                                                     THEN 1 WHEN s.port_cd = 99 THEN 2 ELSE 3 END)
+          INTO v_value
+          FROM sc_port_setting s
+         WHERE s.sysobj_id = MODULE_PARAMETER.P_MODULE_ID
+           AND s.var_name  = MODULE_PARAMETER.P_NAME;
+        RETURN NVL(v_value, MODULE_PARAMETER.P_DEFAULT);
+    EXCEPTION
+        WHEN OTHERS THEN               -- module id / port not numeric
+            RETURN MODULE_PARAMETER.P_DEFAULT;
+    END MODULE_PARAMETER;
 
     PROCEDURE HEADER_TITLE (P_MODULE_ID   IN     VARCHAR2,
                             P_HERO_TITLE  IN OUT VARCHAR2,

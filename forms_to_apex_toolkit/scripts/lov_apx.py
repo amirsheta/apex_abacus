@@ -48,8 +48,9 @@ def column_definitions(cols):
     always defined. A LOV without list columns (Select List) gets none."""
     if not cols:
         return []
-    rows = [(c, h, dt, True) for c, h, dt in cols]
-    if 'D' not in [c for c, _, _ in cols]:
+    # (column, heading, data type[, visible]): a hidden column feeds the Additional Outputs only
+    rows = [(c[0], c[1], c[2], c[3] if len(c) > 3 else True) for c in cols]
+    if 'D' not in [r[0] for r in rows]:
         raise SystemExit('LOV columns must start with the display column D: %s' % cols)
     d = [r for r in rows if r[0] == 'D'][0]
     return rows + [('R', d[1], d[2], False)]

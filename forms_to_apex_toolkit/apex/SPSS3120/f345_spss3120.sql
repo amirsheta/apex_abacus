@@ -895,16 +895,19 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
 ,p_prompt=>unistr('\0627\0644\0628\0627\062E\0631\0629')
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SPSS3120.VSSL_BL_ITEMS.L_SHP_VSSL_ARBC_NAME (non-database; MFST_NBR.WHEN-VALIDATE-ITEM / POST-QUERY SHIPS)'
 );
 wwv_flow_api.create_page_item(
@@ -948,16 +951,19 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
 ,p_prompt=>unistr('\0631\0642\0645 \0627\0644\0628\0648\0644\064A\0635\0629')
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SPSS3120.VSSL_BL_ITEMS.L_VB_BL_NBR (non-database; DISP_BL_DATA / POST-QUERY VSSL_BLS)'
 );
 wwv_flow_api.create_page_item(
@@ -1191,16 +1197,19 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>190
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
 ,p_prompt=>unistr('\0639\0644\0627\0645\0629 \0627\0644\062D\0627\0648\064A\0629')
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SPSS3120.VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database; DISP_ITEM_DATA / POST-QUERY VSSL_CNTNRS)'
 );
 wwv_flow_api.create_page_item(

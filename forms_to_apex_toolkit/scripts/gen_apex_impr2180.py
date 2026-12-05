@@ -24,6 +24,7 @@ import glob, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # Number Field items: CSS class number_only + one page-load handler on page 0
+import page_popup_lov   # Popup LOV Additional Outputs: readonly Text Field targets, no second lookup (user 2026-12-05)
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons      # Post Text icon next to every entry item, from the item name (f202604 convention)
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
@@ -173,6 +174,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
                       'as IMPR1210')
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):   # the name / values of the chosen row: no second lookup (user request 2026-12-05)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, '
+                          'as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)')
     elif k == 'NATIVE_DISPLAY_ONLY':
         # p_attribute_01 = Send On Page Submit (N: server value, FOS / processes set it - as IMPR1110)
         p += [('p_attribute_01', q('N')), ('p_attribute_02', q('VALUE')), ('p_attribute_04', q('N')), ('p_attribute_05', q('PLAIN'))]
@@ -374,7 +379,7 @@ R_HERO, R_PARAMS = '2180:plug:TITLE', '2180:plug:CONTROL'
 PORT_VISIBLE = 'IMPR2180.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
 
 PARAM_ITEMS = [
-    dict(name='P2180_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
+    dict(name='P2180_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', outputs='PORT_NAME:P2180_P_PORT_NAME', maxlen=4, span=3,
          cond=PORT_VISIBLE,
          comment='Source: IMPR2180.CONTROL.P_PORT_CD (KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS; hidden when '
                  'P_CURR_PORT_CD != 99 - WHEN-NEW-FORM-INSTANCE); empty = every port'),
@@ -521,8 +526,7 @@ end;
     # dynamic actions (spec 10)
     A(da(PG, 10, 'P_PORT_CD WHEN-VALIDATE-ITEM', ('ITEM', 'P2180_P_PORT_CD'), 'change', [
         item_action('NATIVE_CLEAR', 'P2180_P_PORT_NAME'),
-        fos('IMPR2180.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2180_P_PORT_CD, P_PORT_NAME => :P2180_P_PORT_NAME);',
-            ['P2180_P_PORT_CD', 'P2180_P_PORT_NAME'], ['P2180_P_PORT_NAME'])],
+        fos('IMPR2180.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2180_P_PORT_CD);', ['P2180_P_PORT_CD'])],
         'IMPR2180.CONTROL.P_PORT_CD.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS) / spec 10'))
     # report page buttons: PRINT, CLEAR, BACK only (DEC-017 / DEC-018): page 0 REPORT_SHOW is Never, so no REPORT_SHOW DA;
     # Forms VIEW / KEY-F5 (PU CHECK_VAL) open the same ARD PDF as PRINT
@@ -548,6 +552,7 @@ set verify on feedback on define on
 prompt  ...done
 ''')
     text = never_process.fix(ig_sort.fix(client_condition.fix(items_to_submit.fix('\n'.join(out)))))   # Items to Submit = every page item read (user rule 2026-11-25)
+    text = page_popup_lov.fix(text)   # Additional Output targets settable (user request 2026-12-05)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -572,7 +577,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text) + page_popup_lov.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(p, encoding='utf-8', errors='replace').read() for p in OTHER_EXPORTS)

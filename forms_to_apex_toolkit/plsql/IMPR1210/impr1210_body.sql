@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: IMPR1210   (matches impr1210_spec.sql - f345 standard)
--- Source form : IMPR1210.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : IMPR1210.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-11-25   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK except EXEC_FUNS (Forms commits there),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -365,13 +365,12 @@ AS
     PROCEDURE IMPR_NBR_WHEN_VALIDATE_ITEM (P_PORT_CD        IN     NUMBER,
                                            P_IMPR_NBR       IN     NUMBER,
                                            P_IMPR_NBR_AG    IN     NUMBER,
-                                           P_IMPR_NAME      IN OUT VARCHAR2,
                                            P_IMPR_EXPR_TYPE IN OUT NUMBER)
     IS
+        v_impr_name   importers.arbc_impr_name%TYPE;   -- the page takes the name from the Popup LOV (002)
     BEGIN
         FORMS_APX.CHECK_ERROR(IMPR_NBR_VALIDATION(P_PORT_CD, P_IMPR_NBR, P_IMPR_NBR_AG));
-        IF NOT importer_row(P_PORT_CD, P_IMPR_NBR, P_IMPR_NAME, P_IMPR_EXPR_TYPE) THEN
-            P_IMPR_NAME := NULL;
+        IF NOT importer_row(P_PORT_CD, P_IMPR_NBR, v_impr_name, P_IMPR_EXPR_TYPE) THEN
             P_IMPR_EXPR_TYPE := NULL;
         END IF;
     END IMPR_NBR_WHEN_VALIDATE_ITEM;
@@ -399,13 +398,12 @@ AS
     PROCEDURE IMPR_NBR_AG_WHEN_VALIDATE_ITEM (P_PORT_CD           IN     NUMBER,
                                               P_IMPR_NBR          IN     NUMBER,
                                               P_IMPR_NBR_AG       IN     NUMBER,
-                                              P_IMPR_NAME_AG      IN OUT VARCHAR2,
                                               P_IMPR_EXPR_TYPE_AG IN OUT NUMBER)
     IS
+        v_impr_name   importers.arbc_impr_name%TYPE;   -- the page takes the name from the Popup LOV (002)
     BEGIN
         FORMS_APX.CHECK_ERROR(IMPR_NBR_AG_VALIDATION(P_PORT_CD, P_IMPR_NBR, P_IMPR_NBR_AG));
-        IF NOT importer_row(P_PORT_CD, P_IMPR_NBR_AG, P_IMPR_NAME_AG, P_IMPR_EXPR_TYPE_AG) THEN
-            P_IMPR_NAME_AG := NULL;
+        IF NOT importer_row(P_PORT_CD, P_IMPR_NBR_AG, v_impr_name, P_IMPR_EXPR_TYPE_AG) THEN
             P_IMPR_EXPR_TYPE_AG := NULL;
         END IF;
     END IMPR_NBR_AG_WHEN_VALIDATE_ITEM;
@@ -557,11 +555,11 @@ AS
     --          -> DA "ATHRZTN_SEQ_NBR WHEN-VALIDATE-ITEM" (change, not null): FOS CHECK_ERROR(ATHRZTN_SEQ_NBR_VALIDATION),
     --             then Submit Page EXECUTE_QUERY -> process EXECUTE-QUERY (:P0_PAGE_PK := PRE_QUERY(...)) -> branch.
     -- APEX-DA: [Source: AGNTS.IMPR_NBR.WHEN-VALIDATE-ITEM] -> DA "IMPR_NBR WHEN-VALIDATE-ITEM": FOS
-    --             IMPR_NBR_WHEN_VALIDATE_ITEM (returns IMPR_NAME, IMPR_EXPR_TYPE), then Refresh region
+    --             IMPR_NBR_WHEN_VALIDATE_ITEM (returns IMPR_EXPR_TYPE; IMPR_NAME = LOV output), then Refresh region
     --             LOV_AGNT_ATHR_IMPR (CALL_FORM LOV_AGNT_ATHR_IMPR when the importer has authorizations), then
     --             Set Focus IMPR_NBR_AG (KEY-LISTVAL GO_ITEM after the LOV).
     -- APEX-DA: [Source: AGNTS.IMPR_NBR_AG.WHEN-VALIDATE-ITEM] -> DA "IMPR_NBR_AG WHEN-VALIDATE-ITEM": FOS
-    --             IMPR_NBR_AG_WHEN_VALIDATE_ITEM (returns IMPR_NAME_AG, IMPR_EXPR_TYPE_AG), Set Focus ATHRZTN_NOTE
+    --             IMPR_NBR_AG_WHEN_VALIDATE_ITEM (returns IMPR_EXPR_TYPE_AG; name = LOV output), Set Focus ATHRZTN_NOTE
     --             (KEY-LISTVAL GO_ITEM('ATHRZTN_NOTE')).
     -- APEX-DA: [Source: AGNTS.IMPR_NBR.KEY-LISTVAL / IMP_LOV, IMPR_NBR_AG.KEY-LISTVAL / AGNT_LOV]
     --             -> Popup LOV LOV_IMPR (LOV form LOV_IMPR, PORT_CD = P_CURR_PORT_CD) on both items; the buttons are the

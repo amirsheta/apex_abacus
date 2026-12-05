@@ -118,6 +118,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'PORT_NAME:P2180_P_PORT_NAME'
 ,p_item_comment=>'Source: IMPR2180.CONTROL.P_PORT_CD (KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS; hidden when P_CURR_PORT_CD != 99 - WHEN-NEW-FORM-INSTANCE); empty = every port'
 );
 wwv_flow_api.create_page_item(
@@ -125,7 +126,8 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P2180_P_PORT_NAME'
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(218001000020)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
 ,p_display_when=>'IMPR2180.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
@@ -134,10 +136,12 @@ wwv_flow_api.create_page_item(
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR2180.CONTROL.P_PORT_NAME (Enabled No; set by P_PORT_CD WHEN-VALIDATE-ITEM)'
 );
 wwv_flow_api.create_page_item(
@@ -290,9 +294,8 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR2180.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2180_P_PORT_CD, P_PORT_NAME => :P2180_P_PORT_NAME);'
-,p_attribute_02=>'P2180_P_PORT_CD,P2180_P_PORT_NAME'
-,p_attribute_03=>'P2180_P_PORT_NAME'
+,p_attribute_01=>'IMPR2180.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2180_P_PORT_CD);'
+,p_attribute_02=>'P2180_P_PORT_CD'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'

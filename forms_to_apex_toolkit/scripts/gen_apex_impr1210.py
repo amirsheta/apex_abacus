@@ -29,6 +29,7 @@ import os, re, sys, json, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # Number Field items: CSS class number_only + one page-load handler on page 0
+import page_popup_lov   # Popup LOV Additional Outputs: readonly Text Field targets, no second lookup (user 2026-12-05)
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons       # Post Text icon next to every entry item
 import items_to_submit  # every page item a query / LOV / FOS call reads is in its Items to Submit
@@ -86,7 +87,7 @@ ITEMS = [
      dict(req=True, lov='LOV_ALLOWED_EXPORT', lov_null='NO', default='0', read_only=LOCKED,
           src='AGNTS.ALLOW_EXPORT (CGSO$POP_MD Required, default 0; CGDV$POPULATE_DYNAMIC_LISTS CG_REF_CODES ALLOWED EXPORT)')),
     ('IMPR_NBR', 'IMPR_NBR', 'NATIVE_POPUP_LOV', 'رقم المستورد', 'NUMBER', True, 2,
-     dict(req=True, lov='LOV_IMPR', maxlen=11, read_only=LOCKED,
+     dict(req=True, lov='LOV_IMPR', maxlen=11, read_only=LOCKED, outputs='ARBC_IMPR_NAME:P1210_IMPR_NAME',
           src='AGNTS.IMPR_NBR (Required; KEY-LISTVAL / button IMP_LOV -> LOV form LOV_IMPR, PORT_CD = P_CURR_PORT_CD)')),
     ('IMPR_EXPR_TYPE', None, 'NATIVE_DISPLAY_ONLY', 'نشاط المستورد', None, False, 2,
      dict(lov='LOV_ALLOWED_EXPORT', src='AGNTS.IMPR_EXPR_TYPE (non-database CGSO$POP_DO, list ALLOWED EXPORT; '
@@ -94,7 +95,7 @@ ITEMS = [
     ('IMPR_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم المستورد', None, True, 8,
      dict(src='AGNTS.IMPR_NAME (non-database; IMPR_NBR WHEN-VALIDATE-ITEM / POST-QUERY)')),
     ('IMPR_NBR_AG', 'IMPR_NBR_AGENT_ID', 'NATIVE_POPUP_LOV', 'رقم الشركة الوسيطة', 'NUMBER', True, 2,
-     dict(req=True, lov='LOV_IMPR', maxlen=11, read_only=LOCKED,
+     dict(req=True, lov='LOV_IMPR', maxlen=11, read_only=LOCKED, outputs='ARBC_IMPR_NAME:P1210_IMPR_NAME_AG',
           src='AGNTS.IMPR_NBR_AG (column IMPR_NBR_AGENT_ID, Required; KEY-LISTVAL / button AGNT_LOV -> LOV form LOV_IMPR)')),
     ('IMPR_EXPR_TYPE_AG', None, 'NATIVE_DISPLAY_ONLY', 'نشاط الشركة الوسيطة', None, False, 2,
      dict(lov='LOV_ALLOWED_EXPORT', src='AGNTS.IMPR_EXPR_TYPE_AG (non-database CGSO$POP_DO; CGFK$CHK_AGNTS_AG_IMP_AGENT_ID / '
@@ -211,17 +212,17 @@ DAS = [
      'AGNTS.ATHRZTN_SEQ_NBR.WHEN-VALIDATE-ITEM (message 9-40; :GLOBAL.EXEC_QUERY_NOW -> IMPR_NBR.WHEN-NEW-ITEM-INSTANCE '
      'EXECUTE_QUERY)'),
     ('IMPR_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P1210_IMPR_NBR'), ('NOT_NULL', None), False,
-     [fos('IMPR1210.IMPR_NBR_WHEN_VALIDATE_ITEM(%s, P_IMPR_NAME => :P1210_IMPR_NAME, '
-          'P_IMPR_EXPR_TYPE => :P1210_IMPR_EXPR_TYPE);' % KEYS,
-          ['P1210_PORT_CD', 'P1210_IMPR_NBR', 'P1210_IMPR_NBR_AG'], ['P1210_IMPR_NAME', 'P1210_IMPR_EXPR_TYPE']),
+     [dict(action='NATIVE_CLEAR', items='P1210_IMPR_NAME,P1210_IMPR_EXPR_TYPE'),
+      fos('IMPR1210.IMPR_NBR_WHEN_VALIDATE_ITEM(%s, P_IMPR_EXPR_TYPE => :P1210_IMPR_EXPR_TYPE);' % KEYS,
+          ['P1210_PORT_CD', 'P1210_IMPR_NBR', 'P1210_IMPR_NBR_AG'], ['P1210_IMPR_EXPR_TYPE']),
       dict(action='NATIVE_REFRESH', region='1210:plug:LOV_AGNT_ATHR_IMPR'),
       dict(action='NATIVE_SET_FOCUS', items='P1210_IMPR_NBR_AG')],
      'AGNTS.IMPR_NBR.WHEN-VALIDATE-ITEM (name, CHECK_SUSPENSION, CALL_FORM LOV_AGNT_ATHR_IMPR -> grid of the importer\'s '
      'authorizations) + KEY-LISTVAL GO_ITEM; also after the Popup LOV LOV_IMPR'),
     ('IMPR_NBR_AG WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P1210_IMPR_NBR_AG'), ('NOT_NULL', None), False,
-     [fos('IMPR1210.IMPR_NBR_AG_WHEN_VALIDATE_ITEM(%s, P_IMPR_NAME_AG => :P1210_IMPR_NAME_AG, '
-          'P_IMPR_EXPR_TYPE_AG => :P1210_IMPR_EXPR_TYPE_AG);' % KEYS,
-          ['P1210_PORT_CD', 'P1210_IMPR_NBR', 'P1210_IMPR_NBR_AG'], ['P1210_IMPR_NAME_AG', 'P1210_IMPR_EXPR_TYPE_AG']),
+     [dict(action='NATIVE_CLEAR', items='P1210_IMPR_NAME_AG,P1210_IMPR_EXPR_TYPE_AG'),
+      fos('IMPR1210.IMPR_NBR_AG_WHEN_VALIDATE_ITEM(%s, P_IMPR_EXPR_TYPE_AG => :P1210_IMPR_EXPR_TYPE_AG);' % KEYS,
+          ['P1210_PORT_CD', 'P1210_IMPR_NBR', 'P1210_IMPR_NBR_AG'], ['P1210_IMPR_EXPR_TYPE_AG']),
       dict(action='NATIVE_SET_FOCUS', items='P1210_ATHRZTN_NOTE')],
      "AGNTS.IMPR_NBR_AG.WHEN-VALIDATE-ITEM (name, CHECK_SUSPENSION, <> IMPR_NBR) + KEY-LISTVAL GO_ITEM('ATHRZTN_NOTE')"),
     ('CD1_STOPIMPRAUTH EXECUTE-FUNCTION', 'custom:CD1_STOPIMPRAUTH', ('DOCUMENT', None),
@@ -406,6 +407,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):   # the name / values of the chosen row: no second lookup (user request 2026-12-05)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, '
+                          'as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)')
     elif k == 'NATIVE_RADIOGROUP':
         p += [('p_attribute_01', q('2')), ('p_attribute_02', q('NONE'))]
     elif k == 'NATIVE_TEXTAREA':
@@ -456,7 +461,7 @@ def da(page, n, name, event, selection, condition, init, actions, source):
         elif act == 'SUBMIT':
             base += [('p_action', q('NATIVE_SUBMIT_PAGE')), ('p_attribute_01', q(a['request'])), ('p_attribute_02', q('Y'))]
             UNCERTAIN.add('NATIVE_SUBMIT_PAGE attributes 01 / 02 (not in f345)')
-        elif act in ('NATIVE_HIDE', 'NATIVE_SHOW', 'NATIVE_SET_FOCUS'):
+        elif act in ('NATIVE_HIDE', 'NATIVE_SHOW', 'NATIVE_SET_FOCUS', 'NATIVE_CLEAR'):
             base += [('p_action', q(act)), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q(a['items']))]
             if act == 'NATIVE_HIDE':
                 base.append(('p_attribute_01', q('N')))
@@ -816,6 +821,7 @@ prompt  ...done
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix('\n'.join(out)))))))
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
+    text = page_popup_lov.fix(text)   # Additional Output targets settable (user request 2026-12-05)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -830,7 +836,7 @@ def names_of(text, api):
     return out
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + page_popup_lov.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())

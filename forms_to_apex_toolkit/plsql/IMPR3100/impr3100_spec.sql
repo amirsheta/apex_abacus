@@ -6,7 +6,7 @@
 --               page 3100 (IMPR3100) - report page: no search page, no DML
 -- Author      : Claude Code
 -- Created     : 2026-11-26
--- Version     : 001
+-- Version     : 005
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> FORM LEVEL -> BLOCK CALLING_PARAMETERS (items in navigation order)
 --               -> BLOCK TOOLBAR (PRINT) -> PROGRAM UNITS (PRINT_IMPR3100_ARD; the count of CHECK_VAL is private).
@@ -34,17 +34,27 @@
 -- History     : 2026-11-26 Claude Code 001 Initial migration (report as ARD package IMPR3100_ARD, ARD_URL / ARD_DSNAME
 --                          from SC_PORT_SETTING 999 / 99 - the IMPR2110 002 decisions; the CHECK_VAL count kept as in
 --                          Forms, as the IMPR2140 user decision of 2026-11-25)
+--               2026-12-03 Claude Code 002 REPORT_NO = FORMS_APX.REPORT_NUMBER (FORMS_APX 006): P_SYS_ID / P_REP_NO
+--                          as BUTTON_LAST passes them (G_SYSTEM_OBJ / SEQ_NO), not SC_PORT_SETTING (always '-')
+--               2026-12-03 Claude Code 003 parameter_value: no PORT_CD = user port filter (the SC_PORT_SETTING rows
+--                          are on 99): user port first, else 99, else any row of the module, as BUTTON_LAST
+--               2026-12-03 Claude Code 004 private parameter_value removed: FORMS_APX.MODULE_PARAMETER (FORMS_APX 007),
+--                          the one SC_PORT_SETTING lookup of every form (user decision 2026-12-03)
+--               2026-12-05 Claude Code 005 Popup LOV Additional Outputs (user request 2026-12-05):
+--                          P_PORT_CD_WHEN_VALIDATE_ITEM, SUP_PORT_CD_WHEN_VALIDATE_ITEM, SUPP_TITLE_CD_VALIDATE_ITEM,
+--                          USER_ID_WHEN_VALIDATE_ITEM, IMPR_NBR1_WHEN_VALIDATE_ITEM keep only the Forms check, the
+--                          names come from the LOV row (no second lookup). Previous version: rollback/IMPR3100/v004/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR3100 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR3100';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '26-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -69,7 +79,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR3100 AS
     --   P_CURR_PORT_NAME := SD_PORTS.PORT_NAME of :PARAMETER.P_CURR_PORT_CD when it is not 99, and then
     --   :P_PORT_CD := :PARAMETER.P_CURR_PORT_CD and P_PORT_CD / P_PORT_NAME / P_LOV_PORT are not visible -> the port
     --   items are not shown for such a user, and PRINT_CHECK_VAL uses P_CURR_PORT_CD instead.
-    --   The menu parameters P_SYS_ID / P_REP_NO come from SC_PORT_SETTING (port, SYSOBJ_ID = module id), as IMPR2110.
+    --   The menu parameters P_SYS_ID / P_REP_NO: FORMS_APX.REPORT_NUMBER, as BUTTON_LAST.CALL_RUN_REPORT passes them
+    --   (P_SYS_ID = :GLOBAL.SYSTEM_OBJ = G_SYSTEM_OBJ, P_REP_NO = SEQ_NO of the module; user decision 2026-12-03).
     -- APEX  : Process "WHEN-NEW-FORM-INSTANCE" (Before Header).
     PROCEDURE WHEN_NEW_FORM_INSTANCE (P_REPORT_NO        OUT VARCHAR2,
                                       P_CURR_PORT_NAME   OUT VARCHAR2,
@@ -109,10 +120,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR3100 AS
        RETURN VARCHAR2;
 
     -- Source: CALLING_PARAMETERS.P_PORT_CD.WHEN-VALIDATE-ITEM (see P_PORT_CD_VALIDATION)
-    -- APEX  : DA "P_PORT_CD WHEN-VALIDATE-ITEM": FOS, Items to Return P3100_P_PORT_NAME. The Popup LOV
+    -- APEX  : DA "P_PORT_CD WHEN-VALIDATE-ITEM": FOS (check only; the name: Additional Output PORT_NAME). The Popup LOV
     --         P3100_P_PORT_CD (LOV_SD_PORTS) replaces P_PORT_CD.KEY-LISTVAL / P_LOV_PORT (CALL_FORM REP_LOV_SD_PORTS).
-    PROCEDURE P_PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD   IN  VARCHAR2,
-                                            P_PORT_NAME OUT VARCHAR2);
+    -- 2026-12-05 : the values come from the Popup LOV Additional Outputs PORT_NAME:P3100_P_PORT_NAME (no second lookup, user
+    --              request 2026-12-05); this member keeps only the Forms check.
+    PROCEDURE P_PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD   IN  VARCHAR2);
 
     -- Source: START_DT / END_DT WHEN-VALIDATE-ITEM (HIJDATE.VALID_HIJ_DATE)
     -- APEX  : no member here (CLAUDE.md 4a rule 3): the DAs "<ITEM> WHEN-VALIDATE-ITEM" call
@@ -129,10 +141,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR3100 AS
        RETURN VARCHAR2;
 
     -- Source: CALLING_PARAMETERS.SUP_PORT_CD.WHEN-VALIDATE-ITEM (see SUP_PORT_CD_VALIDATION)
-    -- APEX  : DA "SUP_PORT_CD WHEN-VALIDATE-ITEM": FOS, Items to Return P3100_SUP_PORT_NAME. The Popup LOV
+    -- APEX  : DA "SUP_PORT_CD WHEN-VALIDATE-ITEM": FOS (check only; the name: Additional Output). The Popup LOV
     --         P3100_SUP_PORT_CD (LOV_SD_PORTS) replaces SUP_PORT_CD.KEY-LISTVAL / SUPP_PORT_CD_LOV (REP_LOV_SD_PORTS).
-    PROCEDURE SUP_PORT_CD_WHEN_VALIDATE_ITEM (P_SUP_PORT_CD   IN  VARCHAR2,
-                                              P_SUP_PORT_NAME OUT VARCHAR2);
+    -- 2026-12-05 : the values come from the Popup LOV Additional Outputs PORT_NAME:P3100_SUP_PORT_NAME (no second lookup, user
+    --              request 2026-12-05); this member keeps only the Forms check.
+    PROCEDURE SUP_PORT_CD_WHEN_VALIDATE_ITEM (P_SUP_PORT_CD   IN  VARCHAR2);
 
     -- Source: CALLING_PARAMETERS.SUPP_TITLE_CD.WHEN-VALIDATE-ITEM
     --   IF :SUPP_TITLE_CD IS NULL THEN RETURN; END IF;
@@ -144,10 +157,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR3100 AS
 
     -- Source: CALLING_PARAMETERS.SUPP_TITLE_CD.WHEN-VALIDATE-ITEM (full name SUPP_TITLE_CD_WHEN_VALIDATE_ITEM,
     --         32 bytes: WHEN_ dropped, as SUPPORT_ENTRY)
-    -- APEX  : DA "SUPP_TITLE_CD WHEN-VALIDATE-ITEM": FOS, Items to Return P3100_SUPP_TITLE_NM. The Popup LOV
+    -- APEX  : DA "SUPP_TITLE_CD WHEN-VALIDATE-ITEM": FOS (check only; the name: Additional Output). The Popup LOV
     --         P3100_SUPP_TITLE_CD (LOV_SUPP_TITLES) replaces KEY-LISTVAL / P_LOV_SUPP_TITLES (LOV_SUPP_TITLES.FMX).
-    PROCEDURE SUPP_TITLE_CD_VALIDATE_ITEM (P_SUPP_TITLE_CD IN  VARCHAR2,
-                                           P_SUPP_TITLE_NM OUT VARCHAR2);
+    -- 2026-12-05 : the values come from the Popup LOV Additional Outputs SUPP_TITLE_NM:P3100_SUPP_TITLE_NM (no second lookup, user
+    --              request 2026-12-05); this member keeps only the Forms check.
+    PROCEDURE SUPP_TITLE_CD_VALIDATE_ITEM (P_SUPP_TITLE_CD IN  VARCHAR2);
 
     -- Source: CALLING_PARAMETERS.USER_ID.WHEN-VALIDATE-ITEM
     --   IF :USER_ID IS NOT NULL THEN
@@ -163,12 +177,13 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR3100 AS
        RETURN VARCHAR2;
 
     -- Source: CALLING_PARAMETERS.USER_ID.WHEN-VALIDATE-ITEM (see USER_ID_VALIDATION)
-    -- APEX  : DA "USER_ID WHEN-VALIDATE-ITEM": FOS, Items to Return P3100_USR_USR_ANAME. The Popup LOV
+    -- APEX  : DA "USER_ID WHEN-VALIDATE-ITEM": FOS (check only; the name: Additional Output). The Popup LOV
     --         P3100_USER_ID (LOV_USER) replaces USER_ID.KEY-LISTVAL / BUT1 (PU LOV_USER -> CALL_FORM LOV_USER.FMX).
+    -- 2026-12-05 : the values come from the Popup LOV Additional Outputs USR_ANAME:P3100_USR_USR_ANAME (no second lookup, user
+    --              request 2026-12-05); this member keeps only the Forms check.
     PROCEDURE USER_ID_WHEN_VALIDATE_ITEM (P_USER_ID       IN  VARCHAR2,
                                           P_PORT_CD       IN  VARCHAR2,
-                                          P_CURR_PORT_CD  IN  VARCHAR2,
-                                          P_USR_USR_ANAME OUT VARCHAR2);
+                                          P_CURR_PORT_CD  IN  VARCHAR2);
 
     -- Source: CALLING_PARAMETERS.IMPR_NBR1.WHEN-VALIDATE-ITEM
     --   SELECT ARBC_IMPR_NAME INTO :IMPR_NAME FROM IMPORTERS WHERE --PORT_CD = :P_PORT_CD AND
@@ -176,10 +191,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR3100 AS
     --   EXCEPTION WHEN TOO_MANY_ROWS THEN DO_KEY('LIST_VALUES'); WHEN OTHERS THEN :IMPR_NBR1 := NULL;
     -- The port condition is commented out in Forms: the number is looked up in every port (kept).
     -- No row (or not a number): IMPR_NBR1 is cleared without a message, as in Forms.
-    -- APEX  : DA "IMPR_NBR1 WHEN-VALIDATE-ITEM": Clear P3100_IMPR_NAME, then FOS, Items to Return P3100_IMPR_NBR1,
-    --         P3100_IMPR_NAME. The Popup LOV P3100_IMPR_NBR1 replaces KEY-LISTVAL / LOV_IMPR (PU CHECK_LIST_VAL).
-    PROCEDURE IMPR_NBR1_WHEN_VALIDATE_ITEM (P_IMPR_NBR1 IN OUT VARCHAR2,
-                                            P_IMPR_NAME OUT    VARCHAR2);
+    -- APEX  : DA "IMPR_NBR1 WHEN-VALIDATE-ITEM": Clear P3100_IMPR_NAME, then FOS, Items to Return
+    --         P3100_IMPR_NBR1. The Popup LOV P3100_IMPR_NBR1 replaces KEY-LISTVAL / LOV_IMPR (PU CHECK_LIST_VAL).
+    -- 2026-12-05 : the values come from the Popup LOV Additional Outputs ARBC_IMPR_NAME:P3100_IMPR_NAME (no second lookup, user
+    --              request 2026-12-05); this member keeps only the Forms check.
+    PROCEDURE IMPR_NBR1_WHEN_VALIDATE_ITEM (P_IMPR_NBR1 IN OUT VARCHAR2);
 
     -- =========================================================================
     -- BLOCK TOOLBAR  (PRINT -> page 0 button REPORT_PRINT; VIEW / KEY-F4 open the same PDF, DEC-018)

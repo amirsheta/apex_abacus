@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: IMPR1140   (matches impr1140_spec.sql - f345 standard)
--- Source form : IMPR1140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
+-- Source form : IMPR1140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003
 -- Author      : Claude Code     Created: 2026-11-24   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK,
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -256,7 +256,7 @@ AS
     END RULE_TYPE_VALIDATION;
 
     -- Source: IMPR_RULES.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM (check part)
-    -- Original Forms code: the SELECT INTO of HQ_IMPR_NBR_VALIDATE_ITEM;
+    -- Original Forms code: the SELECT INTO of HQ_IMPR_NBR.WHEN-VALIDATE-ITEM (read_importer);
     --   EXCEPTION WHEN OTHERS THEN str.dispalert('رقم المستورد المدخل غير صحيح، ...', 'ERROR'); RAISE form_trigger_failure;
     -- Also fails when the business id type name is missing (same exception handler in Forms).
     FUNCTION HQ_IMPR_NBR_VALIDATION (P_HQ_IMPR_NBR  IN NUMBER,
@@ -283,7 +283,10 @@ AS
             RETURN c_msg_bad_importer;
     END HQ_IMPR_NBR_VALIDATION;
 
-    -- Source: IMPR_RULES.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM (full name HQ_IMPR_NBR_WHEN_VALIDATE_ITEM)
+    -- Source: IMPR_RULES.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM (derived values) - removed in 003: the values of the chosen
+    -- importer (ARBC_IMPR_NAME, BUS_ID, BUS_ID_BRNCH, BUS_ID_TYPE_CD, BUS_ID_TYPE_NAME) are the Additional Outputs of
+    -- the Popup LOV LOV_SINGLE_IMPORTERS (LOV_APX.SINGLE_IMPORTERS 025, the same queries as read_importer: rule type 12
+    -- = IMPORTERS of the port, one row; else SINGLE_IMPORTERS). The check stays in HQ_IMPR_NBR_VALIDATION.
     -- Original Forms code:
     --   IF :hq_impr_nbr IS NOT NULL THEN
     --      IF :impr_rules.rule_type = 12 THEN
@@ -295,27 +298,6 @@ AS
     --      SELECT bus_id_type_name INTO :bus_id_type_name FROM bus_id_types WHERE bus_id_type_cd = :bus_id_type_cd;
     --   END IF;
     --   EXCEPTION WHEN OTHERS THEN str.dispalert('رقم المستورد المدخل غير صحيح، ...','ERROR'); RAISE form_trigger_failure;
-    -- An empty number keeps the items unchanged (as in Forms).
-    PROCEDURE HQ_IMPR_NBR_VALIDATE_ITEM (P_HQ_IMPR_NBR         IN     NUMBER,
-                                         P_RULE_TYPE           IN     NUMBER,
-                                         P_CURR_PORT_CD        IN     NUMBER,
-                                         P_BUS_ID              IN OUT VARCHAR2,
-                                         P_BUS_ID_BRNCH        IN OUT VARCHAR2,
-                                         P_BUS_ID_TYPE_CD      IN OUT NUMBER,
-                                         P_L_SI_ARBC_IMPR_NAME IN OUT VARCHAR2,
-                                         P_BUS_ID_TYPE_NAME    IN OUT VARCHAR2)
-    IS
-    BEGIN
-        FORMS_APX.CHECK_ERROR(HQ_IMPR_NBR_VALIDATION(P_HQ_IMPR_NBR, P_RULE_TYPE, P_CURR_PORT_CD));
-        IF P_HQ_IMPR_NBR IS NOT NULL THEN
-            read_importer(P_HQ_IMPR_NBR, P_RULE_TYPE, P_CURR_PORT_CD,
-                          P_BUS_ID, P_BUS_ID_BRNCH, P_BUS_ID_TYPE_CD, P_L_SI_ARBC_IMPR_NAME);
-            SELECT t.bus_id_type_name
-              INTO HQ_IMPR_NBR_VALIDATE_ITEM.P_BUS_ID_TYPE_NAME
-              FROM bus_id_types t
-             WHERE t.bus_id_type_cd = HQ_IMPR_NBR_VALIDATE_ITEM.P_BUS_ID_TYPE_CD;
-        END IF;
-    END HQ_IMPR_NBR_VALIDATE_ITEM;
 
     -- Source: IMPR_RULES.KEY-DELREC
     -- Original Forms code:

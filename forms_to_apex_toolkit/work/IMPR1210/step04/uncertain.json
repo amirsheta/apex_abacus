@@ -8,6 +8,7 @@
  "NATIVE_RADIOGROUP with an inline STATIC2 LOV, p_attribute_01 (columns) / 02 (page action NONE) - no radio group in f345 / f202604",
  "NATIVE_SHOW / NATIVE_HIDE / NATIVE_SET_FOCUS with p_affected_elements items (f345 hides a region only)",
  "NATIVE_SUBMIT_PAGE attributes 01 / 02 (not in f345)",
+ "Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)",
  "ROWID primary key of the Form region: p_include_rowid_column, item source ROWID / p_source_data_type ROWID (as IMPR1110 / IMPR1140)",
  "button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)",
  "button IMP_NEW: p_button_action REDIRECT_URL with p_button_redirect_url (as the f345 page 0 CLEAR button), position BODY in the Form region",

@@ -1,0 +1,99 @@
+
+BLOCK BA_STRG_REQS src= BA_STRG_REQS dml= None recs= None db= None Q/I/U/D= None None false false where= None order= None
+  BTRG ['ON-ERROR', 'POST-QUERY', 'KEY-HELP', 'PRE-QUERY', 'PRE-RECORD', 'WHEN-CREATE-RECORD']
+   PORT_CD  Number 4 DB=t col=PORT_CD cv=CG$PAGE_1 tab= vis= req=true I/U=false/false lov= init= fmt= P=جمــــرك التسجيــل ['KEY-LISTVAL']
+   L_SDP_PORT_NAME   40 DB=false col= cv=CG$PAGE_1 tab= vis= req=false I/U=/ lov= init= fmt= P= ['KEY-LISTVAL']
+   REQ_STA_CD  Number 2 DB=t col=REQ_STA_CD cv=CG$PAGE_1 tab= vis= req= I/U=/ lov= init=1 fmt= P=حــــالــــة الـطـلــب []
+      LIST مرحلة تعبئة البيانات بمنطقة الأيداع 1
+      LIST معروض على الجمرك للمراجعة 2
+      LIST مرفوض و معاد لموظف الأيداع للتعديل 3
+      LIST مقبول  و منتهى 4
+      LIST تصحيح بيانات سبق قبولها بالجمرك 5
+      LIST مربوط على اذن تسليم 6
+   STRG_REQ_NBR  Number 7 DB=t col=STRG_REQ_NBR cv=CG$PAGE_1 tab= vis= req= I/U=/false lov= init= fmt= P=رقـم طلب التخزيــن ['KEY-LISTVAL', 'KEY-NEXT-ITEM']
+   REQ_NBR_LOV_BUT   2 DB=false col= cv= tab= vis=false req= I/U=false/false lov= init= fmt= P= ['WHEN-BUTTON-PRESSED']
+   STRG_REQ_DT    DB=t col=STRG_REQ_DT cv=CG$PAGE_1 tab= vis= req=false I/U=false/false lov= init= fmt= P=بتاريـــخ ['WHEN-VALIDATE-ITEM', 'KEY-NEXT-ITEM']
+   OWNER_NAME   200 DB=t col=OWNER_NAME cv=CG$PAGE_1 tab= vis= req=false I/U=/ lov= init= fmt= P=اســـــم الـمـــــالـك ['KEY-LISTVAL']
+   GOODS_ORIGIN_CD  Number 2 DB=t col=GOODS_ORIGIN_CD cv=CG$PAGE_1 tab= vis= req=false I/U=/ lov= init=1 fmt= P=جهة ورود البضاعة ['WHEN-VALIDATE-ITEM']
+      LIST الساحة الجمركية 1
+      LIST داخل المملكة 2
+      LIST من خارج المملكة عن طريق جمرك آخر 3
+   STRG_DIRECTION_CD  Number 2 DB=t col=STRG_DIRECTION_CD cv=CG$PAGE_1 tab= vis= req=false I/U=/ lov= init=1 fmt= P=الغرض من الايــداع []
+      LIST ترسيم-الأستيراد 1
+      LIST اعادة التصدير 2
+      LIST التصدير 3
+      LIST المسافنة 4
+      LIST الدخول المؤقت 5
+      LIST الترانزيت 6
+   STRG_REQ_RMRKS   200 DB=t col=STRG_REQ_RMRKS cv=CG$PAGE_1 tab= vis= req= I/U=/ lov= init= fmt= P=مـلاحظـــــــــــــات ['KEY-LISTVAL']
+   TOT_CNTNRS_QTY   5 DB=t col=TOT_CNTNRS_QTY cv= tab= vis=false req=false I/U=false/false lov= init=0 fmt= P= ['KEY-LISTVAL']
+   DCLTN_STATS_ISN   11 DB=t col=DCLTN_STATS_ISN cv= tab= vis=false req= I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   ISN_TYPE   2 DB=t col=ISN_TYPE cv= tab= vis=false req= I/U=false/false lov=CGDV$BA_STRG_REQS_ISN_TYPE init= fmt= P= ['KEY-LISTVAL']
+   ISN_TYPE2    DB=t col= cv= tab= vis= req= I/U=/ lov= init= fmt= P= ['WHEN-BUTTON-PRESSED']
+
+BLOCK BA_STRG_CNTNRS src= BA_STRG_CNTNRS dml= None recs= None db= None Q/I/U/D= None None false None where= None order= ORDER BY STRD_CNTNR_SEQ
+  BTRG ['ON-ERROR', 'POST-QUERY', 'PRE-QUERY', 'KEY-DELREC', 'KEY-HELP', 'PRE-INSERT', 'WHEN-NEW-RECORD-INSTANCE']
+   STRD_CNTNR_SEQ   5 DB=t col=STRD_CNTNR_SEQ cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req= I/U=/false lov= init= fmt= P=مسلسل الحاوية بالطلب ['KEY-LISTVAL', 'WHEN-VALIDATE-ITEM']
+   STRD_CNT_LOV_BUT   2 DB=false col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req= I/U=/ lov= init= fmt= P= ['WHEN-BUTTON-PRESSED']
+   STRD_CNTNR_MRK   25 DB=t col=CNTNR_MRK cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req=true I/U=/false lov= init= fmt= P=الـعـلامــــة المميــــــزة ['WHEN-VALIDATE-ITEM', 'KEY-LISTVAL']
+   STRD_CNTNR_TYPE_CD   3 DB=t col=CNTNR_TYPE_CD cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req= I/U=/false lov=CGFK$BA_STRG_CNTNRS_STRD_CNTNR init= fmt= P=نـــوع الحــــــاويـــــــة ['KEY-LISTVAL', 'WHEN-VALIDATE-ITEM']
+   STRD_CNTNR_TYPE_CD2    DB=t col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req= I/U=/ lov= init= fmt= P= ['WHEN-BUTTON-PRESSED']
+   STRD_CNTNR_TYPE   40 DB=false col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req=false I/U=/ lov= init= fmt= P= ['KEY-LISTVAL']
+   STRD_CNTNR_TARE_WGT   18 DB=t col=ACTL_TARE_WGT cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req= I/U=/false lov= init= fmt= P=وزن الحــــاويـة فــارغ ['KEY-LISTVAL', 'WHEN-VALIDATE-ITEM']
+   STRD_CNTNR_GDS_WGT   18 DB=t col=GDS_WGT cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req= I/U=/false lov= init= fmt= P=وزن البضاعة ['KEY-LISTVAL', 'WHEN-VALIDATE-ITEM']
+   STRD_SEAL_NBR   20 DB=t col=SEAL_NBR cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req= I/U=/false lov= init= fmt= P=رقـــــم الـرصـــــــــاص ['KEY-NEXT-ITEM']
+   STRD_CNTNR_RMRKS   200 DB=t col=CNTNR_RMRKS cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_1 vis= req= I/U=/false lov= init= fmt= P=ملاحظـــــــات التخزيـن []
+   TRNFRD_SHPMT_SEQ   4 DB=t col=TRNFRD_SHPMT_SEQ cv= tab= vis=false req= I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   TRNFR_SRCE_SAUDI_PORT_CD   4 DB=t col=TRNFR_SRCE_SAUDI_PORT_CD cv= tab= vis=false req= I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   STRG_REQ_NBR   7 DB=t col=STRG_REQ_NBR cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   STRG_REQ_DT    DB=t col=STRG_REQ_DT cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= []
+   PORT_CD   4 DB=t col=PORT_CD cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+
+BLOCK BA_STRG_REQ_ITEMS src= BA_STRG_REQ_ITEMS dml= None recs= None db= None Q/I/U/D= None None None None where= None order= ORDER BY STRD_ITEM_SEQ
+  BTRG ['ON-ERROR', 'POST-QUERY', 'PRE-QUERY', 'KEY-DELREC', 'KEY-HELP', 'PRE-DELETE', 'PRE-INSERT', 'PRE-UPDATE', 'WHEN-NEW-RECORD-INSTANCE']
+   STRD_ITEM_SEQ   5 DB=t col=STRD_ITEM_SEQ cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/false lov= init= fmt= P=المسلسل بالطلب ['KEY-LISTVAL', 'WHEN-VALIDATE-ITEM', 'KEY-NEXT-ITEM']
+   STRD_ITEM_LOV_BUT   2 DB=false col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P= ['WHEN-BUTTON-PRESSED']
+   GDS_TYPE_CD   3 DB=t col=GDS_TYPE_CD cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov=CGFK$BA_STRG_REQ_ITEMS_GDS_TYP init= fmt= P=نوع البضاعة ['KEY-LISTVAL', 'WHEN-VALIDATE-ITEM']
+   GDS_TYPE_CD2    DB=t col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P= ['WHEN-BUTTON-PRESSED']
+   STRG_GDS_TYPE_DESC   60 DB=false col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req=false I/U=/ lov= init= fmt= P= ['KEY-LISTVAL']
+   TRNFR_SRCE_SAUDI_PORT_CD   4 DB=t col=TRNFR_SRCE_SAUDI_PORT_CD cv= tab= vis=false req= I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   GDS_DESC   200 DB=t col=GDS_DESC cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P=وصــف الصنـــف []
+   STRD_ITEM_MARK   22 DB=t col=ITEM_MARK cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P=عـلامـة / شـاسيه ['KEY-LISTVAL', 'KEY-NEXT-ITEM']
+   PKG_TYPE_CD   4 DB=t col=PKG_TYPE_CD cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov=CGFK$BA_STRG_REQ_ITEMS_PKG_TYP init= fmt= P=نـــــــوع الطـــرد ['KEY-LISTVAL', 'WHEN-VALIDATE-ITEM']
+   PKG_TYPE_CD2    DB=t col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P= ['WHEN-BUTTON-PRESSED']
+   STRG_PKG_TYPE_DESC   60 DB=false col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req=false I/U=/ lov= init= fmt= P= ['KEY-LISTVAL']
+   ACTL_QTY   18 DB=t col=ACTL_QTY cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P=الكــمـيـــــــــــــة ['KEY-LISTVAL']
+   ACTL_WGT   18 DB=t col=ACTL_WGT cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P=الوزن ['KEY-LISTVAL']
+   STRD_CNTNR_SEQ   5 DB=t col=STRD_CNTNR_SEQ cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov=CGFK$BA_STRG_REQ_ITEMS_STRD_CN init= fmt= P=الحـاوية بالتخزين ['KEY-LISTVAL', 'WHEN-VALIDATE-ITEM']
+   STRD_CNTNR_SEQ2    DB=t col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P= ['WHEN-BUTTON-PRESSED']
+   L_BSC_CNTNR_MRK   25 DB=false col= cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req=false I/U=false/false lov= init= fmt= P= ['WHEN-VALIDATE-ITEM', 'KEY-LISTVAL']
+   TRNFRD_SHPMT_SEQ   4 DB=t col=TRNFRD_SHPMT_SEQ cv= tab= vis=false req= I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   L_SGT_MARK_REQ  Number 2 DB=false col= cv= tab= vis=false req=false I/U=false/false lov= init=0 fmt= P= []
+   L_SGT_GDS_TYPE_STAT   2 DB=false col= cv= tab= vis=false req=false I/U=false/false lov= init=1 fmt= P= ['KEY-LISTVAL']
+   L_PT_PKG_TYPE_STATUS   2 DB=false col= cv= tab= vis=false req=false I/U=false/false lov= init=1 fmt= P= ['KEY-LISTVAL']
+   PKGS_WGT_BALC   18 DB=t col=PKGS_WGT_BALC cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   STRG_REQ_NBR   7 DB=t col=STRG_REQ_NBR cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   STRG_REQ_DT    DB=t col=STRG_REQ_DT cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= []
+   PORT_CD   4 DB=t col=PORT_CD cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   REPKG_REQ_DT    DB=t col=REPKG_REQ_DT cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= []
+   REPKG_REQ_NBR   7 DB=t col=REPKG_REQ_NBR cv= tab= vis=false req= I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+   STRD_ITEM_RMRKS   200 DB=t col=ITEM_RMRKS cv=CG$M_TAB_1 tab=CG$M_TAB_1_PAGE_2 vis= req= I/U=/ lov= init= fmt= P=ملاحظات التخزين []
+   PKGS_QTY_BALC   18 DB=t col=PKGS_QTY_BALC cv= tab= vis=false req=false I/U=false/false lov= init= fmt= P= ['KEY-LISTVAL']
+
+BLOCK CG$CTRL src= None dml= None recs= None db= None Q/I/U/D= None None None None where= None order= None
+  BTRG []
+   CG$PAGE_1_LIST   2000 DB=t col= cv= tab= vis=false req= I/U=/ lov= init= fmt= P= []
+   CG$WINDOWCGSO$WINDOW_1_PAGE    DB=t col= cv= tab= vis=false req= I/U=/ lov= init= fmt= P= []
+   CG$LAST_CANVAS    DB=t col= cv= tab= vis=false req= I/U=/ lov= init= fmt= P= []
+Trigger ['KEY-EDIT', 'KEY-DUPREC', 'PRE-FORM', 'WHEN-NEW-FORM-INSTANCE', 'WHEN-WINDOW-ACTIVATED', 'KEY-ENTQRY', 'ON-ERROR', 'ON-MESSAGE', 'KEY-CLRBLK', 'KEY-DELREC', 'KEY-F5', 'KEY-F4', 'KEY-NXTREC', 'KEY-PRVREC', 'KEY-DOWN', 'KEY-UP', 'KEY-SCRUP', 'KEY-SCRDOWN', 'KEY-PRINT', 'KEY-EXIT', 'WHEN-MOUSE-DOWN', 'KEY-EXEQRY', 'KEY-F9', 'WHEN-TIMER-EXPIRED', 'KEY-HELP', 'WHEN-NEW-BLOCK-INSTANCE', 'ON-CLEAR-DETAILS', 'ON-POPULATE-DETAILS', 'KEY-CQUERY', 'KEY-CLRREC', 'KEY-NXTKEY', 'KEY-MENU', 'KEY-CLRFRM', 'WHEN-TAB-PAGE-CHANGED']
+ProgramUnit ['CHECK_TIMEOUT', 'MOUSE_CLICK', 'TOGGEL_WND', 'PRINT_REPORT', 'EXECUTE_FUNCTION', 'TERMINATE_FUN', 'CHECK_EDI_MSG_LOV', 'CHECK_EDI_MSG_TIMER', 'CHECK_EDI_ROLE_ID', 'EDI_MSG_LOV', 'FOR_EDI_MSG', 'RETURN_MSG', 'TURN_MSG', 'WHEN_TIMER_EXPIRED_MSG', 'CG$WHEN_NEW_FORM_INSTANCE', 'CGDV$POPULATE_DYNAMIC_LISTS', 'CGFK$QRY_BA_STRG_REQS_BASR_SDP', 'CGFK$CHK_BA_STRG_REQS_BASR_SDP', 'CGFK$CHK_BA_STRG_CNTNRS_BSC_TS', 'CGFK$QRY_BA_STRG_CNTNRS_BSC_CT', 'CGFK$CHK_BA_STRG_CNTNRS_BSC_CT', 'CG$SPSS4130_GLOBALS', 'CGFK$CHK_BA_STRG_CNTNRS_BSC_BA', 'CGUV$CHK_BSC_PK', 'CGFK$QRY_BA_STRG_REQ_ITEMS_SRI', 'CGFK$CHK_BA_STRG_REQ_ITEMS_SRI', 'CGFK$CHK_BA_STRG_REQ_ITEMS_2', 'CGFK$QRY_BA_STRG_REQ_ITEMS_2', 'CGFK$CHK_BA_STRG_REQ_ITEMS_3', 'CGFK$QRY_BA_STRG_REQ_ITEMS_3', 'CGFK$CHK_BA_STRG_REQ_ITEMS_4', 'CGFK$CHK_BA_STRG_REQ_ITEMS_5', 'CGUV$CHK_SRI_PK', 'CGRI$CHK_BA_STRG_CNTNRS', 'CGRI$CHK_BA_STRG_REQ_ITEMS', 'CGTE$CHECK_CONSTRAINT_VIO', 'CGLY$DISPLAY_CANVASES', 'CGLY$GET_RELATED_CANVASES', 'CGLY$RAISE_CANVAS', 'CGLY$CANVAS_MANAGEMENT', 'CGBS$TOGGLE', 'CGBS$SET_QUERY_MODE', 'CGBS$MESSAGE_QUERY_MODE', 'INIT_FORM', 'GET_NEXT_ITEM_SEQ', 'GET_NEXT_CNTNR_SEQ', 'EXEC_FUNS', 'ADJ_FUNS', 'INIT_REQ_REC', 'ENABLE_REQ_NBR']
+Alert ['CG$ASK_COMMIT', 'USR_CONFIRM_B', 'USR_CONFIRM', 'USR_WARNING_C', 'USR_WARNING_B', 'CFG_WARNING_A', 'CFG_INFORMATION', 'CFG_ERROR', 'CFG_SYSTEM_ERROR', 'CFG_ASK_COMMIT']
+RecordGroup ['CGDV$ISN_TYPE', 'CGLT$CVS_DATA', 'CGFK$BA_STRG_REQ_ITEMS_STRD_CN', 'CGFK$BA_STRG_REQ_ITEMS_PKG_TYP', 'CGFK$BA_STRG_REQ_ITEMS_GDS_TYP', 'CGFK$BA_STRG_CNTNRS_STRD_CNTNR']
+LOV ['CGDV$BA_STRG_REQS_ISN_TYPE', 'CGFK$BA_STRG_REQ_ITEMS_STRD_CN', 'CGFK$BA_STRG_REQ_ITEMS_PKG_TYP', 'CGFK$BA_STRG_REQ_ITEMS_GDS_TYP', 'CGFK$BA_STRG_CNTNRS_STRD_CNTNR']
+Canvas ['LSIDE', 'EDI_MSG', 'TITLE', 'TOOLBAR', 'CG$PAGE_1', 'CG$M_TAB_1']
+ModuleParameter ['P_SHPG_AGNT_NBR', 'P_CTRL_LAST_EXEC_CD', 'P_BANK_CD', 'P_BANK_BRNCH_CD', 'P_BRKR_PORT_CD', 'P_LIC_TYPE', 'P_BRKR_NBR', 'P_CLASS_CD', 'P_JOB_ID', 'P_CURRENT_ITEM', 'P_GROUP_CD', 'P_USER_TYPE', 'P_PORT_TYPE', 'P_CURR_PORT_CD', 'P_MODULE_ID', 'P_MODULE_NAME', 'P_APPLICATION_NAME', 'P_USER_ID', 'P_WS_ID', 'P_USER_NAME', 'CG$STARTUP_MODE', 'P_PORT_CD', 'P_REQ_NBR', 'P_REQ_DT']
+Relation []
+REL BA_STRG_REQS BA_STRG_CNTNRS BA_STRG_REQS.STRG_REQ_DT = BA_STRG_CNTNRS.STRG_REQ_DT AND    &#10;BA_STRG_REQS.PORT_CD = BA_STRG_CNTNRS.PORT_CD AND    &#10;BA_STRG_REQS.STRG_REQ_NBR = BA_STRG_CNTNRS.STRG_REQ_NBR None
+REL BA_STRG_REQS BA_STRG_REQ_ITEMS BA_STRG_REQS.STRG_REQ_NBR = BA_STRG_REQ_ITEMS.STRG_REQ_NBR AND    &#10;BA_STRG_REQS.STRG_REQ_DT = BA_STRG_REQ_ITEMS.STRG_REQ_DT AND    &#10;BA_STRG_REQS.PORT_CD = BA_STRG_REQ_ITEMS.PORT_CD None
+TABPAGE CG$M_TAB_1 CG$M_TAB_1_PAGE_1 الحاويات بالطلب
+TABPAGE CG$M_TAB_1 CG$M_TAB_1_PAGE_2 أصناف الطلب

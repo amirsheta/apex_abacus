@@ -368,6 +368,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P1160_IMPR_NAME'
 ,p_item_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.IMPR_NBR (CGSO$NUMBER_MD Required, Update Allowed = false; KEY-LISTVAL / IMPR_BUT -> CALL_IMPR_LOV: LOV form LOV_IMPR_P)'
 );
 wwv_flow_api.create_page_item(
@@ -375,16 +376,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1160_IMPR_NAME'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(116001000020)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>6
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.IMPR_NAME (non-database; IMPR_NBR KEY-NEXT-ITEM / POST-QUERY)'
 );
 wwv_flow_api.create_page_item(
@@ -1011,19 +1015,28 @@ wwv_flow_api.create_page_da_action(
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR1160.IMPR_NBR_KEY_NEXT_ITEM(P_PORT_CD => :P1160_PORT_CD, P_IMPR_NBR => :P1160_IMPR_NBR, P_IMPR_NAME => :P1160_IMPR_NAME);'
-,p_attribute_02=>'P1160_PORT_CD,P1160_IMPR_NBR,P1160_IMPR_NAME'
-,p_attribute_03=>'P1160_IMPR_NAME'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P1160_IMPR_NAME'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(116009000020)
 ,p_event_id=>wwv_flow_api.id(116008000010)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_attribute_01=>'IMPR1160.IMPR_NBR_KEY_NEXT_ITEM(P_PORT_CD => :P1160_PORT_CD, P_IMPR_NBR => :P1160_IMPR_NBR);'
+,p_attribute_02=>'P1160_PORT_CD,P1160_IMPR_NBR'
+,p_attribute_05=>'#SQLERRM#'
+,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_wait_for_result=>'Y'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(116009000030)
+,p_event_id=>wwv_flow_api.id(116008000010)
+,p_event_result=>'TRUE'
+,p_action_sequence=>30
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_SET_FOCUS'
 ,p_affected_elements_type=>'ITEM'
@@ -1043,7 +1056,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.DCLTN_NBR.POST-CHANGE (+ CALL_IMPR_DCLTN_LOV GO_ITEM AWARD_NBR) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(116009000030)
+ p_id=>wwv_flow_api.id(116009000040)
 ,p_event_id=>wwv_flow_api.id(116008000020)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -1057,7 +1070,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(116009000040)
+ p_id=>wwv_flow_api.id(116009000050)
 ,p_event_id=>wwv_flow_api.id(116008000020)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -1080,7 +1093,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.AWARD_NBR.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(116009000050)
+ p_id=>wwv_flow_api.id(116009000060)
 ,p_event_id=>wwv_flow_api.id(116008000030)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -1106,7 +1119,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.AWARD_DATE.WHEN-VALIDATE-ITEM (HIJDATE.VALID_HIJ_DATE) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(116009000060)
+ p_id=>wwv_flow_api.id(116009000070)
 ,p_event_id=>wwv_flow_api.id(116008000040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -1132,7 +1145,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR1160.IMPR_CAR_EXCEPTION.NO_OF_CARS.WHEN-VALIDATE-ITEM / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(116009000070)
+ p_id=>wwv_flow_api.id(116009000080)
 ,p_event_id=>wwv_flow_api.id(116008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10

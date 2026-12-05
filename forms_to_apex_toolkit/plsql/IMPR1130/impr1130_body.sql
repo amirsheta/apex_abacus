@@ -9,6 +9,12 @@
 --               every member names its source. Members marked "= IMPR1110" follow the IMPR1110 package 013.
 -- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
 --               not the English Designer default; previous version: rollback/IMPR1130/messages_v001/
+-- Change      : 05-12-2026 Claude Code 003 - Popup LOV Additional Outputs (user request 2026-12-05, no second lookup):
+--               the names IMPR_TYPE_NAME, CRTY_ARBC_NAME, IMPR_NAME_PARENT, ADD_CRTY_ARBC_NAME (ADD_CTRY_CD) and
+--               CITY_NAME (CITY_CODE) come from the LOV of their code item; the name parameter is removed from
+--               IMPR_TYPE_CD_VALIDATE_ITEM, CTRY_CD_WHEN_VALIDATE_ITEM, IMPR_NBR_PARENT_VALIDATE_ITEM,
+--               ADD_CTRY_CD_WHEN_VALIDATE_ITEM, CITY_CODE_WHEN_VALIDATE_ITEM (the private Forms logic is unchanged);
+--               previous version: rollback/IMPR1130/v002/
 -- =============================================================================
 SET DEFINE OFF
 
@@ -1696,7 +1702,6 @@ AS
     END IMPR_TYPE_CD_VALIDATION;
 
     PROCEDURE IMPR_TYPE_CD_VALIDATE_ITEM (P_IMPR_TYPE_CD       IN OUT importers.impr_type_cd%TYPE,
-                                          P_IMPR_TYPE_NAME     IN OUT VARCHAR2,
                                           P_BUS_ID_TYPE_CD     IN OUT importers.bus_id_type_cd%TYPE,
                                           P_BUS_ID_TYPE_NAME   IN OUT VARCHAR2,
                                           P_BUS_ID             IN OUT importers.bus_id%TYPE,
@@ -1706,8 +1711,9 @@ AS
                                           P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2,
                                           P_CURR_PORT_CD       IN     NUMBER)
     IS
+        v_impr_type_name   impr_types.impr_type_name%TYPE;   -- the page takes it from the Popup LOV LOV_IMPR_TYPE (003)
     BEGIN
-        impr_type_cd_logic(TRUE, P_CURR_PORT_CD, P_IMPR_TYPE_CD, P_IMPR_TYPE_NAME, P_BUS_ID_TYPE_CD, P_BUS_ID_TYPE_NAME,
+        impr_type_cd_logic(TRUE, P_CURR_PORT_CD, P_IMPR_TYPE_CD, v_impr_type_name, P_BUS_ID_TYPE_CD, P_BUS_ID_TYPE_NAME,
                            P_BUS_ID, P_CTRY_CD, P_CRTY_ARBC_NAME, P_ADD_CTRY_CD, P_ADD_CRTY_ARBC_NAME);
     END IMPR_TYPE_CD_VALIDATE_ITEM;
 
@@ -1833,11 +1839,11 @@ AS
     END CTRY_CD_VALIDATION;
 
     PROCEDURE CTRY_CD_WHEN_VALIDATE_ITEM (P_IMPR_TYPE_CD   IN     importers.impr_type_cd%TYPE,
-                                          P_CTRY_CD        IN     importers.ctry_cd%TYPE,
-                                          P_CRTY_ARBC_NAME IN OUT VARCHAR2)
+                                          P_CTRY_CD        IN     importers.ctry_cd%TYPE)
     IS
+        v_crty_arbc_name   countries.crty_arbc_name%TYPE;   -- the page takes it from the Popup LOV (003)
     BEGIN
-        ctry_cd_logic(P_IMPR_TYPE_CD, P_CTRY_CD, P_CRTY_ARBC_NAME);
+        ctry_cd_logic(P_IMPR_TYPE_CD, P_CTRY_CD, v_crty_arbc_name);
     END CTRY_CD_WHEN_VALIDATE_ITEM;
 
     FUNCTION CTRY_CD_IS_READ_ONLY (P_ROW_ID         IN VARCHAR2,
@@ -2182,9 +2188,9 @@ AS
 
     -- ------------------------------------------------------------------ IMPR_NBR_PARENT
     PROCEDURE IMPR_NBR_PARENT_VALIDATE_ITEM (P_IMPR_NBR_PARENT  IN     importers.impr_nbr_parent%TYPE,
-                                             P_IMPR_NAME_PARENT IN OUT VARCHAR2,
                                              P_CURR_PORT_CD     IN     NUMBER)
     IS
+        v_impr_name_parent importers.arbc_impr_name%TYPE;   -- the page takes it from the Popup LOV LOV_IMPR (003)
         CURSOR cur_parent_name IS
             SELECT arbc_impr_name
               FROM importers
@@ -2193,7 +2199,7 @@ AS
     BEGIN
         IF P_IMPR_NBR_PARENT IS NOT NULL THEN
             OPEN cur_parent_name;
-            FETCH cur_parent_name INTO P_IMPR_NAME_PARENT;
+            FETCH cur_parent_name INTO v_impr_name_parent;
             IF cur_parent_name%NOTFOUND THEN
                 FORMS_APX.DISPLAY_ARABIC_INFO(9, 160);        -- DispArbMsg(9, 160, 'ERROR') without raise
             END IF;
@@ -2204,19 +2210,13 @@ AS
     -- ------------------------------------------------------------------ ADD_CTRY_CD
     PROCEDURE ADD_CTRY_CD_WHEN_VALIDATE_ITEM (P_ADD_CTRY_CD        IN     importers.add_ctry_cd%TYPE,
                                               P_CITY_CODE          IN     importers.city_code%TYPE,
-                                              P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2,
                                               P_CITY_NAME          IN OUT VARCHAR2)
     IS
+        v_add_crty_arbc_name   countries.crty_arbc_name%TYPE;
     BEGIN
         -- KEY-LISTVAL (LOV_COUNTRIES): :ADD_CRTY_ARBC_NAME := :GLOBAL.CRTY_ARBC_NAME
-        IF P_ADD_CTRY_CD IS NOT NULL THEN
-            BEGIN
-                P_ADD_CRTY_ARBC_NAME := country_name(P_ADD_CTRY_CD);
-            EXCEPTION
-                WHEN NO_DATA_FOUND THEN NULL;
-            END;
-        END IF;
-        address_city_lookup(TRUE, P_ADD_CTRY_CD, P_CITY_CODE, P_CITY_NAME, P_ADD_CRTY_ARBC_NAME);
+        -- APEX (003): the country name is the Additional Output CRTY_ARBC_NAME of the Popup LOV LOV_COUNTRIES
+        address_city_lookup(TRUE, P_ADD_CTRY_CD, P_CITY_CODE, P_CITY_NAME, v_add_crty_arbc_name);
     END ADD_CTRY_CD_WHEN_VALIDATE_ITEM;
 
     FUNCTION ADD_CTRY_CD_IS_READ_ONLY (P_ROW_ID         IN VARCHAR2,
@@ -2249,11 +2249,11 @@ AS
 
     PROCEDURE CITY_CODE_WHEN_VALIDATE_ITEM (P_ADD_CTRY_CD        IN     importers.add_ctry_cd%TYPE,
                                             P_CITY_CODE          IN     importers.city_code%TYPE,
-                                            P_CITY_NAME          IN OUT VARCHAR2,
                                             P_ADD_CRTY_ARBC_NAME IN OUT VARCHAR2)
     IS
+        v_city_name   cities.city_arb_name%TYPE;   -- the page takes it from the Popup LOV LOV_IMPR1130_CITIES (003)
     BEGIN
-        city_code_logic(TRUE, P_ADD_CTRY_CD, P_CITY_CODE, P_CITY_NAME, P_ADD_CRTY_ARBC_NAME);
+        city_code_logic(TRUE, P_ADD_CTRY_CD, P_CITY_CODE, v_city_name, P_ADD_CRTY_ARBC_NAME);
     END CITY_CODE_WHEN_VALIDATE_ITEM;
 
     -- ------------------------------------------------------------------ register items

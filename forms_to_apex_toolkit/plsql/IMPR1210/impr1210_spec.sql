@@ -6,7 +6,7 @@
 --               main page 1210 (IMPR1210), search page 121001 (IMPR1210_SEARCH)
 -- Author      : Claude Code
 -- Created     : 2026-11-25
--- Version     : 001
+-- Version     : 002
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> BLOCK AGNTS (single record, Form region: query, record, items in
 --               navigation order, DML) -> FUNCTIONS (PU EXEC_FUNS) (docs/f345_reference_standard.md §10).
@@ -27,19 +27,22 @@
 --               unchanged from the Forms code): LIB_USR.IMPR (IMPR_SUSPENDED), DCLTN (IMPR_IMPR_AUTH_USED),
 --               STR_DB (GETARBMSG); and on ACTIVITY_DB (plsql/Shared).
 -- History     : 2026-11-25 Claude Code 001 Initial migration (step 02)
+--               2026-12-05 Claude Code 002 IMPR_NBR / IMPR_NBR_AG names filled by the Popup LOV Additional Outputs
+--                          (ARBC_IMPR_NAME of LOV_IMPR): P_IMPR_NAME / P_IMPR_NAME_AG removed from the
+--                          *_WHEN_VALIDATE_ITEM wrappers (no second lookup)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1210 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1210';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '25-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -132,11 +135,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1210 AS
 
     -- Source: AGNTS.IMPR_NBR.WHEN-VALIDATE-ITEM (FETCH C_P_NAME INTO :IMPR_NAME) + CGFK$CHK_AGNTS_AG_IMP_FK
     --         (IMPR_EXPR_TYPE, IMPR_NAME); raises the IMPR_NBR_VALIDATION error first.
-    -- APEX  : DA "IMPR_NBR WHEN-VALIDATE-ITEM" (Change, FOS, Items to Return P1210_IMPR_NAME, P1210_IMPR_EXPR_TYPE)
+    -- APEX  : DA "IMPR_NBR WHEN-VALIDATE-ITEM" (Change, FOS, Items to Return P1210_IMPR_EXPR_TYPE); the name
+    --         P1210_IMPR_NAME is an Additional Output of the Popup LOV (ARBC_IMPR_NAME of LOV_IMPR) since 002.
     PROCEDURE IMPR_NBR_WHEN_VALIDATE_ITEM (P_PORT_CD        IN     NUMBER,
                                            P_IMPR_NBR       IN     NUMBER,
                                            P_IMPR_NBR_AG    IN     NUMBER,
-                                           P_IMPR_NAME      IN OUT VARCHAR2,
                                            P_IMPR_EXPR_TYPE IN OUT NUMBER);
 
     -- Source: AGNTS.IMPR_NBR_AG.WHEN-VALIDATE-ITEM (broker company of the port: 9-20; CHECK_SUSPENSION: 9-70;
@@ -147,12 +150,12 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1210 AS
                                       P_IMPR_NBR_AG IN NUMBER) RETURN VARCHAR2;
 
     -- Source: AGNTS.IMPR_NBR_AG.WHEN-VALIDATE-ITEM (FETCH C_P_NAME INTO :IMPR_NAME_AG) + CGFK$CHK_AGNTS_AG_IMP_AGENT_ID
-    -- APEX  : DA "IMPR_NBR_AG WHEN-VALIDATE-ITEM" (Change, FOS, Items to Return P1210_IMPR_NAME_AG,
-    --         P1210_IMPR_EXPR_TYPE_AG); raises the IMPR_NBR_AG_VALIDATION error first.
+    -- APEX  : DA "IMPR_NBR_AG WHEN-VALIDATE-ITEM" (Change, FOS, Items to Return P1210_IMPR_EXPR_TYPE_AG); raises the
+    --         IMPR_NBR_AG_VALIDATION error first. The name P1210_IMPR_NAME_AG is an Additional Output of the
+    --         Popup LOV (ARBC_IMPR_NAME of LOV_IMPR) since 002.
     PROCEDURE IMPR_NBR_AG_WHEN_VALIDATE_ITEM (P_PORT_CD           IN     NUMBER,
                                               P_IMPR_NBR          IN     NUMBER,
                                               P_IMPR_NBR_AG       IN     NUMBER,
-                                              P_IMPR_NAME_AG      IN OUT VARCHAR2,
                                               P_IMPR_EXPR_TYPE_AG IN OUT NUMBER);
 
     -- ------------------------------------------------------------------ DML

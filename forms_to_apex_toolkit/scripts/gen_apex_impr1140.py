@@ -24,6 +24,7 @@ import glob, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # Number Field items: CSS class number_only + one page-load handler on page 0
+import page_popup_lov   # Popup LOV Additional Outputs: readonly Text Field targets, no second lookup (user 2026-12-05)
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons      # Post Text icon next to every entry item, from the item name (f202604 convention)
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
@@ -174,6 +175,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
         p += [('p_attribute_01', q('NONE')), ('p_attribute_02', q('N'))]
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):   # the name / values of the chosen row: no second lookup (user request 2026-12-05)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, '
+                          'as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)')
     elif k == 'NATIVE_DISPLAY_ONLY':
         # p_attribute_01 = Send On Page Submit: Y only for values the server sets (RULE_ISN); a sent Display Only item
         # is checksum-protected, so an item a FOS action changes on the client is a readonly Text Field instead
@@ -390,6 +395,8 @@ MASTER_ITEMS = [
          comment='Source: IMPR1140.IMPR_RULES.REC_STATUS (pop list, CG_REF_CODES REC_STATUS, default 1)'),
     dict(name='P1140_HQ_IMPR_NBR', kind='NATIVE_POPUP_LOV', label='رقم المستورد الموحد', column='HQ_IMPR_NBR', data_type='NUMBER',
          lov='LOV_SINGLE_IMPORTERS', submit='P1140_RULE_TYPE', maxlen=11, span=3,
+         outputs='ARBC_IMPR_NAME:P1140_L_SI_ARBC_IMPR_NAME,BUS_ID:P1140_BUS_ID,BUS_ID_BRNCH:P1140_BUS_ID_BRNCH,'
+                 'BUS_ID_TYPE_CD:P1140_BUS_ID_TYPE_CD,BUS_ID_TYPE_NAME:P1140_BUS_ID_TYPE_NAME',
          comment='Source: IMPR1140.IMPR_RULES.HQ_IMPR_NBR (KEY-LISTVAL / B_IMP -> SINGLE_IMP_LOV: LOV_IMPORT_HQ_NBR or LOV_IMPORT_HQ_N12)'),
     dict(name='P1140_L_SI_ARBC_IMPR_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR1140.IMPR_RULES.L_SI_ARBC_IMPR_NAME (non-database; POST-QUERY / HQ_IMPR_NBR WHEN-VALIDATE-ITEM)'),
@@ -481,7 +488,10 @@ NEW_LOVS = [  # spec 6: (name, LOV_APX call, columns for a Popup LOV, source)
     ('LOV_REC_STATUS', lov_apx.call('REFERENCE_CODES', P_DOMAIN='REC_STATUS'), None,
      'pop lists REC_STATUS of IMPR_RULES, IMPR_RULE_PORTS, IMPR_RULE_TARIFF (CGDV$POPULATE_DYNAMIC_LISTS)'),
     ('LOV_SINGLE_IMPORTERS', lov_apx.call('SINGLE_IMPORTERS', P_RULE_TYPE_ITEM='P1140_RULE_TYPE'),
-     [('D', 'رقم المستورد الموحد', 'NUMBER'), ('ARBC_IMPR_NAME', 'اسم المستورد', 'VARCHAR2'), ('BUS_ID', 'الرقم الاستدلالى', 'VARCHAR2')],
+     [('D', 'رقم المستورد الموحد', 'NUMBER'), ('ARBC_IMPR_NAME', 'اسم المستورد', 'VARCHAR2'), ('BUS_ID', 'الرقم الاستدلالى', 'VARCHAR2'),
+      # hidden columns: Additional Outputs of P1140_HQ_IMPR_NBR (LOV_APX 025), the values HQ_IMPR_NBR.WHEN-VALIDATE-ITEM read
+      ('BUS_ID_BRNCH', 'الفرع', 'VARCHAR2', False), ('BUS_ID_TYPE_CD', 'نوع الرقم الاستدلالى', 'VARCHAR2', False),
+      ('BUS_ID_TYPE_NAME', 'اسم نوع الرقم الاستدلالى', 'VARCHAR2', False)],
      'PU SINGLE_IMP_LOV (LOV forms LOV_IMPORT_HQ_NBR / LOV_IMPORT_HQ_N12)'),
     ('LOV_HARMONIZED_TARIFF', lov_apx.call('LOV_HARMONIZED_TARIFF'),
      [('D', 'رمز بند التعريفة', 'VARCHAR2'), ('ITEM_ARBC_DESC', 'الوصف', 'VARCHAR2')],
@@ -744,12 +754,15 @@ end;
         cond=('EQUALS', '1'), init=True))
     UNCERTAIN.add('NATIVE_CLEAR / NATIVE_ENABLE / NATIVE_DISABLE with p_affected_elements_type ITEM (IMPR1120 uses NATIVE_CLEAR)')
     hq = ['P1140_BUS_ID', 'P1140_BUS_ID_BRNCH', 'P1140_BUS_ID_TYPE_CD', 'P1140_L_SI_ARBC_IMPR_NAME', 'P1140_BUS_ID_TYPE_NAME']
+    # the values of the chosen importer are the Popup LOV Additional Outputs (no second lookup, user request
+    # 2026-12-05): no client condition, so the first action also empties them when the number is removed (Forms
+    # keeps them; an empty number is refused by the Required check), then the check when there is a number
     A(da(PG, 30, 'HQ_IMPR_NBR WHEN-VALIDATE-ITEM', ('ITEM', 'P1140_HQ_IMPR_NBR'), 'change', [
-        fos('IMPR1140.HQ_IMPR_NBR_VALIDATE_ITEM(P_HQ_IMPR_NBR => :P1140_HQ_IMPR_NBR, P_RULE_TYPE => :P1140_RULE_TYPE, '
-            'P_CURR_PORT_CD => :P_CURR_PORT_CD, P_BUS_ID => :P1140_BUS_ID, P_BUS_ID_BRNCH => :P1140_BUS_ID_BRNCH, '
-            'P_BUS_ID_TYPE_CD => :P1140_BUS_ID_TYPE_CD, P_L_SI_ARBC_IMPR_NAME => :P1140_L_SI_ARBC_IMPR_NAME, '
-            'P_BUS_ID_TYPE_NAME => :P1140_BUS_ID_TYPE_NAME);', ['P1140_HQ_IMPR_NBR', 'P1140_RULE_TYPE'], hq)],
-        'IMPR1140.IMPR_RULES.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM / spec 10', cond='NOT_NULL'))
+        item_action('NATIVE_CLEAR', ','.join(hq)),
+        fos('IF :P1140_HQ_IMPR_NBR IS NOT NULL THEN FORMS_APX.CHECK_ERROR(IMPR1140.HQ_IMPR_NBR_VALIDATION('
+            'P_HQ_IMPR_NBR => :P1140_HQ_IMPR_NBR, P_RULE_TYPE => :P1140_RULE_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD)); '
+            'END IF;', ['P1140_HQ_IMPR_NBR', 'P1140_RULE_TYPE'])],
+        'IMPR1140.IMPR_RULES.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM / spec 10'))
     A(da(PG, 110, 'IMPR_RULE_PORTS PORT_CD WHEN-VALIDATE-ITEM', ('COLUMN', R_PORTS, 'PORT_CD'), 'change', [
         fos('IMPR1140.PORT_CD_WHEN_VALIDATE_ITEM(PORT_CD => :PORT_CD, PORT_NAME => :PORT_NAME);', ['PORT_CD'], ['PORT_NAME'])],
         'IMPR1140.IMPR_RULE_PORTS.PORT_CD.WHEN-VALIDATE-ITEM / spec 10'))
@@ -850,6 +863,7 @@ prompt  ...done
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix(lock_items.fix('\n'.join(out))))))))   # Items to Submit = every page item read (user rule 2026-11-25)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
+    text = page_popup_lov.fix(text)   # Additional Output targets settable (user request 2026-12-05)
     # after ig_column_action: its Items to Return are the in-row value targets ig_popup_lov makes settable
     text = static_ids.fix(ig_popup_lov.fix(text))   # grid column Static IDs, value targets settable, no $ in Static IDs (2026-12-03)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -873,7 +887,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_popup_lov.check(text) + static_ids.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + lock_items.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
+    problems = tabs_container.check(text) + ig_popup_lov.check(text) + static_ids.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + lock_items.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text) + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + page_popup_lov.check(text) + functions_drawer.check_form_page(text) + cic_amsg.check_export(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(p, encoding='utf-8', errors='replace').read() for p in OTHER_EXPORTS)

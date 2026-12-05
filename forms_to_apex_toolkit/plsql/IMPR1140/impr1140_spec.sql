@@ -6,7 +6,7 @@
 --               main page 1140 (IMPR1140), search page 114001 (IMPR1140_SEARCH)
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 002
+-- Version     : 003
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK IMPR_RULES (master, Form region)
 --               -> BLOCK IMPR_RULE_PORTS (detail, Interactive Grid) -> BLOCK IMPR_RULE_TARIFF (detail,
@@ -33,17 +33,21 @@
 -- History     : 2026-11-24 Claude Code 001 Initial migration (step 02)
 -- Change      : 29-11-2026 Claude Code 002 - Des$Form_errors.MSGGETTEXT texts = library CIC_AMSG (Des$Message.mess_list, Arabic),
 --               not the English Designer default; previous version: rollback/IMPR1140/messages_v001/
+-- Change      : 05-12-2026 Claude Code 003 - HQ_IMPR_NBR values (name, BUS_ID, BUS_ID_BRNCH, BUS_ID_TYPE_CD,
+--               BUS_ID_TYPE_NAME) filled by the Popup LOV Additional Outputs (LOV_APX 025 SINGLE_IMPORTERS): procedure
+--               HQ_IMPR_NBR_VALIDATE_ITEM removed, the DA calls CHECK_ERROR(HQ_IMPR_NBR_VALIDATION) only;
+--               previous version: rollback/IMPR1140/v002/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1140 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR1140';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '29-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -95,22 +99,12 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR1140 AS
     -- Source: IMPR_RULES.ALL_BRNCH_FLAG.WHEN-VALIDATE-ITEM -> PU ADJ_BRANCH (see PROGRAM UNITS)
 
     -- Source: IMPR_RULES.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM (check part)
-    -- APEX  : Validation "HQ_IMPR_NBR VALIDATION"
+    -- APEX  : Validation "HQ_IMPR_NBR VALIDATION" and DA "HQ_IMPR_NBR WHEN-VALIDATE-ITEM" (FOS CHECK_ERROR); the derived
+    --         values are the Additional Outputs of the Popup LOV LOV_SINGLE_IMPORTERS (003).
     FUNCTION  HQ_IMPR_NBR_VALIDATION (P_HQ_IMPR_NBR  IN NUMBER,
                                       P_RULE_TYPE    IN NUMBER,
                                       P_CURR_PORT_CD IN NUMBER) RETURN VARCHAR2;
 
-    -- Source: IMPR_RULES.HQ_IMPR_NBR.WHEN-VALIDATE-ITEM (derived values; full name HQ_IMPR_NBR_WHEN_VALIDATE_ITEM, 31 bytes)
-    -- APEX  : DA "HQ_IMPR_NBR WHEN-VALIDATE-ITEM" (FOS, Items to Return P1140_BUS_ID, P1140_BUS_ID_BRNCH,
-    --         P1140_BUS_ID_TYPE_CD, P1140_L_SI_ARBC_IMPR_NAME, P1140_BUS_ID_TYPE_NAME); raises the error text.
-    PROCEDURE HQ_IMPR_NBR_VALIDATE_ITEM (P_HQ_IMPR_NBR         IN     NUMBER,
-                                              P_RULE_TYPE           IN     NUMBER,
-                                              P_CURR_PORT_CD        IN     NUMBER,
-                                              P_BUS_ID              IN OUT VARCHAR2,
-                                              P_BUS_ID_BRNCH        IN OUT VARCHAR2,
-                                              P_BUS_ID_TYPE_CD      IN OUT NUMBER,
-                                              P_L_SI_ARBC_IMPR_NAME IN OUT VARCHAR2,
-                                              P_BUS_ID_TYPE_NAME    IN OUT VARCHAR2);
 
     -- Source: IMPR_RULES.KEY-DELREC (port-row check, CGRI$CHECK_ON_DELETE) + relation CGFK$IRT_IR_FK
     --         (Non-Isolated: no delete while tariff rows exist)

@@ -6,7 +6,7 @@
 --               page 2130 (IMPR2130) - report page: no search page, no DML
 -- Author      : Claude Code
 -- Created     : 2026-11-25
--- Version     : 001
+-- Version     : 005
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> FORM LEVEL -> BLOCK CALLING_PARAMETERS (items in navigation order)
 --               -> BLOCK TOOLBAR (PRINT) -> PROGRAM UNITS (PRINT_CHECK_VAL, PRINT_IMPR2130_ARD).
@@ -28,17 +28,26 @@
 -- Status      : NOT COMPILED.
 -- History     : 2026-11-25 Claude Code 001 Initial migration (report as ARD package IMPR2130_ARD, ARD_URL / ARD_DSNAME
 --                          from SC_PORT_SETTING 999 / 99 - the IMPR2110 002 decisions)
+--               2026-12-03 Claude Code 002 REPORT_NO = FORMS_APX.REPORT_NUMBER (FORMS_APX 006): P_SYS_ID / P_REP_NO
+--                          as BUTTON_LAST passes them (G_SYSTEM_OBJ / SEQ_NO), not SC_PORT_SETTING (always '-')
+--               2026-12-03 Claude Code 003 parameter_value: no PORT_CD = user port filter (the SC_PORT_SETTING rows
+--                          are on 99): user port first, else 99, else any row of the module, as BUTTON_LAST
+--               2026-12-03 Claude Code 004 private parameter_value removed: FORMS_APX.MODULE_PARAMETER (FORMS_APX 007),
+--                          the one SC_PORT_SETTING lookup of every form (user decision 2026-12-03)
+--               2026-12-05 Claude Code 005 Popup LOV Additional Outputs (user request 2026-12-05):
+--                          P_PORT_CD_WHEN_VALIDATE_ITEM keep only the Forms check, the names come from the LOV row
+--                          (no second lookup). Previous version: rollback/IMPR2130/v004/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR2130 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR2130';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '25-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -61,8 +70,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR2130 AS
     -- Source: WHEN-NEW-FORM-INSTANCE (business part)
     --   :REPORT_NO := :PARAMETER.P_SYS_ID || '-' || :PARAMETER.P_REP_NO;
     --   P_CURR_PORT_NAME := SD_PORTS.PORT_NAME of :PARAMETER.P_CURR_PORT_CD when it is not 99.
-    --   The menu parameters P_SYS_ID / P_REP_NO come from SC_PORT_SETTING (port, SYSOBJ_ID = module id),
-    --   as in IMPR2110.
+    --   The menu parameters P_SYS_ID / P_REP_NO: FORMS_APX.REPORT_NUMBER, as BUTTON_LAST.CALL_RUN_REPORT passes them
+    --   (P_SYS_ID = :GLOBAL.SYSTEM_OBJ = G_SYSTEM_OBJ, P_REP_NO = SEQ_NO of the module; user decision 2026-12-03).
     -- APEX  : Process "WHEN-NEW-FORM-INSTANCE" (Before Header).
     PROCEDURE WHEN_NEW_FORM_INSTANCE (P_REPORT_NO        OUT VARCHAR2,
                                       P_CURR_PORT_NAME   OUT VARCHAR2,
@@ -85,9 +94,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR2130 AS
        RETURN VARCHAR2;
 
     -- Source: CALLING_PARAMETERS.P_PORT_CD.WHEN-VALIDATE-ITEM (SELECT PORT_NAME INTO :P_PORT_NAME).
-    -- APEX  : DA "P_PORT_CD WHEN-VALIDATE-ITEM" (FOS, Items to Return P2130_P_PORT_NAME).
-    PROCEDURE P_PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD   IN  VARCHAR2,
-                                            P_PORT_NAME OUT VARCHAR2);
+    -- APEX  : DA "P_PORT_CD WHEN-VALIDATE-ITEM" (FOS, check only; the name: Additional Output PORT_NAME).
+    -- 2026-12-05 : the values come from the Popup LOV Additional Outputs PORT_NAME:P2130_P_PORT_NAME (no second lookup, user
+    --              request 2026-12-05); this member keeps only the Forms check.
+    PROCEDURE P_PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD   IN  VARCHAR2);
 
     -- Source: CALLING_PARAMETERS.LICE_NO (comma-separated importer numbers; split by CTR_BLK.WHEN-NEW-BLOCK-INSTANCE)
     -- Returns the error text when LICE_NO is not a list of numbers separated by commas, NULL = OK.

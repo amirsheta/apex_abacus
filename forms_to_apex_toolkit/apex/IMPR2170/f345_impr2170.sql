@@ -174,6 +174,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'PORT_NAME:P2170_P_PORT_NAME'
 ,p_item_comment=>'Source: IMPR2170.CALLING_PARAMETERS.P_PORT_CD (KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS; hidden when P_CURR_PORT_CD != 99 and then set to it - PU ENB_DISP_FLDS, WHEN-NEW-FORM-INSTANCE)'
 );
 wwv_flow_api.create_page_item(
@@ -181,7 +182,8 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P2170_P_PORT_NAME'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(217001000020)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
 ,p_display_when=>'IMPR2170.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
@@ -190,10 +192,12 @@ wwv_flow_api.create_page_item(
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR2170.CALLING_PARAMETERS.P_PORT_NAME (Enabled No; set by P_PORT_CD WHEN-VALIDATE-ITEM)'
 );
 wwv_flow_api.create_page_item(
@@ -217,6 +221,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P2170_IMPR_NAME'
 ,p_item_comment=>'Source: IMPR2170.CALLING_PARAMETERS.IMPR_NBR (KEY-LISTVAL) / LOV_IMPR (button) -> PU CHECK_LIST_VAL (SELECT1 = 1) -> LOV form LOV_IMPR_NBR; required by PRINT_CHECK_VAL when SELECT1 = 1'
 );
 wwv_flow_api.create_page_item(
@@ -224,16 +229,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P2170_IMPR_NAME'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(217001000020)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR2170.CALLING_PARAMETERS.IMPR_NAME (Display Item; set by IMPR_NBR WHEN-VALIDATE-ITEM)'
 );
 wwv_flow_api.create_page_item(
@@ -259,6 +267,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'ARBC_IMPR_NAME:P2170_HQ_IMPR_NAME'
 ,p_item_comment=>'Source: IMPR2170.CALLING_PARAMETERS.HQ_IMPR_NBR (KEY-LISTVAL) / HQ_LOV_IMPR (button) -> PU CHECK_LIST_VAL (SELECT1 = 2) -> LOV form LOV_IMPR_NBR; required by PRINT_CHECK_VAL when SELECT1 = 2'
 );
 wwv_flow_api.create_page_item(
@@ -266,7 +275,8 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P2170_HQ_IMPR_NAME'
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(217001000020)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
 ,p_display_when=>'IMPR2170.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
@@ -275,10 +285,12 @@ wwv_flow_api.create_page_item(
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR2170.CALLING_PARAMETERS.HQ_IMPR_NAME (Display Item; set by HQ_IMPR_NBR WHEN-VALIDATE-ITEM / PU GET_HQ_IMPR_NAME)'
 );
 wwv_flow_api.create_page_item(
@@ -491,9 +503,8 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR2170.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2170_P_PORT_CD, P_PORT_NAME => :P2170_P_PORT_NAME);'
-,p_attribute_02=>'P2170_P_PORT_CD,P2170_P_PORT_NAME'
-,p_attribute_03=>'P2170_P_PORT_NAME'
+,p_attribute_01=>'IMPR2170.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2170_P_PORT_CD);'
+,p_attribute_02=>'P2170_P_PORT_CD'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -525,9 +536,9 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR2170.IMPR_NBR_WHEN_VALIDATE_ITEM(P_IMPR_NBR => :P2170_IMPR_NBR, P_PORT_CD => :P2170_P_PORT_CD, P_CURR_PORT_CD => :P_CURR_PORT_CD, P_IMPR_NAME => :P2170_IMPR_NAME);'
-,p_attribute_02=>'P2170_IMPR_NBR,P2170_P_PORT_CD,P2170_IMPR_NAME'
-,p_attribute_03=>'P2170_IMPR_NBR,P2170_IMPR_NAME'
+,p_attribute_01=>'IMPR2170.IMPR_NBR_WHEN_VALIDATE_ITEM(P_IMPR_NBR => :P2170_IMPR_NBR, P_PORT_CD => :P2170_P_PORT_CD, P_CURR_PORT_CD => :P_CURR_PORT_CD);'
+,p_attribute_02=>'P2170_IMPR_NBR,P2170_P_PORT_CD'
+,p_attribute_03=>'P2170_IMPR_NBR'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
@@ -552,20 +563,6 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_elements_type=>'ITEM'
 ,p_affected_elements=>'P2170_HQ_IMPR_NAME'
 );
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(217009000120)
-,p_event_id=>wwv_flow_api.id(217008000040)
-,p_event_result=>'TRUE'
-,p_action_sequence=>20
-,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'IMPR2170.HQ_IMPR_NBR_WHEN_VALIDATE_ITEM(P_HQ_IMPR_NBR => :P2170_HQ_IMPR_NBR, P_HQ_IMPR_NAME => :P2170_HQ_IMPR_NAME);'
-,p_attribute_02=>'P2170_HQ_IMPR_NBR,P2170_HQ_IMPR_NAME'
-,p_attribute_03=>'P2170_HQ_IMPR_NAME'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
-);
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(217008000050)
 ,p_name=>'REPORT_PRINT'
@@ -578,7 +575,7 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: IMPR2170.TOOLBAR.ITEM303 (PRINT) / ITEM304 (VIEW).WHEN-BUTTON-PRESSED, KEY-F5 / KEY-F4 -> PU PRINT_CHECK_VAL / CHECK_VAL, report IMPR2170_ARD (page 0 button REPORT_PRINT triggers the custom event; standard 13-b) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(217009000130)
+ p_id=>wwv_flow_api.id(217009000120)
 ,p_event_id=>wwv_flow_api.id(217008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
@@ -588,7 +585,7 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_elements=>'P2170_REPORT_URL'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(217009000140)
+ p_id=>wwv_flow_api.id(217009000130)
 ,p_event_id=>wwv_flow_api.id(217008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -602,7 +599,7 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(217009000150)
+ p_id=>wwv_flow_api.id(217009000140)
 ,p_event_id=>wwv_flow_api.id(217008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30

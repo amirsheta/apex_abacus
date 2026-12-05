@@ -28,6 +28,7 @@ import glob, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # Number Field items: CSS class number_only + one page-load handler on page 0
+import page_popup_lov   # Popup LOV Additional Outputs: readonly Text Field targets, no second lookup (user 2026-12-05)
 import functions_drawer # the FUNCS region is on page 0, never on a form page
 import item_icons      # Post Text icon next to every entry item, from the item name (f202604 convention)
 import items_to_submit # every page item a query / LOV / FOS call reads is in its Items to Submit (user rule 2026-11-25)
@@ -186,6 +187,10 @@ def page_item(page, plug_key, seq, it, form_region=False):
                       'as IMPR1210')
     elif k == 'NATIVE_POPUP_LOV':
         p += [('p_attribute_01', q('DIALOG')), ('p_attribute_02', q('FIRST_ROWSET')), ('p_attribute_03', q('N'))]
+        if it.get('outputs'):   # the name / values of the chosen row: no second lookup (user request 2026-12-05)
+            p.append(('p_attribute_10', q(it['outputs'])))
+            UNCERTAIN.add('Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10, '
+                          'as SPSS3120; targets readonly Text Fields, scripts/page_popup_lov.py)')
     elif k == 'NATIVE_DISPLAY_ONLY':
         # p_attribute_01 = Send On Page Submit (N: server value, FOS / processes set it - as IMPR1110)
         p += [('p_attribute_01', q('N')), ('p_attribute_02', q('VALUE')), ('p_attribute_04', q('N')), ('p_attribute_05', q('PLAIN'))]
@@ -398,7 +403,7 @@ PARAM_ITEMS = [
          comment='Source: IMPR3100.CALLING_PARAMETERS.REPORT (Radio Group REP1 = 0, REP2 = 1, InitializeValue 0, PRE-FORM '
                  ':REPORT := 0; sent to the report as REPORT1). Also the f345 report-page flag: page 0 shows only '
                  'REPORT_PRINT, CLEAR, BACK when P<page>_REPORT exists (scripts/report_toolbar.py, DEC-018)'),
-    dict(name='P3100_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
+    dict(name='P3100_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', outputs='PORT_NAME:P3100_P_PORT_NAME', maxlen=4, span=3,
          cond=PORT_VISIBLE,
          comment='Source: IMPR3100.CALLING_PARAMETERS.P_PORT_CD (KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS; hidden when '
                  'P_CURR_PORT_CD != 99 and then set to it - WHEN-NEW-FORM-INSTANCE)'),
@@ -408,12 +413,12 @@ PARAM_ITEMS = [
          comment='Source: IMPR3100.CALLING_PARAMETERS.START_DT ' + HIJRI_SRC),
     dict(name='P3100_END_DT', kind='NATIVE_TEXT_FIELD', label='إلى تاريخ', maxlen=10, hijri=True, newline=False, span=6,
          comment='Source: IMPR3100.CALLING_PARAMETERS.END_DT ' + HIJRI_SRC),
-    dict(name='P3100_SUP_PORT_CD', kind='NATIVE_POPUP_LOV', label='جمرك الخطاب', lov='LOV_SD_PORTS', maxlen=4, span=3,
+    dict(name='P3100_SUP_PORT_CD', kind='NATIVE_POPUP_LOV', label='جمرك الخطاب', lov='LOV_SD_PORTS', outputs='PORT_NAME:P3100_SUP_PORT_NAME', maxlen=4, span=3,
          comment='Source: IMPR3100.CALLING_PARAMETERS.SUP_PORT_CD (KEY-LISTVAL / SUPP_PORT_CD_LOV -> REP_LOV_SD_PORTS; '
                  'set to P_CURR_PORT_CD outside head office by CALLING_PARAMETERS.WHEN-NEW-RECORD-INSTANCE)'),
     dict(name='P3100_SUP_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR3100.CALLING_PARAMETERS.SUP_PORT_NAME (Enabled No; set by SUP_PORT_CD WHEN-VALIDATE-ITEM)'),
-    dict(name='P3100_SUPP_TITLE_CD', kind='NATIVE_POPUP_LOV', label='جهة الخطاب', lov='LOV_SUPP_TITLES', maxlen=4, span=3,
+    dict(name='P3100_SUPP_TITLE_CD', kind='NATIVE_POPUP_LOV', label='جهة الخطاب', lov='LOV_SUPP_TITLES', outputs='SUPP_TITLE_NM:P3100_SUPP_TITLE_NM', maxlen=4, span=3,
          comment='Source: IMPR3100.CALLING_PARAMETERS.SUPP_TITLE_CD (KEY-LISTVAL / P_LOV_SUPP_TITLES -> LOV_SUPP_TITLES.FMX)'),
     dict(name='P3100_SUPP_TITLE_NM', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR3100.CALLING_PARAMETERS.SUPP_TITLE_NM (Enabled No; set by SUPP_TITLE_CD WHEN-VALIDATE-ITEM)'),
@@ -423,13 +428,13 @@ PARAM_ITEMS = [
          span=6,
          comment='Source: IMPR3100.CALLING_PARAMETERS.LETTER_DT (Datetime, mask MI-MM-RRRR; its KEY-LISTVAL / KEY-F4 / '
                  'WHEN-VALIDATE-ITEM have no code in the XML -> the same Hijri picker and check as START_DT)'),
-    dict(name='P3100_USER_ID', kind='NATIVE_POPUP_LOV', label='رمز المستخدم', lov='LOV_IMPR3100_LOV_USER',
+    dict(name='P3100_USER_ID', kind='NATIVE_POPUP_LOV', label='رمز المستخدم', lov='LOV_IMPR3100_LOV_USER', outputs='USR_ANAME:P3100_USR_USR_ANAME',
          submit='P3100_P_PORT_CD', maxlen=240, span=3,
          comment='Source: IMPR3100.CALLING_PARAMETERS.USER_ID (column ACT_USER_ID; KEY-LISTVAL / BUT1 -> PU LOV_USER -> '
                  'LOV form LOV_USER)'),
     dict(name='P3100_USR_USR_ANAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR3100.CALLING_PARAMETERS.USR_USR_ANAME (Enabled No; set by USER_ID WHEN-VALIDATE-ITEM)'),
-    dict(name='P3100_IMPR_NBR1', kind='NATIVE_POPUP_LOV', label='رقم المستورد الجمركي', lov='LOV_IMPR3100_LOV_IMPR',
+    dict(name='P3100_IMPR_NBR1', kind='NATIVE_POPUP_LOV', label='رقم المستورد الجمركي', lov='LOV_IMPR3100_LOV_IMPR', outputs='ARBC_IMPR_NAME:P3100_IMPR_NAME',
          submit='P3100_P_PORT_CD', maxlen=11, span=3,
          comment='Source: IMPR3100.CALLING_PARAMETERS.IMPR_NBR1 (Number; KEY-LISTVAL / LOV_IMPR -> PU CHECK_LIST_VAL '
                  '-> LOV form LOV_IMPR)'),
@@ -599,29 +604,30 @@ end;
     for seq, name, code, cond, s in procs:
         A(process(PG, '3100:proc:%s:%s' % (BH, name), seq, BH, name, code, cond, s))
     # dynamic actions (spec 10) - no SELECT1 in this form: every filter is always enabled
-    # P_PORT_CD / SUP_PORT_CD / SUPP_TITLE_CD / USER_ID / IMPR_NBR1 WHEN-VALIDATE-ITEM: Clear the name, FOS returns it
+    # P_PORT_CD / SUP_PORT_CD / SUPP_TITLE_CD / USER_ID / IMPR_NBR1 WHEN-VALIDATE-ITEM: Clear the name, FOS = the Forms
+    # check only; the name is the Additional Output of the Popup LOV (user request 2026-12-05, no second lookup)
     lookups = [
         (20, 'P_PORT_CD', 'P3100_P_PORT_CD', 'P3100_P_PORT_NAME',
-         'IMPR3100.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3100_P_PORT_CD, P_PORT_NAME => :P3100_P_PORT_NAME);',
-         ['P3100_P_PORT_CD', 'P3100_P_PORT_NAME'], ['P3100_P_PORT_NAME'],
+         'IMPR3100.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P3100_P_PORT_CD);',
+         ['P3100_P_PORT_CD'], None,
          'IMPR3100.CALLING_PARAMETERS.P_PORT_CD.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS) / spec 10'),
         (60, 'SUP_PORT_CD', 'P3100_SUP_PORT_CD', 'P3100_SUP_PORT_NAME',
-         'IMPR3100.SUP_PORT_CD_WHEN_VALIDATE_ITEM(P_SUP_PORT_CD => :P3100_SUP_PORT_CD, P_SUP_PORT_NAME => :P3100_SUP_PORT_NAME);',
-         ['P3100_SUP_PORT_CD', 'P3100_SUP_PORT_NAME'], ['P3100_SUP_PORT_NAME'],
+         'IMPR3100.SUP_PORT_CD_WHEN_VALIDATE_ITEM(P_SUP_PORT_CD => :P3100_SUP_PORT_CD);',
+         ['P3100_SUP_PORT_CD'], None,
          'IMPR3100.CALLING_PARAMETERS.SUP_PORT_CD.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL / SUPP_PORT_CD_LOV -> REP_LOV_SD_PORTS) / spec 10'),
         (70, 'SUPP_TITLE_CD', 'P3100_SUPP_TITLE_CD', 'P3100_SUPP_TITLE_NM',
-         'IMPR3100.SUPP_TITLE_CD_VALIDATE_ITEM(P_SUPP_TITLE_CD => :P3100_SUPP_TITLE_CD, P_SUPP_TITLE_NM => :P3100_SUPP_TITLE_NM);',
-         ['P3100_SUPP_TITLE_CD', 'P3100_SUPP_TITLE_NM'], ['P3100_SUPP_TITLE_NM'],
+         'IMPR3100.SUPP_TITLE_CD_VALIDATE_ITEM(P_SUPP_TITLE_CD => :P3100_SUPP_TITLE_CD);',
+         ['P3100_SUPP_TITLE_CD'], None,
          'IMPR3100.CALLING_PARAMETERS.SUPP_TITLE_CD.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL / P_LOV_SUPP_TITLES -> LOV_SUPP_TITLES) / spec 10'),
         (90, 'USER_ID', 'P3100_USER_ID', 'P3100_USR_USR_ANAME',
          'IMPR3100.USER_ID_WHEN_VALIDATE_ITEM(P_USER_ID => :P3100_USER_ID, P_PORT_CD => :P3100_P_PORT_CD, '
-         'P_CURR_PORT_CD => :P_CURR_PORT_CD, P_USR_USR_ANAME => :P3100_USR_USR_ANAME);',
-         ['P3100_USER_ID', 'P3100_P_PORT_CD', 'P3100_USR_USR_ANAME'], ['P3100_USR_USR_ANAME'],
+         'P_CURR_PORT_CD => :P_CURR_PORT_CD);',
+         ['P3100_USER_ID', 'P3100_P_PORT_CD'], None,
          'IMPR3100.CALLING_PARAMETERS.USER_ID.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL / BUT1 -> PU LOV_USER) / spec 10'),
         # Forms clears IMPR_NBR1 when no importer matches (WHEN OTHERS): the FOS returns the number too
         (100, 'IMPR_NBR1', 'P3100_IMPR_NBR1', 'P3100_IMPR_NAME',
-         'IMPR3100.IMPR_NBR1_WHEN_VALIDATE_ITEM(P_IMPR_NBR1 => :P3100_IMPR_NBR1, P_IMPR_NAME => :P3100_IMPR_NAME);',
-         ['P3100_IMPR_NBR1', 'P3100_IMPR_NAME'], ['P3100_IMPR_NBR1', 'P3100_IMPR_NAME'],
+         'IMPR3100.IMPR_NBR1_WHEN_VALIDATE_ITEM(P_IMPR_NBR1 => :P3100_IMPR_NBR1);',
+         ['P3100_IMPR_NBR1'], ['P3100_IMPR_NBR1'],
          'IMPR3100.CALLING_PARAMETERS.IMPR_NBR1.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL / LOV_IMPR -> PU CHECK_LIST_VAL) / spec 10'),
     ]
     for seq, forms_item, item, name_item, code, submit, ret, s in lookups:
@@ -657,6 +663,7 @@ set verify on feedback on define on
 prompt  ...done
 ''')
     text = never_process.fix(ig_sort.fix(client_condition.fix(items_to_submit.fix('\n'.join(out)))))   # Items to Submit = every page item read (user rule 2026-11-25)
+    text = page_popup_lov.fix(text)   # Additional Output targets settable (user request 2026-12-05)
     text = tabs_container.fix(text)   # children of a Tabs Container in the slot Tabs (user request 2026-11-30)
     text = ig_column_action.fix(text)   # grid columns: native Execute Server-side Code, not FOS (user report 2026-11-30)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -681,7 +688,7 @@ def unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 def selfcheck(text):
-    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
+    problems = tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + items_to_submit.check(text) + client_condition.check(text) + item_icons.check(text) + lov_apx.check(text) + page_popup_lov.check(text) + functions_drawer.check_form_page(text)
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     i1110 = open(IMPR1110_EXPORT, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(p, encoding='utf-8', errors='replace').read() for p in OTHER_EXPORTS)

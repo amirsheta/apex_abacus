@@ -197,3 +197,11 @@ Fix 2026-11-23: the import error "Interactive Grid Column 'SUSPN_STRT_DT' specif
   - no delete confirmation;
   - placeholder texts;
   - HIGH: notification inside the transaction (no COMMIT), and the source of `CURRENT_SIDE`.
+
+## Update 2026-12-03: CURRENT_SIDE
+
+`IMPR1120` **011**: `GET_CURRENT_SIDE` reads `SC_PORT_SETTING` of the module without the `PORT_CD = P_CURR_PORT_CD` filter
+(the rows are on PORT_CD 99, so a port user got no side): the user's port row first, else 99, as the menu BUTTON_LAST.
+Module 2801 = side 2, 5930 = 3 (IMPR1125). The application process `MODULE NAME` also fills `P1120_P_CURRENT_SIDE` from
+the menu link's module (`apex/f202530_full.sql`). Install `plsql/IMPR1120/impr1120_spec.sql` / `_body.sql`; previous
+version `rollback/IMPR1120/v010/`.

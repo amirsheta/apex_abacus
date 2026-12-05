@@ -6,7 +6,7 @@
 --               page 2420 (IMPR2420) - report page: no search page, no DML
 -- Author      : Claude Code
 -- Created     : 2026-11-26
--- Version     : 001
+-- Version     : 004
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> FORM LEVEL -> BLOCK CALLING_PARAMETERS -> BLOCK TOOLBAR (PRINT)
 --               -> PROGRAM UNITS (PRINT_IMPR2420_ARD).
@@ -27,17 +27,23 @@
 -- Status      : NOT COMPILED.
 -- History     : 2026-11-26 Claude Code 001 Initial migration (report as ARD package IMPR2420_ARD, ARD_URL / ARD_DSNAME
 --                          from SC_PORT_SETTING 999 / 99 - the IMPR2110 002 decisions)
+--               2026-12-03 Claude Code 002 REPORT_NO = FORMS_APX.REPORT_NUMBER (FORMS_APX 006): P_SYS_ID / P_REP_NO
+--                          as BUTTON_LAST passes them (G_SYSTEM_OBJ / SEQ_NO), not SC_PORT_SETTING (always '-')
+--               2026-12-03 Claude Code 003 parameter_value: no PORT_CD = user port filter (the SC_PORT_SETTING rows
+--                          are on 99): user port first, else 99, else any row of the module, as BUTTON_LAST
+--               2026-12-03 Claude Code 004 private parameter_value removed: FORMS_APX.MODULE_PARAMETER (FORMS_APX 007),
+--                          the one SC_PORT_SETTING lookup of every form (user decision 2026-12-03)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR2420 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'IMPR2420';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '26-11-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -61,7 +67,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.IMPR2420 AS
     --   :REPORT_NO := :PARAMETER.P_SYS_ID || '-' || :PARAMETER.P_REP_NO;
     --   (the SELECT of P_CURR_PORT_NAME from SD_PORTS is commented out in Forms; the f345 hero still shows the
     --   user's port name, read here - see the body)
-    --   The menu parameters P_SYS_ID / P_REP_NO come from SC_PORT_SETTING (port, SYSOBJ_ID = module id), as IMPR2110.
+    --   The menu parameters P_SYS_ID / P_REP_NO: FORMS_APX.REPORT_NUMBER, as BUTTON_LAST.CALL_RUN_REPORT passes them
+    --   (P_SYS_ID = :GLOBAL.SYSTEM_OBJ = G_SYSTEM_OBJ, P_REP_NO = SEQ_NO of the module; user decision 2026-12-03).
     -- APEX  : Process "WHEN-NEW-FORM-INSTANCE" (Before Header).
     PROCEDURE WHEN_NEW_FORM_INSTANCE (P_REPORT_NO        OUT VARCHAR2,
                                       P_CURR_PORT_NAME   OUT VARCHAR2,

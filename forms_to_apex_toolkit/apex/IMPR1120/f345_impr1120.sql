@@ -614,6 +614,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'DIALOG'
 ,p_attribute_02=>'FIRST_ROWSET'
 ,p_attribute_03=>'N'
+,p_attribute_10=>'PORT_NAME:P1120_PORT_NAME'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.PORT_CD (WHEN-NEW-FORM-INSTANCE: editable for port 99; KEY-LISTVAL LOV_SD_PORTS)'
 );
 wwv_flow_api.create_page_item(
@@ -621,16 +622,19 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P1120_PORT_NAME'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(112001000020)
-,p_display_as=>'NATIVE_DISPLAY_ONLY'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_attribute_02=>'VALUE'
-,p_attribute_04=>'N'
-,p_attribute_05=>'PLAIN'
+,p_tag_attributes=>'readonly tabindex="-1"'
+,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: IMPR1120.IMPORTERS.PORT_NAME (POST-QUERY / WHEN-CREATE-RECORD); sent: POST-INSERT notification'
 );
 wwv_flow_api.create_page_item(

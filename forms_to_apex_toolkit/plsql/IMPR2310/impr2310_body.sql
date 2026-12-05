@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: IMPR2310   (matches impr2310_spec.sql - f345 standard)
--- Source form : IMPR2310.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : IMPR2310.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 005
 -- Author      : Claude Code     Created: 2026-11-26   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK, no V('...'),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -39,29 +39,6 @@ AS
     -- =========================================================================
     -- PRIVATE HELPERS
     -- =========================================================================
-
-    -- A menu parameter of the module (:PARAMETER.<p_name> in Forms): SC_PORT_SETTING of the user's
-    -- port and the module (SYSOBJ_ID), else p_default (the Forms ParameterInitializeValue). As IMPR2110.
-    -- SUGGESTION: the same lookup exists in every converted report screen; a candidate for FORMS_APX.
-    FUNCTION parameter_value (p_name         IN VARCHAR2,
-                              p_module_id    IN VARCHAR2,
-                              p_curr_port_cd IN VARCHAR2,
-                              p_default      IN VARCHAR2)
-       RETURN VARCHAR2
-    IS
-        v_value VARCHAR2(4000);
-    BEGIN
-        SELECT MAX(s.var_value)
-          INTO v_value
-          FROM sc_port_setting s
-         WHERE s.port_cd   = p_curr_port_cd
-           AND s.sysobj_id = p_module_id
-           AND s.var_name  = p_name;
-        RETURN NVL(v_value, p_default);
-    EXCEPTION
-        WHEN OTHERS THEN               -- module id / port not numeric
-            RETURN p_default;
-    END parameter_value;
 
     -- a typed number (Forms Number item): the number, or NULL when it is empty or not digits only
     FUNCTION number_or_null (p_value IN VARCHAR2)
@@ -177,8 +154,9 @@ AS
                                       P_CURR_PORT_CD     IN  VARCHAR2)
     IS
     BEGIN
-        P_REPORT_NO := parameter_value('P_SYS_ID', P_MODULE_ID, P_CURR_PORT_CD, NULL)
-                       || '-' || parameter_value('P_REP_NO', P_MODULE_ID, P_CURR_PORT_CD, NULL);
+        -- BUTTON_LAST CALL_RUN_REPORT: P_SYS_ID = :GLOBAL.SYSTEM_OBJ, P_REP_NO = SEQ_NO of the module (not
+        -- SC_PORT_SETTING, where neither exists: the number was '-'; user decision 2026-12-03)
+        P_REPORT_NO := FORMS_APX.REPORT_NUMBER(P_MODULE_ID => P_MODULE_ID);
         P_CURR_PORT_NAME := NULL;
         IF P_CURR_PORT_CD <> c_all_ports THEN
             SELECT p.port_name
@@ -226,19 +204,12 @@ AS
     END P_PORT_CD_VALIDATION;
 
     -- Source: CALLING_PARAMETERS.P_PORT_CD.WHEN-VALIDATE-ITEM (see P_PORT_CD_VALIDATION)
-    PROCEDURE P_PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD   IN  VARCHAR2,
-                                            P_PORT_NAME OUT VARCHAR2)
+    -- 2026-12-05 : the values come from the Popup LOV Additional Outputs PORT_NAME:P2310_P_PORT_NAME (no second lookup, user
+    --              request 2026-12-05); this member keeps only the Forms check.
+    PROCEDURE P_PORT_CD_WHEN_VALIDATE_ITEM (P_PORT_CD   IN  VARCHAR2)
     IS
-        v_port_cd NUMBER := number_or_null(P_PORT_CD);
     BEGIN
-        P_PORT_NAME := NULL;
         FORMS_APX.CHECK_ERROR(P_PORT_CD_VALIDATION(P_PORT_CD => P_PORT_CD));
-        IF v_port_cd IS NOT NULL THEN
-            SELECT p.port_name
-              INTO P_PORT_CD_WHEN_VALIDATE_ITEM.P_PORT_NAME
-              FROM sd_ports p
-             WHERE p.port_cd = v_port_cd;
-        END IF;
     END P_PORT_CD_WHEN_VALIDATE_ITEM;
 
     -- Source: CALLING_PARAMETERS.REPORT (Radio Group; see the spec)
@@ -266,18 +237,18 @@ AS
     -- Source: CALLING_PARAMETERS.IMPR_NBR.WHEN-VALIDATE-ITEM (see the spec)
     -- SUGGESTION: Forms opened the LOV on TOO_MANY_ROWS (the number in several ports); here the first name (MIN) is
     --   shown. Forms cleared IMPR_NBR without a message when no importer matched; kept.
-    PROCEDURE IMPR_NBR_WHEN_VALIDATE_ITEM (P_IMPR_NBR  IN OUT VARCHAR2,
-                                           P_IMPR_NAME OUT    VARCHAR2)
+    -- 2026-12-05 : the values come from the Popup LOV Additional Outputs ARBC_IMPR_NAME:P2310_IMPR_NAME (no second lookup, user
+    --              request 2026-12-05); this member keeps only the Forms check.
+    PROCEDURE IMPR_NBR_WHEN_VALIDATE_ITEM (P_IMPR_NBR  IN OUT VARCHAR2)
     IS
         v_impr_nbr NUMBER := number_or_null(P_IMPR_NBR);
         v_count    NUMBER;
     BEGIN
-        P_IMPR_NAME := NULL;
         IF TRIM(P_IMPR_NBR) IS NULL THEN
             RETURN;
         END IF;
-        SELECT MIN(i.arbc_impr_name), COUNT(*)
-          INTO IMPR_NBR_WHEN_VALIDATE_ITEM.P_IMPR_NAME, v_count
+        SELECT COUNT(*)
+          INTO v_count
           FROM importers i
          WHERE i.impr_nbr = v_impr_nbr;
         IF v_count = 0 THEN                         -- WHEN OTHERS (NO_DATA_FOUND, not a number): :IMPR_NBR := NULL
@@ -373,8 +344,8 @@ AS
                                  p_report_no    IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_url    VARCHAR2(4000) := parameter_value('ARD_URL', c_settings_object, c_all_ports, NULL);
-        v_dsname VARCHAR2(200)  := parameter_value('ARD_DSNAME', c_settings_object, c_all_ports, NULL);
+        v_url    VARCHAR2(4000) := FORMS_APX.MODULE_PARAMETER('ARD_URL', c_settings_object, c_all_ports, NULL);
+        v_dsname VARCHAR2(200)  := FORMS_APX.MODULE_PARAMETER('ARD_DSNAME', c_settings_object, c_all_ports, NULL);
     BEGIN
         IF v_url IS NULL THEN
             FORMS_APX.CHECK_ERROR(c_msg_ard_setting || 'ARD_URL');

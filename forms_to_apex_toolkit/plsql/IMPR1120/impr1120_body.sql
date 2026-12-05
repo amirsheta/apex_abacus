@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: IMPR1120   (matches impr1120_spec.sql - f345 standard)
--- Source form : IMPR1120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 010
+-- Source form : IMPR1120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 011
 -- Author      : Claude Code     Created: 2026-11-23   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK,
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -178,21 +178,23 @@ AS
     -- Source: Forms parameter CURRENT_SIDE, set by the launcher (APPS / BUTTON_LAST_TREE and
     --         IMPR1120 PU EXECUTE_FUNCTION):
     --   cursor c_modudle_parameter(p_mid NUMBER) is select VAR_NAME, VAR_VALUE from sc_port_setting
-    --          where PORT_CD = :PARAMETER.P_CURR_PORT_CD AND sysobj_id = p_mid;
+    --          where PORT_CD = :PARAMETER.P_CURR_PORT_CD AND sysobj_id = p_mid;   (BUTTON_LAST: no PORT_CD filter)
     --   for i in c_modudle_parameter(<module id>) loop
     --       ADD_PARAMETER(pl_id, i.VAR_NAME, TEXT_PARAMETER, i.VAR_VALUE);
     --   end loop;
-    -- TODO: confirm that SC_PORT_SETTING holds VAR_NAME = 'CURRENT_SIDE' (inventory §15 #1).
+    -- Confirmed by the SC_PORT_SETTING export (plsql/Shared/SC_PORT_SETTING.md): CURRENT_SIDE 2801 = 2, 5930 = 3, PORT_CD 99.
     FUNCTION GET_CURRENT_SIDE (P_MODULE_ID IN VARCHAR2,
                                P_CURR_PORT_CD  IN NUMBER) RETURN NUMBER
     IS
         v_value VARCHAR2(4000);
     BEGIN
-        SELECT MAX(s.var_value)
+        -- the row of the user's port first, else the central row (PORT_CD 99), else any row of the module: BUTTON_LAST
+        -- reads the module's rows without a port filter, and the data is on 99 (user decision 2026-12-03)
+        SELECT MAX(s.var_value) KEEP (DENSE_RANK FIRST ORDER BY CASE WHEN s.port_cd = GET_CURRENT_SIDE.P_CURR_PORT_CD
+                                                                     THEN 1 WHEN s.port_cd = 99 THEN 2 ELSE 3 END)
           INTO v_value
           FROM sc_port_setting s
-         WHERE s.port_cd          = GET_CURRENT_SIDE.P_CURR_PORT_CD
-           AND s.sysobj_id        = TO_NUMBER(GET_CURRENT_SIDE.P_MODULE_ID)
+         WHERE s.sysobj_id        = TO_NUMBER(GET_CURRENT_SIDE.P_MODULE_ID)
            AND UPPER(s.var_name)  = 'CURRENT_SIDE';     -- Forms parameter names are not case sensitive
         RETURN TO_NUMBER(v_value);
     END GET_CURRENT_SIDE;

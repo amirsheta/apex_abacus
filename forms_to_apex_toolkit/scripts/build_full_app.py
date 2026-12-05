@@ -3,7 +3,7 @@
 build_full_app.py - one FULL application export = the f345 reference application + the
 converted forms' component exports, under a new application id.
 
-    python3 -I scripts/build_full_app.py --app-id=202530 [--alias=IMPR-202530] \
+    python3 -I scripts/build_full_app.py --app-id=202530 [--alias=IMPR-202530] [--name=IMPR] \
         apex/IMPR1110/f345_impr1110.sql [more component exports ...]
 
 Writes apex/f<app-id>_full.sql (REVIEW BEFORE IMPORT).
@@ -27,6 +27,7 @@ import ig_popup_lov     # grid Popup LOV: column Static ID = name, settable Addi
 import screen_entry_reset  # SCREEN ENTRY RESET skips modal dialogs (user report 2026-12-03: P0_PAGE_PK null on SPSS3120)
 import user_parameters  # Forms login / BUTTON_LAST user parameters P_JOB_ID, P_SHPG_AGNT_NBR ... (user request 2026-12-03)
 import module_name     # hero title = Forms :PARAMETER.P_MODULE_NAME in page 0 item P0_MODULE_NAME (user request 2026-12-03)
+APP_NAMES = {'202530': 'IMPR', '203530': 'SPSS'}   # default --name per application id
 REF = os.path.join(ROOT, 'apex', 'Reference', 'f345.sql')
 
 def main(argv):
@@ -36,6 +37,8 @@ def main(argv):
     if not re.fullmatch(r'\d+', app_id) or not comps:
         sys.exit(__doc__)
     alias = opts.get('alias', 'MOAYEEN-REACT-%s' % app_id)
+    # application name (user request 2026-12-03: SPSS app = SPSS, IMPR app = IMPR)
+    name = opts.get('name', APP_NAMES.get(app_id, 'Moayeen React'))
     ref = open(REF, encoding='utf-8', errors='strict').read()
 
     # ---- f345 header -> new application id / alias (the alias must be unique in the workspace)
@@ -44,7 +47,10 @@ def main(argv):
                      ('prompt APPLICATION 345 - ', 'prompt APPLICATION %s - ' % app_id),
                      ('--   Application:     345\n', '--   Application:     %s\n' % app_id),
                      ("get_application_alias,'MOAYEEN-REACT123202604345')",
-                      "get_application_alias,'%s')" % alias)]:
+                      "get_application_alias,'%s')" % alias),
+                     ("prompt APPLICATION %s - Moayeen React\n" % app_id, "prompt APPLICATION %s - %s\n" % (app_id, name)),
+                     ("--   Name:            Moayeen React\n", "--   Name:            %s\n" % name),
+                     ("get_application_name,'Moayeen React')", "get_application_name,'%s')" % name)]:
         if ref.count(old) != 1:
             sys.exit('f345.sql: expected exactly one %r' % old)
         ref = ref.replace(old, new)
@@ -201,10 +207,11 @@ begin
     apex_application_install.generate_offset;          -- new ids: no clash with app 345 / f345
     apex_application_install.set_schema('%(schema)s');
     apex_application_install.set_application_alias('%(alias)s');
+    apex_application_install.set_application_name('%(name)s');
 end;
 /
 @f%(app)s_full.sql
-""" % dict(app=app_id, ws=ws, schema=schema.upper(), alias=alias))
+""" % dict(app=app_id, ws=ws, schema=schema.upper(), alias=alias, name=name))
         print('install wrapper:', wrapper)
 
 if __name__ == '__main__':

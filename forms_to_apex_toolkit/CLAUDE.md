@@ -164,7 +164,9 @@ Rules:
    procedure `<ITEM>_WHEN_VALIDATE_ITEM`; all ≤ 30 bytes. Details: `docs/f345_reference_standard.md` §5.
 3. Use `FORMS_APX` (Forms-like server built-ins: `message`, `FORM_TRIGGER_FAILURE`, `alert`, `get_global`, …)
    so converted code reads like the original trigger code. **Common helpers live only in `FORMS_APX`**
-   (version 004, user decision 2026-11-24; 005 2026-11-30: constraint messages `<constraint>_<ORA code>` first): `CHECK_ERROR`, `REQUIRED_VALIDATION`, `GET_MODULE_ID(P_MODULE_ID,
+   (version 004, user decision 2026-11-24; 005 2026-11-30: constraint messages `<constraint>_<ORA code>` first; 006 2026-12-03:
+   `REPORT_NUMBER(P_MODULE_ID)` = `G_SYSTEM_OBJ || '-' || SEQ_NO`, the report number of every report form; 007 2026-12-03:
+   `MODULE_PARAMETER(P_NAME, P_MODULE_ID, P_CURR_PORT_CD, P_DEFAULT)`, the one `SC_PORT_SETTING` lookup: user port row, else 99): `CHECK_ERROR`, `REQUIRED_VALIDATION`, `GET_MODULE_ID(P_MODULE_ID,
    FORM_NAME)`, `HEADER_TITLE(P_MODULE_ID, P_HERO_TITLE, DEFAULT_TITLE)`, `ROWID_FROM_URL`, `HIJRI_DATE_FORMAT`,
    `HIJRI_TEXT_TO_DATE`, `HIJRI_TEXT`, `HIJRI_DATE_ERROR`, `CUR_HIJ_DATE`, `ARABIC_MESSAGE`,
    `DISPLAY_ARABIC_ERROR` / `_INFO`, `CG_MESSAGE`. A form package never defines its own copy (or a one-line alias
@@ -348,6 +350,12 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    take `$` - the Tabs Container did not switch). `scripts/ig_popup_lov.py` is applied to every page by
    `build_full_app.py` (`fix` + `check`); generators run `ig_popup_lov` and `scripts/static_ids.py` (`fix` before
    writing, `check` in the self-check).
+3j. **Popup LOV page item: Additional Outputs, no second lookup (user request 2026-12-05, IMPR report pages).** The name /
+   other values of the chosen row are the Additional Outputs of the item's Popup LOV (`p_attribute_10` =
+   `LOV_COLUMN:P<page>_ITEM,...`; extra LOV columns hidden, `lov_apx.column_definitions` 4th value False). The
+   WHEN-VALIDATE-ITEM member keeps only the Forms check (no name SELECT / OUT parameter); its change DA clears the targets
+   first. A target is a readonly Text Field, never Display Only. Generators run `scripts/page_popup_lov.py` (`fix` before
+   writing, `check` refuses a missing target / LOV column and a change DA that still returns a target).
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

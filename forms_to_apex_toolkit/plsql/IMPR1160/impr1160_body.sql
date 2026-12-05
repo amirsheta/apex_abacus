@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: IMPR1160   (matches impr1160_spec.sql - f345 standard)
--- Source form : IMPR1160.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
+-- Source form : IMPR1160.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003
 -- Author      : Claude Code     Created: 2026-11-25   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK,
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -221,23 +221,12 @@ AS
     --   ELSE go_item('DCLTN_TYPE'); END IF;
     --   EXCEPTION WHEN NO_DATA_FOUND THEN NULL;
     -- APEX-DA: go_item('DCLTN_TYPE') = native Set Focus after the FOS action.
+    -- APEX  : the name SELECT is the Popup LOV LOV_IMPR_P (same importers of type 4, BUS_ID_TYPE_CD 5 / 16): its
+    --         Additional Output ARBC_IMPR_NAME fills P1160_IMPR_NAME (003); the DA clears it first.
     PROCEDURE IMPR_NBR_KEY_NEXT_ITEM (P_PORT_CD   IN     NUMBER,
-                                      P_IMPR_NBR  IN     NUMBER,
-                                      P_IMPR_NAME IN OUT VARCHAR2)
+                                      P_IMPR_NBR  IN     NUMBER)
     IS
     BEGIN
-        BEGIN
-            SELECT i.arbc_impr_name
-              INTO IMPR_NBR_KEY_NEXT_ITEM.P_IMPR_NAME
-              FROM importers i
-             WHERE i.port_cd = IMPR_NBR_KEY_NEXT_ITEM.P_PORT_CD
-               AND i.impr_nbr = IMPR_NBR_KEY_NEXT_ITEM.P_IMPR_NBR
-               AND i.impr_type_cd = c_impr_type_individual
-               AND i.bus_id_type_cd IN (5, 16);
-        EXCEPTION
-            WHEN NO_DATA_FOUND THEN
-                P_IMPR_NAME := NULL;
-        END;
         IF importer_suspended(P_PORT_CD, P_IMPR_NBR) THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_suspended);
         END IF;

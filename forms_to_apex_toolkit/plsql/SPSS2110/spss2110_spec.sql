@@ -61,19 +61,22 @@
 --                          P_MFST_TYPE too): c_default_mfst_type when P_MFST_TYPE is empty; CTRY_CD_ / FRGN_PORT_ /
 --                          CNTRCTR_WHEN_VALIDATE_ITEM removed (the names are Additional Outputs of the grid Popup LOVs).
 --                          Rollback: rollback/SPSS2110/v003/.
+--               2026-12-06 Claude Code 005 Fix: compile error PLS-00201 FRGN_PORT_WHEN_VALIDATE_ITEM must be declared
+--                          (004 removed it, ROUTES_FRGN_PORT_VALIDATION still called it): the active sea port check
+--                          is now inline in ROUTES_FRGN_PORT_VALIDATION. Rollback: rollback/SPSS2110/v004/.
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '004';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS2110';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '06-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

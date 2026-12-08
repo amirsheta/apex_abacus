@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2110   (matches spss2110_spec.sql - f345 standard)
--- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 004 (phases 1 and 2, review 2026-12-03)
+-- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 005 (phases 1 and 2, review 2026-12-03, fix 2026-12-06)
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -1612,7 +1612,15 @@ AS
         IF CTRY_CD IS NULL AND FRGN_PORT_CD IS NULL THEN
             RETURN NULL;
         END IF;
-        FRGN_PORT_WHEN_VALIDATE_ITEM(CTRY_CD, FRGN_PORT_CD, v_name);
+        BEGIN
+            SELECT fp.port_eng_name INTO v_name FROM foriegn_ports fp
+             WHERE fp.ctry_cd = ROUTES_FRGN_PORT_VALIDATION.CTRY_CD
+               AND fp.port_cd = ROUTES_FRGN_PORT_VALIDATION.FRGN_PORT_CD
+               AND fp.port_type_cd = 1 AND fp.port_status = 1;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                v_name := NULL;
+        END;
         IF v_name IS NULL THEN
             RETURN 'رمز الجمرك غير صحيح..استخدم القائمة للاستعلام';   -- CGFK$CHK_MFST_ROUTES_MR_FP_FK
         END IF;

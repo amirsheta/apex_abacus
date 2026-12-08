@@ -278,7 +278,6 @@ wwv_flow_api.create_page_item(
 ,p_cMaxlength=>23
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
-,p_attribute_10=>'PORT_NAME:P9001_P_PORT_NAME'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
@@ -322,7 +321,6 @@ wwv_flow_api.create_page_item(
 ,p_cMaxlength=>23
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
-,p_attribute_10=>'SUPP_TITLE_NM:P9001_SUPP_TITLE_NM'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'

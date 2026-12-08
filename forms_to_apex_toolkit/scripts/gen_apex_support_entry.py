@@ -292,8 +292,7 @@ end;
         params = [('p_id', nid('pitem:' + name, 4)), ('p_name', q(name)), ('p_item_sequence', str((i + 1) * 10)),
                   ('p_item_plug_id', ref('region:RP')), ('p_prompt', q(label) if label else None),
                   ('p_display_as', q(disp))]
-        params += [e for e in extra if e[0] not in ('p_attribute_01', 'p_attribute_02', 'p_attribute_03',
-                                                     'p_attribute_04', 'p_attribute_05')]
+        params += [e for e in extra if not e[0].startswith('p_attribute_')]   # attributes once, below
         if not hidden:
             params += [('p_field_template', fid('LABEL_OPT')), ('p_item_template_options', q(ITEM_OPTS))]
         if item_icons.post_text(name, disp):

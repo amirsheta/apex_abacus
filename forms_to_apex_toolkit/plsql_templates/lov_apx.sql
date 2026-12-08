@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 027
+-- Version     : 028
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -140,17 +140,21 @@
 --                          item, the block WHERE of BA_RPKG_RSLTD_ITEMS; R = RSLTD_ITEM_SEQ, columns RSLTD_ITEM_DESC,
 --                          package type, RSLTD_QTY_BALC, RSLTD_WGT_BALC). Existing functions unchanged.
 --                          Previous version: rollback/LOV_APX/v026/
+--               2026-12-06 Claude Code 028 SPSS8809: new LOV_SD_PORT_NAMES (PU PORTS: record group GROUP_TYPE5 =
+--                          SELECT PORT_NAME, TO_CHAR(PORT_CD) FROM SD_PORTS, POPULATE_LIST of the list item PORT; every
+--                          port, shown by its name - D = PORT_NAME, R = PORT_CD). Existing functions unchanged.
+--                          Previous version: rollback/LOV_APX/v027/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '027';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '027';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '027';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '028';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '028';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '028';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '05-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '06-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -188,6 +192,12 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Source: SUPPORT_ENTRY record group LOV_SD_PORTS (SD_PORTS + CG_REF_CODES domain PORT_TYPE_CD)
     -- Columns: D = R = PORT_CD, RV_MEANING (port type), PORT_NAME.
     FUNCTION LOV_SD_PORTS_TYPES
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8809 PU PORTS (record group GROUP_TYPE5 = SELECT PORT_NAME, TO_CHAR(PORT_CD) FROM SD_PORTS, populates
+    --         the list item CALLING_PARAMETERS.PORT): every port, no status / type filter.
+    -- Columns: D = PORT_NAME, R = PORT_CD (Select List of the report screens).
+    FUNCTION LOV_SD_PORT_NAMES
        RETURN VARCHAR2;
 
     -- =========================================================================
@@ -635,6 +645,14 @@ AS
               || ' AND cg_ref_codes.rv_domain = ''PORT_TYPE_CD'''
               || ' ORDER BY sd_ports.port_cd';
     END LOV_SD_PORTS_TYPES;
+
+    FUNCTION LOV_SD_PORT_NAMES
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'port_name d, port_cd r FROM sd_ports'
+              || ' ORDER BY port_cd';
+    END LOV_SD_PORT_NAMES;
 
     -- =========================================================================
     -- COUNTRIES AND CITIES

@@ -1,0 +1,3084 @@
+# DIGEST SPSS6100 (scripts/forms_digest.py; source = the XML)
+PARAMETERS: P_SHPG_AGNT_NBR, P_CTRL_LAST_EXEC_CD, P_BANK_CD, P_BANK_BRNCH_CD, P_BRKR_PORT_CD, P_LIC_TYPE, P_BRKR_NBR, P_CLASS_CD, P_JOB_ID, P_CURRENT_ITEM, P_GROUP_CD, P_USER_TYPE, P_PORT_TYPE, P_CURR_PORT_CD, P_MODULE_ID, P_MODULE_NAME, P_APPLICATION_NAME, P_USER_ID, P_WS_ID, P_USER_NAME, CG$STARTUP_MODE=NORMAL, P_BL_SEQ_ARRAY, P_MFST_PORT_CD, P_MFST_NBR, P_MFST_DT
+CANVASES: LSIDE, EDI_MSG, TITLE, TOOLBAR, CG$PAGE_1
+
+# BLOCKS  (flags I/U/D/Q = insert / update / delete / query allowed; items: type db req flags canvas lov)
+BLOCK VSSL_MFSTS src=VSSL_MFSTS rows=1 IUQ where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N iq | CG$PAGE_1/- | lov=- | رمــــز الجمرك
+  PORT_NAME | Text Item(40) | db=N req=N iuq | CG$PAGE_1/- | lov=- | 
+  MFST_TYPE | Text Item(Number2) | db=Y req=N  | -/- | lov=- | النوع init=1
+      list 1 = مانفيست وارد
+      list 2 = مانفيست صادر بضائع
+      list 3 = مانفيست صادر بترول
+      list 4 = مسافنة وارد -مباشر
+      list 5 = مسافنة صادر-مباشر
+      list 6 = صادر ايداع
+      list 7 = وارد من  الايداع/اسواق حرة
+  BLS_DOMAIN | Text Item(Number) | db=N req=N iuq | CG$PAGE_1/- | lov=- | عــرض  بوالص init=1
+      list 1 = جميع المفتحات بالمانفيست
+      list 2 = بوالص مفتحة و لها اذن تسليم
+      list 3 = بوالص المتروكات بالمانفيست
+      list 4 = البوالص المسدده
+      list 10 = البوالص التى منع فسحها
+      list 11 = مسددة - سيارات لوحات سعودية
+      list 5 = البوالص المحجوزة
+      list 6 = البوالص المفسوحة
+      list 9 = جميع البوالص بالمانفيست
+  MFST_NBR | Text Item(Number7) | db=Y req=Y iq | CG$PAGE_1/- | lov=- | رقـم المانفيست
+  VSSL_BLS_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$PAGE_1/- | lov=- | 
+  MFST_DT | Text Item() | db=Y req=Y iq | CG$PAGE_1/- | lov=- | تـــــــــــــاريخه
+  MFST_STG_CD | List Item | db=Y req=N q | CG$PAGE_1/- | lov=- | حالـة المانفيست init=1
+      list 1 = بناء الهيكل عند قسم المانفيست
+      list 2 = لدى وكيل الشحن لتعبئة البيانات
+      list 3 = مرفوض و معاد للوكيل للتعديل
+      list 4 = لدى قسم المانفيست للمراجعة
+      list 5 = مقبول و منتهي
+      list 6 = بقسم المانفيست لتصحيح بيانات بعد القبول
+  SHIP_CD2 | Text Item(Number11) | db=Y req=N q | CG$PAGE_1/- | lov=- | الباخــــــــــــرة
+  VSSL_ARBC_NAME2 | Text Item(100) | db=N req=N q | CG$PAGE_1/- | lov=- | 
+  SHPG_AGNT_NBR2 | Text Item(Number5) | db=Y req=Y q | CG$PAGE_1/- | lov=- | الوكيـل الملاحي
+  AGNT_ARBC_NAME | Text Item() | db=N req=N q | CG$PAGE_1/- | lov=- | 
+  VYG_NBR | Text Item(15) | db=Y req=N q | CG$PAGE_1/- | lov=- | رقــــــم الرحلة
+  ARRVL_DT | Text Item() | db=Y req=N q | CG$PAGE_1/- | lov=- | تاريخ الوصول
+  UNLD_DT | Text Item() | db=Y req=N q | CG$PAGE_1/- | lov=- | تــــاريخ التفريغ
+BLOCK VSSL_BLS src=VSSL_BLS rows=7 UQ where=- order=ORDER BY BL_SEQ
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | رمز المنفذ
+  MFST_TYPE | Text Item(Number2) | db=Y req=N  | -/- | lov=- | نوع المانفيست
+      list 1 = 1
+      list 2 = 2
+      list 3 = 3
+      list 4 = 4
+      list 5 = 5
+      list 6 = 6
+      list 7 = 7
+  MFST_NBR | Text Item(7) | db=Y req=N  | -/- | lov=- | رقم المانفيست
+  BL_SEQ | Text Item(Number10) | db=Y req=N q | CG$PAGE_1/- | lov=- | مسلسل
+  BL_NBR | Text Item(25) | db=Y req=N q | CG$PAGE_1/- | lov=- | الرقم الأصلي
+  SHPG_AGNT_NBR | Text Item(Number5) | db=Y req=N  | -/- | lov=- | الوكيل
+  OWNER_NBR2 | Text Item(Number5) | db=Y req=N q | CG$PAGE_1/- | lov=- | المالك
+  VB_TYPE | Text Item(Number2) | db=Y req=N  | -/- | lov=- | نوع البوليصة init=1
+      list 1 = 1
+      list 2 = 2
+      list 3 = 3
+      list 4 = 4
+      list 5 = 5
+      list 6 = 6
+  STRG_LOC_CD | Text Item(2) | db=Y req=N  | -/- | lov=CGDV$VSSL_BLS_STRG_LOC_CD | رمز موقع التخزين
+  STRG_LOC_CD2 | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  OWNER_NAME | Text Item() | db=N req=N q | CG$PAGE_1/- | lov=- | اسم مالك البوليصة
+  BL_SHPMT_GNRL_DESC | Text Item() | db=Y req=N q | CG$PAGE_1/- | lov=- | وصف بضاعة
+  BL_TOT_ITEMS | Text Item(5) | db=Y req=N q | CG$PAGE_1/- | lov=- | أصناف
+  BL_CNTNRS_QTY | Text Item(5) | db=Y req=N uq | CG$PAGE_1/- | lov=- | حاويات
+  BL_TOT_KG_WGT | Text Item(22) | db=Y req=N  | -/- | lov=- | الوزن الأجمالي للبوليصة
+  SHPMT_TYPE_CD | Text Item(3) | db=Y req=N  | -/- | lov=CGDV$VSSL_BLS_SHPMT_TYPE_CD | تصنيف الشحنة init=1
+  SHPMT_TYPE_CD2 | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  BL_STA_CD | List Item | db=Y req=Y iuq | CG$PAGE_1/- | lov=- | حالة البوليصة init=0
+      list 0 = مبدئية
+      list 1 = مفتحة
+      list 2 = متروكة
+      list 3 = مسددة
+      list 4 = مسلمة
+      list 5 = مفسوحة
+      list 6 = مصرح بتحميلها للمسافنة
+      list 7 = مخزنة في منطقة الايداع
+      list 8 = منقولة لجمرك آخر
+      list 9 = محجوزة
+      list 10 = مفـروزة
+      list 11 = لم ترد فعلياً
+      list 12 = مربوطة على قيد ترانزيت
+      list 13 = مغلقة لأسباب أخرى
+      list 14 = مربوطة على بيان احصائي عبور
+      list 21 = مفتحة في جمرك التسليم
+      list 22 = متروكات في جمرك التسليم
+      list 23 = متروكات مسددة في جمرك التسليم
+      list 24 = مسلمه في جمرك التسليم
+      list 25 = مفسوحة في جمرك التسليم
+      list 26 = لم تصل فعليا لجمرك التسليم
+      list 31 = مربوطة على بيان صادر
+      list 32 = ملغاة و منقولة لمانفست آخر
+      list 33 = معروضة على مكتب التعليمات
+      list 34 = تم إعادة تصديرها
+      list 35 = خرجت من الإيداع للمسافنة
+      list 36 = مسددة – منع فسحها
+      list 37 = مسددة – بطاقة خروج سيارة
+      list 38 = ملغاه
+      list 39 = مسددة بحركة سيارة
+      list 40 = مسددة قيد ترانزيت
+      list 41 = مسددة بيان إفصاح
+      list 42 = مسددة تصريح خروج حاويات فارغة
+      list 46 = تم المغادرة جزئيا
+      list 47 = تم المغادرة كليا
+      list 48 = لم تغادر مع الباخرة
+      list 49 = مربوطة على بيان صادر مسافنة
+      list 99 = جاهزة لتنظيف البيانات
+  INCLUDE_FLAG | Text Item(Number) | db=N req=N iu | CG$PAGE_1/- | lov=- | 
+  MFST_DT | Text Item() | db=Y req=N  | -/- | lov=- | تاريخ المانفيست
+  BL_UNLD_DT | Text Item() | db=Y req=N  | -/- | lov=- | تاريخ انتهاء التفريغ
+  CTRY_CD | Text Item(4) | db=Y req=Y uq | CG$PAGE_1/- | lov=- | رمز الدولة
+BLOCK SEA_BL_ACTNS src=SEA_BL_ACTNS rows=1 IUQ where=WHERE  EXISTS (SELECT 1 FROM   SEA_BL_ACTN_TYPES SBACT WHERE  (SEA_BL_ACTNS.ACTN_CD = SBACT.ACTN_CD ) AND    SBACT.ACTN_CD not in (10,11) ) order=ORDER BY ACTN_DT DESC
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | جمرك التسجيل
+  MFST_TYPE | Text Item(Number2) | db=Y req=N  | -/- | lov=- | نوع المانفيست
+      list 1 = 1
+      list 2 = 2
+      list 3 = 3
+      list 4 = 4
+      list 5 = 5
+      list 6 = 6
+      list 7 = 7
+  MFST_NBR | Text Item(7) | db=Y req=N  | -/- | lov=- | رقم المانفيست
+  MFST_DT | Text Item() | db=Y req=N  | -/- | lov=- | تاريخ المانفيست
+  BL_SEQ | Text Item(10) | db=Y req=N  | -/- | lov=- | مسلسل البوليصة
+  ACTN_CD | Text Item(Number3) | db=Y req=Y iq | CG$PAGE_1/- | lov=CGFK$SEA_BL_ACTNS_ACTN_CD | نــــوع الأجراء
+  ACTN_CD2 | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  ACTN_DESC | Text Item(60) | db=N req=N q | CG$PAGE_1/- | lov=- | 
+  SUSP_GOV_FLAG | List Item | db=N req=Y iuq | CG$PAGE_1/- | lov=- | حوكمة init=2
+      list 1 = نعم
+      list 2 = لا
+  BILL_TYPE | Text Item() | db=N req=Y iuq | CG$PAGE_1/- | lov=- | نوع البوليصة
+  ACTN_DT | Text Item(23) | db=Y req=N  | -/- | lov=- | تــــــــــــــاريخه init=$$DATE$$
+  ACTN_RSN | Text Item(100) | db=Y req=N iuq | CG$PAGE_1/- | lov=- | سبـــب الأجراء
+  ACTN_NOTE | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | ملاحظــــــــــات
+  CURR_BL_LOC | Text Item(200) | db=Y req=N  | -/- | lov=- | مكان البوليصة حاليا
+  RPT_DT | Text Item() | db=Y req=N  | -/- | lov=- | تاريخ المحضر
+  RPT_NBR | Text Item(10) | db=Y req=N  | -/- | lov=- | رقم المحضر
+  RPT_TYPE_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Rpt Type Cd
+  MFST_PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | رمز جمرك المانفيست
+BLOCK SEA_BL_ACTN_RPTS src=SEA_BL_ACTN_RPTS rows=1 IUDQ where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  RPT_TYPE_CD | Text Item(Number4) | db=Y req=Y iq | CG$PAGE_1/- | lov=CGFK$SEA_BL_ACTN_RPTS_RPT_TYPE | نـــوع المحضر
+  RPT_TYPE_CD2 | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  RPT_TYPE_DESC | Text Item(60) | db=N req=N q | CG$PAGE_1/- | lov=- | 
+  RPT_NBR | Text Item(Number11) | db=Y req=N iq | CG$PAGE_1/- | lov=- | رقــــــم الحاسب
+  RPT_DT | Text Item() | db=Y req=Y iq | CG$PAGE_1/- | lov=- | تاريخه
+  REF_NBR | Text Item(15) | db=Y req=N iuq | CG$PAGE_1/- | lov=- | رقـــــــم البيان
+  REF_DT | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | تــــــــــــــاريخه
+  RESPONS_COMMTE_CD | List Item | db=Y req=Y iuq | CG$PAGE_1/- | lov=- | جهـــة الاصدار init=1
+      list 1 = لجنة جرد و تثمين المتروكات
+      list 2 = لجنة بيع المتروكات
+      list 3 = لجنة اتلاف المتروكات
+      list 4 = قسم المانفيست
+      list 5 = قسم الصادر
+      list 6 = قسم المحجوزات
+      list 7 = الميناء
+      list 9 = قسم المتروكات
+      list 10 = قسم السيارات
+  RPT_NOTE | Text Item(1000) | db=Y req=N iuq | CG$PAGE_1/- | lov=- | ملاحظـــــــــــات
+  RPT_STA | Text Item(2) | db=Y req=N  | -/- | lov=CGDV$SEA_BL_ACTN_RPTS_RPT_STA | حالة المحضر init=1
+  RPT_STA2 | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+
+# LOVS / RECORD GROUPS
+LOV CGDV$SEA_BL_ACTN_RPTS_RPT_STA rg=CGDV$RPT_STA cols=RV_LOW_VALUE->SEA_BL_ACTN_RPTS.RPT_STA
+LOV CGFK$SEA_BL_ACTN_RPTS_RPT_TYPE rg=CGFK$SEA_BL_ACTN_RPTS_RPT_TYPE cols=RPT_TYPE_CD->SEA_BL_ACTN_RPTS.RPT_TYPE_CD,RPT_TYPE_DESC->SEA_BL_ACTN_RPTS.RPT_TYPE_DESC,RPT_STATUS->
+LOV CGFK$SEA_BL_ACTNS_ACTN_CD rg=CGFK$SEA_BL_ACTNS_ACTN_CD cols=ACTN_CD->SEA_BL_ACTNS.ACTN_CD,ACTN_DESC->SEA_BL_ACTNS.ACTN_DESC
+LOV CGDV$VSSL_BLS_SHPMT_TYPE_CD rg=CGDV$SHPMT_TYPE cols=RV_LOW_VALUE->VSSL_BLS.SHPMT_TYPE_CD
+LOV CGDV$VSSL_BLS_STRG_LOC_CD rg=CGDV$STRG_LOC cols=RV_LOW_VALUE->VSSL_BLS.STRG_LOC_CD
+RG CGDV$RPT_STA: SELECT substr(RV_LOW_VALUE,1,1) RV_LOW_VALUE FROM CG_REF_CODES WHERE RV_DOMAIN = 'RPT_STA' ORDER BY RV_LOW_VALUE
+RG CGFK$SEA_BL_ACTN_RPTS_RPT_TYPE: SELECT SRT.RPT_TYPE_CD RPT_TYPE_CD /* CG$FK */ ,SRT.RPT_TYPE_DESC RPT_TYPE_DESC ,SRT.RPT_STATUS RPT_STATUS FROM SEA_RPT_TYPES SRT
+RG CGFK$SEA_BL_ACTNS_ACTN_CD: SELECT SBACT.ACTN_CD ACTN_CD /* CG$FK */ ,SBACT.ACTN_DESC ACTN_DESC FROM SEA_BL_ACTN_TYPES SBACT WHERE (( (:SYSTEM.MODE = 'ENTER-QUERY') AND SBACT.ACTN_CD not in (10,11) ) OR ((:SYSTEM.MODE = 'NORMAL') ))
+RG CGDV$SHPMT_TYPE: SELECT substr(RV_LOW_VALUE,1,2) RV_LOW_VALUE FROM CG_REF_CODES WHERE RV_DOMAIN = 'SHPMT_TYPE' ORDER BY RV_LOW_VALUE
+RG CGDV$STRG_LOC: SELECT substr(RV_LOW_VALUE,1,1) RV_LOW_VALUE FROM CG_REF_CODES WHERE RV_DOMAIN = 'STRG_LOC' ORDER BY RV_LOW_VALUE
+
+# ALERTS
+ALERT USR_CONFIRM_B [/]: 
+ALERT USR_CONFIRM [/]: 
+ALERT USR_WARNING_C [/]: 
+ALERT USR_WARNING_B [/]: 
+ALERT CFG_WARNING_A [/]: 
+ALERT CFG_INFORMATION [/]: 
+ALERT CFG_ERROR [/]: 
+ALERT CFG_SYSTEM_ERROR [/]: 
+ALERT CFG_ASK_COMMIT [/]: 
+
+# CODE  (FORM triggers, block / item triggers, program units)
+## FORM.KEY-EDIT
+NIB.KEY_EDIT;
+## FORM.KEY-DUPREC
+NIB.KEY_DUPREC;
+## FORM.PRE-FORM
+NIB.PRE_FORM;
+BEGIN
+set_application_property(DATE_FORMAT_COMPATIBILITY_MODE, '5.0');
+set_application_property(PLSQL_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+set_application_property(BUILTIN_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+forms_ddl('ALTER SESSION SET NLS_DATE_FORMAT = ''YYYY/MM/DD HH24:MI:SS''');
+END;
+BEGIN
+:GLOBAL.CG$HP_HPATH := CGHP$PRE_FORM;
+END;
+## FORM.WHEN-NEW-FORM-INSTANCE
+NIB.WHEN_NEW_FORM_INSTANCE;
+BEGIN
+CGBS2$.SET_COORD_STYLE( 'F' );
+CGBS2$.SET_QRY_ON_ENTRY( 'Y' );
+BEGIN
+CG$WHEN_NEW_FORM_INSTANCE;
+EXCEPTION
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END;
+BEGIN
+:VSSL_MFSTS.MFST_TYPE := 1;
+:GLOBAL.BLS_DOMAIN := 9;
+:GLOBAL.ACTN_CD := NULL;
+:GLOBAL.MESSAGE_LEVEL := :SYSTEM.MESSAGE_LEVEL;
+:GLOBAL.ACTN_RSN := NULL;
+:GLOBAL.ACTN_NOTE := NULL;
+:GLOBAL.RPT_NBR := NULL;
+:GLOBAL.RPT_DT := NULL;
+:GLOBAL.RPT_TYPE_CD := NULL;
+:GLOBAL.SAVE_ERROR := 0;
+:GLOBAL.SAVE_TIMER := 1;
+:GLOBAL.SPSS6100_ROWID := NULL;
+SELECT VAR_VALUE INTO :GLOBAL.DAYS_BEFORE_BL_LEFT
+FROM SC_PORT_SETTING WHERE VAR_NAME = 'DAYS_BEFORE_BL_LEFT';
+IF :PARAMETER.P_MFST_PORT_CD IS NOT NULL AND :PARAMETER.P_MFST_NBR IS NOT NULL AND :PARAMETER.P_MFST_DT IS NOT NULL THEN
+:GLOBAL.PORT_CD := :PARAMETER.P_MFST_PORT_CD;
+:GLOBAL.MFST_NBR := :PARAMETER.P_MFST_NBR;
+:GLOBAL.MFST_DT := :PARAMETER.P_MFST_DT;
+CLEAR_BLOCK(NO_VALIDATE);
+:GLOBAL.EXEC_QRY_NOW := 1;
+EXECUTE_QUERY;
+END IF;
+END;
+## FORM.WHEN-WINDOW-ACTIVATED
+NIB.WHEN_WINDOW_ACTIVATED;
+## FORM.KEY-ENTQRY
+NIB.KEY_ENTQRY;
+BEGIN
+IF (get_block_property( :SYSTEM.TRIGGER_BLOCK, QUERY_ALLOWED) = 'FALSE') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(37, 'Query not allowed in this block'), 'E', 'OFG', 37);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+CGBS$.DO_KEYQRY( :SYSTEM.TRIGGER_BLOCK, 'ENTER_QUERY', :SYSTEM.MODE);
+END;
+## FORM.ON-ERROR
+NIB.ON_ERROR;
+## FORM.ON-MESSAGE
+NIB.ON_MESSAGE;
+## FORM.KEY-CLRBLK
+NIB.KEY_CLRBLK;
+BEGIN
+IF ( CGBS2$.IS_RECORD_DIRTY(:SYSTEM.TRIGGER_BLOCK) ) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+IF (:SYSTEM.BLOCK_STATUS = 'CHANGED' OR CGBS2$.IS_COMMIT_NEEDED( :SYSTEM.TRIGGER_BLOCK ) ) THEN
+CGBS2$.DO_COMMIT_DIALOGUE;
+END IF;
+clear_block( NO_VALIDATE );
+END;
+## FORM.KEY-DELREC
+NIB.KEY_DELREC;
+## FORM.KEY-F5
+NIB.KEY_F5;
+## FORM.KEY-NXTREC
+NIB.KEY_NXTREC;
+## FORM.KEY-PRVREC
+NIB.KEY_PRVREC;
+## FORM.KEY-DOWN
+NIB.KEY_DOWN;
+## FORM.KEY-UP
+NIB.KEY_UP;
+## FORM.KEY-SCRUP
+NIB.KEY_SCRUP;
+## FORM.KEY-SCRDOWN
+NIB.KEY_SCRDOWN;
+## FORM.KEY-PRINT
+NIB.KEY_PRINT;
+## FORM.KEY-EXIT
+NIB.KEY_EXIT;
+## FORM.WHEN-MOUSE-DOWN
+NIB.WHEN_MOUSE_DOWN;
+BEGIN
+IF INSTR(:SYSTEM.MOUSE_ITEM,'LSIDE') = 1 OR INSTR(:SYSTEM.MOUSE_ITEM,'TITLE') = 1 OR INSTR(:SYSTEM.MOUSE_ITEM,'TOOLBAR') = 1 THEN
+NULL;
+ELSE
+IF NOT ID_NULL(FIND_ITEM(:SYSTEM.MOUSE_ITEM)) THEN
+GO_ITEM(NAME_IN('SYSTEM.MOUSE_ITEM'));
+END IF;
+END IF;
+END;
+## FORM.KEY-EXEQRY
+NIB.KEY_EXEQRY;
+BEGIN
+NULL;
+END;
+## FORM.KEY-F9
+DECLARE
+PROP VARCHAR2(10);
+VIS VARCHAR2(200);
+V_FUN VARCHAR2(200);
+BEGIN
+VIS := GET_VIEW_PROPERTY('LSIDE', VISIBLE);
+V_FUN := GET_ITEM_PROPERTY('FUN_BUT',VISIBLE);
+IF VIS = 'TRUE' THEN
+SET_VIEW_PROPERTY('LSIDE', VISIBLE, PROPERTY_FALSE);
+GO_ITEM(NAME_IN('PARAMETER.P_CURRENT_ITEM'));
+COPY('', 'PARAMETER.P_CURRENT_ITEM');
+ELSE
+IF V_FUN = 'TRUE' THEN
+COPY(NAME_IN('SYSTEM.CURSOR_ITEM'), 'PARAMETER.P_CURRENT_ITEM');
+ADJ_FUNS;
+GO_ITEM('DUMMY');
+TMPLT.Populate_Functions;
+TMPLT.USING_KEYB := TRUE;
+TMPLT.CURSOR_AT := 1;
+TMPLT.KEYB_UP_DOWN(0);
+END IF;
+END IF;
+END;
+## FORM.WHEN-TIMER-EXPIRED
+NIB.WHEN_TIMER_EXPIRED;
+DECLARE
+TIMER_N VARCHAR2(30);
+V_TIMER_ID TIMER;
+ALERT_RET NUMBER;
+ACTV_RET BOOLEAN;
+PKEY VARCHAR2(200);
+BEGIN
+:SYSTEM.MESSAGE_LEVEL := 25;
+TIMER_N := GET_APPLICATION_PROPERTY(TIMER_NAME);
+IF TIMER_N = 'SAVE_TIMER' THEN
+IF :GLOBAL.SAVE_TIMER <> 0 THEN
+SAVE_ALL_SELECTED_BLS;
+COMMIT;
+GO_BLOCK('VSSL_BLS');
+CLEAR_BLOCK(NO_VALIDATE);
+EXECUTE_QUERY;
+ELSE
+:GLOBAL.SAVE_TIMER := 1;
+END IF;
+ELSIF(TIMER_N = 'RPT_TIMER') THEN
+NULL;
+ELSIF(TIMER_N = 'DSP_TIMER') THEN
+IF :SYSTEM.CURSOR_BLOCK <> 'SEA_BL_ACTN_RPTS' THEN
+DISP_ACTN_ATTCH_RPT;
+END IF;
+ELSIF(TIMER_N = 'QUERY_BLS_TIMER') THEN
+GO_BLOCK('VSSL_BLS');
+EXECUTE_QUERY(NO_VALIDATE);
+ELSIF TIMER_N = 'DEL_ACTNS_TIMER' THEN
+UPDATE vSSL_BLS SET BL_STA_CD=1
+WHERE PORT_CD = :VSSL_BLS.PORT_CD AND MFST_TYPE = :VSSL_BLS.MFST_TYPE AND MFST_NBR = :VSSL_BLS.MFST_NBR AND MFST_DT = :VSSL_BLS.MFST_DT AND BL_SEQ = :VSSL_BLS.BL_SEQ ;
+PKEY := :VSSL_BLS.PORT_CD || '!' || :VSSL_BLS.MFST_TYPE || '!' || :VSSL_BLS.MFST_NBR || '!' || :VSSL_BLS.MFST_DT || '!' || :VSSL_BLS.BL_SEQ;
+ACTV_RET := ACTIVITY.ADD_ACTIVITY(18,4,62,PKEY);
+FORMS_DDL('COMMIT');
+GO_BLOCK('VSSL_BLS');
+EXECUTE_QUERY;
+END IF;
+:SYSTEM.MESSAGE_LEVEL := :GLOBAL.MESSAGE_LEVEL;
+END;
+## FORM.WHEN-NEW-BLOCK-INSTANCE
+BEGIN
+CGBS$.NEW_BLOCK( :SYSTEM.CURSOR_BLOCK, :GLOBAL.CG$QUERY_MODE);
+END;
+## FORM.ON-CLEAR-DETAILS
+BEGIN
+IF (FORM_FAILURE AND :SYSTEM.COORDINATION_OPERATION IN ('MOUSE', 'DUPLICATE_RECORD')) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+IF (:SYSTEM.MASTER_BLOCK = :SYSTEM.TRIGGER_BLOCK) THEN
+CGBS$.CLEAR_MASTER_DETAIL( :SYSTEM.MASTER_BLOCK, :SYSTEM.COORDINATION_OPERATION );
+END IF;
+END;
+## FORM.ON-POPULATE-DETAILS
+BEGIN
+CGBS$.QUERY_DETAILS( :SYSTEM.CURSOR_BLOCK, :GLOBAL.CG$QUERY_MODE );
+END;
+## FORM.KEY-CQUERY
+BEGIN
+IF (get_block_property( :SYSTEM.TRIGGER_BLOCK, QUERY_ALLOWED) = 'FALSE') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(37, 'Query not allowed in this block'), 'E', 'OFG', 37);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+CGBS$.DO_KEYQRY( :SYSTEM.TRIGGER_BLOCK, 'COUNT_QUERY', :SYSTEM.MODE);
+END;
+## FORM.KEY-CLRREC
+BEGIN
+IF ( CGBS2$.IS_RECORD_DIRTY(:SYSTEM.TRIGGER_BLOCK) ) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+IF (:SYSTEM.BLOCK_STATUS = 'CHANGED' OR CGBS2$.IS_COMMIT_NEEDED( :SYSTEM.TRIGGER_BLOCK ) ) THEN
+CGBS2$.DO_COMMIT_DIALOGUE;
+END IF;
+clear_record;
+END;
+## FORM.KEY-NXTKEY
+BEGIN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(30, 'Key not valid in this context'), 'E', 'OFG', 30);
+Des$Form_errors.RAISE_FAILURE;
+END;
+## FORM.KEY-MENU
+BEGIN
+CGBS$TOGGLE( :GLOBAL.CG$QUERY_MODE );
+END;
+## FORM.KEY-CLRFRM
+BEGIN
+clear_form;
+IF :SYSTEM.FORM_STATUS = 'CHANGED' THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+BEGIN
+BEGIN
+CG$WHEN_NEW_FORM_INSTANCE;
+EXCEPTION
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END;
+## FORM.POST-FORM
+BEGIN
+ERASE('GLOBAL.DAYS_BEFORE_BL_LEFT');
+ERASE('GLOBAL.ACTN_CD');
+ERASE('GLOBAL.ACTN_RSN');
+ERASE('GLOBAL.ACTN_NOTE');
+ERASE('GLOBAL.RPT_NBR');
+ERASE('GLOBAL.RPT_DT');
+ERASE('GLOBAL.RPT_TYPE_CD');
+ERASE('GLOBAL.SAVE_TIMER');
+ERASE('GLOBAL.SAVE_ERROR');
+ERASE('GLOBAL.SPSS6100_ROWID');
+ERASE('GLOBAL.MESSAGE_LEVEL');
+END;
+## VSSL_MFSTS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF server_err = 1031 THEN
+IF (err_type = 'FRM' AND
+err_code = 40508 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الادخال ' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40509 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية التعديل' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40510 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الحذف' ,'E', 'OFG',0);
+END IF;
+END IF;
+END;
+END;
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+IF (server_err = 2291) THEN
+IF (constraint_name = 'VM_SHP_FK') THEN
+Des$Form_errors.PUSH('رمز باخرة غير موجود..تأكد من الرمز الصحيح', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'VM_SHAG_FK') THEN
+Des$Form_errors.PUSH('رمز وكيل الشحن غير صحيح ..استخدم القائمة للاستعلام', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'VM_SDP_FK2') THEN
+Des$Form_errors.PUSH('رمز جمرك التحويل غير صحيح', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'VM_SDP_FK') THEN
+Des$Form_errors.PUSH('رمز الجمرك غير صحيح', 'E', 'OFG', 0);
+ELSE
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+IF (server_err = 2292) THEN
+IF (err_code = 40509) THEN
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## VSSL_MFSTS.POST-QUERY
+BEGIN
+:VSSL_MFSTS.BLS_DOMAIN := :GLOBAL.BLS_DOMAIN;
+END;
+BEGIN
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL) THEN
+BEGIN
+CGFK$QRY_VSSL_MFSTS_VM_SHP_FK( :VSSL_MFSTS.VSSL_ARBC_NAME2 ,:VSSL_MFSTS.SHIP_CD2 ,:VSSL_MFSTS.PORT_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('رمز باخرة غير موجود..تأكد من الرمز الصحيح', 'E', 'OFG', 0);
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'VSSL_MFSTS', STATUS , QUERY_STATUS);
+ELSE
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(78, '<p1> must be entered', 'رمــــز الجمرك' ), 'E', 'OFG', 78);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+IF (name_in('VSSL_MFSTS.SHPG_AGNT_NBR2') IS NOT NULL) THEN
+BEGIN
+CGFK$QRY_VSSL_MFSTS_VM_SHAG_FK( :VSSL_MFSTS.AGNT_ARBC_NAME ,:VSSL_MFSTS.SHPG_AGNT_NBR2);
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('رمز وكيل الشحن غير صحيح ..استخدم القائمة للاستعلام', 'E', 'OFG', 0);
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'VSSL_MFSTS', STATUS , QUERY_STATUS);
+END IF;
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL) THEN
+BEGIN
+CGFK$QRY_VSSL_MFSTS_VM_SDP_FK( :VSSL_MFSTS.PORT_NAME ,:VSSL_MFSTS.PORT_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('رمز الجمرك غير صحيح', 'E', 'OFG', 0);
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'VSSL_MFSTS', STATUS , QUERY_STATUS);
+END IF;
+END;
+BEGIN
+IF (CG$SPSS6100_PROD_GLOBALS.VSSL_MFSTS_WHERE <> 'first_time') THEN
+set_block_property('VSSL_MFSTS', DEFAULT_WHERE, CG$SPSS6100_PROD_GLOBALS.VSSL_MFSTS_WHERE);
+CG$SPSS6100_PROD_GLOBALS.VSSL_MFSTS_WHERE := 'first_time';
+END IF;
+END;
+## VSSL_MFSTS.PRE-QUERY
+BEGIN
+IF :GLOBAL.EXEC_QRY_NOW = 1 THEN
+IF :GLOBAL.PORT_CD IS NOT NULL THEN
+:VSSL_MFSTS.PORT_CD := :GLOBAL.PORT_CD;
+END IF;
+IF :GLOBAL.MFST_NBR IS NOT NULL THEN
+:VSSL_MFSTS.MFST_NBR := :GLOBAL.MFST_NBR;
+END IF;
+IF :GLOBAL.MFST_DT IS NOT NULL THEN
+:VSSL_MFSTS.MFST_DT := :GLOBAL.MFST_DT;
+END IF;
+:VSSL_MFSTS.MFST_TYPE := 1;
+END IF;
+END;
+[Designer CGFK$DEFAULT_WHERE: query-by-lookup items VSSL_MFSTS.VSSL_ARBC_NAME2, VSSL_MFSTS.AGNT_ARBC_NAME, VSSL_MFSTS.PORT_NAME]
+## VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE
+BEGIN
+:GLOBAL.EXEC_QRY_NOW := 0;
+:GLOBAL.MFST_NBR := NULL;
+:GLOBAL.MFST_DT := NULL;
+IF:PARAMETER.P_CURR_PORT_CD IS NULL OR :PARAMETER.P_CURR_PORT_CD = '99' THEN
+INTRFACE.MAKE_FIELD_ENTRABLE('VSSL_MFSTS.PORT_CD',TRUE);
+GO_ITEM('VSSL_MFSTS.PORT_CD');
+ELSE
+IF :VSSL_MFSTS.PORT_CD IS NULL THEN
+:VSSL_MFSTS.PORT_CD := :PARAMETER.P_CURR_PORT_CD;
+SELECT PORT_NAME INTO :VSSL_MFSTS.PORT_NAME FROM SD_PORTS
+WHERE PORT_CD = :VSSL_MFSTS.PORT_CD;
+END IF;
+GO_ITEM('VSSL_MFSTS.BLS_DOMAIN');
+INTRFACE.MAKE_FIELD_ENTRABLE('VSSL_MFSTS.PORT_CD',FALSE);
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN NULL;
+END;
+## VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+-- [Designer KEY-LISTVAL guard cut]
+## VSSL_MFSTS.PORT_CD.WHEN-VALIDATE-ITEM
+DECLARE
+PORT_COUNT NUMBER := 0;
+BEGIN
+SELECT COUNT(PORT_CD) INTO PORT_COUNT FROM SD_PORTS WHERE PORT_CD = :VSSL_MFSTS.PORT_CD AND PORT_STATUS = 1;
+IF PORT_COUNT = 0 THEN
+STR.DISPARBMSG(18,200,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+BEGIN
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL AND name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL) THEN
+BEGIN
+CGFK$CHK_VSSL_MFSTS_VM_SHP_FK( :VSSL_MFSTS.VSSL_ARBC_NAME2 ,:VSSL_MFSTS.SHIP_CD2 ,:VSSL_MFSTS.PORT_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('رمز باخرة غير موجود..تأكد من الرمز الصحيح', 'W', 'OFG', 0);
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END IF;
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL) THEN
+BEGIN
+CGFK$CHK_VSSL_MFSTS_VM_SDP_FK( :VSSL_MFSTS.PORT_NAME ,:VSSL_MFSTS.PORT_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('رمز الجمرك غير صحيح', 'E', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END IF;
+END;
+BEGIN
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+BEGIN
+CGUV$CHK_VM_UK( :VSSL_MFSTS.SHIP_CD2 ,:VSSL_MFSTS.MFST_TYPE ,:VSSL_MFSTS.MFST_DT ,:VSSL_MFSTS.MFST_NBR ,:VSSL_MFSTS.PORT_CD ,:SYSTEM.RECORD_STATUS);
+Des$Form_errors.PUSH('سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات', 'W', 'OFG', 0);
+EXCEPTION
+WHEN NO_DATA_FOUND THEN NULL;
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END IF;
+END IF;
+IF (name_in('VSSL_MFSTS.ARRVL_DT') IS NOT NULL OR name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL) THEN
+BEGIN
+CGUV$CHK_VM_ARVL_UK( :VSSL_MFSTS.SHIP_CD2 ,:VSSL_MFSTS.ARRVL_DT ,:VSSL_MFSTS.MFST_TYPE ,:VSSL_MFSTS.MFST_DT ,:VSSL_MFSTS.MFST_NBR ,:VSSL_MFSTS.PORT_CD ,:SYSTEM.RECORD_STATUS);
+Des$FORM_ERRORS.PUSH('سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات', 'E', 'OFG', 0);
+Des$FORM_ERRORS.RAISE_FAILURE;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN NULL;
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END IF;
+END;
+## VSSL_MFSTS.PORT_NAME.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_MFSTS.BLS_DOMAIN.WHEN-VALIDATE-ITEM
+DECLARE
+QUERY_BLS_TIMER_ID TIMER;
+BEGIN
+SET_REQ_BLS_QRY;
+:GLOBAL.BLS_DOMAIN := :BLS_DOMAIN;
+IF :BLS_DOMAIN IN (6,9) THEN
+SET_ITEM_PROPERTY('VSSL_BLS.INCLUDE_FLAG',UPDATE_ALLOWED,PROPERTY_FALSE);
+INTRFACE.MAKE_BLOCK_QUERY_ONLY('SEA_BL_ACTN_RPTS');
+INTRFACE.MAKE_BLOCK_QUERY_ONLY('SEA_BL_ACTNS');
+ELSIF :BLS_DOMAIN IN (10,11) THEN
+SET_ITEM_PROPERTY('VSSL_BLS.INCLUDE_FLAG',UPDATE_ALLOWED,PROPERTY_FALSE);
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',FALSE,FALSE,TRUE);
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTNS',FALSE,FALSE,TRUE);
+ELSE
+SET_ITEM_PROPERTY('VSSL_BLS.INCLUDE_FLAG',UPDATE_ALLOWED,PROPERTY_TRUE);
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTNS',TRUE,TRUE,TRUE);
+END IF;
+IF :VSSL_MFSTS.MFST_NBR IS NOT NULL THEN
+QUERY_BLS_TIMER_ID := FIND_TIMER('QUERY_BLS_TIMER');
+IF ID_NULL(QUERY_BLS_TIMER_ID) THEN
+QUERY_BLS_TIMER_ID := CREATE_TIMER('QUERY_BLS_TIMER',1,NO_REPEAT);
+END IF;
+END IF;
+END;
+## VSSL_MFSTS.MFST_NBR.KEY-LISTVAL
+-- [Designer KEY-LISTVAL guard cut]
+BEGIN
+CALL_MFSTS_LOV;
+IF :GLOBAL.MFST_NBR IS NOT NULL THEN
+:VSSL_MFSTS.MFST_NBR := :GLOBAL.MFST_NBR;
+:VSSL_MFSTS.MFST_DT := :GLOBAL.MFST_DT;
+:GLOBAL.PORT_CD := :VSSL_MFSTS.PORT_CD;
+:GLOBAL.EXEC_QRY_NOW := 1;
+EXECUTE_QUERY(NO_VALIDATE);
+END IF;
+END;
+## VSSL_MFSTS.MFST_NBR.WHEN-VALIDATE-ITEM
+BEGIN
+IF ( name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+BEGIN
+CGUV$CHK_VM_UK( :VSSL_MFSTS.SHIP_CD2 ,:VSSL_MFSTS.MFST_TYPE ,:VSSL_MFSTS.MFST_DT ,:VSSL_MFSTS.MFST_NBR ,:VSSL_MFSTS.PORT_CD ,:SYSTEM.RECORD_STATUS);
+Des$Form_errors.PUSH('سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات', 'W', 'OFG', 0);
+EXCEPTION
+WHEN NO_DATA_FOUND THEN NULL;
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END IF;
+END IF;
+END;
+## VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM
+DECLARE
+V_COUNT NUMBER;
+BEGIN
+:GLOBAL.MFST_NBR := NULL;
+:GLOBAL.MFST_DT := NULL;
+IF :VSSL_MFSTS.MFST_NBR IS NULL THEN
+RAISE FORM_TRIGGER_FAILURE;
+ELSE
+IF :VSSL_MFSTS.MFST_NBR IS NOT NULL THEN
+SELECT COUNT(MFST_NBR)
+INTO V_COUNT
+FROM VSSL_MFSTS
+WHERE PORT_CD = :VSSL_MFSTS.PORT_CD AND MFST_NBR = :VSSL_MFSTS.MFST_NBR AND MFST_TYPE = :VSSL_MFSTS.MFST_TYPE;
+IF V_COUNT = 0 THEN
+:GLOBAL.FETCH_COUNTER := 0;
+STR.DISPARBMSG(18,570,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+ELSIF V_COUNT > 1 THEN
+:GLOBAL.FETCH_COUNTER := 1;
+:GLOBAL.PORT_CD := :VSSL_MFSTS.PORT_CD;
+:GLOBAL.EXEC_QRY_NOW := 1;
+CALL_MFSTS_LOV;
+ELSIF V_COUNT = 1 THEN
+:GLOBAL.FETCH_COUNTER := 1;
+SELECT MFST_DT INTO :VSSL_MFSTS.MFST_DT
+FROM VSSL_MFSTS
+WHERE PORT_CD = :VSSL_MFSTS.PORT_CD AND MFST_NBR = :VSSL_MFSTS.MFST_NBR AND MFST_TYPE = :VSSL_MFSTS.MFST_TYPE;
+:GLOBAL.PORT_CD := :VSSL_MFSTS.PORT_CD;
+:GLOBAL.MFST_NBR := :VSSL_MFSTS.MFST_NBR;
+:GLOBAL.MFST_DT := :VSSL_MFSTS.MFST_DT;
+:GLOBAL.EXEC_QRY_NOW := 1;
+END IF;
+ELSE
+:GLOBAL.FETCH_COUNTER := 0;
+END IF;
+IF :GLOBAL.EXEC_QRY_NOW = 1 AND :GLOBAL.FETCH_COUNTER = 1 THEN
+CLEAR_BLOCK(NO_VALIDATE);
+EXECUTE_QUERY;
+END IF;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+:GLOBAL.FETCH_COUNTER := 0;
+STR.DISPARBMSG(18,570,'ERROR');
+END;
+## VSSL_MFSTS.VSSL_BLS_LOV_BUT.WHEN-BUTTON-PRESSED
+NULL;
+BEGIN
+GO_ITEM('VSSL_MFSTS.MFST_NBR');
+DO_KEY('LIST_VALUES');
+END;
+## VSSL_MFSTS.MFST_DT.KEY-LISTVAL
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+## VSSL_MFSTS.MFST_DT.KEY-F4
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+## VSSL_MFSTS.MFST_DT.WHEN-VALIDATE-ITEM
+DECLARE
+HDATE DATE;
+BEGIN
+IF :System.TRIGGER_ITEM = :System.CURSOR_ITEM THEN
+IF :System.Cursor_Value IS NOT NULL THEN
+HDATE := TO_DATE(:System.Cursor_Value);
+IF NOT HIJDATE.VALID_HIJ_DATE(HDATE) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+END IF;
+END;
+BEGIN
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_MFSTS.SHIP_CD2') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+IF (name_in('VSSL_MFSTS.PORT_CD') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_DT') IS NOT NULL OR name_in('VSSL_MFSTS.MFST_NBR') IS NOT NULL) THEN
+BEGIN
+CGUV$CHK_VM_UK( :VSSL_MFSTS.SHIP_CD2 ,:VSSL_MFSTS.MFST_TYPE ,:VSSL_MFSTS.MFST_DT ,:VSSL_MFSTS.MFST_NBR ,:VSSL_MFSTS.PORT_CD ,:SYSTEM.RECORD_STATUS);
+Des$Form_errors.PUSH('سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات', 'W', 'OFG', 0);
+EXCEPTION
+WHEN NO_DATA_FOUND THEN NULL;
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END IF;
+END IF;
+END;
+## VSSL_MFSTS.MFST_STG_CD.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_MFSTS.SHIP_CD2.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_MFSTS.VSSL_ARBC_NAME2.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_MFSTS.SHPG_AGNT_NBR2.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_MFSTS.AGNT_ARBC_NAME.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_MFSTS.VYG_NBR.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_MFSTS.ARRVL_DT.KEY-LISTVAL = SAME AS VSSL_MFSTS.MFST_DT.KEY-LISTVAL
+## VSSL_MFSTS.ARRVL_DT.KEY-F4 = SAME AS VSSL_MFSTS.MFST_DT.KEY-F4
+## VSSL_MFSTS.ARRVL_DT.WHEN-VALIDATE-ITEM
+DECLARE
+HDATE DATE;
+BEGIN
+IF :System.TRIGGER_ITEM = :System.CURSOR_ITEM THEN
+IF :System.Cursor_Value IS NOT NULL THEN
+HDATE := TO_DATE(:System.Cursor_Value);
+IF NOT HIJDATE.VALID_HIJ_DATE(HDATE) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+END IF;
+END;
+## VSSL_MFSTS.UNLD_DT.KEY-LISTVAL = SAME AS VSSL_MFSTS.MFST_DT.KEY-LISTVAL
+## VSSL_MFSTS.UNLD_DT.KEY-F4 = SAME AS VSSL_MFSTS.MFST_DT.KEY-F4
+## VSSL_MFSTS.UNLD_DT.WHEN-VALIDATE-ITEM = SAME AS VSSL_MFSTS.ARRVL_DT.WHEN-VALIDATE-ITEM
+## VSSL_BLS.POST-QUERY
+BEGIN
+IF (name_in('VSSL_BLS.PORT_CD') IS NOT NULL OR name_in('VSSL_BLS.MFST_TYPE') IS NOT NULL OR name_in('VSSL_BLS.MFST_NBR') IS NOT NULL OR name_in('VSSL_BLS.OWNER_NBR2') IS NOT NULL OR name_in('VSSL_BLS.MFST_DT') IS NOT NULL) THEN
+BEGIN
+CGFK$QRY_VSSL_BLS_VB_BO_FK( :VSSL_BLS.OWNER_NAME ,:VSSL_BLS.OWNER_NBR2 ,:VSSL_BLS.MFST_TYPE ,:VSSL_BLS.MFST_DT ,:VSSL_BLS.MFST_NBR ,:VSSL_BLS.PORT_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('لا يوجد مالك بوليصة بهذا الرقم ضمن المانفيست الحالي', 'E', 'OFG', 0);
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'VSSL_BLS', STATUS , QUERY_STATUS);
+END IF;
+END;
+## VSSL_BLS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+IF (server_err = 2291) THEN
+IF (constraint_name = 'VB_SHAG_B_FK') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(13, 'This <p1> does not exist', 'FRIGHT_FORWARDER_NBR' ), 'E', 'OFG', 13);
+ELSIF (constraint_name = 'VB_SELF_FK') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(13, 'This <p1> does not exist', 'PARENT_BL_SEQ,PORT_CD,MFST_NBR,MFST_DT,MFST_TYPE' ), 'E', 'OFG', 13);
+ELSIF (constraint_name = 'VB_SD_FK') THEN
+Des$Form_errors.PUSH('لا يوجد بيان إحصائي بهذا الرقم', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'VB_SDP_FK') THEN
+Des$Form_errors.PUSH('لا يوجد جمرك بهذا الرمز', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'VB_OBYR_FK') THEN
+Des$Form_errors.PUSH('لم يمكن الوصول الى المشتري مسجل بهذا الرقم', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'VB_MPC_FK') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(13, 'This <p1> does not exist', 'MFST_TYPE,PORT_CNTRCTR_CD,PORT_CD,MFST_NBR,MFST_D' ), 'E', 'OFG', 13);
+ELSIF (constraint_name = 'VB_FP_FK') THEN
+Des$Form_errors.PUSH('لا يوجد ميناء شحن خارجي بهذا الرمز', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'VB_DCLTN_FK') THEN
+Des$Form_errors.PUSH('لا يوجد بيان استيراد بهذا الرقم', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'VB_BO_FK') THEN
+Des$Form_errors.PUSH('لا يوجد مالك بوليصة بهذا الرقم ضمن المانفيست الحالي', 'E', 'OFG', 0);
+ELSE
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+IF (server_err = 2292) THEN
+IF (err_code = 40509) THEN
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'بوليصة الشحن البحري','مانفيست الباخرة' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'بوليصة الشحن البحري','مانفيست الباخرة' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## VSSL_BLS.PRE-QUERY
+BEGIN
+SET_REQ_BLS_QRY;
+END;
+## VSSL_BLS.BL_SEQ.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_BLS.BL_NBR.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_BLS.SHPG_AGNT_NBR.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_BLS.OWNER_NBR2.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_BLS.STRG_LOC_CD.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_BLS.STRG_LOC_CD2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('VSSL_BLS.STRG_LOC_CD');
+do_key('List_values');
+END;
+## VSSL_BLS.OWNER_NAME.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_BLS.BL_SHPMT_GNRL_DESC.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_BLS.BL_CNTNRS_QTY.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## VSSL_BLS.SHPMT_TYPE_CD2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('VSSL_BLS.SHPMT_TYPE_CD');
+do_key('List_values');
+END;
+## VSSL_BLS.BL_STA_CD.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF server_err = 1031 THEN
+IF (err_type = 'FRM' AND
+err_code = 40508 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الادخال ' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40509 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية التعديل' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40510 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الحذف' ,'E', 'OFG',0);
+END IF;
+END IF;
+END;
+END;
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+IF (server_err = 2291) THEN
+IF (constraint_name = 'SBA_VB_FK') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(13, 'This <p1> does not exist', 'نوع المانفيست,تاريخ المانفيست,مسلسل البوليصة,رقم ' ), 'E', 'OFG', 13);
+ELSIF (constraint_name = 'SBA_SBAR_FK') THEN
+Des$Form_errors.PUSH('لا يوجد محضر بهذا الرقم', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'SBA_SBACT_FK') THEN
+Des$Form_errors.PUSH('لا يوجد اجراء بهذا الرمز', 'E', 'OFG', 0);
+ELSE
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+IF (server_err = 2292) THEN
+IF (err_code = 40509) THEN
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'اجراءات على بوليصة','بوليصة الشحن البحري' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'اجراءات على بوليصة','بوليصة الشحن البحري' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## SEA_BL_ACTNS.POST-QUERY
+DECLARE
+V_HWKMA NUMBER;
+CURSOR GET_BLS_CNTNR_DATA
+IS
+SELECT VSSL_BL_ITEMS.PORT_CD, VSSL_BL_ITEMS.MFST_TYPE, VSSL_BL_ITEMS.MFST_NBR, VSSL_BL_ITEMS.MFST_DT, VSSL_BL_ITEMS.BL_SEQ, VSSL_BLS.BL_NBR, VSSL_BL_ITEMS.CNTNR_SEQ, VSSL_CNTNRS.CNTNR_MRK
+FROM VSSL_BLS, VSSL_BL_ITEMS, VSSL_CNTNRS
+WHERE VSSL_BLS.PORT_CD = VSSL_BL_ITEMS.PORT_CD AND VSSL_BLS.MFST_TYPE = VSSL_BL_ITEMS.MFST_TYPE AND VSSL_BLS.MFST_NBR = VSSL_BL_ITEMS.MFST_NBR AND VSSL_BLS.MFST_DT = VSSL_BL_ITEMS.MFST_DT AND VSSL_BLS.BL_SEQ = VSSL_BL_ITEMS.BL_SEQ AND VSSL_BL_ITEMS.PORT_CD = VSSL_CNTNRS.PORT_CD AND VSSL_BL_ITEMS.MFST_TYPE = VSSL_CNTNRS.MFST_TYPE AND VSSL_BL_ITEMS.MFST_NBR = VSSL_CNTNRS.MFST_NBR AND VSSL_BL_ITEMS.MFST_DT = VSSL_CNTNRS.MFST_DT AND VSSL_BL_ITEMS.CNTNR_SEQ = VSSL_CNTNRS.CNTNR_SEQ AND VSSL_BLS.MFST_TYPE = 1 AND VSSL_BLS.PORT_CD = :VSSL_BLS.PORT_CD AND VSSL_BLS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND VSSL_BLS.MFST_NBR = :VSSL_BLS.MFST_NBR AND VSSL_BLS.MFST_DT = :VSSL_BLS.MFST_DT AND VSSL_BLS.BL_SEQ = :VSSL_BLS.BL_SEQ;
+BEGIN
+IF NVL (gnrl.get_customs_setting ('HAWKMA_BLS', 21), 0) = 1 THEN
+FOR REC IN GET_BLS_CNTNR_DATA
+LOOP
+V_HWKMA :=
+HAWKMA.IS_HAWKAMA_CNTNR_COMPLT (REC.PORT_CD, REC.MFST_NBR, REC.MFST_TYPE, REC.MFST_DT, REC.CNTNR_SEQ, REC.BL_SEQ);
+IF V_HWKMA = 1
+THEN
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=1 ;
+:SEA_BL_ACTNS.BILL_TYPE := 'متروكات-بحري';
+ELSE
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=2 ;
+:SEA_BL_ACTNS.BILL_TYPE := '' ;
+END IF;
+END LOOP;
+ELSE
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=2 ;
+:SEA_BL_ACTNS.BILL_TYPE := '' ;
+END IF;
+END;
+BEGIN
+IF (name_in('SEA_BL_ACTNS.ACTN_CD') IS NOT NULL) THEN
+BEGIN
+CGFK$QRY_SEA_BL_ACTNS_SBA_SBAC( :SEA_BL_ACTNS.ACTN_DESC ,:SEA_BL_ACTNS.ACTN_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('لا يوجد اجراء بهذا الرمز', 'E', 'OFG', 0);
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'SEA_BL_ACTNS', STATUS , QUERY_STATUS);
+END IF;
+END;
+## SEA_BL_ACTNS.ON-INSERT
+DECLARE
+SAVE_TIMER_ID TIMER;
+BEGIN
+:SYSTEM.MESSAGE_LEVEL := 25;
+SAVE_TIMER_ID := FIND_TIMER('SAVE_TIMER');
+IF ID_NULL(SAVE_TIMER_ID) THEN
+SAVE_TIMER_ID := CREATE_TIMER('SAVE_TIMER',1,NO_REPEAT);
+END IF;
+:GLOBAL.ACTN_CD := :SEA_BL_ACTNS.ACTN_CD;
+:GLOBAL.ACTN_RSN := :SEA_BL_ACTNS.ACTN_RSN;
+:GLOBAL.ACTN_NOTE := :SEA_BL_ACTNS.ACTN_NOTE;
+END;
+## SEA_BL_ACTNS.POST-DELETE
+DECLARE
+DEL_ACTNS_TIMER_ID TIMER;
+BEGIN
+IF :VSSL_MFSTS.BLS_DOMAIN IN (10,11) THEN
+DEL_ACTNS_TIMER_ID := FIND_TIMER('DEL_ACTNS_TIMER');
+IF ID_NULL(DEL_ACTNS_TIMER_ID) THEN
+DEL_ACTNS_TIMER_ID := CREATE_TIMER('DEL_ACTNS_TIMER',10,NO_REPEAT);
+END IF;
+END IF;
+END;
+## SEA_BL_ACTNS.POST-RECORD
+DECLARE
+DSP_TIMER_ID TIMER;
+BEGIN
+IF :SEA_BL_ACTNS.ACTN_CD IS NOT NULL THEN
+DSP_TIMER_ID := FIND_TIMER('DSP_TIMER');
+IF ID_NULL(DSP_TIMER_ID) THEN
+DSP_TIMER_ID := CREATE_TIMER('DSP_TIMER',1,NO_REPEAT);
+END IF;
+END IF;
+END;
+## SEA_BL_ACTNS.PRE-INSERT
+BEGIN
+VALIDATE_RPT;
+END;
+## SEA_BL_ACTNS.PRE-UPDATE = SAME AS SEA_BL_ACTNS.PRE-INSERT
+## SEA_BL_ACTNS.PORT_CD.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.MFST_NBR.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.BL_SEQ.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.ACTN_CD.KEY-LISTVAL
+-- [Designer KEY-LISTVAL guard cut]
+BEGIN
+CALL_ACTN_TYPES_LOV;
+IF :GLOBAL.ACTN_CD IS NOT NULL THEN
+:SEA_BL_ACTNS.ACTN_CD := :GLOBAL.ACTN_CD;
+:ACTN_DESC := :GLOBAL.ACTN_DESC;
+IF :SEA_BL_ACTNS.ACTN_CD =13 AND :SEA_BL_ACTN_RPTS.RPT_TYPE_CD IS NULL THEN
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD :=12;
+ELSIF :SEA_BL_ACTNS.ACTN_CD =14 AND :SEA_BL_ACTN_RPTS.RPT_TYPE_CD IS NULL THEN
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD :=13;
+END IF;
+END IF;
+END;
+## SEA_BL_ACTNS.ACTN_CD.WHEN-VALIDATE-ITEM
+BEGIN
+SELECT ACTN_DESC INTO :SEA_BL_ACTNS.ACTN_DESC
+FROM SEA_BL_ACTN_TYPES
+WHERE ACTN_CD = :SEA_BL_ACTNS.ACTN_CD AND RECORD_STA = 1;
+IF :VSSL_MFSTS.BLS_DOMAIN IN(1) AND :ACTN_CD IN (1,3,12,13,14) THEN
+NULL;
+ELSIF :VSSL_MFSTS.BLS_DOMAIN IN(2) AND :ACTN_CD IN (1,3,12) THEN
+NULL;
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 3 AND :ACTN_CD IN (2,4,5,6,7,12) THEN
+NULL;
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 5 AND :ACTN_CD = 9 THEN
+NULL;
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 4 AND :ACTN_CD = 9 THEN
+NULL;
+ELSE
+STR.DISPARBMSG(18,600,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+DECLARE
+V_HWKMA NUMBER;
+CURSOR GET_BLS_CNTNR_DATA
+IS
+SELECT VSSL_BL_ITEMS.PORT_CD, VSSL_BL_ITEMS.MFST_TYPE, VSSL_BL_ITEMS.MFST_NBR, VSSL_BL_ITEMS.MFST_DT, VSSL_BL_ITEMS.BL_SEQ, VSSL_BLS.BL_NBR, VSSL_BL_ITEMS.CNTNR_SEQ, VSSL_CNTNRS.CNTNR_MRK
+FROM VSSL_BLS, VSSL_BL_ITEMS, VSSL_CNTNRS
+WHERE VSSL_BLS.PORT_CD = VSSL_BL_ITEMS.PORT_CD AND VSSL_BLS.MFST_TYPE = VSSL_BL_ITEMS.MFST_TYPE AND VSSL_BLS.MFST_NBR = VSSL_BL_ITEMS.MFST_NBR AND VSSL_BLS.MFST_DT = VSSL_BL_ITEMS.MFST_DT AND VSSL_BLS.BL_SEQ = VSSL_BL_ITEMS.BL_SEQ AND VSSL_BL_ITEMS.PORT_CD = VSSL_CNTNRS.PORT_CD AND VSSL_BL_ITEMS.MFST_TYPE = VSSL_CNTNRS.MFST_TYPE AND VSSL_BL_ITEMS.MFST_NBR = VSSL_CNTNRS.MFST_NBR AND VSSL_BL_ITEMS.MFST_DT = VSSL_CNTNRS.MFST_DT AND VSSL_BL_ITEMS.CNTNR_SEQ = VSSL_CNTNRS.CNTNR_SEQ AND VSSL_BLS.MFST_TYPE = 1 AND VSSL_BLS.PORT_CD = :VSSL_BLS.PORT_CD AND VSSL_BLS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND VSSL_BLS.MFST_NBR = :VSSL_BLS.MFST_NBR AND VSSL_BLS.MFST_DT = :VSSL_BLS.MFST_DT AND VSSL_BLS.BL_SEQ = :VSSL_BLS.BL_SEQ;
+BEGIN
+IF NVL (gnrl.get_customs_setting ('HAWKMA_BLS', 21), 0) = 1 THEN
+FOR REC IN GET_BLS_CNTNR_DATA
+LOOP
+V_HWKMA :=
+HAWKMA.IS_HAWKAMA_CNTNR_COMPLT (REC.PORT_CD, REC.MFST_NBR, REC.MFST_TYPE, REC.MFST_DT, REC.CNTNR_SEQ, REC.BL_SEQ);
+IF V_HWKMA = 1
+THEN
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=1 ;
+:SEA_BL_ACTNS.BILL_TYPE := 'متروكات-بحري';
+ELSE
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=2 ;
+:SEA_BL_ACTNS.BILL_TYPE := ' ' ;
+END IF;
+END LOOP;
+ELSE
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=2 ;
+:SEA_BL_ACTNS.BILL_TYPE := ' ' ;
+END IF;
+END;
+IF :SEA_BL_ACTNS.ACTN_CD = 1 THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := 9;
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 7;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'مـــذكرة استلام');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_FALSE);
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 4 THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := 1;
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 2;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضــــــر بيع');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_TRUE);
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 5 THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := 3;
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 5;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــم البيان');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_TRUE);
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 6 THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := 2;
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 3;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضـــر اتلاف');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_TRUE);
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 7 THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := 8;
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 6;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضــــر حجز');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_FALSE);
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 12 THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := 11;
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 9;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــــم القيد');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_TRUE);
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 13 THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := 12;
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 4;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضر منع الفسح');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_TRUE);
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 14 THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := 13;
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 10;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـم البطاقة');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_TRUE);
+ELSE
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــم البيان');
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',REQUIRED,PROPERTY_FALSE);
+INTRFACE.MAKE_BLOCK_QUERY_ONLY('SEA_BL_ACTN_RPTS');
+END IF;
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD IS NOT NULL THEN
+SELECT RPT_TYPE_DESC INTO :SEA_BL_ACTN_RPTS.RPT_TYPE_DESC FROM SEA_RPT_TYPES
+WHERE RPT_TYPE_CD = :SEA_BL_ACTN_RPTS.RPT_TYPE_CD;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.RPT_TYPE_CD',ITEM_IS_VALID,PROPERTY_TRUE);
+IF :SEA_BL_ACTN_RPTS.RPT_DT IS NULL THEN
+:SEA_BL_ACTN_RPTS.RPT_DT := HIJDATE.CUR_HIJ_DATE;
+END IF;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+RAISE FORM_TRIGGER_FAILURE;
+END;
+BEGIN
+IF (name_in('SEA_BL_ACTNS.ACTN_CD') IS NOT NULL) THEN
+BEGIN
+CGFK$CHK_SEA_BL_ACTNS_SBA_SBAC( :SEA_BL_ACTNS.ACTN_DESC ,:SEA_BL_ACTNS.ACTN_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('لا يوجد اجراء بهذا الرمز', 'E', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END IF;
+END;
+## SEA_BL_ACTNS.ACTN_CD2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('SEA_BL_ACTNS.ACTN_CD');
+do_key('List_values');
+END;
+## SEA_BL_ACTNS.ACTN_DESC.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.SUSP_GOV_FLAG.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.BILL_TYPE.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.ACTN_DT.WHEN-NEW-ITEM-INSTANCE
+BEGIN
+NULL;
+END;
+## SEA_BL_ACTNS.ACTN_RSN.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.ACTN_NOTE.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.RPT_TYPE_CD.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTNS.MFST_PORT_CD.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF server_err = 1031 THEN
+IF (err_type = 'FRM' AND
+err_code = 40508 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الادخال ' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40509 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية التعديل' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40510 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الحذف' ,'E', 'OFG',0);
+END IF;
+END IF;
+END;
+END;
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+IF (server_err = 2291) THEN
+IF (constraint_name = 'SBAR_SRT_FK') THEN
+Des$Form_errors.PUSH('لا يوجد تقرير أو محضر بهذا الرمز', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'SBAR_SDP_FK') THEN
+Des$Form_errors.PUSH('رمز الجمرك غير صحيح', 'E', 'OFG', 0);
+ELSIF (constraint_name = 'SBAR_BR_FK') THEN
+Des$Form_errors.PUSH('لم يصدر ايصال بهذا الرقم من هذا البنك', 'E', 'OFG', 0);
+ELSE
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+IF (server_err = 2292) THEN
+IF (err_code = 40510) THEN
+IF (constraint_name = 'SBA_SBAR_FK') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(5, 'Cannot delete <p1> while dependent <p2> exists', 'محاضر على بوليصة','اجراءات على بوليصة' ), 'E', 'OFG', 5);
+ELSE
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+ELSIF (err_code = 40509) THEN
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## SEA_BL_ACTN_RPTS.POST-QUERY
+BEGIN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 7 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضـــــر جرد');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 9 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'مـــذكرة استلام');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 1 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضــــــر بيع');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 3 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــم البيان');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 2 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضـــر اتلاف');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 8 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضــــر حجز');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 11 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــــم القيد');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 12 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضر منع الفسح');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 13 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـم البطاقة');
+ELSE
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــم البيان');
+END IF;
+END;
+BEGIN
+IF (name_in('SEA_BL_ACTN_RPTS.RPT_TYPE_CD') IS NOT NULL) THEN
+BEGIN
+CGFK$QRY_SEA_BL_ACTN_RPTS_SBAR( :SEA_BL_ACTN_RPTS.RPT_TYPE_DESC ,:SEA_BL_ACTN_RPTS.RPT_TYPE_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('لا يوجد تقرير أو محضر بهذا الرمز', 'E', 'OFG', 0);
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'SEA_BL_ACTN_RPTS', STATUS , QUERY_STATUS);
+END IF;
+END;
+## SEA_BL_ACTN_RPTS.KEY-DELREC
+BEGIN
+BEGIN
+CGRI$CHK_SEA_BL_ACTN_RPTS( TRUE ,:SEA_BL_ACTN_RPTS.RPT_NBR ,:SEA_BL_ACTN_RPTS.RPT_DT ,:SEA_BL_ACTN_RPTS.RPT_TYPE_CD ,:SEA_BL_ACTN_RPTS.PORT_CD );
+EXCEPTION
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END;
+BEGIN
+delete_record;
+BEGIN
+CG$CHK_PACKAGE_FAILURE;
+EXCEPTION
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END;
+## SEA_BL_ACTN_RPTS.POST-INSERT
+DECLARE
+RPT_TIMER_ID TIMER;
+BEGIN
+RPT_TIMER_ID := FIND_TIMER('RPT_TIMER');
+IF ID_NULL(RPT_TIMER_ID) THEN
+RPT_TIMER_ID := CREATE_TIMER('RPT_TIMER',1,NO_REPEAT);
+END IF;
+:GLOBAL.RPT_NBR := :SEA_BL_ACTN_RPTS.RPT_NBR;
+:GLOBAL.RPT_DT := :SEA_BL_ACTN_RPTS.RPT_DT;
+:GLOBAL.RPT_TYPE_CD := :SEA_BL_ACTN_RPTS.RPT_TYPE_CD;
+:GLOBAL.SPSS6100_ROWID := :SEA_BL_ACTN_RPTS.ROWID;
+END;
+## SEA_BL_ACTN_RPTS.PRE-DELETE
+BEGIN
+IF :VSSL_MFSTS.BLS_DOMAIN IN (10,11) THEN
+STR.DISPALERT(' لا يمكن حذف هذا المحضر','ERROR');
+STR.DISPALERT('يمكن عمل اجراء جديد : إعادة البوليصة الى مفتحة','ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+DECLARE
+ACTV_RET BOOLEAN;
+PKEY VARCHAR2(200);
+BEGIN
+PKEY := :SEA_BL_ACTN_RPTS.PORT_CD || '!' || :SEA_BL_ACTN_RPTS.RPT_NBR || '!' || :SEA_BL_ACTN_RPTS.RPT_DT || '!' || :SEA_BL_ACTN_RPTS.RPT_TYPE_CD;
+ACTV_RET := ACTIVITY.ADD_ACTIVITY(18,6,2,PKEY);
+IF ACTV_RET = FALSE THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## SEA_BL_ACTN_RPTS.PRE-INSERT
+DECLARE
+ACTV_RET BOOLEAN;
+PKEY VARCHAR2(200);
+BEGIN
+IF :SEA_BL_ACTN_RPTS.RPT_DT IS NULL THEN
+:SEA_BL_ACTN_RPTS.RPT_DT := HIJDATE.CUR_HIJ_DATE;
+END IF;
+SELECT
+GNRL.GET_SEQUENCE_VALUE (:PARAMETER.P_CURR_PORT_CD,'SEA_BL_RPT_SEQ')
+INTO :SEA_BL_ACTN_RPTS.RPT_NBR FROM DUAL;
+:SEA_BL_ACTN_RPTS.PORT_CD := :VSSL_MFSTS.PORT_CD;
+PKEY := :SEA_BL_ACTN_RPTS.PORT_CD || '!' || :SEA_BL_ACTN_RPTS.RPT_NBR || '!' || :SEA_BL_ACTN_RPTS.RPT_DT || '!' || :SEA_BL_ACTN_RPTS.RPT_TYPE_CD;
+ACTV_RET := ACTIVITY.ADD_ACTIVITY(18,6,1,PKEY);
+IF ACTV_RET = FALSE THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## SEA_BL_ACTN_RPTS.PRE-QUERY
+BEGIN
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := :SEA_BL_ACTNS.RPT_TYPE_CD;
+:SEA_BL_ACTN_RPTS.RPT_NBR := :SEA_BL_ACTNS.RPT_NBR;
+:SEA_BL_ACTN_RPTS.RPT_DT := :SEA_BL_ACTNS.RPT_DT;
+:SEA_BL_ACTN_RPTS.PORT_CD := :VSSL_MFSTS.PORT_CD;
+END;
+## SEA_BL_ACTN_RPTS.PRE-UPDATE = SAME AS SEA_BL_ACTNS.PRE-INSERT
+## SEA_BL_ACTN_RPTS.WHEN-NEW-RECORD-INSTANCE
+BEGIN
+IF :SEA_BL_ACTNS.ACTN_CD IN (1,4,5,6,7,8,12,13,14) THEN
+INTRFACE.MAKE_BLOCK_FULL_OPERATION('SEA_BL_ACTN_RPTS',TRUE,TRUE,TRUE);
+ELSE
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــم البيان');
+INTRFACE.MAKE_BLOCK_QUERY_ONLY('SEA_BL_ACTN_RPTS');
+END IF;
+END;
+## SEA_BL_ACTN_RPTS.PORT_CD.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.RPT_TYPE_CD.KEY-LISTVAL
+-- [Designer KEY-LISTVAL guard cut]
+BEGIN
+IF :SEA_BL_ACTNS.ACTN_CD NOT IN (13,14) THEN
+CALL_RPT_TYPES_LOV;
+IF :GLOBAL.RPT_TYPE_CD IS NOT NULL THEN
+:SEA_BL_ACTN_RPTS.RPT_TYPE_CD := :GLOBAL.RPT_TYPE_CD;
+:RPT_TYPE_DESC := :GLOBAL.RPT_TYPE_DESC;
+END IF;
+END IF;
+END;
+## SEA_BL_ACTN_RPTS.RPT_TYPE_CD.WHEN-VALIDATE-ITEM
+BEGIN
+IF :BLS_DOMAIN =1 AND :SEA_BL_ACTN_RPTS.RPT_TYPE_CD IN (4,7,9,10,11,13,14) THEN
+NULL;
+ELSIF :BLS_DOMAIN =2 AND :SEA_BL_ACTN_RPTS.RPT_TYPE_CD IN (4,7,9,10,11) THEN
+NULL;
+ELSIF :BLS_DOMAIN = 3 AND :SEA_BL_ACTN_RPTS.RPT_TYPE_CD IN (1,2,3,8,11) THEN
+NULL;
+ELSE
+STR.DISPARBMSG(18,11,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+IF :SEA_BL_ACTNS.ACTN_CD = 1 THEN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 7 THEN
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 1;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضـــــر جرد');
+ELSIF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 9 THEN
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 7;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'مـــذكرة استلام');
+ELSE
+STR.DISPARBMSG(18,605,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 4 THEN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 1 THEN
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 2;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضــــــر بيع');
+ELSE
+STR.DISPARBMSG(18,605,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 5 THEN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 3 THEN
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 5;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــم البيان');
+ELSE
+STR.DISPARBMSG(18,605,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 6 THEN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 2 THEN
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 3;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضـــر اتلاف');
+ELSE
+STR.DISPARBMSG(18,605,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 7 THEN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 8 THEN
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 6;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضــــر حجز');
+ELSE
+STR.DISPARBMSG(18,605,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 12 THEN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 11 THEN
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 9;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـــــــــم القيد');
+ELSE
+STR.DISPARBMSG(18,605,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 13 THEN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 12 THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'محضر منع الفسح');
+ELSE
+STR.DISPARBMSG(18,605,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ELSIF :SEA_BL_ACTNS.ACTN_CD = 14 THEN
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD = 13 THEN
+:SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD := 10;
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_NBR',PROMPT_TEXT,'رقـم البطاقة');
+ELSE
+STR.DISPARBMSG(18,605,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+IF :SEA_BL_ACTN_RPTS.RPT_TYPE_CD IS NOT NULL THEN
+SELECT RPT_TYPE_DESC INTO :SEA_BL_ACTN_RPTS.RPT_TYPE_DESC FROM SEA_RPT_TYPES
+WHERE RPT_TYPE_CD = :SEA_BL_ACTN_RPTS.RPT_TYPE_CD AND RPT_STATUS = 1;
+END IF;
+IF :SEA_BL_ACTN_RPTS.RPT_DT IS NULL THEN
+:SEA_BL_ACTN_RPTS.RPT_DT := HIJDATE.CUR_HIJ_DATE;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+RAISE FORM_TRIGGER_FAILURE;
+END;
+BEGIN
+IF (name_in('SEA_BL_ACTN_RPTS.RPT_TYPE_CD') IS NOT NULL) THEN
+BEGIN
+CGFK$CHK_SEA_BL_ACTN_RPTS_SBAR( :SEA_BL_ACTN_RPTS.RPT_TYPE_DESC ,:SEA_BL_ACTN_RPTS.RPT_TYPE_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH('لا يوجد تقرير أو محضر بهذا الرمز', 'E', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END IF;
+END;
+## SEA_BL_ACTN_RPTS.RPT_TYPE_CD2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('SEA_BL_ACTN_RPTS.RPT_TYPE_CD');
+do_key('List_values');
+END;
+## SEA_BL_ACTN_RPTS.RPT_TYPE_DESC.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.RPT_NBR.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.RPT_DT.WHEN-VALIDATE-ITEM = SAME AS VSSL_MFSTS.ARRVL_DT.WHEN-VALIDATE-ITEM
+## SEA_BL_ACTN_RPTS.RPT_DT.WHEN-NEW-ITEM-INSTANCE
+BEGIN
+IF :SEA_BL_ACTN_RPTS.RPT_DT IS NULL THEN
+:SEA_BL_ACTN_RPTS.RPT_DT := HIJDATE.CUR_HIJ_DATE;
+END IF;
+END;
+## SEA_BL_ACTN_RPTS.REF_NBR.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.REF_NBR.WHEN-VALIDATE-ITEM
+BEGIN
+IF :SEA_BL_ACTN_RPTS.REF_NBR IS NOT NULL THEN
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_DT',REQUIRED,PROPERTY_TRUE);
+IF :SEA_BL_ACTN_RPTS.REF_DT IS NULL THEN
+:SEA_BL_ACTN_RPTS.REF_DT := TO_DATE('1/1/1423','DD/MM/YYYY');
+:SEA_BL_ACTN_RPTS.REF_DT := NULL;
+END IF;
+ELSE
+SET_ITEM_PROPERTY('SEA_BL_ACTN_RPTS.REF_DT',REQUIRED,PROPERTY_FALSE);
+END IF;
+END;
+## SEA_BL_ACTN_RPTS.REF_DT.KEY-LISTVAL = SAME AS VSSL_MFSTS.MFST_DT.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.REF_DT.KEY-F4 = SAME AS VSSL_MFSTS.MFST_DT.KEY-F4
+## SEA_BL_ACTN_RPTS.REF_DT.WHEN-VALIDATE-ITEM = SAME AS VSSL_MFSTS.ARRVL_DT.WHEN-VALIDATE-ITEM
+## SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.RPT_NOTE.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.RPT_STA.KEY-LISTVAL = SAME AS VSSL_MFSTS.PORT_CD.KEY-LISTVAL
+## SEA_BL_ACTN_RPTS.RPT_STA2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('SEA_BL_ACTN_RPTS.RPT_STA');
+do_key('List_values');
+END;
+## PU CHECK_TIMEOUT = template unit, cut
+## PU MOUSE_CLICK = template unit, cut
+## PU TOGGEL_WND = template unit, cut
+## PU PRINT_REPORT = template unit, cut
+## PU EXECUTE_FUNCTION = template unit, cut
+## PU TERMINATE_FUN = template unit, cut
+## PU CHECK_EDI_MSG_LOV = template unit, cut
+## PU CHECK_EDI_MSG_TIMER = template unit, cut
+## PU CHECK_EDI_ROLE_ID = template unit, cut
+## PU EDI_MSG_LOV = template unit, cut
+## PU FOR_EDI_MSG = template unit, cut
+## PU RETURN_MSG = template unit, cut
+## PU TURN_MSG = template unit, cut
+## PU WHEN_TIMER_EXPIRED_MSG = template unit, cut
+## PU CG$WHEN_NEW_FORM_INSTANCE
+PROCEDURE CG$WHEN_NEW_FORM_INSTANCE IS
+BEGIN
+BEGIN
+CGDV$POPULATE_DYNAMIC_LISTS;
+EXCEPTION
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+BEGIN
+:GLOBAL.CG$QUERY_MODE := 'A';
+CGBS$.SET_RELATIONS( :GLOBAL.CG$QUERY_MODE );
+CGBS$SET_QUERY_MODE( :GLOBAL.CG$QUERY_MODE );
+END;
+END;
+## PU CGDV$POPULATE_DYNAMIC_LISTS
+PROCEDURE CGDV$POPULATE_DYNAMIC_LISTS IS
+temp NUMBER;
+rg_id RECORDGROUP;
+BEGIN
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_MEANING, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''MFST_TYPES'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('VSSL_MFSTS.MFST_TYPE', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_MEANING, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''LEFT_MAINT_DOMAIN'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('VSSL_MFSTS.BLS_DOMAIN', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_MEANING, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''MFST_STATUS'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('VSSL_MFSTS.MFST_STG_CD', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_LOW_VALUE, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''MFST_TYPES'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('VSSL_BLS.MFST_TYPE', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_LOW_VALUE, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''BL_TYPES'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('VSSL_BLS.VB_TYPE', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_MEANING, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''BL_STATUS'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('VSSL_BLS.BL_STA_CD', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_LOW_VALUE, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''MFST_TYPES'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('SEA_BL_ACTNS.MFST_TYPE', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_MEANING, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''YES_NO'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('SEA_BL_ACTNS.SUSP_GOV_FLAG', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_MEANING, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''RESPONSIBLE_COMMET'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('SEA_BL_ACTN_RPTS.RESPONS_COMMTE_CD', rg_id);
+delete_group(rg_id);
+END;
+## PU CGFK$QRY_VSSL_MFSTS_VM_SHP_FK
+PROCEDURE CGFK$QRY_VSSL_MFSTS_VM_SHP_FK( P_VSSL_ARBC_NAME2 IN OUT VARCHAR2 ,P_SHIP_CD2 IN NUMBER ,P_PORT_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SHP.VSSL_ARBC_NAME
+FROM SHIPS SHP
+WHERE SHP.PORT_CD = P_PORT_CD AND SHP.SHIP_CD <=> P_SHIP_CD2;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_VSSL_ARBC_NAME2;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$CHK_VSSL_MFSTS_VM_SHP_FK
+PROCEDURE CGFK$CHK_VSSL_MFSTS_VM_SHP_FK( P_VSSL_ARBC_NAME2 IN OUT VARCHAR2 ,P_SHIP_CD2 IN NUMBER ,P_PORT_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SHP.VSSL_ARBC_NAME
+FROM SHIPS SHP
+WHERE SHP.PORT_CD = P_PORT_CD AND SHP.SHIP_CD <=> P_SHIP_CD2;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_VSSL_ARBC_NAME2;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CG$SPSS6100_PROD_GLOBALS
+PACKAGE CG$SPSS6100_PROD_GLOBALS IS
+VSSL_MFSTS_WHERE VARCHAR2(2000) := 'first_time';
+END;
+## PU CGFK$QRY_VSSL_MFSTS_VM_SHAG_FK
+PROCEDURE CGFK$QRY_VSSL_MFSTS_VM_SHAG_FK( P_AGNT_ARBC_NAME IN OUT VARCHAR2 ,P_SHPG_AGNT_NBR2 IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SHAG.AGNT_ARBC_NAME
+FROM SHPG_AGNTS SHAG
+WHERE SHAG.SHPG_AGNT_NBR = P_SHPG_AGNT_NBR2;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_AGNT_ARBC_NAME;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$CHK_VSSL_MFSTS_VM_SHAG_FK
+PROCEDURE CGFK$CHK_VSSL_MFSTS_VM_SHAG_FK( P_AGNT_ARBC_NAME IN OUT VARCHAR2 ,P_SHPG_AGNT_NBR2 IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SHAG.AGNT_ARBC_NAME
+FROM SHPG_AGNTS SHAG
+WHERE SHAG.SHPG_AGNT_NBR = P_SHPG_AGNT_NBR2;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_AGNT_ARBC_NAME;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$QRY_VSSL_MFSTS_VM_SDP_FK
+PROCEDURE CGFK$QRY_VSSL_MFSTS_VM_SDP_FK( P_PORT_NAME IN OUT VARCHAR2 ,P_PORT_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SDP.PORT_NAME
+FROM SD_PORTS SDP
+WHERE SDP.PORT_CD = P_PORT_CD;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_PORT_NAME;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$CHK_VSSL_MFSTS_VM_SDP_FK
+PROCEDURE CGFK$CHK_VSSL_MFSTS_VM_SDP_FK( P_PORT_NAME IN OUT VARCHAR2 ,P_PORT_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SDP.PORT_NAME
+FROM SD_PORTS SDP
+WHERE SDP.PORT_CD = P_PORT_CD;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_PORT_NAME;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGUV$CHK_VM_UK
+PROCEDURE CGUV$CHK_VM_UK( P_SHIP_CD2 IN NUMBER ,P_MFST_TYPE IN VARCHAR2 ,P_MFST_DT IN VARCHAR2 ,P_MFST_NBR IN VARCHAR2 ,P_PORT_CD IN VARCHAR2 ,P_RECORD_STATUS IN VARCHAR2) IS
+CG$DUMMY VARCHAR2(1);
+BEGIN
+IF (P_RECORD_STATUS = 'INSERT') THEN
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM VSSL_MFSTS
+WHERE PORT_CD = P_PORT_CD AND MFST_DT = P_MFST_DT AND MFST_TYPE = P_MFST_TYPE AND SHIP_CD <=> P_SHIP_CD2 AND MFST_NBR = P_MFST_NBR;
+BEGIN
+[fetch C: NO_DATA_FOUND when no row]
+END;
+ELSE
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM VSSL_MFSTS
+WHERE PORT_CD = P_PORT_CD AND MFST_DT = P_MFST_DT AND MFST_TYPE = P_MFST_TYPE AND SHIP_CD <=> P_SHIP_CD2 AND MFST_NBR = P_MFST_NBR AND P_PORT_CD != PORT_CD AND P_MFST_NBR != MFST_NBR AND P_MFST_DT != MFST_DT AND P_MFST_TYPE != MFST_TYPE;
+BEGIN
+[fetch C: NO_DATA_FOUND when no row]
+END;
+END IF;
+END;
+## PU CGUV$CHK_VM_ARVL_UK
+PROCEDURE CGUV$CHK_VM_ARVL_UK( P_SHIP_CD2 IN NUMBER ,P_ARRVL_DT IN DATE ,P_MFST_TYPE IN VARCHAR2 ,P_MFST_DT IN VARCHAR2 ,P_MFST_NBR IN VARCHAR2 ,P_PORT_CD IN VARCHAR2 ,P_RECORD_STATUS IN VARCHAR2) IS
+CG$DUMMY VARCHAR2(1);
+BEGIN
+IF (P_RECORD_STATUS = 'INSERT') THEN
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM VSSL_MFSTS
+WHERE ARRVL_DT <=> P_ARRVL_DT AND PORT_CD = P_PORT_CD AND MFST_TYPE = P_MFST_TYPE AND SHIP_CD <=> P_SHIP_CD2;
+BEGIN
+[fetch C: NO_DATA_FOUND when no row]
+END;
+ELSE
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM VSSL_MFSTS
+WHERE ARRVL_DT <=> P_ARRVL_DT AND PORT_CD = P_PORT_CD AND MFST_TYPE = P_MFST_TYPE AND SHIP_CD <=> P_SHIP_CD2 AND P_PORT_CD != PORT_CD AND P_MFST_NBR != MFST_NBR AND P_MFST_DT != MFST_DT AND P_MFST_TYPE != MFST_TYPE;
+BEGIN
+[fetch C: NO_DATA_FOUND when no row]
+END;
+END IF;
+END;
+## PU CGFK$QRY_VSSL_BLS_VB_BO_FK
+PROCEDURE CGFK$QRY_VSSL_BLS_VB_BO_FK( P_OWNER_NAME IN OUT VARCHAR2 ,P_OWNER_NBR2 IN NUMBER ,P_MFST_TYPE IN NUMBER ,P_MFST_DT IN DATE ,P_MFST_NBR IN NUMBER ,P_PORT_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT BO.OWNER_NAME
+FROM BL_OWNERS BO
+WHERE BO.PORT_CD = P_PORT_CD AND BO.MFST_NBR = P_MFST_NBR AND BO.MFST_DT = P_MFST_DT AND BO.MFST_TYPE = P_MFST_TYPE AND BO.OWNER_NBR <=> P_OWNER_NBR2;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_OWNER_NAME;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$CHK_SEA_BL_ACTNS_SBA_VB_F
+PROCEDURE CGFK$CHK_SEA_BL_ACTNS_SBA_VB_F( P_MFST_PORT_CD IN NUMBER ,P_MFST_NBR IN NUMBER ,P_BL_SEQ IN NUMBER ,P_MFST_DT IN DATE ,P_MFST_TYPE IN NUMBER) IS
+CG$DUMMY VARCHAR2(1);
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM VSSL_BLS
+WHERE MFST_TYPE = P_MFST_TYPE AND MFST_DT = P_MFST_DT AND BL_SEQ = P_BL_SEQ AND MFST_NBR = P_MFST_NBR AND PORT_CD = P_MFST_PORT_CD;
+BEGIN
+[fetch C: NO_DATA_FOUND when no row]
+END;
+END;
+## PU CGFK$CHK_SEA_BL_ACTNS_SBA_SBAR
+PROCEDURE CGFK$CHK_SEA_BL_ACTNS_SBA_SBAR( P_PORT_CD IN NUMBER ,P_RPT_TYPE_CD IN NUMBER ,P_RPT_DT IN DATE ,P_RPT_NBR IN NUMBER) IS
+CG$DUMMY VARCHAR2(1);
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM SEA_BL_ACTN_RPTS
+WHERE RPT_NBR = P_RPT_NBR AND RPT_DT = P_RPT_DT AND RPT_TYPE_CD = P_RPT_TYPE_CD AND PORT_CD = P_PORT_CD;
+BEGIN
+[fetch C: NO_DATA_FOUND when no row]
+END;
+END;
+## PU CGFK$QRY_SEA_BL_ACTNS_SBA_SBAC
+PROCEDURE CGFK$QRY_SEA_BL_ACTNS_SBA_SBAC( P_ACTN_DESC IN OUT VARCHAR2 ,P_ACTN_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SBACT.ACTN_DESC
+FROM SEA_BL_ACTN_TYPES SBACT
+WHERE SBACT.ACTN_CD = P_ACTN_CD;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_ACTN_DESC;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$CHK_SEA_BL_ACTNS_SBA_SBAC
+PROCEDURE CGFK$CHK_SEA_BL_ACTNS_SBA_SBAC( P_ACTN_DESC IN OUT VARCHAR2 ,P_ACTN_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SBACT.ACTN_DESC
+FROM SEA_BL_ACTN_TYPES SBACT
+WHERE SBACT.ACTN_CD = P_ACTN_CD;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_ACTN_DESC;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$QRY_SEA_BL_ACTN_RPTS_SBAR
+PROCEDURE CGFK$QRY_SEA_BL_ACTN_RPTS_SBAR( P_RPT_TYPE_DESC IN OUT VARCHAR2 ,P_RPT_TYPE_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SRT.RPT_TYPE_DESC
+FROM SEA_RPT_TYPES SRT
+WHERE SRT.RPT_TYPE_CD = P_RPT_TYPE_CD;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_RPT_TYPE_DESC;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$CHK_SEA_BL_ACTN_RPTS_SBAR
+PROCEDURE CGFK$CHK_SEA_BL_ACTN_RPTS_SBAR( P_RPT_TYPE_DESC IN OUT VARCHAR2 ,P_RPT_TYPE_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SRT.RPT_TYPE_DESC
+FROM SEA_RPT_TYPES SRT
+WHERE SRT.RPT_TYPE_CD = P_RPT_TYPE_CD;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_RPT_TYPE_DESC;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$CHK_SEA_BL_ACTN_RPTS_S2
+PROCEDURE CGFK$CHK_SEA_BL_ACTN_RPTS_S2( P_PORT_CD IN NUMBER) IS
+CG$DUMMY VARCHAR2(1);
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM SD_PORTS
+WHERE PORT_CD = P_PORT_CD;
+BEGIN
+[fetch C: NO_DATA_FOUND when no row]
+END;
+END;
+## PU CGRI$CHK_SEA_BL_ACTN_RPTS
+PROCEDURE CGRI$CHK_SEA_BL_ACTN_RPTS( P_CHECK_BOTH IN BOOLEAN ,P_RPT_NBR IN NUMBER ,P_RPT_DT IN DATE ,P_RPT_TYPE_CD IN NUMBER ,P_PORT_CD IN NUMBER ) IS
+CG$DUMMY VARCHAR2(1);
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM SEA_BL_ACTNS SBA
+WHERE SBA.RPT_NBR <=> P_RPT_NBR AND SBA.RPT_DT <=> P_RPT_DT AND SBA.RPT_TYPE_CD <=> P_RPT_TYPE_CD AND SBA.PORT_CD = P_PORT_CD;
+BEGIN
+OPEN C;
+FETCH C
+INTO CG$DUMMY;
+IF C%FOUND THEN
+CLOSE C;
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(5, 'Cannot delete <p1> while dependent <p2> exists', 'محاضر على بوليصة','اجراءات على بوليصة' ), 'E', 'OFG', 5);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGTE$CHECK_CONSTRAINT_VIO
+CGTE$CHECK_CONSTRAINT_VIO constraint messages:
+  ORA-00001 SVM_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'رمــــز الجمرك,رقـم المانفيست,تـــــــــ' )
+  ORA-00001 VM_UK: 'سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات'
+  ORA-00001 VM_ARVL_UK: 'سبق تسجيل مانفيست لنفس الباخرة في نفس اليوم..تأكد من البيانات'
+  ORA-00001 SHP_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'Ship Cd' )
+  ORA-00001 SHP_UK: 'لا يمكن اضافة باخرة بنفس الاسم و الجنسية أكثر من مرة'
+  ORA-00001 SDP_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'رمز المنفذ' )
+  ORA-00001 SHAG_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'رقم وكيل الشحن' )
+  ORA-00001 SHAG_UK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', '' )
+  ORA-00001 VB_BL_NBR_UK: 'لا يمكن تكرار الرقم الأصلي للبوليصة على نفس المانفيست'
+  ORA-00001 BA_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'مسلسل البوليصة,رقم المانفيست,تاريخ المان' )
+  ORA-00001 SBACT_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'رمز الاجراء' )
+  ORA-00001 SBAR_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'RPT_TYPE_CD,RPT_NBR,PORT_CD,RPT_DT' )
+  ORA-00001 SRT_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'Rpt Type Cd' )
+  ORA-02290 IMPORT_BLS: 'لا يكون تاريخ تخزين البوليصة أو جمرك التسليم بدون قيمة،راجع المساندة'
+## PU CGBS$TOGGLE = template unit, cut
+## PU CGBS$SET_QUERY_MODE = template unit, cut
+## PU CGBS$MESSAGE_QUERY_MODE = template unit, cut
+## PU VALIDATE_RPT
+PROCEDURE VALIDATE_RPT IS
+v_vhcl_trans_count NUMBER;
+BEGIN
+IF :SEA_BL_ACTNS.ACTN_CD IS NOT NULL AND :SEA_BL_ACTNS.ACTN_CD IN (1,4,5,6,7,13,14) AND :SEA_BL_ACTN_RPTS.RPT_TYPE_CD IS NULL THEN
+STR.DISPARBMSG(18,595,'ERROR');
+:GLOBAL.SAVE_ERROR := 1;
+RAISE FORM_TRIGGER_FAILURE;
+ELSIF :SEA_BL_ACTNS.ACTN_CD =14 AND :SEA_BL_ACTN_RPTS.RPT_TYPE_CD=13 THEN
+SELECT COUNT(*) INTO v_vhcl_trans_count
+FROM VHCL_TRANSACTIONS v
+WHERE v.tran_seq =:SEA_BL_ACTN_RPTS.REF_NBR AND v.trans_date_h =:SEA_BL_ACTN_RPTS.REF_DT;
+IF v_vhcl_trans_count=0 THEN
+STR.DISPALERT(' رقـم البطاقة غير مسجل فى حركة السيارات','ERROR');
+:GLOBAL.SAVE_ERROR := 1;
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+IF NVL (gnrl.get_customs_setting ('HAWKMA_BLS', 21), 0) = 1 AND :SEA_BL_ACTNS.ACTN_CD = 1 AND :VSSL_BLS.BL_STA_CD IN (1,2,9) THEN
+DECLARE
+RET NUMBER ;
+V_MSG VARCHAR2(500) ;
+INST_CNT NUMBER;
+INST_CNT_CNTNR NUMBER;
+V_HWKMA NUMBER;
+CURSOR GET_BLS_CNTNR_DATA
+IS
+SELECT VSSL_BL_ITEMS.PORT_CD, VSSL_BL_ITEMS.MFST_TYPE, VSSL_BL_ITEMS.MFST_NBR, VSSL_BL_ITEMS.MFST_DT, VSSL_BL_ITEMS.BL_SEQ, VSSL_BLS.BL_NBR, VSSL_BL_ITEMS.CNTNR_SEQ, VSSL_CNTNRS.CNTNR_MRK
+FROM VSSL_BLS, VSSL_BL_ITEMS, VSSL_CNTNRS
+WHERE VSSL_BLS.PORT_CD = VSSL_BL_ITEMS.PORT_CD AND VSSL_BLS.MFST_TYPE = VSSL_BL_ITEMS.MFST_TYPE AND VSSL_BLS.MFST_NBR = VSSL_BL_ITEMS.MFST_NBR AND VSSL_BLS.MFST_DT = VSSL_BL_ITEMS.MFST_DT AND VSSL_BLS.BL_SEQ = VSSL_BL_ITEMS.BL_SEQ AND VSSL_BL_ITEMS.PORT_CD = VSSL_CNTNRS.PORT_CD AND VSSL_BL_ITEMS.MFST_TYPE = VSSL_CNTNRS.MFST_TYPE AND VSSL_BL_ITEMS.MFST_NBR = VSSL_CNTNRS.MFST_NBR AND VSSL_BL_ITEMS.MFST_DT = VSSL_CNTNRS.MFST_DT AND VSSL_BL_ITEMS.CNTNR_SEQ = VSSL_CNTNRS.CNTNR_SEQ AND VSSL_BLS.MFST_TYPE = 1 AND VSSL_BLS.PORT_CD = :VSSL_BLS.PORT_CD AND VSSL_BLS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND VSSL_BLS.MFST_NBR = :VSSL_BLS.MFST_NBR AND VSSL_BLS.MFST_DT = :VSSL_BLS.MFST_DT AND VSSL_BLS.BL_SEQ = :VSSL_BLS.BL_SEQ;
+BEGIN
+IF NVL (gnrl.get_customs_setting ('HAWKMA_BLS', 21), 0) = 1
+THEN
+SELECT COUNT (*)
+INTO INST_CNT
+FROM CSTMS_INSTS
+WHERE PORT_CD = :VSSL_BLS.PORT_CD AND UPPER (LTRIM (RTRIM (REPLACE (SEA_BL_NBR, ' ', '')))) =
+UPPER (LTRIM (RTRIM (REPLACE (:VSSL_BLS.BL_NBR, ' ', '')))) AND INST_TYPE = 7 AND INST_STATUS = 1;
+IF INST_CNT > 0
+THEN
+FOR REC IN GET_BLS_CNTNR_DATA
+LOOP
+HAWKMA.ADD_CNTNR_TO_HAWKMA (REC.PORT_CD, REC.MFST_NBR, REC.MFST_TYPE, REC.MFST_DT, REC.BL_SEQ, REC.CNTNR_SEQ);
+END LOOP;
+END IF;
+FOR REC IN GET_BLS_CNTNR_DATA
+LOOP
+SELECT COUNT (*)
+INTO INST_CNT_CNTNR
+FROM CSTMS_INSTS
+WHERE PORT_CD = REC.PORT_CD AND UPPER (LTRIM (RTRIM (REPLACE (SEA_CNTNR_MRK, ' ', '')))) =
+UPPER (LTRIM (RTRIM (REPLACE (REC.CNTNR_MRK, ' ', '')))) AND INST_TYPE = 8 AND INST_STATUS = 1;
+IF INST_CNT_CNTNR > 0
+THEN
+HAWKMA.ADD_CNTNR_TO_HAWKMA (REC.PORT_CD, REC.MFST_NBR, REC.MFST_TYPE, REC.MFST_DT, REC.BL_SEQ, REC.CNTNR_SEQ);
+END IF;
+END LOOP;
+END IF ;
+FOR REC IN GET_BLS_CNTNR_DATA
+LOOP
+V_HWKMA :=
+HAWKMA.IS_HAWKAMA_CNTNR_COMPLT (REC.PORT_CD, REC.MFST_NBR, REC.MFST_TYPE, REC.MFST_DT, REC.CNTNR_SEQ, REC.BL_SEQ);
+IF V_HWKMA = 1
+THEN
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=1 ;
+:SEA_BL_ACTNS.BILL_TYPE := 'متروكات-بحري';
+V_MSG := 'لا يمكن إتمام الخدمة ' ||'البوليصة تحت الإجراء الجمركي';
+STR.DISPALERT(V_MSG,'ERROR');
+FORMs_ddl('COMMIT');
+RAISE FORM_TRIGGER_FAILURE;
+ELSE
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=2 ;
+:SEA_BL_ACTNS.BILL_TYPE := '' ;
+END IF;
+END LOOP;
+END;
+ELSE
+:SEA_BL_ACTNS.SUSP_GOV_FLAG :=2 ;
+:SEA_BL_ACTNS.BILL_TYPE := '' ;
+END IF;
+END;
+## PU TRNFR_ALL_SELECTED_BLS
+PROCEDURE TRNFR_ALL_SELECTED_BLS IS
+V_SELECTED_BLS VARCHAR2(1000);
+V_TXT_SEQ VARCHAR2(10);
+V_TXT_SEQ_POS NUMBER;
+NEW_BL_STATUS NUMBER;
+CURR_RECORD NUMBER;
+ACTV_RET BOOLEAN;
+PKEY VARCHAR2(200);
+BEGIN
+IF :GLOBAL.ACTN_CD IS NULL THEN
+STR.DISPARBMSG(18,161,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+IF :GLOBAL.ACTN_CD = 1 THEN
+NEW_BL_STATUS := 2;
+ELSIF :GLOBAL.ACTN_CD = 2 THEN
+NEW_BL_STATUS := 1;
+ELSIF :GLOBAL.ACTN_CD IN (4,5,6) THEN
+NEW_BL_STATUS := 3;
+ELSIF :GLOBAL.ACTN_CD = 7 THEN
+NEW_BL_STATUS := 9;
+ELSIF :GLOBAL.ACTN_CD = 8 THEN
+NEW_BL_STATUS := 5;
+ELSIF :GLOBAL.ACTN_CD = 9 THEN
+NEW_BL_STATUS := 2;
+ELSE
+NEW_BL_STATUS := NULL;
+END IF;
+V_SELECTED_BLS := GET_TRNFR_BLS(NEW_BL_STATUS);
+IF V_SELECTED_BLS IS NOT NULL THEN
+WHILE V_SELECTED_BLS IS NOT NULL LOOP
+V_TXT_SEQ_POS := INSTR(V_SELECTED_BLS ,'#');
+IF V_TXT_SEQ_POS > 0 THEN
+V_TXT_SEQ := SUBSTR(V_SELECTED_BLS ,1,V_TXT_SEQ_POS-1);
+V_SELECTED_BLS := SUBSTR(V_SELECTED_BLS,V_TXT_SEQ_POS+1);
+ELSE
+V_TXT_SEQ := V_SELECTED_BLS;
+V_SELECTED_BLS := NULL;
+END IF;
+INSERT INTO SEA_BL_ACTNS(PORT_CD,MFST_TYPE,MFST_NBR,MFST_DT, BL_SEQ,ACTN_CD,ACTN_DT , ACTN_RSN, ACTN_NOTE, RPT_NBR, RPT_DT,RPT_TYPE_CD,ACTN_STA_CD,MFST_PORT_CD)
+VALUES (:VSSL_BLS.PORT_CD,:VSSL_BLS.MFST_TYPE,:VSSL_BLS.MFST_NBR, :VSSL_BLS.MFST_DT,V_TXT_SEQ,:GLOBAL.ACTN_CD, SYSDATE,:GLOBAL.ACTN_RSN, :GLOBAL.ACTN_NOTE,:GLOBAL.RPT_NBR,:GLOBAL.RPT_DT, :GLOBAL.RPT_TYPE_CD,2,:VSSL_BLS.PORT_CD);
+PKEY := :VSSL_BLS.PORT_CD || '!' || :VSSL_BLS.MFST_TYPE || '!' || :VSSL_BLS.MFST_NBR || '!' || :VSSL_BLS.MFST_DT || '!' || V_TXT_SEQ;
+ACTV_RET := ACTIVITY.ADD_ACTIVITY(18,4,17,PKEY);
+IF ACTV_RET = FALSE THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END LOOP;
+STR.DISPARBMSG(18,159,'INFORMATION');
+ELSE
+STR.DISPARBMSG(18,585,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+:GLOBAL.ACTN_CD := NULL;
+:GLOBAL.ACTN_RSN := NULL;
+:GLOBAL.ACTN_NOTE := NULL;
+:GLOBAL.RPT_NBR := NULL;
+:GLOBAL.RPT_DT := NULL;
+:GLOBAL.RPT_TYPE_CD := NULL;
+END;
+## PU SET_REQ_BLS_QRY
+PROCEDURE SET_REQ_BLS_QRY IS
+BEGIN
+IF :VSSL_MFSTS.BLS_DOMAIN = 1 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_STA_CD IN (0,1,4) AND NVL(EDI_STA_CD,1) <> 4');
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 2 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_STA_CD = 4 AND NVL(EDI_STA_CD,1) <> 4');
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 3 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_STA_CD =2 AND NVL(EDI_STA_CD,1) <> 4');
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 4 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_STA_CD = 3 AND NVL(EDI_STA_CD,1) <> 4');
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 10 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_STA_CD = 36 AND NVL(EDI_STA_CD,1) <> 4');
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 11 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_STA_CD = 37 AND NVL(EDI_STA_CD,1) <> 4');
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 5 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_STA_CD = 9 AND NVL(EDI_STA_CD,1) <> 4');
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 6 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_STA_CD = 5 AND NVL(EDI_STA_CD,1) <> 4');
+ELSIF :VSSL_MFSTS.BLS_DOMAIN = 9 THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'');
+END IF;
+IF :PARAMETER.P_BL_SEQ_ARRAY IS NOT NULL THEN
+SET_BLOCK_PROPERTY('VSSL_BLS',DEFAULT_WHERE,'BL_SEQ IN '||:PARAMETER.P_BL_SEQ_ARRAY);
+END IF;
+END;
+## PU SAVE_ALL_SELECTED_BLS
+PROCEDURE SAVE_ALL_SELECTED_BLS IS
+V_SELECTED_BLS VARCHAR2(1000);
+V_TXT_SEQ VARCHAR2(10);
+V_TXT_SEQ_POS NUMBER;
+NEW_BL_STATUS NUMBER;
+CURR_RECORD NUMBER;
+ACTV_RET BOOLEAN;
+PKEY VARCHAR2(200);
+ACTV_TYPE NUMBER;
+BEGIN
+IF :GLOBAL.ACTN_CD = 1 THEN
+NEW_BL_STATUS := 2;
+ELSIF :GLOBAL.ACTN_CD = 2 THEN
+NEW_BL_STATUS := 1;
+ELSIF :GLOBAL.ACTN_CD IN (4,5,6) THEN
+NEW_BL_STATUS := 3;
+ELSIF :GLOBAL.ACTN_CD = 7 THEN
+NEW_BL_STATUS := 9;
+ELSIF :GLOBAL.ACTN_CD = 8 THEN
+NEW_BL_STATUS := 5;
+ELSIF :GLOBAL.ACTN_CD = 9 THEN
+NEW_BL_STATUS := 2;
+ELSIF :GLOBAL.ACTN_CD = 12 THEN
+NEW_BL_STATUS := 3;
+ELSIF :GLOBAL.ACTN_CD = 13 THEN
+NEW_BL_STATUS := 36;
+ELSIF :GLOBAL.ACTN_CD = 14 THEN
+NEW_BL_STATUS := 37;
+ELSE
+NEW_BL_STATUS := NULL;
+END IF;
+GO_BLOCK('VSSL_BLS');
+CURR_RECORD := :SYSTEM.CURSOR_RECORD;
+V_SELECTED_BLS := GET_SELECTED_BLS(NEW_BL_STATUS);
+IF V_SELECTED_BLS IS NOT NULL THEN
+WHILE V_SELECTED_BLS IS NOT NULL LOOP
+V_TXT_SEQ_POS := INSTR(V_SELECTED_BLS ,'#');
+IF V_TXT_SEQ_POS > 0 THEN
+V_TXT_SEQ := SUBSTR(V_SELECTED_BLS ,1,V_TXT_SEQ_POS-1);
+V_SELECTED_BLS := SUBSTR(V_SELECTED_BLS,V_TXT_SEQ_POS+1);
+ELSE
+V_TXT_SEQ := V_SELECTED_BLS;
+V_SELECTED_BLS := NULL;
+END IF;
+INSERT INTO SEA_BL_ACTNS(PORT_CD,MFST_TYPE,MFST_NBR,MFST_DT, BL_SEQ,ACTN_CD,ACTN_DT , ACTN_RSN, ACTN_NOTE, RPT_NBR, RPT_DT,RPT_TYPE_CD,MFST_PORT_CD)
+VALUES (:VSSL_BLS.PORT_CD,:VSSL_BLS.MFST_TYPE,:VSSL_BLS.MFST_NBR, :VSSL_BLS.MFST_DT,V_TXT_SEQ,:GLOBAL.ACTN_CD, SYSDATE,:GLOBAL.ACTN_RSN, :GLOBAL.ACTN_NOTE,:GLOBAL.RPT_NBR,:GLOBAL.RPT_DT, :GLOBAL.RPT_TYPE_CD,:VSSL_BLS.PORT_CD);
+IF :GLOBAL.ACTN_CD = 1 THEN
+ACTV_TYPE := 21;
+ELSIF :GLOBAL.ACTN_CD = 2 THEN
+ACTV_TYPE := 22;
+ELSIF :GLOBAL.ACTN_CD = 3 THEN
+ACTV_TYPE := 23;
+ELSIF :GLOBAL.ACTN_CD = 4 THEN
+ACTV_TYPE := 24;
+ELSIF :GLOBAL.ACTN_CD = 5 THEN
+ACTV_TYPE := 25;
+ELSIF :GLOBAL.ACTN_CD = 6 THEN
+ACTV_TYPE := 26;
+ELSIF :GLOBAL.ACTN_CD = 7 THEN
+ACTV_TYPE := 27;
+ELSIF :GLOBAL.ACTN_CD = 9 THEN
+ACTV_TYPE := 29;
+ELSIF :GLOBAL.ACTN_CD = 12 THEN
+ACTV_TYPE := 30;
+ELSIF :GLOBAL.ACTN_CD = 13 THEN
+ACTV_TYPE := 61;
+ELSIF :GLOBAL.ACTN_CD = 14 THEN
+ACTV_TYPE := 61;
+END IF;
+PKEY := :VSSL_BLS.PORT_CD || '!' || :VSSL_BLS.MFST_TYPE || '!' || :VSSL_BLS.MFST_NBR || '!' || :VSSL_BLS.MFST_DT || '!' || V_TXT_SEQ;
+ACTV_RET := ACTIVITY.ADD_ACTIVITY(18,4,ACTV_TYPE,PKEY);
+IF ACTV_RET = FALSE THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END LOOP;
+STR.DISPARBMSG(18,159,'INFORMATION');
+ELSE
+STR.DISPARBMSG(18,585,'ERROR');
+:GLOBAL.ACTN_CD := NULL;
+:GLOBAL.ACTN_RSN := NULL;
+:GLOBAL.ACTN_NOTE := NULL;
+:GLOBAL.RPT_NBR := NULL;
+:GLOBAL.RPT_DT := NULL;
+:GLOBAL.RPT_TYPE_CD := NULL;
+DELETE FROM SEA_BL_ACTN_RPTS WHERE ROWID = :GLOBAL.SPSS6100_ROWID;
+COMMIT;
+GO_BLOCK('VSSL_BLS');
+GO_RECORD(CURR_RECORD);
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+:GLOBAL.ACTN_CD := NULL;
+:GLOBAL.ACTN_RSN := NULL;
+:GLOBAL.ACTN_NOTE := NULL;
+:GLOBAL.RPT_NBR := NULL;
+:GLOBAL.RPT_DT := NULL;
+:GLOBAL.RPT_TYPE_CD := NULL;
+GO_RECORD(CURR_RECORD);
+END;
+## PU SAVE_ALL_BLS_RPT
+PROCEDURE SAVE_ALL_BLS_RPT IS
+V_SELECTED_BLS VARCHAR2(1000);
+V_TXT_SEQ VARCHAR2(10);
+V_TXT_SEQ_POS NUMBER;
+V_ACTN_CD NUMBER;
+V_ACTN_DT DATE;
+V_ACTN_RSN VARCHAR2(200);
+V_ACTN_NOTE VARCHAR2(300);
+BEGIN
+V_ACTN_CD := :SEA_BL_ACTNS.ACTN_CD;
+V_ACTN_DT := :SEA_BL_ACTNS.ACTN_DT;
+V_ACTN_RSN := :SEA_BL_ACTNS.ACTN_RSN;
+V_ACTN_NOTE := :SEA_BL_ACTNS.ACTN_NOTE;
+V_SELECTED_BLS := GET_SELECTED_BLS( NULL);
+IF V_SELECTED_BLS IS NOT NULL THEN
+WHILE V_SELECTED_BLS IS NOT NULL LOOP
+V_TXT_SEQ_POS := INSTR(V_SELECTED_BLS ,'#');
+IF V_TXT_SEQ_POS >0 THEN
+V_TXT_SEQ := SUBSTR(V_SELECTED_BLS ,1,V_TXT_SEQ_POS-1);
+V_SELECTED_BLS := SUBSTR(V_SELECTED_BLS,V_TXT_SEQ_POS+1);
+ELSE
+V_TXT_SEQ := V_SELECTED_BLS;
+V_SELECTED_BLS := NULL;
+END IF;
+UPDATE SEA_BL_ACTNS
+SET RPT_NBR = :SEA_BL_ACTN_RPTS.RPT_NBR , RPT_DT = :SEA_BL_ACTN_RPTS.RPT_DT , RPT_TYPE_CD = :SEA_BL_ACTN_RPTS.RPT_TYPE_CD
+WHERE PORT_CD = :VSSL_BLS.PORT_CD AND MFST_TYPE = :VSSL_BLS.MFST_TYPE AND MFST_NBR = :VSSL_BLS.MFST_NBR AND MFST_DT = :VSSL_BLS.MFST_DT AND BL_SEQ = V_TXT_SEQ AND ACTN_CD = V_ACTN_CD AND ACTN_DT = V_ACTN_DT;
+END LOOP;
+ELSE
+STR.DISPARBMSG(18,585,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU INSERT_LFT_BLS
+PROCEDURE INSERT_LFT_BLS(P_TXT_BL_SEQ VARCHAR2) IS
+V_BL_NBR NUMBER;
+V_CURR_DT DATE:=HIJDATE_DB.Cur_Hij_Date;
+BEGIN
+SELECT NVL(MAX(RET_BILL_NBR),0)+1
+INTO V_BL_NBR
+FROM RET_REPS
+WHERE PORT_CD = :VSSL_BLS.PORT_CD
+;
+INSERT INTO LFT_BILLS(PORT_CD,LFT_BILL_NBR,LFT_DATE,LFT_TYPE,S_MFST_PORT_CD,S_MFST_TYPE,S_MFST_NBR,S_MFST_DT,S_BL_SEQ,S_BL_STA_CD, SPECIAL_BILL_NBR,BILL_QTY,BILL_WT,BILL_DESC,BILL_CTGRY,EVLU_BILL_QTY,EVLU_BILL_WT,STAGE_CD,BLNC_QTY,BLNC_WT)
+VALUES (:VSSL_BLS.PORT_CD,V_BL_NBR,V_CURR_DT,3,:VSSL_BLS.PORT_CD,:VSSL_BLS.MFST_TYPE,:VSSL_BLS.MFST_NBR,:VSSL_BLS.MFST_DT, P_TXT_BL_SEQ,:VSSL_BLS.BL_STA_CD,:VSSL_BLS.BL_NBR,:VSSL_BLS.BL_TOT_ITEMS,:VSSL_BLS.BL_TOT_KG_WGT, :VSSL_BLS.BL_SHPMT_GNRL_DESC,1,:VSSL_BLS.BL_TOT_ITEMS,:VSSL_BLS.BL_TOT_KG_WGT,7, :VSSL_BLS.BL_TOT_ITEMS,:VSSL_BLS.BL_TOT_KG_WGT)
+;
+INSERT INTO LFT_ITEMS(PORT_CD,LFT_BILL_NBR,LFT_ITEM_NBR,ITEM_QTY,ITEM_WT,ITEM_DESC,ITEM_MARK,CNTNR_SEQ,ITEM_CTRY_CD,SALE_PROCES,BLNC_QTY,BLNC_WT,STAGE_CD)
+(SELECT :VSSL_BLS.PORT_CD,V_BL_NBR,ITEM_SEQ,:VSSL_BLS.BL_TOT_ITEMS,:VSSL_BLS.BL_TOT_KG_WGT,ITEM_GDS_DESC,ITEM_MARK, CNTNR_SEQ,:VSSL_BLS.CTRY_CD,1,:VSSL_BLS.BL_TOT_ITEMS,:VSSL_BLS.BL_TOT_KG_WGT,7
+FROM VSSL_BL_ITEMS
+WHERE PORT_CD = :VSSL_BLS.PORT_CD AND MFST_TYPE=:VSSL_BLS.MFST_TYPE AND MFST_NBR=:VSSL_BLS.MFST_NBR AND MFST_DT =:VSSL_BLS.MFST_DT AND BL_SEQ = P_TXT_BL_SEQ)
+;
+END;
+## PU GET_TRNFR_BLS
+FUNCTION GET_TRNFR_BLS(NEW_STAT IN NUMBER) RETURN VARCHAR2 IS
+TXT_RES VARCHAR2(1000);
+COUNTER NUMBER := 0;
+VALID_BL BOOLEAN;
+BEGIN
+GO_BLOCK('VSSL_BLS');
+TXT_RES := NULL;
+FIRST_RECORD;
+COUNTER := 0;
+WHILE :SYSTEM.LAST_RECORD <> 'TRUE' LOOP
+IF :VSSL_BLS.BL_SEQ IS NOT NULL AND :INCLUDE_FLAG > 0 THEN
+VALID_BL := TRUE;
+IF NEW_STAT = 2 AND :VSSL_BLS.BL_STA_CD IN (0,1,4) THEN
+IF HIJDATE.HIJ_DATE_DIFF_IN_DAYS(:VSSL_BLS.BL_UNLD_DT,HIJDATE.CUR_HIJ_DATE) < :GLOBAL.DAYS_BEFORE_BL_LEFT THEN
+VALID_BL := FALSE;
+END IF;
+END IF;
+IF TXT_RES IS NULL THEN
+TXT_RES := :VSSL_BLS.BL_SEQ;
+COUNTER := COUNTER +1;
+IF NEW_STAT IS NOT NULL THEN
+IF VALID_BL THEN
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+END IF;
+ELSE
+TXT_RES := TXT_RES || '#' || :VSSL_BLS.BL_SEQ;
+COUNTER := COUNTER +1;
+IF NEW_STAT IS NOT NULL THEN
+IF VALID_BL THEN
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+END IF;
+END IF;
+END IF;
+NEXT_RECORD;
+END LOOP;
+IF :VSSL_BLS.BL_SEQ IS NOT NULL AND :INCLUDE_FLAG > 0 THEN
+VALID_BL := TRUE;
+IF NEW_STAT = 2 AND :VSSL_BLS.BL_STA_CD IN (0,1,4) THEN
+IF HIJDATE.HIJ_DATE_DIFF_IN_DAYS(:VSSL_BLS.BL_UNLD_DT,HIJDATE.CUR_HIJ_DATE) < :GLOBAL.DAYS_BEFORE_BL_LEFT THEN
+VALID_BL := FALSE;
+END IF;
+END IF;
+IF TXT_RES IS NULL THEN
+TXT_RES := :VSSL_BLS.BL_SEQ;
+COUNTER := COUNTER +1;
+IF NEW_STAT IS NOT NULL THEN
+IF VALID_BL THEN
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+END IF;
+ELSE
+TXT_RES := TXT_RES || '#' || :VSSL_BLS.BL_SEQ;
+COUNTER := COUNTER +1;
+IF NEW_STAT IS NOT NULL THEN
+IF VALID_BL THEN
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+END IF;
+END IF;
+END IF;
+RETURN TXT_RES;
+END;
+## PU GET_SELECTED_BLS
+FUNCTION GET_SELECTED_BLS(NEW_STAT IN NUMBER) RETURN VARCHAR2 IS
+TXT_RES VARCHAR2(1000);
+COUNTER NUMBER := 0;
+VALID_BL BOOLEAN;
+BL_DLVY NUMBER := 0;
+BEGIN
+GO_BLOCK('VSSL_BLS');
+TXT_RES := NULL;
+FIRST_RECORD;
+COUNTER := 0;
+WHILE :SYSTEM.LAST_RECORD <> 'TRUE' LOOP
+IF :VSSL_BLS.BL_SEQ IS NOT NULL AND :INCLUDE_FLAG > 0 THEN
+VALID_BL := TRUE;
+IF NEW_STAT = 2 AND :VSSL_BLS.BL_STA_CD IN (0,1,4) THEN
+IF HIJDATE.HIJ_DATE_DIFF_IN_DAYS(:VSSL_BLS.BL_UNLD_DT,HIJDATE.CUR_HIJ_DATE) < :GLOBAL.DAYS_BEFORE_BL_LEFT THEN
+STR.DISPALERT(' لا يمكن تحويل البوليصة من مفتحة إلى متروكة قبل مرور' || :GLOBAL.DAYS_BEFORE_BL_LEFT || 'يوما على انتهاء تفريغها ','ERROR');
+VALID_BL := FALSE;
+END IF;
+END IF;
+IF :GLOBAL.ACTN_CD = 12 AND :VSSL_BLS.STRG_LOC_CD <> 4 THEN
+STR.DISPALERT('البوليصة ' || :VSSL_BLS.BL_SEQ || ' ليست ترانزيت','ERROR');
+VALID_BL := FALSE;
+END IF;
+IF :GLOBAL.ACTN_CD = 13 AND :VSSL_BLS.SHPMT_TYPE_CD <> 10 THEN
+STR.DISPALERT('ارسالية البوليصة تسلسل' || ' ' || :VSSL_BLS.BL_SEQ || ' ' || 'ليست مواشي','ERROR');
+VALID_BL := FALSE;
+END IF;
+IF(:GLOBAL.ACTN_CD = 13 ) AND :VSSL_BLS.BL_STA_CD NOT IN ( 1,21,4,24) THEN
+STR.DISPALERT('لا يمكن تنفيذ هذا الاجراء إلا للبوالص المفتحة','ERROR');
+VALID_BL := FALSE;
+END IF;
+IF :GLOBAL.ACTN_CD = 14 AND :VSSL_BLS.BL_STA_CD NOT IN ( 1,21,4,24) THEN
+STR.DISPALERT('لا يمكن تنفيذ هذا الاجراء إلا للبوالص المفتحة','ERROR');
+VALID_BL := FALSE;
+END IF;
+IF VALID_BL THEN
+IF TXT_RES IS NULL THEN
+TXT_RES := :VSSL_BLS.BL_SEQ;
+COUNTER := COUNTER +1;
+IF NEW_STAT IS NOT NULL THEN
+IF NEW_STAT = 1 THEN
+SELECT COUNT(1) INTO BL_DLVY FROM DUAL WHERE EXISTS
+(SELECT 1 FROM SEA_DLVY_ITEMS
+WHERE SEA_DLVY_ITEMS.MFST_PORT_CD = :VSSL_BLS.PORT_CD AND SEA_DLVY_ITEMS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND SEA_DLVY_ITEMS.MFST_NBR = :VSSL_BLS.MFST_NBR AND SEA_DLVY_ITEMS.MFST_DT = :VSSL_BLS.MFST_DT AND SEA_DLVY_ITEMS.BL_SEQ = :VSSL_BLS.BL_SEQ);
+IF BL_DLVY > 0 THEN
+:VSSL_BLS.BL_STA_CD := 4;
+ELSE
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+ELSE
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+END IF;
+ELSE
+TXT_RES := TXT_RES || '#' || :VSSL_BLS.BL_SEQ;
+COUNTER := COUNTER +1;
+IF NEW_STAT IS NOT NULL THEN
+IF NEW_STAT = 1 THEN
+SELECT COUNT(1) INTO BL_DLVY FROM DUAL WHERE EXISTS
+(SELECT 1 FROM SEA_DLVY_ITEMS
+WHERE SEA_DLVY_ITEMS.MFST_PORT_CD = :VSSL_BLS.PORT_CD AND SEA_DLVY_ITEMS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND SEA_DLVY_ITEMS.MFST_NBR = :VSSL_BLS.MFST_NBR AND SEA_DLVY_ITEMS.MFST_DT = :VSSL_BLS.MFST_DT AND SEA_DLVY_ITEMS.BL_SEQ = :VSSL_BLS.BL_SEQ);
+IF BL_DLVY > 0 THEN
+:VSSL_BLS.BL_STA_CD := 4;
+ELSE
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+ELSE
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+END IF;
+END IF;
+END IF;
+END IF;
+NEXT_RECORD;
+END LOOP;
+IF :VSSL_BLS.BL_SEQ IS NOT NULL AND :INCLUDE_FLAG > 0 THEN
+VALID_BL := TRUE;
+IF NEW_STAT = 2 AND :VSSL_BLS.BL_STA_CD IN (0,1,4) THEN
+IF HIJDATE.HIJ_DATE_DIFF_IN_DAYS(:VSSL_BLS.BL_UNLD_DT,HIJDATE.CUR_HIJ_DATE) < :GLOBAL.DAYS_BEFORE_BL_LEFT THEN
+STR.DISPALERT(' لا يمكن تحويل البوليصة من مفتحة إلى متروكة قبل مرور' || :GLOBAL.DAYS_BEFORE_BL_LEFT || 'يوما على انتهاء تفريغها ','ERROR');
+VALID_BL := FALSE;
+END IF;
+END IF;
+IF :GLOBAL.ACTN_CD = 12 AND :VSSL_BLS.STRG_LOC_CD <> 4 THEN
+STR.DISPALERT('البوليصة ' || :VSSL_BLS.BL_SEQ || ' ليست ترانزيت','ERROR');
+VALID_BL := FALSE;
+END IF;
+IF :GLOBAL.ACTN_CD = 13 AND :VSSL_BLS.SHPMT_TYPE_CD <> 10 THEN
+STR.DISPALERT('البوليصة ارسالية' || :VSSL_BLS.BL_SEQ || ' ليست مواشي','ERROR');
+VALID_BL := FALSE;
+END IF;
+IF (:GLOBAL.ACTN_CD = 13 ) AND :VSSL_BLS.BL_STA_CD NOT IN ( 1,21,4,24) THEN
+STR.DISPALERT('لا يمكن تنفيذ هذا الاجراء إلا للبوالص المفتحة','ERROR');
+VALID_BL := FALSE;
+END IF;
+IF ( :GLOBAL.ACTN_CD = 14) AND :VSSL_BLS.BL_STA_CD NOT IN ( 1,21,4,24) THEN
+STR.DISPALERT(' لا يمكن تنفيذ هذا الاجراء إلا للبوالص المفتحة','ERROR');
+VALID_BL := FALSE;
+END IF;
+IF VALID_BL THEN
+IF TXT_RES IS NULL THEN
+TXT_RES := :VSSL_BLS.BL_SEQ;
+COUNTER := COUNTER +1;
+IF NEW_STAT IS NOT NULL THEN
+IF NEW_STAT = 1 THEN
+SELECT COUNT(1) INTO BL_DLVY FROM DUAL WHERE EXISTS
+(SELECT 1 FROM SEA_DLVY_ITEMS
+WHERE SEA_DLVY_ITEMS.MFST_PORT_CD = :VSSL_BLS.PORT_CD AND SEA_DLVY_ITEMS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND SEA_DLVY_ITEMS.MFST_NBR = :VSSL_BLS.MFST_NBR AND SEA_DLVY_ITEMS.MFST_DT = :VSSL_BLS.MFST_DT AND SEA_DLVY_ITEMS.BL_SEQ = :VSSL_BLS.BL_SEQ);
+IF BL_DLVY > 0 THEN
+:VSSL_BLS.BL_STA_CD := 4;
+ELSE
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+ELSE
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+END IF;
+ELSE
+TXT_RES := TXT_RES || '#' || :VSSL_BLS.BL_SEQ;
+COUNTER := COUNTER +1;
+IF NEW_STAT IS NOT NULL THEN
+IF NEW_STAT = 1 THEN
+SELECT COUNT(1) INTO BL_DLVY FROM DUAL WHERE EXISTS
+(SELECT 1 FROM SEA_DLVY_ITEMS
+WHERE SEA_DLVY_ITEMS.MFST_PORT_CD = :VSSL_BLS.PORT_CD AND SEA_DLVY_ITEMS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND SEA_DLVY_ITEMS.MFST_NBR = :VSSL_BLS.MFST_NBR AND SEA_DLVY_ITEMS.MFST_DT = :VSSL_BLS.MFST_DT AND SEA_DLVY_ITEMS.BL_SEQ = :VSSL_BLS.BL_SEQ);
+IF BL_DLVY > 0 THEN
+:VSSL_BLS.BL_STA_CD := 4;
+ELSE
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+ELSE
+:VSSL_BLS.BL_STA_CD := NEW_STAT;
+END IF;
+END IF;
+END IF;
+END IF;
+END IF;
+RETURN TXT_RES;END;
+## PU EXEC_FUNS
+PROCEDURE EXEC_FUNS(F_CODE IN VARCHAR2) IS
+MESSAGE_LEVEL NUMBER := :SYSTEM.MESSAGE_LEVEL;
+BEGIN
+IF F_CODE = 'CD5_BL_CNTNRS' THEN
+CALL_BL_CNTNRS_LOV;
+ELSIF F_CODE = 'CD10_BL_ITEMS' THEN
+CALL_BL_ITEMS_LOV;
+ELSIF F_CODE = 'CD15_BL_ACTNS' THEN
+CALL_BL_ACTNS_LOV;
+ELSIF F_CODE = 'CD20_BL_DLVRY' THEN
+CALL_BL_DLVRY_LOV;
+ELSIF F_CODE = 'CD30_BL_CHK_ALL' THEN
+CHK_ALL_BLS;
+ELSIF F_CODE = 'TRNFR_TO_LEFT' THEN
+:SYSTEM.MESSAGE_LEVEL := 25;
+COMMIT_FORM;
+:GLOBAL.SAVE_TIMER := 0;
+IF :GLOBAL.SAVE_ERROR <> 1 THEN
+TRNFR_ALL_SELECTED_BLS;
+COMMIT;
+GO_BLOCK('VSSL_BLS');
+EXECUTE_QUERY;
+ELSE
+:GLOBAL.SAVE_ERROR := 0;
+END IF;
+:SYSTEM.MESSAGE_LEVEL := MESSAGE_LEVEL;
+ELSIF F_CODE = 'CONFIRM_TRNFR_TO_LEFT' THEN
+CONFIRM_TRNFR_TO_LEFT;
+END IF;
+END;
+## PU DISP_ACTN_ATTCH_RPT
+PROCEDURE DISP_ACTN_ATTCH_RPT IS
+CURR_BLOCK VARCHAR2(200);
+ALERT_RET NUMBER;
+BEGIN
+IF :SEA_BL_ACTNS.RPT_TYPE_CD IS NOT NULL AND :SEA_BL_ACTNS.RPT_NBR IS NOT NULL AND :SEA_BL_ACTNS.RPT_DT IS NOT NULL THEN
+:GLOBAL.EXEC_QRY_NOW := 1;
+GO_BLOCK('SEA_BL_ACTN_RPTS');
+IF :SYSTEM.RECORD_STATUS = 'CHANGED' THEN
+ALERT_RET := STR.DISPARBMSG(18,580,'CONFIRM');
+IF ALERT_RET = ALERT_BUTTON1 THEN
+COMMIT_FORM;
+END IF;
+END IF;
+EXECUTE_QUERY(NO_VALIDATE);
+:GLOBAL.EXEC_QRY_NOW := 0;
+ELSE
+CURR_BLOCK := :SYSTEM.CURSOR_BLOCK;
+GO_BLOCK('SEA_BL_ACTN_RPTS');
+IF :SYSTEM.RECORD_STATUS = 'CHANGED' THEN
+ALERT_RET := STR.DISPARBMSG(18,580,'CONFIRM');
+IF ALERT_RET = ALERT_BUTTON1 THEN
+COMMIT_FORM;
+END IF;
+END IF;
+IF :SYSTEM.RECORD_STATUS NOT IN ('NEW','INSERT') THEN
+CLEAR_BLOCK(NO_VALIDATE);
+END IF;
+IF CURR_BLOCK = 'SEA_BL_ACTNS' THEN
+GO_BLOCK('VSSL_BLS');
+ELSIF CURR_BLOCK = 'SEA_BL_ACTN_RPTS' THEN
+IF :SYSTEM.MOUSE_ITEM IS NOT NULL THEN
+IF INSTR(:SYSTEM.MOUSE_ITEM,'SEA_BL_ACTN_RPTS') <> 0 THEN
+GO_BLOCK('SEA_BL_ACTN_RPTS');
+ELSE
+GO_BLOCK('VSSL_BLS');
+END IF;
+ELSE
+GO_BLOCK('VSSL_BLS');
+END IF;
+ELSE
+GO_BLOCK(CURR_BLOCK);
+END IF;
+END IF;
+END;
+## PU CONFIRM_TRNFR_TO_LEFT
+PROCEDURE CONFIRM_TRNFR_TO_LEFT IS
+V_REJECTED_BLS VARCHAR2(1000);
+V_SELECTED_BLS VARCHAR2(1000);
+V_SELECTED_BLS2 VARCHAR2(1000);
+V_TXT_SEQ VARCHAR2(10);
+V_TXT_SEQ_POS NUMBER;
+RPT_COUNT NUMBER;
+MESSAGE_LEVEL NUMBER := :SYSTEM.MESSAGE_LEVEL;
+ACTV_RET BOOLEAN;
+PKEY VARCHAR2(200);
+BEGIN
+:SYSTEM.MESSAGE_LEVEL := 25;
+V_REJECTED_BLS := NULL;
+V_SELECTED_BLS := GET_SELECTED_BLS(NULL);
+V_SELECTED_BLS2 := V_SELECTED_BLS;
+IF V_SELECTED_BLS IS NOT NULL THEN
+WHILE V_SELECTED_BLS IS NOT NULL LOOP
+RPT_COUNT := 0;
+V_TXT_SEQ_POS := INSTR(V_SELECTED_BLS ,'#');
+IF V_TXT_SEQ_POS > 0 THEN
+V_TXT_SEQ := SUBSTR(V_SELECTED_BLS ,1,V_TXT_SEQ_POS-1);
+V_SELECTED_BLS := SUBSTR(V_SELECTED_BLS,V_TXT_SEQ_POS+1);
+ELSE
+V_TXT_SEQ := V_SELECTED_BLS;
+V_SELECTED_BLS := NULL;
+END IF;
+SELECT COUNT(*) INTO RPT_COUNT FROM SEA_BL_ACTNS
+WHERE SEA_BL_ACTNS.MFST_PORT_CD = :VSSL_BLS.PORT_CD AND
+SEA_BL_ACTNS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND
+SEA_BL_ACTNS.MFST_NBR = :VSSL_BLS.MFST_NBR AND
+SEA_BL_ACTNS.MFST_DT = :VSSL_BLS.MFST_DT AND
+SEA_BL_ACTNS.BL_SEQ = V_TXT_SEQ AND
+SEA_BL_ACTNS.ACTN_STA_CD = 2;
+IF RPT_COUNT = 0 THEN
+IF V_REJECTED_BLS IS NULL THEN
+V_REJECTED_BLS := V_TXT_SEQ;
+ELSE
+V_REJECTED_BLS := V_REJECTED_BLS || ' , ' || V_TXT_SEQ;
+END IF;
+ELSE
+UPDATE VSSL_BLS SET BL_STA_CD = 2
+WHERE PORT_CD = :VSSL_BLS.PORT_CD AND
+MFST_TYPE = :VSSL_BLS.MFST_TYPE AND
+MFST_NBR = :VSSL_BLS.MFST_NBR AND
+MFST_DT = :VSSL_BLS.MFST_DT AND
+BL_SEQ = V_TXT_SEQ
+;
+INSERT_LFT_BLS(V_TXT_SEQ);
+PKEY := :VSSL_BLS.PORT_CD || '!' || :VSSL_BLS.MFST_TYPE || '!' || :VSSL_BLS.MFST_NBR || '!' || :VSSL_BLS.MFST_DT || '!' || V_TXT_SEQ;
+ACTV_RET := ACTIVITY.ADD_ACTIVITY(18,4,18,PKEY);
+IF ACTV_RET = FALSE THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+END LOOP;
+IF V_REJECTED_BLS IS NOT NULL THEN
+MESSAGE(' هذه البوالص لم يتم اعتمادها من رئيس قسم المانفيست' || V_REJECTED_BLS);
+MESSAGE(' هذه البوالص لم يتم اعتمادها من رئيس قسم المانفيست' || V_REJECTED_BLS);
+END IF;
+IF V_SELECTED_BLS2 <> NVL(V_REJECTED_BLS,'#') THEN
+IF V_SELECTED_BLS2 IS NOT NULL THEN
+WHILE V_SELECTED_BLS2 IS NOT NULL LOOP
+V_TXT_SEQ_POS := INSTR(V_SELECTED_BLS2 ,'#');
+IF V_TXT_SEQ_POS > 0 THEN
+V_TXT_SEQ := SUBSTR(V_SELECTED_BLS2 ,1,V_TXT_SEQ_POS-1);
+V_SELECTED_BLS2 := SUBSTR(V_SELECTED_BLS2,V_TXT_SEQ_POS+1);
+ELSE
+V_TXT_SEQ := V_SELECTED_BLS2;
+V_SELECTED_BLS2 := NULL;
+END IF;
+UPDATE SEA_BL_ACTNS SET ACTN_STA_CD = 3
+WHERE SEA_BL_ACTNS.MFST_PORT_CD = :VSSL_BLS.PORT_CD AND
+SEA_BL_ACTNS.MFST_TYPE = :VSSL_BLS.MFST_TYPE AND
+SEA_BL_ACTNS.MFST_NBR = :VSSL_BLS.MFST_NBR AND
+SEA_BL_ACTNS.MFST_DT = :VSSL_BLS.MFST_DT AND
+SEA_BL_ACTNS.BL_SEQ = V_TXT_SEQ AND
+SEA_BL_ACTNS.ACTN_STA_CD = 2;
+END LOOP;
+END IF;
+COMMIT;
+GO_BLOCK('VSSL_BLS');
+EXECUTE_QUERY;
+END IF;
+:SYSTEM.MESSAGE_LEVEL := MESSAGE_LEVEL;
+STR.DISPARBMSG(18,159,'INFORMATION');
+ELSE
+STR.DISPARBMSG(18,585,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU CHK_ALL_BLS
+PROCEDURE CHK_ALL_BLS IS
+ACTN_CURR_RECORD NUMBER := 0;
+BL_CURR_RECORD NUMBER := 0;
+BL_CURR_BL NUMBER := 0;
+ALERT_RET NUMBER;
+MESSAGE_LEVEL NUMBER := :SYSTEM.MESSAGE_LEVEL;
+BEGIN
+:SYSTEM.MESSAGE_LEVEL := 25;
+IF :VSSL_MFSTS.BLS_DOMAIN IN (6,9) THEN
+RETURN;
+END IF;
+GO_BLOCK('SEA_BL_ACTNS');
+IF :SYSTEM.RECORD_STATUS = 'QUERY' OR :SYSTEM.RECORD_STATUS = 'NEW' THEN
+ACTN_CURR_RECORD := :SYSTEM.CURSOR_RECORD;
+ELSE
+ALERT_RET := STR.DISPARBMSG(18,580,'CONFIRM');
+IF ALERT_RET = ALERT_BUTTON1 THEN
+IF :SYSTEM.RECORD_STATUS = 'CHANGED' THEN
+COMMIT_FORM;
+ELSE
+COMMIT_FORM;
+ACTN_CURR_RECORD := :SYSTEM.CURSOR_RECORD;
+:GLOBAL.SAVE_TIMER := 0;
+IF :GLOBAL.SAVE_ERROR <> 1 THEN
+SAVE_ALL_SELECTED_BLS;
+COMMIT;
+ELSE
+:GLOBAL.SAVE_ERROR := 0;
+END IF;
+END IF;
+ELSE
+CLEAR_BLOCK(NO_VALIDATE);
+END IF;
+END IF;
+GO_BLOCK('VSSL_BLS');
+IF :SYSTEM.RECORD_STATUS IN ('QUERY','CHANGED') THEN
+BL_CURR_BL := :VSSL_BLS.BL_SEQ;
+END IF;
+CLEAR_BLOCK(NO_VALIDATE);
+EXECUTE_QUERY;
+FIRST_RECORD;
+WHILE :SYSTEM.LAST_RECORD <> 'TRUE' LOOP
+:VSSL_BLS.INCLUDE_FLAG := 1;
+IF BL_CURR_BL = :VSSL_BLS.BL_SEQ THEN
+BL_CURR_RECORD := :SYSTEM.CURSOR_RECORD;
+END IF;
+NEXT_RECORD;
+END LOOP;
+IF :SYSTEM.RECORD_STATUS IN ('QUERY','CHANGED') THEN
+:VSSL_BLS.INCLUDE_FLAG := 1;
+END IF;
+IF BL_CURR_RECORD > 0 THEN
+GO_RECORD(BL_CURR_RECORD);
+GO_BLOCK('SEA_BL_ACTNS');
+IF ACTN_CURR_RECORD > 0 THEN
+GO_RECORD(ACTN_CURR_RECORD);
+ELSE
+LAST_RECORD;
+END IF;
+END IF;
+:SYSTEM.MESSAGE_LEVEL := MESSAGE_LEVEL;
+END;
+## PU CALL_RPT_TYPES_LOV
+PROCEDURE CALL_RPT_TYPES_LOV IS
+RET NUMBER;
+PL_ID PARAMLIST;
+BEGIN
+PL_ID := GET_PARAMETER_LIST('RPT_TYPES');
+IF ID_NULL(PL_ID) THEN
+PL_ID := CREATE_PARAMETER_LIST('RPT_TYPES');
+IF ID_NULL(PL_ID) THEN
+RET := STR.DISPALERT('Error creating parameter list RPT_TYPES','SYSTEM_ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ADD_PARAMETER(PL_ID,'WINDOW_TITLE',TEXT_PARAMETER,'قائمة أنواع التقارير / المحاضر ');
+ADD_PARAMETER(PL_ID,'WINDOW_WIDTH',TEXT_PARAMETER,4.7);
+ADD_PARAMETER(PL_ID,'ROW_COUNT',TEXT_PARAMETER,4);
+ADD_PARAMETER(PL_ID,'WINDOW_X_POS',TEXT_PARAMETER,.5);
+ADD_PARAMETER(PL_ID,'WINDOW_Y_POS',TEXT_PARAMETER,1.0);
+ADD_PARAMETER(PL_ID,'P_STATUS',TEXT_PARAMETER,1);
+IF :VSSL_MFSTS.BLS_DOMAIN IN (1,2,3,4,5) THEN
+ADD_PARAMETER(PL_ID,'P_BL_DOMAIN',TEXT_PARAMETER,:VSSL_MFSTS.BLS_DOMAIN);
+END IF;
+CALL_FORM('LOV_SEA_RPT_TYPES.FMX',NO_HIDE,NO_REPLACE,NO_QUERY_ONLY,PL_ID);
+DESTROY_PARAMETER_LIST(PL_ID);
+ELSE
+RET := STR.DISPALERT('Parameter list RPT_TYPES already exists!','INFORMATION');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU CALL_MFSTS_LOV
+PROCEDURE CALL_MFSTS_LOV IS
+RET NUMBER;
+PL_ID PARAMLIST;
+BEGIN
+PL_ID := GET_PARAMETER_LIST('VSSL_MFSTS');
+IF ID_NULL(PL_ID) THEN
+PL_ID := CREATE_PARAMETER_LIST('VSSL_MFSTS');
+IF ID_NULL(PL_ID) THEN
+RET := STR.DISPALERT('Error creating parameter list LOV_VSSL_MFSTS ','SYSTEM_ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ADD_PARAMETER(PL_ID,'WINDOW_TITLE',TEXT_PARAMETER,'قائمة المنافيستات');
+ADD_PARAMETER(PL_ID,'WINDOW_WIDTH',TEXT_PARAMETER,7.5);
+ADD_PARAMETER(PL_ID,'ROW_COUNT',TEXT_PARAMETER,12);
+ADD_PARAMETER(PL_ID,'WINDOW_X_POS',TEXT_PARAMETER,.5);
+ADD_PARAMETER(PL_ID,'WINDOW_Y_POS',TEXT_PARAMETER,1.0);
+ADD_PARAMETER(PL_ID,'P_MFST_NBR',TEXT_PARAMETER,:VSSL_MFSTS.MFST_NBR);
+ADD_PARAMETER(PL_ID,'P_MFST_TYPE',TEXT_PARAMETER,:VSSL_MFSTS.MFST_TYPE);
+ADD_PARAMETER(PL_ID,'P_PORT_CD',TEXT_PARAMETER,:VSSL_MFSTS.PORT_CD);
+CALL_FORM('LOV_VSSL_MFSTS.FMX',NO_HIDE,NO_REPLACE,NO_QUERY_ONLY,PL_ID);
+DESTROY_PARAMETER_LIST(PL_ID);
+ELSE
+RET := STR.DISPALERT('Parameter list LOV_VSSL_MFSTS already exists!','INFORMATION');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU CALL_BL_ITEMS_LOV
+PROCEDURE CALL_BL_ITEMS_LOV IS
+PL_ID PARAMLIST;
+PL_NAME VARCHAR2(100) := 'LOV_VSSL_BL_ITEMS';
+BEGIN
+PL_ID := GET_PARAMETER_LIST(PL_NAME);
+IF ID_NULL(PL_ID) THEN
+PL_ID := CREATE_PARAMETER_LIST(PL_NAME);
+IF ID_NULL(PL_ID) THEN
+STR.DISPALERT('Error creating parameter list ' || PL_NAME , 'SYSTEM_ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ADD_PARAMETER(PL_ID,'WINDOW_TITLE',TEXT_PARAMETER,'قائمة أصناف البوالـيـصـــــــة');
+ADD_PARAMETER(PL_ID,'WINDOW_WIDTH',TEXT_PARAMETER,7.5);
+ADD_PARAMETER(PL_ID,'WINDOW_X_POS',TEXT_PARAMETER,0.4);
+ADD_PARAMETER(PL_ID,'WINDOW_Y_POS',TEXT_PARAMETER,1);
+ADD_PARAMETER(PL_ID,'ROW_COUNT',TEXT_PARAMETER,12);
+ADD_PARAMETER(PL_ID,'P_PORT_CD',TEXT_PARAMETER,:VSSL_MFSTS.PORT_CD);
+ADD_PARAMETER(PL_ID,'P_MFST_TYPE',TEXT_PARAMETER,:VSSL_MFSTS.MFST_TYPE);
+ADD_PARAMETER(PL_ID,'P_MFST_NBR',TEXT_PARAMETER,:VSSL_MFSTS.MFST_NBR);
+ADD_PARAMETER(PL_ID,'P_MFST_DT',TEXT_PARAMETER,:VSSL_MFSTS.MFST_DT);
+ADD_PARAMETER(PL_ID,'P_BL_SEQ',TEXT_PARAMETER,:VSSL_BLS.BL_SEQ);
+CALL_FORM('LOV_VSSL_BL_ITEMS.FMX',NO_HIDE,NO_REPLACE,NO_QUERY_ONLY,PL_ID);
+DESTROY_PARAMETER_LIST(PL_ID);
+ELSE
+STR.DISPALERT('Parameter list '|| PL_NAME ||' already EXISTS!','INFORMATION');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU CALL_BL_DLVRY_LOV
+PROCEDURE CALL_BL_DLVRY_LOV IS
+RET NUMBER;
+PL_ID PARAMLIST;
+BEGIN
+PL_ID := GET_PARAMETER_LIST('BL_DLVRY');
+IF ID_NULL(PL_ID) THEN
+PL_ID := CREATE_PARAMETER_LIST('BL_DLVRY');
+IF ID_NULL(PL_ID) THEN
+RET := STR.DISPALERT('Error creating parameter list BL_DLVRY','SYSTEM_ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ADD_PARAMETER(PL_ID,'WINDOW_TITLE',TEXT_PARAMETER,'قائمة أذون التسليم ');
+ADD_PARAMETER(PL_ID,'WINDOW_WIDTH',TEXT_PARAMETER,7.5);
+ADD_PARAMETER(PL_ID,'ROW_COUNT',TEXT_PARAMETER,12);
+ADD_PARAMETER(PL_ID,'WINDOW_X_POS',TEXT_PARAMETER,.6);
+ADD_PARAMETER(PL_ID,'WINDOW_Y_POS',TEXT_PARAMETER,1.0);
+ADD_PARAMETER(PL_ID,'P_MFST_PORT_CD',TEXT_PARAMETER,:VSSL_MFSTS.PORT_CD);
+ADD_PARAMETER(PL_ID,'P_MFST_TYPE',TEXT_PARAMETER,:VSSL_MFSTS.MFST_TYPE);
+ADD_PARAMETER(PL_ID,'P_MFST_NBR',TEXT_PARAMETER,:VSSL_MFSTS.MFST_NBR);
+ADD_PARAMETER(PL_ID,'P_MFST_DT',TEXT_PARAMETER,:VSSL_MFSTS.MFST_DT);
+ADD_PARAMETER(PL_ID,'P_BL_SEQ',TEXT_PARAMETER,:VSSL_BLS.BL_SEQ);
+CALL_FORM('LOV_BL_DLVRY.FMX',NO_HIDE,NO_REPLACE,NO_QUERY_ONLY,PL_ID);
+DESTROY_PARAMETER_LIST(PL_ID);
+ELSE
+RET := STR.DISPALERT('Parameter list BL_DLVRY already exists!','INFORMATION');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU CALL_BL_CNTNRS_LOV
+PROCEDURE CALL_BL_CNTNRS_LOV IS
+PL_ID PARAMLIST;
+BEGIN
+PL_ID := GET_PARAMETER_LIST('LOV_BL_CNTNRS');
+IF ID_NULL(PL_ID) THEN
+PL_ID := CREATE_PARAMETER_LIST('LOV_BL_CNTNRS');
+IF ID_NULL(PL_ID) THEN
+STR.DISPALERT('Error creating parameter list LOV_BL_CNTNRS','SYSTEM_ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ADD_PARAMETER(PL_ID,'WINDOW_TITLE',TEXT_PARAMETER,'قائمة حاويات البوليصـــة ');
+ADD_PARAMETER(PL_ID,'WINDOW_WIDTH',TEXT_PARAMETER,5.7);
+ADD_PARAMETER(PL_ID,'ROW_COUNT',TEXT_PARAMETER,12);
+ADD_PARAMETER(PL_ID,'WINDOW_X_POS',TEXT_PARAMETER,1.2);
+ADD_PARAMETER(PL_ID,'WINDOW_Y_POS',TEXT_PARAMETER,1.0);
+ADD_PARAMETER(PL_ID,'P_MFST_NBR',TEXT_PARAMETER,:VSSL_MFSTS.MFST_NBR);
+ADD_PARAMETER(PL_ID,'P_MFST_TYPE',TEXT_PARAMETER,:VSSL_MFSTS.MFST_TYPE);
+ADD_PARAMETER(PL_ID,'P_PORT_CD',TEXT_PARAMETER,:VSSL_MFSTS.PORT_CD);
+ADD_PARAMETER(PL_ID,'P_MFST_DT',TEXT_PARAMETER,:VSSL_MFSTS.MFST_DT);
+ADD_PARAMETER(PL_ID,'P_BL_SEQ',TEXT_PARAMETER,:VSSL_BLS.BL_SEQ);
+CALL_FORM('LOV_BL_CNTNRS.FMX',NO_HIDE,NO_REPLACE,NO_QUERY_ONLY,PL_ID);
+DESTROY_PARAMETER_LIST(PL_ID);
+ELSE
+STR.DISPALERT('Parameter list '|| 'LOV_BL_CNTNRS' ||' already EXISTS!','INFORMATION');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU CALL_BL_ACTNS_LOV
+PROCEDURE CALL_BL_ACTNS_LOV IS
+RET NUMBER;
+PL_ID PARAMLIST;
+BEGIN
+PL_ID := GET_PARAMETER_LIST('BL_ACTNS');
+IF ID_NULL(PL_ID) THEN
+PL_ID := CREATE_PARAMETER_LIST('BL_ACTNS');
+IF ID_NULL(PL_ID) THEN
+RET := STR.DISPALERT('Error creating parameter list LOV_BL_ACTNS','SYSTEM_ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ADD_PARAMETER(PL_ID,'WINDOW_TITLE',TEXT_PARAMETER,'قائمة الاجراءات التي تمت على بوليصة');
+ADD_PARAMETER(PL_ID,'WINDOW_WIDTH',TEXT_PARAMETER,7.5);
+ADD_PARAMETER(PL_ID,'ROW_COUNT',TEXT_PARAMETER,8);
+ADD_PARAMETER(PL_ID,'WINDOW_X_POS',TEXT_PARAMETER,.5);
+ADD_PARAMETER(PL_ID,'WINDOW_Y_POS',TEXT_PARAMETER,1.0);
+ADD_PARAMETER(PL_ID,'P_MFST_NBR',TEXT_PARAMETER,:VSSL_MFSTS.MFST_NBR);
+ADD_PARAMETER(PL_ID,'P_MFST_TYPE',TEXT_PARAMETER,:VSSL_MFSTS.MFST_TYPE);
+ADD_PARAMETER(PL_ID,'P_PORT_CD',TEXT_PARAMETER,:VSSL_MFSTS.PORT_CD);
+ADD_PARAMETER(PL_ID,'P_BL_SEQ',TEXT_PARAMETER,:VSSL_BLS.BL_SEQ);
+ADD_PARAMETER(PL_ID,'P_MFST_DT',TEXT_PARAMETER,:VSSL_MFSTS.MFST_DT);
+CALL_FORM('LOV_SEA_BL_ACTNS.FMX',NO_HIDE,NO_REPLACE,NO_QUERY_ONLY,PL_ID);
+DESTROY_PARAMETER_LIST(PL_ID);
+ELSE
+RET := STR.DISPALERT('Parameter list BL_ACTNS already EXISTS!','INFORMATION');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU CALL_ACTN_TYPES_LOV
+PROCEDURE CALL_ACTN_TYPES_LOV IS
+RET NUMBER;
+PL_ID PARAMLIST;
+BEGIN
+PL_ID := GET_PARAMETER_LIST('ACTN_TYPES');
+IF ID_NULL(PL_ID) THEN
+PL_ID := CREATE_PARAMETER_LIST('ACTN_TYPES');
+IF ID_NULL(PL_ID) THEN
+RET := STR.DISPALERT('Error creating parameter list ACTN_TYPES','SYSTEM_ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+ADD_PARAMETER(PL_ID,'WINDOW_TITLE',TEXT_PARAMETER,'قائمة أنواع التقارير / المحاضر ');
+ADD_PARAMETER(PL_ID,'WINDOW_WIDTH',TEXT_PARAMETER,4.7);
+ADD_PARAMETER(PL_ID,'ROW_COUNT',TEXT_PARAMETER,6);
+ADD_PARAMETER(PL_ID,'WINDOW_X_POS',TEXT_PARAMETER,.5);
+ADD_PARAMETER(PL_ID,'WINDOW_Y_POS',TEXT_PARAMETER,1.0);
+ADD_PARAMETER(PL_ID,'P_STATUS',TEXT_PARAMETER,1);
+IF :VSSL_MFSTS.BLS_DOMAIN IN (1,2,3,4,5) THEN
+ADD_PARAMETER(PL_ID,'P_BL_DOMAIN',TEXT_PARAMETER,:VSSL_MFSTS.BLS_DOMAIN);
+END IF;
+CALL_FORM('LOV_SEA_ACTN_TYPES.FMX',NO_HIDE,NO_REPLACE,NO_QUERY_ONLY,PL_ID);
+DESTROY_PARAMETER_LIST(PL_ID);
+ELSE
+RET := STR.DISPALERT('Parameter list ACTN_TYPES already exists!','INFORMATION');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+## PU ADJ_FUNS
+PROCEDURE adj_funs IS
+TEMP NUMBER;
+BEGIN
+TMPLT.DISABLE_FUN('TRNFR_TO_LEFT');
+TMPLT.DISABLE_FUN('CONFIRM_TRNFR_TO_LEFT');
+IF :VSSL_MFSTS.BLS_DOMAIN IN (1,2) THEN
+IF :PARAMETER.P_JOB_ID = 1 THEN
+IF :PARAMETER.P_CLASS_CD = 29 THEN
+TMPLT.ENABLE_FUN('TRNFR_TO_LEFT');
+ELSIF :PARAMETER.P_CLASS_CD = 34 THEN
+TMPLT.ENABLE_FUN('CONFIRM_TRNFR_TO_LEFT');
+END IF;
+END IF;
+END IF;
+IF :VSSL_BLS.BL_SEQ IS NOT NULL THEN
+TMPLT.ENABLE_FUN('CD20_BL_DLVRY');
+TMPLT.ENABLE_FUN('CD15_BL_ACTNS');
+TMPLT.ENABLE_FUN('CD10_BL_ITEMS');
+TMPLT.ENABLE_FUN('CD5_BL_CNTNRS');
+ELSE
+TMPLT.DISABLE_FUN('CD20_BL_DLVRY');
+TMPLT.DISABLE_FUN('CD15_BL_ACTNS');
+TMPLT.DISABLE_FUN('CD10_BL_ITEMS');
+TMPLT.DISABLE_FUN('CD5_BL_CNTNRS');
+END IF;
+SELECT COUNT(1) INTO TEMP FROM DUAL
+WHERE EXISTS
+(SELECT 1 FROM VSSL_BL_ITEMS
+WHERE PORT_CD = :VSSL_MFSTS.PORT_CD AND
+MFST_TYPE = :VSSL_MFSTS.MFST_TYPE AND
+MFST_NBR = :VSSL_MFSTS.MFST_NBR AND
+MFST_DT = :VSSL_MFSTS.MFST_DT AND
+BL_SEQ = :VSSL_BLS.BL_SEQ AND
+CNTNR_SEQ IS NOT NULL);
+IF TEMP > 0 THEN
+TMPLT.ENABLE_FUN('CD5_BL_CNTNRS');
+ELSE
+TMPLT.DISABLE_FUN('CD5_BL_CNTNRS');
+END IF;
+TMPLT.ENB_DIS_FUN_BUT;
+END;

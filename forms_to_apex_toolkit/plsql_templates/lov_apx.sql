@@ -144,17 +144,25 @@
 --                          SELECT PORT_NAME, TO_CHAR(PORT_CD) FROM SD_PORTS, POPULATE_LIST of the list item PORT; every
 --                          port, shown by its name - D = PORT_NAME, R = PORT_CD). Existing functions unchanged.
 --                          Previous version: rollback/LOV_APX/v027/
+--               2026-12-08 Claude Code 029 SPSS6100: new LOV_SEA_ACTION_TYPES (LOV form LOV_SEA_ACTN_TYPES: P_STATUS 1,
+--                          P_BL_DOMAIN = the BL domain item; R = ACTN_CD, D = ACTN_DESC) and LOV_SEA_REPORT_TYPES (LOV
+--                          form LOV_SEA_RPT_TYPES: same parameters; R = RPT_TYPE_CD, D = RPT_TYPE_DESC). Existing
+--                          functions unchanged. Previous version: rollback/LOV_APX/v028/
+--               2026-12-08 Claude Code 030 SPSS6200: new LOV_SEA_TRANSFER_VOYAGES (LOV form LOV_SEA_TRNFR_VYGS:
+--                          P_SRC_PORT, P_DEST_PORT = NVL(:P_CURR_PORT_CD, DEST_PORT_CD); block ORDER BY VYG_DT DESC,
+--                          VYG_ARVL_DT DESC, VYG_NBR; R = VYG_NBR, columns VYG_DT, letter number / date, arrival,
+--                          unloading, destination port). Existing functions unchanged. Previous version: rollback/LOV_APX/v029/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '028';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '028';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '028';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '030';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '030';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '030';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '06-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '08-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -562,6 +570,18 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
                                      P_ITEM_SEQ_ITEM  IN VARCHAR2)
        RETURN VARCHAR2;
 
+    -- Source: SPSS6100 PU CALL_ACTN_TYPES_LOV -> LOV form LOV_SEA_ACTN_TYPES (P_STATUS 1, P_BL_DOMAIN; block WHERE)
+    FUNCTION LOV_SEA_ACTION_TYPES (P_BL_DOMAIN_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS6100 PU CALL_RPT_TYPES_LOV -> LOV form LOV_SEA_RPT_TYPES (P_STATUS 1, P_BL_DOMAIN; block WHERE)
+    FUNCTION LOV_SEA_REPORT_TYPES (P_BL_DOMAIN_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS6200 PU CALL_VYG_LOV -> LOV form LOV_SEA_TRNFR_VYGS (P_SRC_PORT, P_DEST_PORT; SHPMTS_TRNFR_LETRS)
+    FUNCTION LOV_SEA_TRANSFER_VOYAGES (P_SOURCE_PORT_ITEM IN VARCHAR2,
+                                       P_DEST_PORT_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
 END LOV_APX;
 /
 SHOW ERRORS
@@ -1373,6 +1393,54 @@ AS
               || ' AND pt.pkg_type_cd (+) = rri.pkg_type_cd'
               || ' ORDER BY rri.rsltd_item_seq';
     END LOV_REPACKAGED_RESULTS;
+
+
+    FUNCTION LOV_SEA_ACTION_TYPES (P_BL_DOMAIN_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       V_DOMAIN   VARCHAR2 (100) := BIND_VARIABLE (P_BL_DOMAIN_ITEM);
+    BEGIN
+       RETURN    c_lov_select || 'actn_desc d, actn_cd r, actn_cd FROM sea_bl_actn_types'
+              || ' WHERE record_sta = 1'
+              || ' AND (' || V_DOMAIN || ' IS NULL'
+              || ' OR (' || V_DOMAIN || ' IN (1, 2) AND actn_cd IN (1, 3, 12))'
+              || ' OR (' || V_DOMAIN || ' = 3 AND actn_cd IN (2, 4, 5, 6, 7, 12))'
+              || ' OR (' || V_DOMAIN || ' IN (4, 5) AND actn_cd = 9))'
+              || ' ORDER BY actn_cd';
+    END LOV_SEA_ACTION_TYPES;
+
+
+    FUNCTION LOV_SEA_REPORT_TYPES (P_BL_DOMAIN_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       V_DOMAIN   VARCHAR2 (100) := BIND_VARIABLE (P_BL_DOMAIN_ITEM);
+    BEGIN
+       RETURN    c_lov_select || 'rpt_type_desc d, rpt_type_cd r, rpt_type_cd FROM sea_rpt_types'
+              || ' WHERE rpt_status = 1'
+              || ' AND (' || V_DOMAIN || ' IS NULL'
+              || ' OR (' || V_DOMAIN || ' IN (1, 2) AND rpt_type_cd IN (4, 7, 9, 10, 11))'
+              || ' OR (' || V_DOMAIN || ' = 3 AND rpt_type_cd IN (1, 2, 3, 8, 11)))'
+              || ' ORDER BY rpt_type_cd';
+    END LOV_SEA_REPORT_TYPES;
+
+
+    FUNCTION LOV_SEA_TRANSFER_VOYAGES (P_SOURCE_PORT_ITEM IN VARCHAR2,
+                                       P_DEST_PORT_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'stl.vyg_nbr d, stl.vyg_nbr r, stl.vyg_nbr, '
+              || HIJRI_TEXT_SQL ('stl.vyg_dt') || ' vyg_dt,'
+              || ' stl.trnf_letr_nbr || ''/'' || stl.letr_sub_nbr trnf_letr_nbr, '
+              || HIJRI_TEXT_SQL ('stl.trnf_letr_dt') || ' trnf_letr_dt, '
+              || HIJRI_TEXT_SQL ('stl.vyg_arvl_dt') || ' vyg_arvl_dt, '
+              || HIJRI_TEXT_SQL ('stl.vyg_unld_dt') || ' vyg_unld_dt, sdp.port_name'
+              || ' FROM shpmts_trnfr_letrs stl, sd_ports sdp'
+              || ' WHERE stl.srce_port_cd = ' || BIND_VARIABLE (P_SOURCE_PORT_ITEM)
+              || ' AND stl.dest_port_cd = NVL(' || BIND_VARIABLE (P_DEST_PORT_ITEM) || ', stl.dest_port_cd)'
+              || ' AND sdp.port_cd (+) = stl.dest_port_cd'
+              || ' ORDER BY stl.vyg_dt DESC, stl.vyg_arvl_dt DESC, stl.vyg_nbr';
+    END LOV_SEA_TRANSFER_VOYAGES;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

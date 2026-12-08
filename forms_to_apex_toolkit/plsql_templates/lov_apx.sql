@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 028
+-- Version     : 031
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -152,13 +152,18 @@
 --                          P_SRC_PORT, P_DEST_PORT = NVL(:P_CURR_PORT_CD, DEST_PORT_CD); block ORDER BY VYG_DT DESC,
 --                          VYG_ARVL_DT DESC, VYG_NBR; R = VYG_NBR, columns VYG_DT, letter number / date, arrival,
 --                          unloading, destination port). Existing functions unchanged. Previous version: rollback/LOV_APX/v029/
+--               2026-12-08 Claude Code 031 SPSS6510: LOV_MANIFEST_NUMBERS gets the column DPTR_DT (departure date,
+--                          Additional Output of SPSS6510 PU CALL_MFSTS_LOV); LOV_MANIFEST_BLS gets the column
+--                          BL_SHPMT_GNRL_DESC and the optional P_AGENT_ITEM (LOV form LOV_VSSL_BLS: SHPG_AGNT_NBR =
+--                          NVL(:PARAMETER.P_SHPG_AGNT_NBR, SHPG_AGNT_NBR)). Existing calls unchanged.
+--                          Previous version: rollback/LOV_APX/v030/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '030';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '030';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '030';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '031';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '031';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '031';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
@@ -495,10 +500,13 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Source: SPSS3120 PU CALL_MFST_BLS_LOV -> LOV form LOV_VSSL_BLS (P_PORT_CD, P_MFST_TYPE, P_MFST_NBR, P_MFST_DT;
     --         the other parameters are not sent: SHPG_AGNT_NBR / BL_STA_CD not null; ORDER BY BL_SEQ). The manifest date
     --         item holds the Hijri text. R = BL_SEQ.
+    --         Version 031 (SPSS6510): optional P_AGENT_ITEM = SHPG_AGNT_NBR = NVL(:item, SHPG_AGNT_NBR); column
+    --         BL_SHPMT_GNRL_DESC.
     FUNCTION LOV_MANIFEST_BLS (P_PORT_ITEM      IN VARCHAR2,
                                P_MFST_TYPE_ITEM IN VARCHAR2,
                                P_MFST_NBR_ITEM  IN VARCHAR2,
-                               P_MFST_DT_ITEM   IN VARCHAR2)
+                               P_MFST_DT_ITEM   IN VARCHAR2,
+                               P_AGENT_ITEM     IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2;
 
     -- Source: SPSS3120 PU CALL_BL_ITEMS_LOV / SPSS2410 ITEM_SEQ.KEY-LISTVAL -> LOV form LOV_VSSL_BL_ITEMS (the BL keys;
@@ -1250,7 +1258,8 @@ AS
     BEGIN
        RETURN    c_lov_select || 'vm.mfst_nbr d, vm.mfst_nbr r, vm.mfst_nbr,'
               || ' vm.mfst_year, ' || HIJRI_TEXT_SQL ('vm.mfst_dt') || ' mfst_dt,'
-              || ' shp.vssl_arbc_name, vm.vyg_nbr, ' || HIJRI_TEXT_SQL ('vm.arrvl_dt') || ' arrvl_dt'
+              || ' shp.vssl_arbc_name, vm.vyg_nbr, ' || HIJRI_TEXT_SQL ('vm.arrvl_dt') || ' arrvl_dt,'
+              || ' ' || HIJRI_TEXT_SQL ('vm.dptr_dt') || ' dptr_dt'
               || ' FROM vssl_mfsts vm, ships shp'
               || ' WHERE vm.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
               || ' AND vm.mfst_type = ' || BIND_VARIABLE (P_MFST_TYPE_ITEM)
@@ -1262,15 +1271,18 @@ AS
     FUNCTION LOV_MANIFEST_BLS (P_PORT_ITEM      IN VARCHAR2,
                                P_MFST_TYPE_ITEM IN VARCHAR2,
                                P_MFST_NBR_ITEM  IN VARCHAR2,
-                               P_MFST_DT_ITEM   IN VARCHAR2)
+                               P_MFST_DT_ITEM   IN VARCHAR2,
+                               P_AGENT_ITEM     IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2
     IS
     BEGIN
        RETURN    c_lov_select || 'vb.bl_seq d, vb.bl_seq r, vb.bl_nbr, bo.owner_name, bo.owner_eng_name, vb.bl_cntnrs_qty,'
-              || ' vb.bl_tot_items, shag.agnt_arbc_name'
+              || ' vb.bl_tot_items, shag.agnt_arbc_name, vb.bl_shpmt_gnrl_desc'
               || ' FROM vssl_bls vb, bl_owners bo, shpg_agnts shag'
               || ' WHERE' || manifest_keys ('vb', P_PORT_ITEM, P_MFST_TYPE_ITEM, P_MFST_NBR_ITEM, P_MFST_DT_ITEM)
               || ' AND vb.shpg_agnt_nbr IS NOT NULL AND vb.bl_sta_cd IS NOT NULL'
+              || CASE WHEN P_AGENT_ITEM IS NOT NULL
+                      THEN ' AND vb.shpg_agnt_nbr = NVL(' || BIND_VARIABLE (P_AGENT_ITEM) || ', vb.shpg_agnt_nbr)' END
               || ' AND bo.port_cd (+) = vb.port_cd AND bo.mfst_type (+) = vb.mfst_type AND bo.mfst_nbr (+) = vb.mfst_nbr'
               || ' AND bo.mfst_dt (+) = vb.mfst_dt AND bo.owner_nbr (+) = vb.owner_nbr'
               || ' AND shag.shpg_agnt_nbr (+) = vb.shpg_agnt_nbr'

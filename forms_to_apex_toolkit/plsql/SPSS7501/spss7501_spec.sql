@@ -1,0 +1,304 @@
+-- =============================================================================
+-- Package     : SPSS7501             (upper-case form name, no prefix - f345 standard)
+-- Source form : SPSS7501.fmb (Oracle Forms 12c, Designer module) - X-ray / manual inspection of a container
+--               (ادخال بيانات الحاوية لجهاز الفحص وتسجيل نتيجة الفحص): one form for 9 operation modes chosen by the menu
+--               entry (SC_PORT_SETTING P_OPRTN_MODE 1 entry, 2 cancel entry, 3 X-ray result, 4 supervisor change,
+--               5 / 6 manual inspection, 7 X-ray result confirmation, 8 door inspection, 9 cancel the choice;
+--               P_DCLTN_MODE 1 import / 2 export; P_WORK_MODE 1 automatic (X-ray station) / 2 manual).
+-- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2, application 203530 (SPSS, built from f345), page 7501:
+--               search item SEARCH_CNTNR + query-only Form region VC (VSSL_CNTNRS, key ROWID = P0_PAGE_PK) + Tabs
+--               Container CG_M_TAB_1 (import BL items / delivery items, export BL items, transit) + read-only grids
+--               DCLTN_ITEMS / STATS_ITEMS / VC_INSPCTS + the region of the new inspection action (VC_INSPCTS insert).
+-- Author      : Claude Code
+-- Created     : 2026-12-09
+-- Version     : 001
+-- Purpose     : Business logic of the form, organised like the form itself:
+--               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK SEARCH_BLK -> BLOCK VC -> DETAIL BLOCKS ->
+--               BLOCK VC_INSPCTS -> FUNCTIONS. No UI state: every value comes in as a parameter.
+-- Parameters  : no I_ / IO_ / O_ prefix. Page item P7501_<ITEM> -> P_<ITEM>; Forms parameter item P7501_P_<X> -> P_<X>;
+--               application items keep their names. Inside SQL a parameter is qualified with its member name.
+-- Globals     : :GLOBAL.XRAY_* flags of PU GET_XRAY_VAR are read again from GNRL.GET_CUSTOMS_SETTING (private
+--               function xray_flag); :PARAMETER.P_WS_ID2 is computed (private function work_station).
+-- Messages    : STR.DISPARBMSG(18, n) = FORMS_APX.ARABIC_MESSAGE; STR.DISPALERT texts verbatim. An 'ERROR' alert
+--               that Forms only shows (no FORM_TRIGGER_FAILURE) is returned as an information text (P_MESSAGE).
+-- Rules       : identifiers <= 30 bytes; no qualified expressions; no BOOLEAN in SQL; no COMMIT / ROLLBACK.
+-- Owner       : LIB_APX_USR; public synonym SPSS7501 + EXECUTE grants at the end of this file.
+-- Status      : NOT COMPILED. Needs SELECT on VSSL_CNTNRS, VSSL_BLS, VSSL_BL_ITEMS, SEA_DLVY_ORDERS, SEA_DLVY_ITEMS,
+--               DECLARATIONS, DCLTN_STATUS, DCLTN_SUSPNS, DCLTN_ITEMS, STATS_DCLTNS, IMPORTERS, BL_OWNERS, CG_REF_CODES,
+--               CNTNR_TYPES, TRNST_SHPMNTS, TRANSITS, TRNST_STATUS, XRAY_CUSTOMS_STATIONS, XRAY_CSTMS_STATIONS,
+--               XRAY_PENDING_RESULTS, VSSL_CNTNRS_RISK_MSGS, SC_PORT_SETTING; SELECT, INSERT, UPDATE, DELETE on
+--               VSSL_CNTNR_INSPCTS; UPDATE on XRAY_CNTNR_INSPCTS; EXECUTE on GNRL, XRAY_SEA, XRAYHOST, AGT,
+--               XRAY_PENDING_PKG, SAS_UTL, CONSTS, ACTIVITY_DB, FORMS_APX.
+-- History     : 2026-12-09 Claude Code 001 Initial migration (steps 02 - 04)
+-- =============================================================================
+SET DEFINE OFF
+
+CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+
+   FUNCTION PKG_VERSION
+      RETURN VARCHAR2;
+
+   V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS7501';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '09-12-2026';
+   V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
+   V_INFO              VARCHAR2 (500)
+      :=    'PACKAGE NAME :  '
+         || V_PACKAGE_NAME
+         || CHR (10)
+         || CHR (13)
+         || V_PKG_VERSION
+         || CHR (10)
+         || CHR (13)
+         || 'MODIFIED DATE : '
+         || V_LAST_MODIFY_DT
+         || CHR (10)
+         || CHR (13)
+         || 'MODIFIED BY : '
+         || V_MODIFIED_BY;
+
+    -- =========================================================================
+    -- f345 HELPERS
+    -- =========================================================================
+    -- APEX  : Process "P0_PAGE_PK CHECK" (Before Header): P0_PAGE_PK = ROWID of VSSL_CNTNRS, else NULL
+    PROCEDURE P0_PAGE_PK_CHECK (P_PAGE_PK IN OUT VARCHAR2);
+
+    -- =========================================================================
+    -- FORM LEVEL
+    -- =========================================================================
+    -- Source: FORM.PRE-FORM (GET_XRAY_VAR) + FORM.WHEN-NEW-FORM-INSTANCE (wrong X-ray entries of the user, the
+    --         declaration of the caller: non-import declaration -> P_OPRTN_MODE 5; one selected container -> its mark
+    --         in SEARCH_CNTNR; INSP_LOV visible only with more than one)
+    -- APEX  : Process "WHEN-NEW-FORM-INSTANCE" (Before Header, once per entry: P7501_FORM_STARTED <> 'Y')
+    PROCEDURE WHEN_NEW_FORM_INSTANCE (P_PORT_CD           IN     NUMBER,
+                                      P_DCLTN_ISN         IN     NUMBER,
+                                      P_OPRTN_MODE        IN OUT NUMBER,
+                                      P_SEARCH_CNTNR      IN OUT VARCHAR2,
+                                      P_INSP_LOV_VISIBLE     OUT VARCHAR2,
+                                      SSO_APP_USER        IN     VARCHAR2,
+                                      P_MESSAGE              OUT VARCHAR2);
+
+    -- Source: FORM.WHEN-WINDOW-ACTIVATED / WHEN-TIMER-EXPIRED CHECK_NEW_CNTNR (automatic work mode: the container whose
+    --         X-ray image waits for this station, REC_STATUS_CD 2 / 4 of XRAY_CNTNR_INSPCTS; the timer is not converted)
+    -- APEX  : Process "CHECK_NEW_CNTNR" (Before Header, P_WORK_MODE = 1 and no container shown)
+    PROCEDURE CHECK_NEW_CNTNR (P_WORK_MODE        IN     NUMBER,
+                               P_OPRTN_MODE       IN     NUMBER,
+                               P_GLOBAL_V_WS_ID   IN     VARCHAR2,
+                               P_SEARCH_CNTNR     IN OUT VARCHAR2,
+                               P_MESSAGE          IN OUT VARCHAR2);
+
+    -- =========================================================================
+    -- BLOCK SEARCH_BLK
+    -- =========================================================================
+    -- Source: SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM / WHEN-VALIDATE-ITEM (the newest selected container with this
+    --         mark: by the caller's declaration, else the export (2 / 6) or import (1) container of the mode; checks of
+    --         the remaining contents, the paid declaration and the declaration status; EXECUTE_QUERY of VC)
+    -- APEX  : Process "SEARCH_CNTNR KEY-NEXT-ITEM" (After Submit, request EXECUTE_QUERY): P0_PAGE_PK = ROWID of the
+    --         container; P_DCLTN_MODE 2 for an export container
+    PROCEDURE SEARCH_CNTNR_KEY_NEXT_ITEM (P_SEARCH_CNTNR  IN     VARCHAR2,
+                                          P_PORT_CD       IN     NUMBER,
+                                          P_DCLTN_ISN     IN     NUMBER,
+                                          P_DCLTN_MODE    IN OUT NUMBER,
+                                          P_CURR_PORT_CD  IN     NUMBER,
+                                          P_PAGE_PK          OUT VARCHAR2,
+                                          P_MESSAGE          OUT VARCHAR2);
+
+    -- APEX  : Validation "SEARCH_CNTNR VALIDATION" (request EXECUTE_QUERY): the mark is required
+    FUNCTION SEARCH_CNTNR_VALIDATION (P_SEARCH_CNTNR IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- BLOCK VC
+    -- =========================================================================
+    -- Source: VC.POST-QUERY (risk message VSSL_CNTNRS_RISK_MSGS, pending result messages of modes 3 / 4, the
+    --         declaration status check - FORM_TRIGGER_FAILURE = no record -, SHOW_CNTNR_QTY, CGFK VC_CT_FK) +
+    --         VC.SHPMT_TYPE_CD.POST-CHANGE (meaning of CNTNR_SHPMT_TYPE)
+    -- APEX  : Process "VC POST-QUERY" (Before Header, P0_PAGE_PK set); a failed check clears P0_PAGE_PK
+    PROCEDURE VC_POST_QUERY (P_PAGE_PK            IN OUT VARCHAR2,
+                             P_SEARCH_CNTNR       IN     VARCHAR2,
+                             P_OPRTN_MODE         IN     NUMBER,
+                             P_DCLTN_MODE         IN     NUMBER,
+                             P_CURR_PORT_CD       IN     NUMBER,
+                             P_MEAN_SHPMT_TYPE_CD    OUT VARCHAR2,
+                             P_L_CNTT_CNTNR_TYPE     OUT VARCHAR2,
+                             P_ACTL_QTY              OUT NUMBER,
+                             P_ACTL_WGT              OUT NUMBER,
+                             P_MESSAGE            IN OUT VARCHAR2);
+
+    -- =========================================================================
+    -- DETAIL BLOCKS (SEA_DLVY_ITEMS / E_VSSL_BL_ITEMS / DCLTN_ITEMS / STATS_ITEMS / CNTRL_BLK / CNTRL_BLK2)
+    -- =========================================================================
+    -- Source: SEA_DLVY_ITEMS.POST-QUERY / E_VSSL_BL_ITEMS.POST-QUERY (the declaration of the container: delivery order
+    --         of the import items, DCLTN_ISN of the BL - or the statistical declaration, JOIN_EXP_DEC_DATA - for export),
+    --         CNTRL_BLK.EXPORT_IMPR_NAME (GET_IMPR_NAME_EXPORT), DCLTN_ITEMS.POST-QUERY SHOW_DCLTN_CNTNRS_COUNT /
+    --         SHOW_CLEARED_CNTRS (SEARCH_BLK.CNTNR_COUNT / CLEARED_CNTNRS) and the risk engine messages (SAS_UTL)
+    -- APEX  : Process "DECLARATION POST-QUERY" (Before Header, P0_PAGE_PK set)
+    PROCEDURE DECLARATION_POST_QUERY (P_PAGE_PK            IN     VARCHAR2,
+                                      P_DCLTN_MODE         IN     NUMBER,
+                                      P_CURR_PORT_CD       IN     NUMBER,
+                                      P_SDO_DCLTN_ISN         OUT NUMBER,
+                                      P_DCLTN_STA_CD          OUT NUMBER,
+                                      P_DCLTN_TYPE_CD         OUT NUMBER,
+                                      P_EXPORT_IMPR_NAME      OUT VARCHAR2,
+                                      P_CNTNR_COUNT           OUT VARCHAR2,
+                                      P_CLEARED_CNTNRS        OUT VARCHAR2,
+                                      P_MESSAGE            IN OUT VARCHAR2);
+
+    -- Source: VBI.POST-QUERY (transit of the first BL of the container: TRANSITS / TRNST_SHPMNTS / TRNST_STATUS; tab
+    --         page CG$M_TAB_1_PAGE_3 visible when a transit exists)
+    -- APEX  : Process "VBI POST-QUERY" (Before Header, P0_PAGE_PK set); tab TRANSIT shown when P7501_TRNST_NBR is set
+    PROCEDURE VBI_POST_QUERY (P_PAGE_PK         IN     VARCHAR2,
+                              P_TRNST_NBR          OUT NUMBER,
+                              P_TRNST_DT           OUT VARCHAR2,
+                              P_TRNST_STATUS       OUT VARCHAR2,
+                              P_GOODS_DES          OUT VARCHAR2);
+
+    -- Source: PU GET_DCLTN_STATUS_DESC (GET_ORG_DCLTN_STATUS: the status before a suspension) - grid columns
+    --         L_DCLTN_ST_DCLTN_STA_DESC of SEA_DLVY_ITEMS / E_VSSL_BL_ITEMS
+    FUNCTION DECLARATION_STATUS_DESC (P_PORT_CD   IN NUMBER,
+                                      P_DCLTN_ISN IN NUMBER)
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- BLOCK VC_INSPCTS
+    -- =========================================================================
+    -- Source: VC_INSPCTS.WHEN-NEW-BLOCK-INSTANCE (CREATE_RECORD) + WHEN-CREATE-RECORD + WHEN-NEW-RECORD-INSTANCE
+    --         (next INSPCT_ACTN_SEQ, action / result / status of the mode - INITIALIZE_LIST_VALUES -, the rules of the
+    --         last action of the container per mode: MAKE_BLOCK_FULL_OPERATION / MAKE_BLOCK_QUERY_ONLY, result entrable)
+    -- APEX  : Process "VC_INSPCTS WHEN-CREATE-RECORD" (Before Header, P0_PAGE_PK set): P_INSPECTION_ALLOWED Y / N
+    --         (region of the new action), P_RESULT_ENTERABLE Y / N, P_MESSAGE = the Forms alert when not allowed
+    PROCEDURE VC_INSPCTS_WHEN_CREATE_RECORD (P_PAGE_PK              IN     VARCHAR2,
+                                             P_SEARCH_CNTNR         IN     VARCHAR2,
+                                             P_OPRTN_MODE           IN     NUMBER,
+                                             P_DCLTN_MODE           IN     NUMBER,
+                                             P_PORT_CD              IN     NUMBER,
+                                             P_DCLTN_ISN            IN     NUMBER,
+                                             P_SDO_DCLTN_ISN        IN     NUMBER,
+                                             P_DCLTN_STA_CD         IN     NUMBER,
+                                             P_CURR_PORT_CD         IN     NUMBER,
+                                             SSO_APP_USER           IN     VARCHAR2,
+                                             P_INSPCT_ACTN_SEQ         OUT NUMBER,
+                                             P_INSPCT_ACTN_CD          OUT NUMBER,
+                                             P_INSPCT_RESULT_CD        OUT NUMBER,
+                                             P_INSPCT_STA_CD           OUT NUMBER,
+                                             P_MEAN_INSPCT_STA_CD      OUT VARCHAR2,
+                                             P_INSPCT_USER_ID          OUT VARCHAR2,
+                                             P_XRAY_SCAN_ID            OUT VARCHAR2,
+                                             P_INSPECTION_ALLOWED      OUT VARCHAR2,
+                                             P_RESULT_ENTERABLE        OUT VARCHAR2,
+                                             P_MESSAGE              IN OUT VARCHAR2);
+
+    -- Source: VC_INSPCTS.INSPCT_RESULT_CD.WHEN-VALIDATE-ITEM (results allowed per mode: 1 / 2 -> 0; 3 / 4 / 7 ->
+    --         1-4; 5 / 6 -> 1, 3, 4, 5; 8 -> 6) + RSTRCT_RSLT_LIST
+    -- APEX  : Validation "INSPCT_RESULT_CD VALIDATION" + DA "INSPCT_RESULT_CD WHEN-VALIDATE-ITEM"
+    FUNCTION INSPCT_RESULT_CD_VALIDATION (P_OPRTN_MODE       IN NUMBER,
+                                          P_INSPCT_RESULT_CD IN NUMBER)
+       RETURN VARCHAR2;
+
+    -- Source: VC_INSPCTS.INSPCT_RESULT_CD.WHEN-LIST-CHANGED (pending result messages of modes 3 / 4)
+    -- APEX  : DA "INSPCT_RESULT_CD WHEN-LIST-CHANGED" (information text)
+    FUNCTION PENDING_RESULT_MESSAGE (P_PAGE_PK    IN VARCHAR2,
+                                     P_OPRTN_MODE IN NUMBER)
+       RETURN VARCHAR2;
+
+    -- Source: VC_INSPCTS.PRE-INSERT (pending results, governance, remaining contents, paid declaration,
+    --         CHK_CONFRM_B4_INSRT, ACTIVITY 18-5-<7..24>, REINSPCT_RSNS of result 4, duplicate sequence, declaration of
+    --         a manual inspection, the X-ray web services MakeCase / DeleteCase / SetAWSResult of XRAYHOST and
+    --         XRAY_CNTNR_INSPCTS.REC_STATUS_CD) - the confirm 18-363 is the button's confirm dialog
+    -- APEX  : Process "VC_INSPCTS PRE-INSERT" (After Submit, request SAVE_INSPECTION)
+    PROCEDURE VC_INSPCTS_PRE_INSERT (P_PAGE_PK            IN     VARCHAR2,
+                                     P_SEARCH_CNTNR       IN     VARCHAR2,
+                                     P_OPRTN_MODE         IN     NUMBER,
+                                     P_WORK_MODE          IN     NUMBER,
+                                     P_DCLTN_MODE         IN     NUMBER,
+                                     P_PORT_CD            IN     NUMBER,
+                                     P_DCLTN_ISN          IN     NUMBER,
+                                     P_SDO_DCLTN_ISN      IN     NUMBER,
+                                     P_INSPCT_ACTN_SEQ    IN     NUMBER,
+                                     P_INSPCT_ACTN_CD     IN     NUMBER,
+                                     P_INSPCT_RESULT_CD   IN     NUMBER,
+                                     P_REINSPCT_RSNS      IN OUT NUMBER,
+                                     P_INSPCT_RMRKS       IN     VARCHAR2,
+                                     P_CONFIRM_DIFFERENT  IN     VARCHAR2,
+                                     P_XRAY_SCAN_ID       IN OUT VARCHAR2,
+                                     P_AUTO_SELECT_FLAG      OUT VARCHAR2,
+                                     P_INSPCT_DCLTN_ISN      OUT NUMBER,
+                                     P_CURR_PORT_CD       IN     NUMBER,
+                                     SSO_APP_USER         IN     VARCHAR2,
+                                     P_GLOBAL_V_WS_ID     IN     VARCHAR2,
+                                     P_MESSAGE               OUT VARCHAR2);
+
+    -- Source: block VC_INSPCTS insert (Designer DML of the new record; INSPCT_ACTN_DATE / TIME = now, USER_ID, USER_PORT_CD)
+    -- APEX  : Process "VC_INSPCTS INSERT" (After Submit, request SAVE_INSPECTION)
+    PROCEDURE VC_INSPCTS_INSERT (P_PAGE_PK            IN     VARCHAR2,
+                                 P_INSPCT_ACTN_SEQ    IN     NUMBER,
+                                 P_INSPCT_ACTN_CD     IN     NUMBER,
+                                 P_INSPCT_RESULT_CD   IN     NUMBER,
+                                 P_REINSPCT_RSNS      IN     NUMBER,
+                                 P_INSPCT_RMRKS       IN     VARCHAR2,
+                                 P_INSPCT_STA_CD      IN     NUMBER,
+                                 P_XRAY_SCAN_ID       IN     VARCHAR2,
+                                 P_AUTO_SELECT_FLAG   IN     VARCHAR2,
+                                 P_INSPCT_DCLTN_ISN   IN     NUMBER,
+                                 P_CURR_PORT_CD       IN     NUMBER,
+                                 SSO_APP_USER         IN     VARCHAR2,
+                                 P_MESSAGE            IN OUT VARCHAR2);
+
+    -- Source: PU CHK_CONFRM_B4_INSRT (mode 7: the confirmed result differs from the operator's result -> warning
+    --         alert with a continue button)
+    -- APEX  : FOS of the button SAVE_INSPECTION: the text of the second confirm (NULL = same result)
+    FUNCTION CONFIRM_DIFFERENT_TEXT (P_PAGE_PK          IN VARCHAR2,
+                                     P_OPRTN_MODE       IN NUMBER,
+                                     P_INSPCT_RESULT_CD IN NUMBER)
+       RETURN VARCHAR2;
+
+    -- =========================================================================
+    -- FUNCTIONS (side menu)
+    -- =========================================================================
+    -- Source: PU ADJ_FUNS (TMPLT.ENABLE_ALL_FUNS / DISABLE_FUN): allow-list of the side menu
+    -- APEX  : Process "ADJ_FUNS" (Before Header) -> P7501_ADJ_FUNS
+    FUNCTION ADJ_FUNS (P_PAGE_PK          IN VARCHAR2,
+                       P_MODULE_ID        IN NUMBER,
+                       P_RESULT_ENTERABLE IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: TMPLT EXECUTE_FUNCTION + PU ADJ_FUNS (a disabled function) + the alerts of PU EXEC_FUNS
+    -- APEX  : FOS of DA "<CODE> EXECUTE-FUNCTION"
+    PROCEDURE CHECK_FUNCTION (FUNCTION_CODE      IN     VARCHAR2,
+                              P_PAGE_PK          IN     VARCHAR2,
+                              P_MODULE_ID        IN     NUMBER,
+                              P_RESULT_ENTERABLE IN     VARCHAR2,
+                              P_CONFIRM_TEXT        OUT VARCHAR2);
+
+    -- APEX  : FOS of DA "FUNCTION CONFIRMED" (SUBMIT = PU EXEC_FUNS on the server; the called forms are not converted)
+    PROCEDURE CALL_FUNCTION (FUNCTION_CODE      IN     VARCHAR2,
+                             P_PAGE_PK          IN     VARCHAR2,
+                             P_MODULE_ID        IN     NUMBER,
+                             P_RESULT_ENTERABLE IN     VARCHAR2,
+                             P_CALL_URL            OUT VARCHAR2,
+                             P_CALL_TARGET         OUT VARCHAR2);
+
+    -- Source: PU EXEC_FUNS (SWITCH_AUTO / SWITCH_MANUAL = SWITCH_WORK_MODE, CANCEL_CNTNR_XRAY = CHECK_CAN_CANCEL_XRAY,
+    --         ADD_INTL_RSLT / ADD_INTL_RSLT_S = CHK_PENDING_RSLT checks before LOV_PENDING_RSLTS)
+    -- APEX  : Process "EXECUTE-FUNCTION" (After Submit, request EXECUTE_FUNCTION)
+    PROCEDURE EXEC_FUNS (FUNCTION_CODE      IN     VARCHAR2,
+                         P_PAGE_PK          IN     VARCHAR2,
+                         P_MODULE_ID        IN     NUMBER,
+                         P_RESULT_ENTERABLE IN     VARCHAR2,
+                         P_WORK_MODE        IN OUT NUMBER,
+                         P_CLEAR_CONTAINER     OUT VARCHAR2,
+                         P_CURR_PORT_CD     IN     NUMBER,
+                         SSO_APP_USER       IN     VARCHAR2,
+                         P_GLOBAL_V_WS_ID   IN     VARCHAR2,
+                         P_MESSAGE             OUT VARCHAR2);
+END SPSS7501;
+/
+SHOW ERRORS
+
+CREATE OR REPLACE PUBLIC SYNONYM SPSS7501 FOR LIB_APX_USR.SPSS7501;
+GRANT EXECUTE ON LIB_APX_USR.SPSS7501 TO LIB_USR;
+GRANT EXECUTE ON LIB_APX_USR.SPSS7501 TO SECURITY_DEFAULT;
+GRANT EXECUTE ON LIB_APX_USR.SPSS7501 TO SECURITY_PROD;
+GRANT EXECUTE ON LIB_APX_USR.SPSS7501 TO CUSTOMS;

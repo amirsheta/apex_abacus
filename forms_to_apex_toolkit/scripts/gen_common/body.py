@@ -241,6 +241,10 @@ def da(page, n, name, event, selection, condition, init, actions, source):
             UNCERTAIN.add('NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)')
         elif act == 'JS':            # one line: open the SUPPORT_ENTRY dialog (IMPR1110 functions F1 ...)
             base += [('p_action', q('NATIVE_JAVASCRIPT_CODE')), ('p_attribute_01', lit(a['code']))]
+        elif act in ('LOCK', 'UNLOCK'):  # lock / unlock items without disabling them (scripts/lock_items.py; as SPSS2410)
+            base += [('p_action', q('NATIVE_JAVASCRIPT_CODE')), ('p_affected_elements_type', q('ITEM')),
+                     ('p_affected_elements', q(a['items'])),
+                     ('p_attribute_01', q(lock_items.LOCK_JS if act == 'LOCK' else lock_items.UNLOCK_JS))]
         elif act in ('NATIVE_DIALOG_CANCEL', 'NATIVE_DIALOG_CLOSE'):
             base += [('p_action', q(act))]
         elif act == 'NATIVE_ALERT':

@@ -1,0 +1,725 @@
+# -*- coding: utf-8 -*-
+"""
+gen_apex_spss7501.py - step 04: APEX 21.2 component export of SPSS7501 (wwv_flow_api) into application 203530
+(SPSS, built from f345), f345 reference standard (CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md).
+
+Form SPSS7501 (inspection of containers by X-ray / manual inspection, فحص الحاويات): the container is found by its mark
+(SEARCH_BLK.SEARCH_CNTNR, KEY-NEXT-ITEM) or taken automatically from the X-ray work station (work mode 1, timer
+CHECK_NEW_CNTNR); the page shows the container VC (query only), the tab canvas CG$M_TAB_1 (import items + delivery
+orders / export items / transit), the declaration items, the inspection history VC_INSPCTS and the new inspection record
+of the operation mode (modules 5533 ... 8918 by SC_PORT_SETTING P_OPRTN_MODE / P_WORK_MODE / P_DCLTN_MODE) and 14
+side-menu functions (PU EXEC_FUNS). Layout: page 7501 = hero + search region + query-only Form region VC + a real Tabs
+Container CG_M_TAB_1 (Forms tab canvas, CLAUDE.md 3g / 3e) + read-only grids + Static region of the new inspection. No
+search page (the container mark is the search, as Forms).
+Cloned from scripts/gen_apex_spss7200.py (shared code in scripts/gen_common/, gen_common.load).
+
+Design: analysis/SPSS7501/SPSS7501_apex_page_spec.md. The design data is in this file: change it here and re-run.
+
+Writes
+  apex/SPSS7501/f345_spss7501.sql     component export, REVIEW BEFORE IMPORT (4 placeholders); imported only through
+                                      the full application apex/f203530_full.sql (no per-page import file)
+  work/SPSS7501/step04/uncertain.json parameters f345 does not show (import_notes.md)
+
+Usage (from forms_to_apex_toolkit):  python3 -I scripts/gen_apex_spss7501.py
+"""
+
+import os, re, sys, json, glob
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_common     # shared writers and checks of the SPSS generators (scripts/gen_common/)
+
+DATE, STAMP = '2026-12-09', '20261209000000'
+FORM = 'SPSS7501'
+PG = 7501
+PI = 'P7501_'
+SHARED_BASE = 87501                # SPSS forms: 8 + form number
+TITLE = 'فحص الحاويات'
+TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
+
+gen_common.load(globals(), 'head')   # ROOT, check modules, PKG / OUT, f345 ids, shared constants
+
+LOVS = []          # no SQL shared LOV: the Forms LOVs are lookups (POST-QUERY) or not-converted LOV forms (spec D4)
+
+STATIC_LOVS = [    # Forms list items; values from the XML
+    ('LOV_CONTAINER_STORAGE_LOCATIONS', [('الساحة الجمركية للترسيم', '0'), ('منطقة الإيداع-كلى', '1'),
+                                         ('منطقة الإيداع-جزئي', '2'), ('ساحة المسافنة-كلي', '3'), ('ساحة الترانزيت', '4'),
+                                         ('ساحة المسافنة-جزئي', '5')], 'VC.STRG_LOC_CD (list item)'),
+    ('LOV_INSPECTION_ACTIONS', [('ادخال الحاوية', '0'), ('فحص بالأشعة', '1'), ('معاينة يدوية', '2'),
+                                ('تأكيد نتيجة الفحص بالأشعة', '3'), ('تأكيد المعاينة اليدوية', '4'),
+                                ('إختيار الحاوية للفحص بالأشعة', '5'), ('فحص من باب الحاوية', '6'),
+                                ('معاينة وسائل حية', '7'), ('تاكيد تحرى وضبط', '8')], 'VC_INSPCTS.INSPCT_ACTN_CD (list item)'),
+    ('LOV_INSPECTION_RESULTS', [('دخلت الحاوية للفحص', '0'), ('سليمة-يمكن فسحها', '1'), ('اشتباه-فحص يدوي', '2'),
+                                ('سليمة-سحب عينات', '3'), ('لم يتم الفحص-تعاد للأشعة', '4'), ('حجز الحاوية ومنع فسحها', '5'),
+                                ('مطابقة', '6'), ('أشعة و فحص من الباب', '7'), ('أشعة و فحص يدوي', '8'),
+                                ('تحال للفحص بالأشعة', '9'), ('استثناء من الفحص بالأشعة', '10'),
+                                ('ألغاء فحص-أسباب فنية', '11'), ('غير جاهزة للفحص', '12'),
+                                ('لا يمكن فحصها بالوسائل الحية', '13')], 'VC_INSPCTS.INSPCT_RESULT_CD (list item)'),
+    ('LOV_REINSPECTION_REASONS', [('عدم وضوح الصورة', '1'), ('بيانات غير مكتملة', '2'), ('سرعة السائق زائدة', '3'),
+                                  ('تعاد للفحص باجهزة ثابتة', '4')], 'VC_INSPCTS.REINSPCT_RSNS (list item)'),
+]
+
+REUSED_LOVS = []
+
+MESSAGES = []      # VSSL_CNTNR_INSPCTS is inserted by SPSS7501.VC_INSPCTS_INSERT; no ON-ERROR constraint text in the XML
+
+# ----------------------------------------------------------------------------- page 7501
+R_SEARCH, R_VC, R_TABS = '7501:plug:SEARCH_BLK', '7501:plug:VC', '7501:plug:CG_M_TAB_1'
+R_TAB1, R_TAB2, R_TAB3 = '7501:plug:CG_M_TAB_1_PAGE_1', '7501:plug:CG_M_TAB_1_PAGE_2', '7501:plug:CG_M_TAB_1_PAGE_3'
+R_NEW, R_MSG, R_RDS = '7501:plug:VC_INSPCTS_NEW', '7501:plug:PAGE_MESSAGE', '7501:plug:VC_DETAILS'
+
+HIJRI = '&P7501_HIJRI_DATE_FORMAT.'
+AUTO = ':P7501_P_WORK_MODE = 1'
+IMPORT_ = 'NVL(:P7501_P_DCLTN_MODE, 1) <> 2'
+EXPORT_ = ':P7501_P_DCLTN_MODE = 2'
+ALLOWED = ":P7501_INSPECTION_ALLOWED = 'Y'"
+NO_RESULT = ":P7501_RESULT_ENTERABLE <> 'Y'"
+ALWAYS = '1 = 1'
+
+# items in canvas order: region, name, column, type, label, data type, newline, span, extra
+SEARCH_ITEMS = [
+    (R_SEARCH, 'SEARCH_CNTNR', None, 'NATIVE_TEXT_FIELD', 'رقم الحاوية', None, True, 3,
+     dict(maxlen=25, persistent=True, read_only=AUTO,
+          src='SEARCH_BLK.SEARCH_CNTNR (Required; KEY-NEXT-ITEM finds the container; automatic work mode 1: the mark '
+              'comes from the work station - CHECK_NEW_CNTNR)')),
+    (R_SEARCH, 'CNTNR_COUNT', None, 'NATIVE_TEXT_FIELD', 'عدد الحاويات', None, False, 2,
+     dict(src='SEARCH_BLK.CNTNR_COUNT (non-database, containers of the declaration - DECLARATION POST-QUERY)')),
+    (R_SEARCH, 'CLEARED_CNTNRS', None, 'NATIVE_TEXT_FIELD', 'المفسوح', None, False, 2,
+     dict(src='SEARCH_BLK.CLEARED_CNTNRS (non-database, inspected containers of the declaration)')),
+]
+
+VC_ITEMS = [
+    (R_VC, 'MFST_NBR3', 'MFST_NBR', 'NATIVE_DISPLAY_ONLY', 'المانفيست', 'NUMBER', True, 2,
+     dict(src='VC.MFST_NBR3 (VSSL_CNTNRS.MFST_NBR)')),
+    (R_VC, 'MFST_DT3', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ المانفيست', 'DATE', False, 2,
+     dict(mask=HIJRI, src='VC.MFST_DT3 (VSSL_CNTNRS.MFST_DT, Hijri)')),
+    (R_VC, 'MEAN_SHPMT_TYPE_CD', None, 'NATIVE_TEXT_FIELD', 'نوع الأرسالية', None, False, 3,
+     dict(src='VC.MEAN_SHPMT_TYPE_CD (non-database, CG_REF_CODES CNTNR_SHPMT_TYPE - VC POST-QUERY)')),
+    (R_VC, 'CNTNR_SEQ2', 'CNTNR_SEQ', 'NATIVE_DISPLAY_ONLY', 'ت.الحاوية', 'NUMBER', False, 2,
+     dict(src='VC.CNTNR_SEQ2 (VSSL_CNTNRS.CNTNR_SEQ)')),
+    (R_VC, 'CNTNR_MRK', 'CNTNR_MRK', 'NATIVE_DISPLAY_ONLY', 'رقم الحاوية', 'VARCHAR2', False, 3,
+     dict(src='VC.CNTNR_MRK (not on a canvas in Forms; shown here as the found container)')),
+    (R_VC, 'L_CNTT_CNTNR_TYPE', None, 'NATIVE_TEXT_FIELD', 'نوع الحاوية', None, True, 3,
+     dict(src='VC.L_CNTT_CNTNR_TYPE (non-database, CNTNR_TYPES - VC POST-QUERY)')),
+    (R_VC, 'ACTL_QTY', None, 'NATIVE_TEXT_FIELD', 'كمية الطرود', None, False, 2,
+     dict(src='VC.ACTL_QTY (non-database, sum of the items of the container - VC POST-QUERY)')),
+    (R_VC, 'ACTL_WGT', None, 'NATIVE_TEXT_FIELD', 'الوزن', None, False, 2,
+     dict(src='VC.ACTL_WGT (non-database, sum of the items of the container - VC POST-QUERY)')),
+    (R_VC, 'STRG_LOC_CD', 'STRG_LOC_CD', 'NATIVE_DISPLAY_ONLY', 'موقع التخزين', 'NUMBER', False, 3,
+     dict(lov='LOV_CONTAINER_STORAGE_LOCATIONS', send=True, src='VC.STRG_LOC_CD (list item, Initial Value 1)')),
+]
+
+EXPORT_ITEMS = [
+    (R_TAB2, 'EXPORT_IMPR_NAME', None, 'NATIVE_TEXT_FIELD', 'المستورد', None, True, 6,
+     dict(src='CNTRL_BLK.EXPORT_IMPR_NAME (non-database, importer of the export declaration - DECLARATION POST-QUERY)')),
+]
+
+TRANSIT_ITEMS = [
+    (R_TAB3, 'TRNST_NBR', None, 'NATIVE_TEXT_FIELD', 'رقمه', None, True, 2,
+     dict(src='CNTRL_BLK2.TRNST_NBR (transit declaration of the items - VBI POST-QUERY)')),
+    (R_TAB3, 'TRNST_DT', None, 'NATIVE_TEXT_FIELD', 'تاريخه', None, False, 2,
+     dict(src='CNTRL_BLK2.TRNST_DT (non-database, Hijri text)')),
+    (R_TAB3, 'TRNST_STATUS', None, 'NATIVE_TEXT_FIELD', 'حالته', None, False, 3,
+     dict(src='CNTRL_BLK2.TRNST_STATUS')),
+    (R_TAB3, 'GOODS_DES', None, 'NATIVE_TEXT_FIELD', 'وصف البضاعة', None, True, 9,
+     dict(src='CNTRL_BLK2.GOODS_DES (non-database)')),
+]
+
+NEW_ITEMS = [
+    (R_NEW, 'INSPCT_ACTN_SEQ', None, 'NATIVE_TEXT_FIELD', 'مسلسل', None, True, 1,
+     dict(persistent=True, src='VC_INSPCTS.INSPCT_ACTN_SEQ (Required, next sequence - WHEN-CREATE-RECORD)')),
+    (R_NEW, 'INSPCT_ACTN_CD', None, 'NATIVE_SELECT_LIST', 'العملية', None, False, 3,
+     dict(lov='LOV_INSPECTION_ACTIONS', lov_null='NO', persistent=True, read_only=ALWAYS,
+          src='VC_INSPCTS.INSPCT_ACTN_CD (list item; set by the operation mode - WHEN-CREATE-RECORD)')),
+    (R_NEW, 'INSPCT_RESULT_CD', None, 'NATIVE_SELECT_LIST', 'النتيجة', None, False, 3,
+     dict(lov='LOV_INSPECTION_RESULTS', lov_null='NO', persistent=True, read_only=NO_RESULT,
+          src='VC_INSPCTS.INSPCT_RESULT_CD (list item; enterable in the modes 3-7 - WHEN-NEW-RECORD-INSTANCE; '
+              'WHEN-VALIDATE-ITEM / WHEN-LIST-CHANGED)')),
+    (R_NEW, 'REINSPCT_RSNS', None, 'NATIVE_SELECT_LIST', 'سبب أعادة فحص', None, False, 3,
+     dict(lov='LOV_REINSPECTION_REASONS', persistent=True,
+          src='VC_INSPCTS.REINSPCT_RSNS (list item; result 4 only - PRE-INSERT)')),
+    (R_NEW, 'MEAN_INSPCT_STA_CD', None, 'NATIVE_TEXT_FIELD', 'الحالة', None, False, 1,
+     dict(persistent=True, src='VC_INSPCTS.MEAN_INSPCT_STA_CD (non-database, CG_REF_CODES INSPCT_XRAY_STATUS)')),
+    (R_NEW, 'INSPCT_USER_ID', None, 'NATIVE_TEXT_FIELD', 'الموظف', None, False, 1,
+     dict(persistent=True, src='VC_INSPCTS.USER_ID (Required; the user - WHEN-CREATE-RECORD; saved from SSO_APP_USER)')),
+    (R_NEW, 'INSPCT_RMRKS', None, 'NATIVE_TEXTAREA', 'ملاحظات داخلية', None, True, 12,
+     dict(maxlen=2000, persistent=True, src='VC_INSPCTS.INSPCT_RMRKS')),
+]
+
+HIDDEN = [   # region, name, column, data type, value protected, default, source
+    (R_VC, 'ROW_ID', 'ROWID', 'ROWID', 'Y', None, 'VSSL_CNTNRS ROWID (Form region primary key, = P0_PAGE_PK)'),
+    (R_VC, 'P_OPRTN_MODE', None, None, 'Y', None, ':PARAMETER.P_OPRTN_MODE (SC_PORT_SETTING of the module; process MODULE NAME)'),
+    (R_VC, 'P_WORK_MODE', None, None, 'Y', None, ':PARAMETER.P_WORK_MODE (SC_PORT_SETTING; 1 = automatic, 2 = manual)'),
+    (R_VC, 'P_DCLTN_MODE', None, None, 'Y', None, ':PARAMETER.P_DCLTN_MODE (SC_PORT_SETTING; 1 = import, 2 = export)'),
+    (R_VC, 'P_DCLTN_ISN', None, None, 'Y', None, ':PARAMETER.P_DCLTN_ISN of the caller'),
+    (R_VC, 'P_PORT_CD', None, None, 'Y', None, ':PARAMETER.P_PORT_CD of the caller'),
+    (R_VC, 'FORM_STARTED', None, None, 'Y', None, 'WHEN-NEW-FORM-INSTANCE ran once for this entry'),
+    (R_VC, 'INSP_LOV_VISIBLE', None, None, 'Y', 'N', 'SEARCH_BLK.INSP_LOV visible (more than one container - spec D4)'),
+    (R_VC, 'SDO_DCLTN_ISN', None, None, 'Y', None, 'declaration of the container (SEA_DLVY_ITEMS.SDO_DCLTN_ISN / L_VB_DCLTN_ISN)'),
+    (R_VC, 'DCLTN_STA_CD', None, None, 'Y', None, 'status of that declaration'),
+    (R_VC, 'DCLTN_TYPE_CD', None, None, 'Y', None, 'type of that declaration'),
+    (R_VC, 'INSPCT_STA_CD', None, None, 'Y', None, 'VC_INSPCTS.INSPCT_STA_CD (Initial Value 1)'),
+    (R_VC, 'XRAY_SCAN_ID', None, None, 'Y', None, 'VC_INSPCTS.XRAY_SCAN_ID (X-ray case of the work station)'),
+    (R_VC, 'AUTO_SELECT_FLAG', None, None, 'Y', None, 'VC_INSPCTS.AUTO_SELECT_FLAG (PRE-INSERT)'),
+    (R_VC, 'INSPCT_DCLTN_ISN', None, None, 'Y', None, 'VC_INSPCTS.DCLTN_ISN (PRE-INSERT)'),
+    (R_VC, 'INSPECTION_ALLOWED', None, None, 'Y', 'N', 'a new VC_INSPCTS record is allowed (WHEN-NEW-RECORD-INSTANCE)'),
+    (R_VC, 'RESULT_ENTERABLE', None, None, 'Y', 'N', 'INSPCT_RESULT_CD enterable (WHEN-NEW-RECORD-INSTANCE)'),
+    (R_VC, 'CONFIRM_DIFFERENT', None, None, 'N', 'N', 'CHK_CONFRM_B4_INSRT confirmed by the user (Y)'),
+    (R_VC, 'CLEAR_CONTAINER', None, None, 'N', 'N', 'EXEC_FUNS deleted the record: no container after the function'),
+    (R_VC, 'PAGE_MESSAGE', None, None, 'Y', None, 'MESSAGE / FLASH_ALERT texts of the page load (shown in PAGE_MESSAGE)'),
+    (R_VC, 'FUNCTION_CODE', None, None, 'N', None, 'function being executed (FOS CHECK_FUNCTION; process EXECUTE-FUNCTION)'),
+    (R_VC, 'CONFIRM_TEXT', None, None, 'N', None, 'confirm text of a function / of the second save confirm'),
+    (R_VC, 'CALL_URL', None, None, 'N', None, 'URL of a function (FOS SPSS7501.CALL_FUNCTION; none here)'),
+    (R_VC, 'CALL_TARGET', None, None, 'N', None, 'how to run the function (SUBMIT)'),
+    (R_VC, 'FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS / the search / the save'),
+    (R_VC, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS7501.ADJ_FUNS)'),
+    (R_VC, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
+    (R_VC, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
+    (R_VC, 'HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT'),
+]
+
+PERSISTENT_HIDDEN = {'P_OPRTN_MODE', 'P_WORK_MODE', 'P_DCLTN_MODE', 'P_DCLTN_ISN', 'P_PORT_CD', 'FORM_STARTED',
+                     'INSP_LOV_VISIBLE', 'SDO_DCLTN_ISN', 'DCLTN_STA_CD', 'DCLTN_TYPE_CD', 'INSPCT_STA_CD', 'XRAY_SCAN_ID',
+                     'AUTO_SELECT_FLAG', 'INSPCT_DCLTN_ISN', 'INSPECTION_ALLOWED', 'RESULT_ENTERABLE', 'PAGE_MESSAGE'}
+
+CONTAINER = ['  FROM vssl_cntnrs vc, vssl_bl_items vbi',
+             ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',
+             '   AND vbi.port_cd = vc.port_cd AND vbi.mfst_type = vc.mfst_type AND vbi.mfst_nbr = vc.mfst_nbr',
+             '   AND vbi.mfst_dt = vc.mfst_dt AND vbi.cntnr_seq = vc.cntnr_seq']
+
+VBI_SQL = '\n'.join([
+    '-- block VBI: the items of the container (VBI_WHERE of CG$SPSS7501_PROD_GLOBALS); POST-QUERY CGFK$VBI_L_VB_BL_NBR.',
+    'SELECT ROWIDTOCHAR(vbi.ROWID) AS row_id, vbi.item_seq AS item_seq2, vbi.bl_seq AS bl_seq2, vb.bl_nbr AS l_vb_bl_nbr,',
+    '       ctry.crty_arbc_name AS l_ctry_crty_arbc_name, fp.port_eng_name AS l_fp_port_eng_name, vbi.item_gds_desc,',
+    '       vb.dlvry_port_cd AS l_vb_dlvry_port_cd',
+    '  FROM vssl_cntnrs vc, vssl_bl_items vbi, vssl_bls vb, foriegn_ports fp, countries ctry'] + CONTAINER[1:] + [
+    '   AND vb.port_cd (+) = vbi.port_cd AND vb.mfst_type (+) = vbi.mfst_type AND vb.mfst_nbr (+) = vbi.mfst_nbr',
+    '   AND vb.mfst_dt (+) = vbi.mfst_dt AND vb.bl_seq (+) = vbi.bl_seq',
+    '   AND fp.port_cd (+) = vb.frgn_port_cd AND fp.ctry_cd (+) = vb.ctry_cd AND fp.port_type_cd (+) = vb.frgn_port_type_cd',
+    '   AND ctry.ctry_cd (+) = vb.ctry_cd'])
+
+SDI_SQL = '\n'.join([
+    '-- block SEA_DLVY_ITEMS: delivery orders of the items of the container; POST-QUERY CGFK$SEA_DLVY_ITEMS_DCLTN_NBR.',
+    '-- Block ORDER BY PRCSD_ITEM_SEQ (report column sorting).',
+    'SELECT ROWIDTOCHAR(sdi.ROWID) AS row_id, sdi.prcsd_item_seq, sdi.do_nbr AS do_nbr2,',
+    '       FORMS_APX.HIJRI_TEXT(sdi.do_iss_dt) AS do_iss_dt2, imp.arbc_impr_name AS l_imp_arbc_impr_name, d.dcltn_nbr,',
+    '       FORMS_APX.HIJRI_TEXT(d.dcltn_dt) AS dcltn_dt, ds.dcltn_sta_desc AS l_dcltn_st_dcltn_sta_desc',
+    '  FROM vssl_cntnrs vc, vssl_bl_items vbi, sea_dlvy_items sdi, sea_dlvy_orders sdo, declarations d, importers imp,',
+    '       dcltn_status ds'] + CONTAINER[1:] + [
+    '   AND sdi.mfst_port_cd = vbi.port_cd AND sdi.mfst_type = vbi.mfst_type AND sdi.mfst_nbr = vbi.mfst_nbr',
+    '   AND sdi.mfst_dt = vbi.mfst_dt AND sdi.bl_seq = vbi.bl_seq AND sdi.item_seq = vbi.item_seq',
+    '   AND sdo.port_cd = sdi.port_cd AND sdo.shpg_agnt_nbr = sdi.shpg_agnt_nbr AND sdo.do_nbr = sdi.do_nbr',
+    '   AND sdo.do_iss_dt = sdi.do_iss_dt',
+    '   AND d.port_cd (+) = sdo.port_cd AND d.dcltn_isn (+) = sdo.dcltn_isn',
+    '   AND imp.port_cd (+) = d.port_cd AND imp.impr_nbr (+) = d.agent_nbr',
+    '   AND ds.dcltn_sta_cd (+) = d.dcltn_sta_cd AND ds.dcltn_type_cd (+) = d.dcltn_type_cd',
+    ' ORDER BY sdi.prcsd_item_seq'])
+
+EVBI_SQL = '\n'.join([
+    '-- block E_VSSL_BL_ITEMS: export items of the container; POST-QUERY declaration of the BL + its status.',
+    'SELECT ROWIDTOCHAR(vbi.ROWID) AS row_id, d.dcltn_nbr AS l_dcltn_dcltn_nbr,',
+    '       FORMS_APX.HIJRI_TEXT(d.dcltn_dt) AS l_dcltn_dcltn_dt,',
+    '       SPSS7501.DECLARATION_STATUS_DESC(P_PORT_CD => vb.port_cd, P_DCLTN_ISN => vb.dcltn_isn) AS l_dcltn_st_dcltn_sta_desc,',
+    '       vbi.bl_seq, vb.bl_nbr AS l_vb_bl_nbr, vbi.item_seq, vbi.item_gds_desc,',
+    '       ctry.crty_arbc_name AS l_ctry_crty_arbc_name, fp.port_arbc_name AS l_fp_port_arbc_name',
+    '  FROM vssl_cntnrs vc, vssl_bl_items vbi, vssl_bls vb, declarations d, foriegn_ports fp, countries ctry'] + CONTAINER[1:] + [
+    '   AND vb.port_cd (+) = vbi.port_cd AND vb.mfst_type (+) = vbi.mfst_type AND vb.mfst_nbr (+) = vbi.mfst_nbr',
+    '   AND vb.mfst_dt (+) = vbi.mfst_dt AND vb.bl_seq (+) = vbi.bl_seq',
+    '   AND d.port_cd (+) = vb.port_cd AND d.dcltn_isn (+) = vb.dcltn_isn',
+    '   AND fp.port_cd (+) = vb.frgn_port_cd AND fp.ctry_cd (+) = vb.ctry_cd AND fp.port_type_cd (+) = vb.frgn_port_type_cd',
+    '   AND ctry.ctry_cd (+) = vb.ctry_cd'])
+
+DI_SQL = '\n'.join([
+    '-- block DCLTN_ITEMS: items of the import declaration of the container (DCLTN_ITEMS_WHERE; P7501_SDO_DCLTN_ISN of',
+    '-- DECLARATION POST-QUERY in the port of the container - spec D11); CGFK country / unit / tariff rate.',
+    'SELECT ROWIDTOCHAR(di.ROWID) AS row_id, di.item_seq, di.item_desc, ctry.crty_arbc_name AS l_ctry_crty_arbc_name,',
+    '       di.inv_qty, mu.msr_arbc_name AS l_mu_msr_arbc_name, di.final_tariff_cd,',
+    '       (SELECT MAX(td.duty_rate) FROM tariff_details td',
+    '         WHERE td.hrmnzd_code = di.final_tariff_cd AND td.eff_date = di.final_tariff_dt) AS duty_rate,',
+    '       di.cif_cost, di.orgnl_duty, di.duty_type',
+    '  FROM vssl_cntnrs vc, dcltn_items di, countries ctry, measure_units mu',
+    ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',
+    '   AND di.port_cd = vc.port_cd AND di.dcltn_isn = :P7501_SDO_DCLTN_ISN',
+    '   AND ctry.ctry_cd (+) = di.ctry_cd AND mu.msr_unit (+) = di.inv_msr_unit'])
+
+SI_SQL = '\n'.join([
+    '-- block STATS_ITEMS: items of the statistical export declaration (STATS_ISN = P7501_SDO_DCLTN_ISN - spec D11).',
+    'SELECT ROWIDTOCHAR(si.ROWID) AS row_id, si.item_seq, si.item_desc, ctry.crty_arbc_name AS ctry_crty_arbc_name, si.qty,',
+    '       mu.msr_arbc_name AS mu_msr_arbc_name, si.tariff_code,',
+    '       (SELECT MAX(td.duty_rate) FROM tariff_details td',
+    '         WHERE td.hrmnzd_code = si.tariff_code AND td.eff_date = si.tariff_date) AS trfd_duty_rate,',
+    '       si.ksa_value, si.ksa_duty',
+    '  FROM vssl_cntnrs vc, stats_items si, countries ctry, measure_units mu',
+    ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',
+    '   AND si.port_cd = vc.port_cd AND si.stats_isn = :P7501_SDO_DCLTN_ISN',
+    '   AND ctry.ctry_cd (+) = si.item_ctry_cd AND mu.msr_unit (+) = si.msr_unit'])
+
+VCI_SQL = '\n'.join([
+    '-- block VC_INSPCTS: inspection history of the container; block ORDER BY INSPCT_ACTN_SEQ DESC (report sorting).',
+    'SELECT ROWIDTOCHAR(vci.ROWID) AS row_id, vci.inspct_actn_seq, FORMS_APX.HIJRI_TEXT(vci.inspct_actn_date) AS inspct_actn_date,',
+    "       TO_CHAR(vci.inspct_actn_time, 'HH24:MI') AS inspct_actn_time,",
+    "       CASE vci.inspct_actn_cd WHEN 0 THEN 'ادخال الحاوية' WHEN 1 THEN 'فحص بالأشعة' WHEN 2 THEN 'معاينة يدوية'",
+    "            WHEN 3 THEN 'تأكيد نتيجة الفحص بالأشعة' WHEN 4 THEN 'تأكيد المعاينة اليدوية'",
+    "            WHEN 5 THEN 'إختيار الحاوية للفحص بالأشعة' WHEN 6 THEN 'فحص من باب الحاوية' WHEN 7 THEN 'معاينة وسائل حية'",
+    "            WHEN 8 THEN 'تاكيد تحرى وضبط' END AS inspct_actn,",
+    "       CASE vci.inspct_result_cd WHEN 0 THEN 'دخلت الحاوية للفحص' WHEN 1 THEN 'سليمة-يمكن فسحها'",
+    "            WHEN 2 THEN 'اشتباه-فحص يدوي' WHEN 3 THEN 'سليمة-سحب عينات' WHEN 4 THEN 'لم يتم الفحص-تعاد للأشعة'",
+    "            WHEN 5 THEN 'حجز الحاوية ومنع فسحها' WHEN 6 THEN 'مطابقة' WHEN 7 THEN 'أشعة و فحص من الباب'",
+    "            WHEN 8 THEN 'أشعة و فحص يدوي' WHEN 9 THEN 'تحال للفحص بالأشعة' WHEN 10 THEN 'استثناء من الفحص بالأشعة'",
+    "            WHEN 11 THEN 'ألغاء فحص-أسباب فنية' WHEN 12 THEN 'غير جاهزة للفحص'",
+    "            WHEN 13 THEN 'لا يمكن فحصها بالوسائل الحية' END AS inspct_result,",
+    "       CASE vci.reinspct_rsns WHEN 1 THEN 'عدم وضوح الصورة' WHEN 2 THEN 'بيانات غير مكتملة'",
+    "            WHEN 3 THEN 'سرعة السائق زائدة' WHEN 4 THEN 'تعاد للفحص باجهزة ثابتة' END AS reinspct_rsn,",
+    '       vci.inspct_rmrks, rc.rv_meaning AS mean_inspct_sta_cd, vci.user_id',
+    '  FROM vssl_cntnrs vc, vssl_cntnr_inspcts vci, cg_ref_codes rc',
+    ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',
+    '   AND vci.port_cd = vc.port_cd AND vci.mfst_type = vc.mfst_type AND vci.mfst_nbr = vc.mfst_nbr',
+    '   AND vci.mfst_dt = vc.mfst_dt AND vci.cntnr_seq = vc.cntnr_seq',
+    "   AND rc.rv_domain (+) = 'INSPCT_XRAY_STATUS' AND rc.rv_low_value (+) = TO_CHAR(vci.inspct_sta_cd)",
+    ' ORDER BY vci.inspct_actn_seq DESC'])
+
+T, PK = 'text', 'pk'
+GRIDS = [
+    dict(key='7501:plug:VBI', block='VBI', title='أصناف الحاوية', seq=10, parent=R_TAB1, uid='750100000210', sql=VBI_SQL,
+         items='', empty='لا توجد أصناف على الحاوية',
+         cols=[('ROW_ID', None, 'VARCHAR2', PK), ('ITEM_SEQ2', 'صنف', 'NUMBER', T), ('BL_SEQ2', 'ت. البوليصة', 'NUMBER', T),
+               ('L_VB_BL_NBR', 'رقم البوليصة', 'VARCHAR2', T), ('L_CTRY_CRTY_ARBC_NAME', 'بلد الشحن', 'VARCHAR2', T),
+               ('L_FP_PORT_ENG_NAME', 'ميناء الشحن', 'VARCHAR2', T), ('ITEM_GDS_DESC', 'وصف البضاعة حسب الشحن', 'VARCHAR2', T),
+               ('L_VB_DLVRY_PORT_CD', 'مقصد', 'NUMBER', T)],
+         src='SPSS7501.VBI (VSSL_BL_ITEMS of the container, query only, tab page 1)'),
+    dict(key='7501:plug:SEA_DLVY_ITEMS', block='SEA_DLVY_ITEMS', title='أذونات التسليم', seq=20, parent=R_TAB1,
+         uid='750100000310', sql=SDI_SQL, items='', empty='لا توجد أذونات تسليم',
+         cols=[('ROW_ID', None, 'VARCHAR2', PK), ('PRCSD_ITEM_SEQ', 'مسلسل الصنف', 'NUMBER', T),
+               ('DO_NBR2', 'اذن التسليم', 'NUMBER', T), ('DO_ISS_DT2', 'تاريخ الأذن', 'VARCHAR2', T),
+               ('L_IMP_ARBC_IMPR_NAME', 'المستورد', 'VARCHAR2', T), ('DCLTN_NBR', 'رقم البيان', 'NUMBER', T),
+               ('DCLTN_DT', 'تاريخ البيان', 'VARCHAR2', T), ('L_DCLTN_ST_DCLTN_STA_DESC', 'حالة البيان', 'VARCHAR2', T)],
+         src='SPSS7501.SEA_DLVY_ITEMS (delivery orders of the items, query only, tab page 1)'),
+    dict(key='7501:plug:E_VSSL_BL_ITEMS', block='E_VSSL_BL_ITEMS', title='أصناف الصادر', seq=20, parent=R_TAB2,
+         uid='750100000410', sql=EVBI_SQL, items='', empty='لا توجد أصناف صادر',
+         cols=[('ROW_ID', None, 'VARCHAR2', PK), ('L_DCLTN_DCLTN_NBR', 'رقم البيان', 'NUMBER', T),
+               ('L_DCLTN_DCLTN_DT', 'تاريخه', 'VARCHAR2', T), ('L_DCLTN_ST_DCLTN_STA_DESC', 'حالة البيان', 'VARCHAR2', T),
+               ('BL_SEQ', 'م.بوليصة', 'NUMBER', T), ('L_VB_BL_NBR', 'رقم البوليصة', 'VARCHAR2', T),
+               ('ITEM_SEQ', 'م الصنف', 'NUMBER', T), ('ITEM_GDS_DESC', 'وصف حسب الشحن', 'VARCHAR2', T),
+               ('L_CTRY_CRTY_ARBC_NAME', 'دولة التفريغ', 'VARCHAR2', T), ('L_FP_PORT_ARBC_NAME', 'جمرك التفريغ', 'VARCHAR2', T)],
+         src='SPSS7501.E_VSSL_BL_ITEMS (export items of the container, query only, tab page 2)'),
+    dict(key='7501:plug:DCLTN_ITEMS', block='DCLTN_ITEMS', title='أصناف البيان', seq=40, parent=None, uid='750100000510',
+         sql=DI_SQL, items='P7501_SDO_DCLTN_ISN', empty='لا توجد أصناف بيان', display=RECORD + ' AND ' + IMPORT_,
+         cols=[('ROW_ID', None, 'VARCHAR2', PK), ('ITEM_SEQ', 'م.', 'NUMBER', T), ('ITEM_DESC', 'وصف بضاعة صنف البيان', 'VARCHAR2', T),
+               ('L_CTRY_CRTY_ARBC_NAME', 'المنشأ', 'VARCHAR2', T), ('INV_QTY', 'الكمية', 'NUMBER', T),
+               ('L_MU_MSR_ARBC_NAME', 'وحدة', 'VARCHAR2', T), ('FINAL_TARIFF_CD', 'بند التعرفة', 'VARCHAR2', T),
+               ('DUTY_RATE', 'فئة الرسم', 'NUMBER', T), ('CIF_COST', 'القيمة سيف', 'NUMBER', T),
+               ('ORGNL_DUTY', 'الرسوم', 'NUMBER', T), ('DUTY_TYPE', 'نوع الرسوم', 'NUMBER', T)],
+         src='SPSS7501.DCLTN_ITEMS (items of the import declaration, query only, canvas CG$PAGE_1)'),
+    dict(key='7501:plug:STATS_ITEMS', block='STATS_ITEMS', title='أصناف البيان الإحصائي', seq=45, parent=None,
+         uid='750100000610', sql=SI_SQL, items='P7501_SDO_DCLTN_ISN', empty='لا توجد أصناف بيان', display=RECORD + ' AND ' + EXPORT_,
+         cols=[('ROW_ID', None, 'VARCHAR2', PK), ('ITEM_SEQ', 'م الصنف', 'NUMBER', T), ('ITEM_DESC', 'وصف', 'VARCHAR2', T),
+               ('CTRY_CRTY_ARBC_NAME', 'المنشأ', 'VARCHAR2', T), ('QTY', 'الكمية', 'NUMBER', T),
+               ('MU_MSR_ARBC_NAME', 'الوحدة', 'VARCHAR2', T), ('TARIFF_CODE', 'بند التعرفه', 'VARCHAR2', T),
+               ('TRFD_DUTY_RATE', 'فئة الرسوم', 'NUMBER', T), ('KSA_VALUE', 'قيمة الصنف', 'NUMBER', T),
+               ('KSA_DUTY', 'الرسوم', 'NUMBER', T)],
+         src='SPSS7501.STATS_ITEMS (items of the statistical export declaration, query only, canvas CG$PAGE_1)'),
+    dict(key='7501:plug:VC_INSPCTS', block='VC_INSPCTS', title='عمليات الفحص', seq=50, parent=None, uid='750100000710',
+         sql=VCI_SQL, items='', empty='لا توجد عمليات فحص على الحاوية', display=RECORD,
+         cols=[('ROW_ID', None, 'VARCHAR2', PK), ('INSPCT_ACTN_SEQ', 'مسلسل', 'NUMBER', T),
+               ('INSPCT_ACTN_DATE', 'التاريخ', 'VARCHAR2', T), ('INSPCT_ACTN_TIME', 'الوقت', 'VARCHAR2', T),
+               ('INSPCT_ACTN', 'العملية', 'VARCHAR2', T), ('INSPCT_RESULT', 'النتيجة', 'VARCHAR2', T),
+               ('REINSPCT_RSN', 'سبب أعادة فحص', 'VARCHAR2', T), ('INSPCT_RMRKS', 'ملاحظات داخلية', 'VARCHAR2', T),
+               ('MEAN_INSPCT_STA_CD', 'الحالة', 'VARCHAR2', T), ('USER_ID', 'الموظف', 'VARCHAR2', T)],
+         src='SPSS7501.VC_INSPCTS (VSSL_CNTNR_INSPCTS of the container: the saved records, query only; the new record '
+             'is the region VC_INSPCTS_NEW)'),
+]
+
+FORM_INIT = "'INIT'"
+SEARCH_REQ = ":REQUEST = 'EXECUTE_QUERY'"
+SAVE_REQ = ":REQUEST = 'SAVE_INSPECTION'"
+MODES = 'P_OPRTN_MODE => :P7501_P_OPRTN_MODE, P_DCLTN_MODE => :P7501_P_DCLTN_MODE'
+
+PROCESSES = [   # point, seq, name, code, condition, source, success message, region
+    ('BEFORE_HEADER', 5, 'PAGE MESSAGE', ':P7501_PAGE_MESSAGE := NULL;', None,
+     'messages of this page load only', None, None),
+    ('BEFORE_HEADER', 10, 'P0_PAGE_PK CHECK', 'SPSS7501.P0_PAGE_PK_CHECK(P_PAGE_PK => :P0_PAGE_PK);', None,
+     'f345 key (ROWID of VSSL_CNTNRS)', None, None),
+    ('BEFORE_HEADER', 20, 'PARAMETERS',
+     ":P7501_MODULE_ID := FORMS_APX.GET_MODULE_ID(P_MODULE_ID => :P7501_MODULE_ID, FORM_NAME => 'SPSS7501');", None,
+     'f345 module id of the Page Functions list', None, None),
+    ('BEFORE_HEADER', 25, 'WHEN-NEW-FORM-INSTANCE',
+     "SPSS7501.WHEN_NEW_FORM_INSTANCE(P_PORT_CD => :P7501_P_PORT_CD, P_DCLTN_ISN => :P7501_P_DCLTN_ISN, "
+     "P_OPRTN_MODE => :P7501_P_OPRTN_MODE, P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, "
+     "P_INSP_LOV_VISIBLE => :P7501_INSP_LOV_VISIBLE, SSO_APP_USER => :SSO_APP_USER, P_MESSAGE => :P7501_PAGE_MESSAGE);\n"
+     ":P7501_FORM_STARTED := 'Y';",
+     ":P7501_FORM_STARTED IS NULL",
+     'FORM.PRE-FORM + WHEN-NEW-FORM-INSTANCE (once per entry: wrong X-ray entries, the declaration of the caller)', None, None),
+    ('BEFORE_HEADER', 30, 'CHECK_NEW_CNTNR',
+     'SPSS7501.CHECK_NEW_CNTNR(P_WORK_MODE => :P7501_P_WORK_MODE, P_OPRTN_MODE => :P7501_P_OPRTN_MODE, '
+     'P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID, P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, P_MESSAGE => :P7501_PAGE_MESSAGE);',
+     ':P0_PAGE_PK IS NULL AND ' + AUTO,
+     'timer CHECK_NEW_CNTNR (WHEN-TIMER-EXPIRED: the next container of the X-ray work station; on page load - spec D1)',
+     None, None),
+    ('BEFORE_HEADER', 35, 'SEARCH_CNTNR KEY-NEXT-ITEM',
+     'SPSS7501.SEARCH_CNTNR_KEY_NEXT_ITEM(P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, P_PORT_CD => :P7501_P_PORT_CD, '
+     'P_DCLTN_ISN => :P7501_P_DCLTN_ISN, P_DCLTN_MODE => :P7501_P_DCLTN_MODE, P_CURR_PORT_CD => :P_CURR_PORT_CD, '
+     'P_PAGE_PK => :P0_PAGE_PK, P_MESSAGE => :P7501_PAGE_MESSAGE);',
+     ':P0_PAGE_PK IS NULL AND :P7501_SEARCH_CNTNR IS NOT NULL AND ' + AUTO,
+     'SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM after CHECK_NEW_CNTNR (the container of the work station)', None, None),
+    ('BEFORE_HEADER', 40, 'P0_PAGE_PK', ':P7501_ROW_ID := :P0_PAGE_PK;', None, 'f345 (key = ROWID)', None, None),
+    ('BEFORE_HEADER', 45, 'Initialize form VC', FORM_INIT, None, 'block VC fetch (query only)', None, R_VC),
+    ('BEFORE_HEADER', 50, 'VC POST-QUERY',
+     'SPSS7501.VC_POST_QUERY(P_PAGE_PK => :P0_PAGE_PK, P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, %s, '
+     'P_CURR_PORT_CD => :P_CURR_PORT_CD, P_MEAN_SHPMT_TYPE_CD => :P7501_MEAN_SHPMT_TYPE_CD, '
+     'P_L_CNTT_CNTNR_TYPE => :P7501_L_CNTT_CNTNR_TYPE, P_ACTL_QTY => :P7501_ACTL_QTY, P_ACTL_WGT => :P7501_ACTL_WGT, '
+     'P_MESSAGE => :P7501_PAGE_MESSAGE);' % MODES,
+     ':P7501_ROW_ID IS NOT NULL', 'VC.POST-QUERY (names, totals, the stage checks of the mode - spec D3)', None, None),
+    ('BEFORE_HEADER', 55, 'VBI POST-QUERY',
+     'SPSS7501.VBI_POST_QUERY(P_PAGE_PK => :P0_PAGE_PK, P_TRNST_NBR => :P7501_TRNST_NBR, P_TRNST_DT => :P7501_TRNST_DT, '
+     'P_TRNST_STATUS => :P7501_TRNST_STATUS, P_GOODS_DES => :P7501_GOODS_DES);',
+     RECORD, 'VBI.POST-QUERY (transit declaration of the items - CNTRL_BLK2)', None, None),
+    ('BEFORE_HEADER', 60, 'DECLARATION POST-QUERY',
+     'SPSS7501.DECLARATION_POST_QUERY(P_PAGE_PK => :P0_PAGE_PK, P_DCLTN_MODE => :P7501_P_DCLTN_MODE, '
+     'P_CURR_PORT_CD => :P_CURR_PORT_CD, P_SDO_DCLTN_ISN => :P7501_SDO_DCLTN_ISN, P_DCLTN_STA_CD => :P7501_DCLTN_STA_CD, '
+     'P_DCLTN_TYPE_CD => :P7501_DCLTN_TYPE_CD, P_EXPORT_IMPR_NAME => :P7501_EXPORT_IMPR_NAME, '
+     'P_CNTNR_COUNT => :P7501_CNTNR_COUNT, P_CLEARED_CNTNRS => :P7501_CLEARED_CNTNRS, P_MESSAGE => :P7501_PAGE_MESSAGE);',
+     RECORD, 'SEA_DLVY_ITEMS / E_VSSL_BL_ITEMS POST-QUERY (declaration of the container, counts, export importer)',
+     None, None),
+    ('BEFORE_HEADER', 70, 'VC_INSPCTS WHEN-CREATE-RECORD',
+     'SPSS7501.VC_INSPCTS_WHEN_CREATE_RECORD(P_PAGE_PK => :P0_PAGE_PK, P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, %s, '
+     'P_PORT_CD => :P7501_P_PORT_CD, P_DCLTN_ISN => :P7501_P_DCLTN_ISN, P_SDO_DCLTN_ISN => :P7501_SDO_DCLTN_ISN, '
+     'P_DCLTN_STA_CD => :P7501_DCLTN_STA_CD, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, '
+     'P_INSPCT_ACTN_SEQ => :P7501_INSPCT_ACTN_SEQ, P_INSPCT_ACTN_CD => :P7501_INSPCT_ACTN_CD, '
+     'P_INSPCT_RESULT_CD => :P7501_INSPCT_RESULT_CD, P_INSPCT_STA_CD => :P7501_INSPCT_STA_CD, '
+     'P_MEAN_INSPCT_STA_CD => :P7501_MEAN_INSPCT_STA_CD, P_INSPCT_USER_ID => :P7501_INSPCT_USER_ID, '
+     'P_XRAY_SCAN_ID => :P7501_XRAY_SCAN_ID, P_INSPECTION_ALLOWED => :P7501_INSPECTION_ALLOWED, '
+     'P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE, P_MESSAGE => :P7501_PAGE_MESSAGE);' % MODES,
+     None, 'VC_INSPCTS.WHEN-CREATE-RECORD + WHEN-NEW-RECORD-INSTANCE (the new record of the mode - spec D2)', None, None),
+    ('BEFORE_HEADER', 100, 'ADJ_FUNS',
+     ':P7501_ADJ_FUNS := SPSS7501.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7501_MODULE_ID, '
+     'P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE);',
+     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
+    ('BEFORE_HEADER', 110, 'HEADER TITLE',
+     "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P7501_MODULE_ID, P_HERO_TITLE => :P7501_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
+     None, 'f345 hero title (module title)', None, None),
+    ('AFTER_SUBMIT', 4, 'EXECUTE-FUNCTION',
+     'SPSS7501.EXEC_FUNS(FUNCTION_CODE => :P7501_FUNCTION_CODE, P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7501_MODULE_ID, '
+     'P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE, P_WORK_MODE => :P7501_P_WORK_MODE, '
+     'P_CLEAR_CONTAINER => :P7501_CLEAR_CONTAINER, %s, P_MESSAGE => :P7501_FUNCTION_MESSAGE);' % USERS,
+     ":REQUEST = 'EXECUTE_FUNCTION'", 'PU EXEC_FUNS (TMPLT EXECUTE_FUNCTION of the Page Functions list)',
+     '&P7501_FUNCTION_MESSAGE.', None),
+    ('AFTER_SUBMIT', 6, 'P0_PAGE_PK CLEAR',
+     ":P0_PAGE_PK := NULL; :P7501_SEARCH_CNTNR := NULL;",
+     ":REQUEST = 'EXECUTE_FUNCTION' AND :P7501_CLEAR_CONTAINER = 'Y'",
+     'EXEC_FUNS CANCEL_CNTNR_XRAY deleted the record: CLEAR_FORM', None, None),
+    ('AFTER_SUBMIT', 10, 'SEARCH_CNTNR KEY-NEXT-ITEM',
+     'SPSS7501.SEARCH_CNTNR_KEY_NEXT_ITEM(P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, P_PORT_CD => :P7501_P_PORT_CD, '
+     'P_DCLTN_ISN => :P7501_P_DCLTN_ISN, P_DCLTN_MODE => :P7501_P_DCLTN_MODE, P_CURR_PORT_CD => :P_CURR_PORT_CD, '
+     'P_PAGE_PK => :P0_PAGE_PK, P_MESSAGE => :P7501_FUNCTION_MESSAGE);',
+     SEARCH_REQ, 'SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM (the container of the mark, EXECUTE_QUERY of VC)',
+     '&P7501_FUNCTION_MESSAGE.', None),
+    ('AFTER_SUBMIT', 20, 'VC_INSPCTS PRE-INSERT',
+     'SPSS7501.VC_INSPCTS_PRE_INSERT(P_PAGE_PK => :P0_PAGE_PK, P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, %s, '
+     'P_WORK_MODE => :P7501_P_WORK_MODE, P_PORT_CD => :P7501_P_PORT_CD, P_DCLTN_ISN => :P7501_P_DCLTN_ISN, '
+     'P_SDO_DCLTN_ISN => :P7501_SDO_DCLTN_ISN, P_INSPCT_ACTN_SEQ => :P7501_INSPCT_ACTN_SEQ, '
+     'P_INSPCT_ACTN_CD => :P7501_INSPCT_ACTN_CD, P_INSPCT_RESULT_CD => :P7501_INSPCT_RESULT_CD, '
+     'P_REINSPCT_RSNS => :P7501_REINSPCT_RSNS, P_INSPCT_RMRKS => :P7501_INSPCT_RMRKS, '
+     'P_CONFIRM_DIFFERENT => :P7501_CONFIRM_DIFFERENT, P_XRAY_SCAN_ID => :P7501_XRAY_SCAN_ID, '
+     'P_AUTO_SELECT_FLAG => :P7501_AUTO_SELECT_FLAG, P_INSPCT_DCLTN_ISN => :P7501_INSPCT_DCLTN_ISN, %s, '
+     'P_MESSAGE => :P7501_FUNCTION_MESSAGE);' % (MODES, USERS),
+     SAVE_REQ + ' AND ' + RECORD + ' AND ' + ALLOWED,
+     'VC_INSPCTS.PRE-INSERT (checks, ACTIVITY, X-ray web services)', None, None),
+    ('AFTER_SUBMIT', 30, 'VC_INSPCTS INSERT',
+     'SPSS7501.VC_INSPCTS_INSERT(P_PAGE_PK => :P0_PAGE_PK, P_INSPCT_ACTN_SEQ => :P7501_INSPCT_ACTN_SEQ, '
+     'P_INSPCT_ACTN_CD => :P7501_INSPCT_ACTN_CD, P_INSPCT_RESULT_CD => :P7501_INSPCT_RESULT_CD, '
+     'P_REINSPCT_RSNS => :P7501_REINSPCT_RSNS, P_INSPCT_RMRKS => :P7501_INSPCT_RMRKS, '
+     'P_INSPCT_STA_CD => :P7501_INSPCT_STA_CD, P_XRAY_SCAN_ID => :P7501_XRAY_SCAN_ID, '
+     'P_AUTO_SELECT_FLAG => :P7501_AUTO_SELECT_FLAG, P_INSPCT_DCLTN_ISN => :P7501_INSPCT_DCLTN_ISN, '
+     'P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_MESSAGE => :P7501_FUNCTION_MESSAGE);',
+     SAVE_REQ + ' AND ' + RECORD + ' AND ' + ALLOWED,
+     'block VC_INSPCTS insert (COMMIT of the new record)', '&P7501_FUNCTION_MESSAGE.', None),
+    ('AFTER_SUBMIT', 40, 'INSPECTION CLEAR', ":P7501_INSPCT_RMRKS := NULL; :P7501_REINSPCT_RSNS := NULL;",
+     SAVE_REQ, 'the new record is saved: the next WHEN-CREATE-RECORD starts empty', None, None),
+]
+
+VALIDATIONS = [   # name, item, code, condition, source
+    ('SEARCH_CNTNR VALIDATION', 'SEARCH_CNTNR',
+     'RETURN SPSS7501.SEARCH_CNTNR_VALIDATION(P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR);', SEARCH_REQ,
+     'SEARCH_BLK.SEARCH_CNTNR (Required + KEY-NEXT-ITEM checks)'),
+    ('INSPCT_RESULT_CD VALIDATION', 'INSPCT_RESULT_CD',
+     'RETURN SPSS7501.INSPCT_RESULT_CD_VALIDATION(P_OPRTN_MODE => :P7501_P_OPRTN_MODE, '
+     'P_INSPCT_RESULT_CD => :P7501_INSPCT_RESULT_CD);', SAVE_REQ,
+     'VC_INSPCTS.INSPCT_RESULT_CD.WHEN-VALIDATE-ITEM (results of the mode)'),
+]
+
+COMPUTATIONS = [
+    ('HIJRI_DATE_FORMAT', 'FORMS_APX.HIJRI_DATE_FORMAT', 'format of the Hijri items (default YYYY-MM-MI)'),
+]
+
+def fos(code, submit, ret=()):
+    return dict(action='FOS', code=code, submit=list(submit), ret=list(ret))
+
+def chk(code, submit):
+    return fos('FORMS_APX.CHECK_ERROR(%s);' % code, submit)
+
+I = lambda *names: [PI + n for n in names]
+
+FUNCTIONS = ['SWITCH_AUTO', 'SWITCH_MANUAL', 'CANCEL_CNTNR_XRAY', 'ADD_INTL_RSLT', 'ADD_INTL_RSLT_S', 'SHOW_OCR',
+             'INBOUND_REQ', 'DSP_DEC_CNTNR_LOV', 'DSP_CNTNR_DATA_CMPLT', 'DSP_CNTNR_DATA_CMPLT_TRNST', 'PRINT_INSPCT_RESULT',
+             'DSP_CNTNR_XRAY_IMG', 'MOD_CALL_BACK', 'CD01_DEL_CNTNR_IMG']
+
+FUN_ARGS = 'P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7501_MODULE_ID, P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE'
+
+CONFIRM_JS = ("if ($v('P7501_CONFIRM_TEXT')) { apex.message.confirm($v('P7501_CONFIRM_TEXT'), function (ok) { if (ok) { "
+              "apex.event.trigger(document, 'FUNCTION_CONFIRMED'); } }); } else { apex.event.trigger(document, 'FUNCTION_CONFIRMED'); }")
+
+DISPATCH_JS = ("var t = $v('P7501_CALL_TARGET'), u = $v('P7501_CALL_URL'); if (t === 'SUBMIT') { apex.page.submit({request: "
+               "'EXECUTE_FUNCTION', showWait: true}); } else if (u) { apex.navigation.redirect(u); }")
+
+SAVE_CONFIRM = 'هل تريد حفظ عملية الفحص؟'   # Forms alert 18-363 of VC_INSPCTS.PRE-INSERT (USR_CONFIRM_B)
+
+SAVE_JS = ("apex.message.confirm('%s', function (ok) { if (!ok) { return; } var t = $v('P7501_CONFIRM_TEXT'); "
+           "if (!t) { apex.page.submit({request: 'SAVE_INSPECTION', showWait: true}); return; } apex.message.confirm(t, "
+           "function (ok2) { if (ok2) { $s('P7501_CONFIRM_DIFFERENT', 'Y'); apex.page.submit({request: 'SAVE_INSPECTION', "
+           "showWait: true}); } }); });" % SAVE_CONFIRM)
+
+ENTER_JS = "apex.page.submit({request: 'EXECUTE_QUERY', showWait: true});"
+
+DAS = [   # name, event, selection, client condition, fire on init, actions, source
+    ('SEARCH_CNTNR KEY-ENTER', 'keyup', ('ITEM', 'P7501_SEARCH_CNTNR'), ('JAVASCRIPT_EXPRESSION', 'this.browserEvent.which === 13'),
+     False, [dict(action='JS', code=ENTER_JS)],
+     'SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM (Enter in the container mark submits EXECUTE_QUERY)'),
+    ('INSPCT_RESULT_CD WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P7501_INSPCT_RESULT_CD'), ('NOT_NULL', None), False,
+     [chk('SPSS7501.INSPCT_RESULT_CD_VALIDATION(P_OPRTN_MODE => :P7501_P_OPRTN_MODE, '
+          'P_INSPCT_RESULT_CD => :P7501_INSPCT_RESULT_CD)', I('P_OPRTN_MODE', 'INSPCT_RESULT_CD'))],
+     'VC_INSPCTS.INSPCT_RESULT_CD.WHEN-VALIDATE-ITEM (results of the mode)'),
+    ('INSPCT_RESULT_CD WHEN-LIST-CHANGED', 'change', ('ITEM', 'P7501_INSPCT_RESULT_CD'), ('NOT_NULL', None), False,
+     [fos(':P7501_CONFIRM_TEXT := SPSS7501.PENDING_RESULT_MESSAGE(P_PAGE_PK => :P0_PAGE_PK, '
+          'P_OPRTN_MODE => :P7501_P_OPRTN_MODE);', I('P_OPRTN_MODE'), I('CONFIRM_TEXT')),
+      dict(action='JS', code="if ($v('P7501_CONFIRM_TEXT')) { apex.message.alert($v('P7501_CONFIRM_TEXT')); }")],
+     'VC_INSPCTS.INSPCT_RESULT_CD.WHEN-LIST-CHANGED (pending results of the modes 3 / 4: information)'),
+    ('SAVE_INSPECTION WHEN-BUTTON-PRESSED', 'click', ('BUTTON', '7501:btn:SAVE_INSPECTION'), None, False,
+     [fos(":P7501_CONFIRM_DIFFERENT := 'N';\n:P7501_CONFIRM_TEXT := SPSS7501.CONFIRM_DIFFERENT_TEXT(P_PAGE_PK => :P0_PAGE_PK, "
+          "P_OPRTN_MODE => :P7501_P_OPRTN_MODE, P_INSPCT_RESULT_CD => :P7501_INSPCT_RESULT_CD);",
+          I('P_OPRTN_MODE', 'INSPCT_RESULT_CD'), I('CONFIRM_DIFFERENT', 'CONFIRM_TEXT')),
+      dict(action='JS', code=SAVE_JS)],
+     'TOOLBAR.SAVE of VC_INSPCTS: confirm 18-363 (PRE-INSERT) + CHK_CONFRM_B4_INSRT (spec D9)'),
+] + [
+    ('%s EXECUTE-FUNCTION' % code, 'custom:' + code, ('DOCUMENT',), None, False,
+     [fos(":P7501_FUNCTION_CODE := '%s';\nSPSS7501.CHECK_FUNCTION(FUNCTION_CODE => '%s', %s, "
+          "P_CONFIRM_TEXT => :P7501_CONFIRM_TEXT);" % (code, code, FUN_ARGS),
+          I('MODULE_ID', 'RESULT_ENTERABLE'), I('FUNCTION_CODE', 'CONFIRM_TEXT')),
+      dict(action='JS', code=CONFIRM_JS)],
+     'TMPLT EXECUTE_FUNCTION (%s): PU ADJ_FUNS rules + the Forms alert of PU EXEC_FUNS' % code)
+    for code in FUNCTIONS] + [
+    ('FUNCTION CONFIRMED', 'custom:FUNCTION_CONFIRMED', ('DOCUMENT',), None, False,
+     [fos('SPSS7501.CALL_FUNCTION(FUNCTION_CODE => :P7501_FUNCTION_CODE, %s, '
+          'P_CALL_URL => :P7501_CALL_URL, P_CALL_TARGET => :P7501_CALL_TARGET);' % FUN_ARGS,
+          I('FUNCTION_CODE', 'MODULE_ID', 'RESULT_ENTERABLE'), I('CALL_URL', 'CALL_TARGET')),
+      dict(action='JS', code=DISPATCH_JS)],
+     'TMPLT EXECUTE_FUNCTION: EXEC_FUNS of the chosen function (submit)'),
+]
+
+gen_common.load(globals(), 'body')   # q, page_item, da, process, grids, shared_components, selfcheck
+
+def static_lovs():
+    """static shared LOVs (Forms list items), as gen_apex_spss7200.py"""
+    out = []
+    for name, values, s in STATIC_LOVS:
+        key = '%d:lov:%s' % (SHARED_BASE, name)
+        nid(key, 5)
+        b = [call('create_list_of_values', [('p_id', ref(key)), ('p_lov_name', q(name)),
+                                            ('p_lov_query', "'.'||%s||'.'" % ref(key)), ('p_location', q('STATIC'))],
+                  'Source: %s %s / spec 6' % (FORM, s))]
+        for i, (d, r) in enumerate(values, 1):
+            dk = '%d:lovd:%s:%s' % (SHARED_BASE, name, r)
+            nid(dk, 6)
+            b.append(call('create_static_lov_data', [('p_id', ref(dk)), ('p_lov_disp_sequence', str(i)),
+                                                     ('p_lov_disp_value', q(d)), ('p_lov_return_value', q(r))]))
+        out.append(block('application/shared_components/user_interface/lovs/' + name.lower(), '\n'.join(b)))
+    return out
+
+# ============================================================================= generation
+def header():
+    return '''-- =============================================================================
+-- REVIEW BEFORE IMPORT
+-- File        : apex/SPSS7501/f345_spss7501.sql
+-- Generated by: Claude Code (scripts/gen_apex_spss7501.py, step 04) from
+--               analysis/SPSS7501/SPSS7501_apex_page_spec.md, %s, form SPSS7501 (%s)
+-- Target      : Oracle APEX 21.2 (export version 2021.10.15), Oracle Database 12.1.0.2,
+--               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
+-- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: Static region SEARCH_BLK, query-only
+--               native Form region VC on VSSL_CNTNRS (key ROWID) + Tabs Container CG_M_TAB_1 (Forms tab canvas) with
+--               read-only grids, read-only grids DCLTN_ITEMS / STATS_ITEMS / VC_INSPCTS, Static region of the new
+--               inspection; side-menu functions (custom events, EXECUTE_FUNCTION); one-line calls into package
+--               SPSS7501 (version 001) and FORMS_APX; LOV_APX unchanged.
+-- Contents    : component export INTO application 203530: static LOVs %s, page 7501 (main; no search page).
+--               Reuses the page group SPSS (SPSS1100).
+--               Imported through the full application apex/f203530_full.sql only.
+-- Placeholders: __WORKSPACE_ID__, __APP_ID__, __SCHEMA_NAME__, __ID_OFFSET__ (filled by scripts/build_full_app.py)
+-- WARNING     : generated wwv_flow_api code is not an officially supported way to build APEX
+--               applications. Import into a DEV workspace first, back up the application,
+--               review every page in Page Designer.
+-- Status      : NOT IMPORTED.
+-- =============================================================================
+prompt --application/set_environment
+set define off verify off feedback off
+whenever sqlerror exit sql.sqlcode rollback
+--------------------------------------------------------------------------------
+begin
+wwv_flow_api.component_begin (
+ p_version_yyyy_mm_dd=>'2021.10.15'
+,p_release=>'21.2.0'
+,p_default_workspace_id=>__WORKSPACE_ID__
+,p_default_application_id=>__APP_ID__
+,p_default_id_offset=>__ID_OFFSET__
+,p_default_owner=>'__SCHEMA_NAME__'
+);
+end;
+/
+''' % (DATE, TITLE, ', '.join(l[0] for l in STATIC_LOVS))
+
+def items(P_, rows, seq, form_region):
+    for region, name, col, kind, label, dt, newline, span, x in rows:
+        seq += 10
+        it = dict(name=PI + name, kind=kind, label=label, newline=newline, span=span, column=col, data_type=dt,
+                  region=region, comment='Source: %s.%s' % (FORM, x['src']), **{a: v for a, v in x.items() if a != 'src'})
+        P_.append(page_item(PG, R_VC if form_region else region, seq, it, form_region=form_region))
+    return seq
+
+def main_page():
+    P_ = []
+    A = P_.append
+    A('wwv_flow_api.remove_page (p_flow_id=>wwv_flow.g_flow_id, p_page_id=>%d);' % PG)
+    A(call('create_page', [
+        ('p_id', str(PG)), ('p_user_interface_id', fid('UI')), ('p_name', q(FORM)), ('p_alias', q(FORM)),
+        ('p_step_title', q('&SYS_ANAME.')), ('p_warn_on_unsaved_changes', q('N')), ('p_autocomplete_on_off', q('OFF')),
+        ('p_group_id', 'wwv_flow_api.id(%s)' % PAGE_GROUP_SPSS), ('p_step_template', fid('PAGE_MAIN')),
+        ('p_page_css_classes', q('zf')), ('p_page_template_options', q('#DEFAULT#')), ('p_protection_level', q('C')),
+        ('p_page_comment', src('SPSS7501.fmb (window CGSO$WINDOW_1, canvas CG$PAGE_1 + tab canvas CG$M_TAB_1) / spec 2')),
+        ('p_last_upd_yyyymmddhh24miss', q(STAMP))], 'Source: SPSS7501.fmb - spec 2 / f345 standard 4'))
+    hero = ('<div class="cg-hero-row"><div class="cg-hero-top"><span class="cg-hero-ic fa fa-search" aria-hidden="true"></span>'
+            '<div><div class="cg-hero-k">الفحص</div><div class="cg-hero-t">&P7501_HERO_TITLE.</div>'
+            '<div class="cg-hero-d">فحص الحاويات بالأشعة والمعاينة اليدوية وتأكيد النتائج</div></div></div></div>')
+    nid('7501:plug:HERO', 1)
+    A(call('create_page_plug', [
+        ('p_id', ref('7501:plug:HERO')), ('p_plug_name', q('الهيدر')), ('p_region_name', q('VC_HERO')),
+        ('p_region_css_classes', q('cg-hero')), ('p_region_template_options', q('#DEFAULT#')), ('p_plug_template', fid('REGION_HERO')),
+        ('p_plug_display_sequence', '5'), ('p_plug_source', q(hero)), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
+        ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML')), ('p_plug_comment', src('SPSS7501.TITLE (OLB) -> f345 hero / spec 3'))]))
+    nid(R_MSG, 1)
+    A(call('create_page_plug', [
+        ('p_id', ref(R_MSG)), ('p_plug_name', q('رسالة')), ('p_region_name', q('PAGE_MESSAGE')),
+        ('p_region_css_classes', q('cg-card')), ('p_region_template_options', q('#DEFAULT#')), ('p_plug_template', fid('REGION_HERO')),
+        ('p_plug_display_sequence', '6'), ('p_plug_source', q('<div class="cg-hero-d">&P7501_PAGE_MESSAGE.</div>')),
+        ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')), ('p_attribute_01', q('N')), ('p_attribute_02', q('HTML')),
+        ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P7501_PAGE_MESSAGE')),
+        ('p_plug_comment', src('SPSS7501 MESSAGE / FLASH_ALERT of the page load (text escaped by the package) / spec D6'))]))
+    A(static_region(R_SEARCH, 'البحث عن الحاوية', 'SEARCH_BLK', 8, None,
+                    'SPSS7501.SEARCH_BLK (control block: container mark + declaration counts) / spec 3'))
+    A(button(PG, '7501:btn:EXECUTE_QUERY', R_SEARCH, 40, 'EXECUTE_QUERY', 'بحث', 'fa-search', 'cg-b-search', 'SUBMIT',
+             'SPSS7501 SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM (EXECUTE_QUERY of VC) / spec 3'))
+    A(form_region(R_VC, 'بيانات الحاوية', 'VC', 10, 'VSSL_CNTNRS', '',
+                  'SPSS7501.VC (master, single record, base table VSSL_CNTNRS, query only; key mode ROWID) / spec 3'))
+    A(tabs_region(PG, R_TABS, 'التفاصيل', 'CG_M_TAB_1', 20, None,
+                  'SPSS7501 tab canvas CG$M_TAB_1 (3 tab pages) -> Tabs Container (Static ID without $) / spec 2', RECORD))
+    A(static_region(R_TAB1, 'الوارد', 'CG_M_TAB_1_PAGE_1', 10, R_TABS,
+                    'SPSS7501 tab page CG$M_TAB_1_PAGE_1 (blocks VBI + SEA_DLVY_ITEMS; import mode) / spec 3', condition=IMPORT_))
+    A(static_region(R_TAB2, 'الصادر', 'CG_M_TAB_1_PAGE_2', 20, R_TABS,
+                    'SPSS7501 tab page CG$M_TAB_1_PAGE_2 (block E_VSSL_BL_ITEMS + CNTRL_BLK; export mode) / spec 3',
+                    condition=EXPORT_))
+    A(static_region(R_TAB3, 'الترانزيت', 'CG_M_TAB_1_PAGE_3', 30, R_TABS,
+                    'SPSS7501 tab page CG$M_TAB_1_PAGE_3 (block CNTRL_BLK2: transit declaration) / spec 3',
+                    condition=':P7501_TRNST_NBR IS NOT NULL'))
+    nid(R_RDS, 1)
+    A(call('create_page_plug', [
+        ('p_id', ref(R_RDS)), ('p_plug_name', q('بيانات البيان والفحص')), ('p_region_name', q('VC_DETAILS')),
+        ('p_region_css_classes', q('cg-rds')), ('p_region_template_options', q('#DEFAULT#')),
+        ('p_plug_template', fid('REGION_TABS')), ('p_plug_display_sequence', '35'),
+        ('p_plug_source_type', q('NATIVE_DISPLAY_SELECTOR')), ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
+        ('p_plug_display_condition_type', q('ITEM_IS_NOT_NULL')), ('p_plug_display_when_condition', q('P0_PAGE_PK')),
+        ('p_attribute_01', q('STANDARD')), ('p_attribute_02', q('Y')), ('p_attribute_03', q('N')),
+        ('p_plug_comment', src('SPSS7501 blocks DCLTN_ITEMS / STATS_ITEMS / VC_INSPCTS of canvas CG$PAGE_1 (outside the tab '
+                               'canvas) -> Region Display Selector with Show All (template Tabs Container) / spec 2'))]))
+    UNCERTAIN.add('Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD / 02 Y / 03 N, template Tabs '
+                  'Container (as SPSS6100)')
+    for g in GRIDS:
+        out = list_grid(PG, g, g['parent'], None)
+        if not g['parent']:
+            out[0] = out[0].replace(",p_plug_template=>", ",p_include_in_reg_disp_sel_yn=>'Y'\n,p_plug_template=>", 1)
+        P_.extend(out)
+    A(static_region(R_NEW, 'عملية فحص جديدة', 'VC_INSPCTS_NEW', 60, None,
+                    'SPSS7501.VC_INSPCTS new record (block VC_INSPCTS insert only; the operation of the mode) / spec 3',
+                    condition=RECORD + ' AND ' + ALLOWED))
+    A(button(PG, '7501:btn:SAVE_INSPECTION', R_NEW, 90, 'SAVE_INSPECTION', 'حفظ عملية الفحص', 'fa-save', 'cg-b-save',
+             'DEFINED_BY_DA', 'SPSS7501 TOOLBAR.SAVE of block VC_INSPCTS (COMMIT_FORM of the new record) / spec 3'))
+    UNCERTAIN.add('Tabs Container CG_M_TAB_1 (REGION_TABS) with static tab children in the slot SUB_REGIONS and '
+                  'read-only grids inside the tabs')
+    nid('7501:branch:STAY', 3)
+    A(call('create_page_branch', [
+        ('p_id', ref('7501:branch:STAY')), ('p_branch_name', q('SPSS7501 - stay in the form')),
+        ('p_branch_action', q('f?p=&APP_ID.:7501:&SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#')),
+        ('p_branch_point', q('AFTER_PROCESSING')), ('p_branch_type', q('REDIRECT_URL')), ('p_branch_sequence', '20'),
+        ('p_branch_comment', src('Forms stays on the container after COMMIT / a function (P0_PAGE_PK kept) / spec 12'))]))
+    seq = items(P_, SEARCH_ITEMS, 0, False)
+    seq = items(P_, VC_ITEMS, seq, True)
+    seq = items(P_, EXPORT_ITEMS, seq, False)
+    seq = items(P_, TRANSIT_ITEMS, seq, False)
+    seq = items(P_, NEW_ITEMS, seq, False)
+    seq = 1000
+    for region, name, col, dt, vp, default, s in HIDDEN:
+        seq += 10
+        it = dict(name=PI + name, kind='NATIVE_HIDDEN', column=col, data_type=dt, value_protected=vp,
+                  pk=(col == 'ROWID'), region=region, default=default, persistent=name in PERSISTENT_HIDDEN,
+                  protect='S' if name == 'MODULE_ID' else None, comment='Source: %s - %s' % (FORM, s))
+        A(page_item(PG, region, seq, it, form_region=True))
+    for n, (item, expr, s) in enumerate(COMPUTATIONS, 1):
+        A(computation(PG, n, PI + item, expr, s))
+    for n, (name, item, code, cond_, s) in enumerate(VALIDATIONS, 1):
+        A(validation(PG, n, name, item, code, cond_, s))
+    for point, seq_, name, code, cond_, s, success, region in PROCESSES:
+        key = '7501:proc:%s:%s' % (point, name)
+        if code == FORM_INIT:
+            A(process(key, seq_, point, name, None, None, 'SPSS7501 ' + s + ' / spec 8', ptype='NATIVE_FORM_INIT', region=region))
+        else:
+            A(process(key, seq_, point, name, code, cond_, 'SPSS7501 ' + s + ' / spec 8', success=success))
+    for n, d in enumerate(DAS, 1):
+        A(da(PG, n, *d))
+    return block('application/pages/page_07501', '\n'.join(P_))
+
+def gen():
+    out = [header()]
+    W = out.append
+    out.extend(static_lovs())
+    out.extend(shared_components())
+    W(main_page())
+    W('''prompt --application/end_environment
+begin
+wwv_flow_api.component_end;
+end;
+/
+set verify on feedback on define on
+prompt  ...done
+''')
+    text = '\n'.join(out)
+    text = lock_items.fix(text) if hasattr(lock_items, 'fix') else text
+    text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix(text))))))
+    text = tabs_container.fix(text)
+    text = ig_column_action.fix(text)
+    text = static_ids.fix(ig_popup_lov.fix(text))
+    text = page_popup_lov.fix(text)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text)
+    return text
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    t = gen()
+    probs, counts, ph = selfcheck(t)
+    print('written', OUT, len(t.splitlines()), 'lines')
+    for k_, v in counts.items():
+        print('  %-32s %d' % (k_, v))
+    print('placeholders:', ', '.join(ph))
+    print('uncertain parameters (import_notes.md):')
+    for u in sorted(UNCERTAIN):
+        print('  -', u)
+    os.makedirs(os.path.join(ROOT, 'work', FORM, 'step04'), exist_ok=True)
+    json.dump(sorted(UNCERTAIN), open(os.path.join(ROOT, 'work', FORM, 'step04', 'uncertain.json'), 'w'), indent=1)
+    print('problems:', probs or 'none')
+    if probs:
+        sys.exit(1)

@@ -11,7 +11,7 @@
 --               DCLTN_ITEMS / STATS_ITEMS / VC_INSPCTS + the region of the new inspection action (VC_INSPCTS insert).
 -- Author      : Claude Code
 -- Created     : 2026-12-09
--- Version     : 001
+-- Version     : 002
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK SEARCH_BLK -> BLOCK VC -> DETAIL BLOCKS ->
 --               BLOCK VC_INSPCTS -> FUNCTIONS. No UI state: every value comes in as a parameter.
@@ -30,13 +30,15 @@
 --               VSSL_CNTNR_INSPCTS; UPDATE on XRAY_CNTNR_INSPCTS; EXECUTE on GNRL, XRAY_SEA, XRAYHOST, AGT,
 --               XRAY_PENDING_PKG, SAS_UTL, CONSTS, ACTIVITY_DB, FORMS_APX.
 -- History     : 2026-12-09 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-09 Claude Code 002 P0_PAGE_PK_CHECK decodes the URL-safe ROWID ('-_' -> '+/'):
+--               the grids / Form region read CHARTOROWID(:P0_PAGE_PK) (ORA-01410 for a ROWID with + or /)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -62,7 +64,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
     -- =========================================================================
     -- f345 HELPERS
     -- =========================================================================
-    -- APEX  : Process "P0_PAGE_PK CHECK" (Before Header): P0_PAGE_PK = ROWID of VSSL_CNTNRS, else NULL
+    -- APEX  : Process "P0_PAGE_PK CHECK" (Before Header): P0_PAGE_PK = ROWID of VSSL_CNTNRS (URL-safe value decoded), else NULL
     PROCEDURE P0_PAGE_PK_CHECK (P_PAGE_PK IN OUT VARCHAR2);
 
     -- =========================================================================

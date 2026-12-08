@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 031
+-- Version     : 032
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -157,17 +157,20 @@
 --                          BL_SHPMT_GNRL_DESC and the optional P_AGENT_ITEM (LOV form LOV_VSSL_BLS: SHPG_AGNT_NBR =
 --                          NVL(:PARAMETER.P_SHPG_AGNT_NBR, SHPG_AGNT_NBR)). Existing calls unchanged.
 --                          Previous version: rollback/LOV_APX/v030/
+--               2026-12-09 Claude Code 032 SPSS7503: new LOV_XRAY_BUILDING_HOSTS (LOV CGFK$XRAY_CUSTOMS_STATIONS_XRA:
+--                          record group on XRAY_SYSTEMS_INFO, no WHERE; R = D = XRAY_BUILDING_HOST, column PORT_CD =
+--                          Additional Output). Existing functions unchanged. Previous version: rollback/LOV_APX/v031/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '031';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '031';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '031';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '032';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '032';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '032';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '08-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '09-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -589,6 +592,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Source: SPSS6200 PU CALL_VYG_LOV -> LOV form LOV_SEA_TRNFR_VYGS (P_SRC_PORT, P_DEST_PORT; SHPMTS_TRNFR_LETRS)
     FUNCTION LOV_SEA_TRANSFER_VOYAGES (P_SOURCE_PORT_ITEM IN VARCHAR2,
                                        P_DEST_PORT_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS7503 XRAY_CUSTOMS_STATIONS.XRAY_BUILDING_HOST LOV CGFK$XRAY_CUSTOMS_STATIONS_XRA (XRAY_SYSTEMS_INFO)
+    FUNCTION LOV_XRAY_BUILDING_HOSTS
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -1453,6 +1460,15 @@ AS
               || ' AND sdp.port_cd (+) = stl.dest_port_cd'
               || ' ORDER BY stl.vyg_dt DESC, stl.vyg_arvl_dt DESC, stl.vyg_nbr';
     END LOV_SEA_TRANSFER_VOYAGES;
+
+
+    FUNCTION LOV_XRAY_BUILDING_HOSTS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'xray_building_host d, xray_building_host r, port_cd FROM xray_systems_info'
+              || ' ORDER BY port_cd, xray_building_host';
+    END LOV_XRAY_BUILDING_HOSTS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

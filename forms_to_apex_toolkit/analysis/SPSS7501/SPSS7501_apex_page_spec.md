@@ -1,0 +1,135 @@
+# SPSS7501 – APEX page specification (step 03)
+
+Form **SPSS7501** – فحص الحاويات (inspection of containers by X-ray, manual inspection, confirmation of results).
+Author: Claude Code, 2026-12-09. Package `SPSS7501` version 001. Generator `scripts/gen_apex_spss7501.py`.
+Export `apex/SPSS7501/f345_spss7501.sql` (imported only through `apex/f203530_full.sql`). Forms version 72.
+
+## 1. Modules and parameters
+
+One form, many menu entries. The process MODULE NAME sets the `SC_PORT_SETTING` rows of the menu entry in the page items
+`P7501_P_OPRTN_MODE`, `P7501_P_WORK_MODE` and `P7501_P_DCLTN_MODE`.
+
+| Module | P_OPRTN_MODE | P_WORK_MODE | P_DCLTN_MODE | Operation |
+|---|---|---|---|---|
+| 5533 | 1 | 2 | 1 | container entry into X-ray |
+| 5534 | 2 | 2 | 1 | X-ray selection |
+| 5535 | 3 | 1 (automatic) | 1 | X-ray result |
+| 5536 | 4 | 2 | 1 | manual inspection |
+| 5537 | 5 | 2 | 1 | confirmation of the X-ray result |
+| 5538 | 6 | 2 | 1 | confirmation of the manual inspection |
+| 6280 | 7 | – | 1 | door inspection |
+| 6541 | 8 | 2 | 1 | live means |
+| 8918 | 9 | 2 | 1 | investigation (query only, never insert) |
+| 6645–6650, 6654 | as above | – | 2 | export |
+
+The caller parameters `P_DCLTN_ISN` and `P_PORT_CD` become the page items `P7501_P_DCLTN_ISN` and `P7501_P_PORT_CD` (Per Session).
+
+## 2. Page layout (page 7501, no search page)
+
+| Seq | Region (Static ID) | Type | Source |
+|---|---|---|---|
+| 5 | VC_HERO | hero | TITLE |
+| 6 | PAGE_MESSAGE | static, when `P7501_PAGE_MESSAGE` is set | MESSAGE / FLASH_ALERT of the page load |
+| 8 | SEARCH_BLK | static: SEARCH_CNTNR, CNTNR_COUNT, CLEARED_CNTNRS, button EXECUTE_QUERY | control block SEARCH_BLK |
+| 10 | VC | native Form, query only, VSSL_CNTNRS key ROWID | block VC |
+| 20 | CG_M_TAB_1 | Tabs Container (Forms tab canvas) | CG$M_TAB_1 |
+| 20.10 | CG_M_TAB_1_PAGE_1 (import) | static + read-only grids VBI, SEA_DLVY_ITEMS | tab page 1 |
+| 20.20 | CG_M_TAB_1_PAGE_2 (export) | EXPORT_IMPR_NAME + read-only grid E_VSSL_BL_ITEMS | tab page 2 + CNTRL_BLK |
+| 20.30 | CG_M_TAB_1_PAGE_3 (transit, when TRNST_NBR is set) | static items | CNTRL_BLK2 |
+| 35 | VC_DETAILS | Region Display Selector (Show All, template Tabs Container) | blocks on CG$PAGE_1 |
+| 40 | DCLTN_ITEMS (import) | read-only grid | DCLTN_ITEMS |
+| 45 | STATS_ITEMS (export) | read-only grid | STATS_ITEMS |
+| 50 | VC_INSPCTS | read-only grid, sorted INSPCT_ACTN_SEQ DESC | saved records of VC_INSPCTS |
+| 60 | VC_INSPCTS_NEW (when INSPECTION_ALLOWED = Y) | static: the new record + button SAVE_INSPECTION | new record of VC_INSPCTS |
+
+Static LOVs: `LOV_CONTAINER_STORAGE_LOCATIONS`, `LOV_INSPECTION_ACTIONS`, `LOV_INSPECTION_RESULTS` and
+`LOV_REINSPECTION_REASONS`. LOV_APX is not changed.
+
+## 3. Processes (order)
+
+**Before Header**
+
+| Seq | Process | Runs when |
+|---|---|---|
+| 5 | PAGE MESSAGE | always (clears the message) |
+| 10 | P0_PAGE_PK CHECK | always |
+| 20 | PARAMETERS | always |
+| 25 | WHEN-NEW-FORM-INSTANCE | once per entry, while `P7501_FORM_STARTED` is null |
+| 30 | CHECK_NEW_CNTNR | no container and automatic work mode |
+| 35 | SEARCH_CNTNR KEY-NEXT-ITEM | no container, a mark is set and automatic work mode |
+| 40 | P0_PAGE_PK | always |
+| 45 | Initialize form VC | always |
+| 50 | VC POST-QUERY | always |
+| 55 | VBI POST-QUERY | always |
+| 60 | DECLARATION POST-QUERY | always |
+| 70 | VC_INSPCTS WHEN-CREATE-RECORD | always |
+| 100 | ADJ_FUNS | always |
+| 110 | HEADER TITLE | always (the build replaces it with MODULE NAME) |
+
+**After Submit**
+
+| Seq | Process | Runs when |
+|---|---|---|
+| 4 | EXECUTE-FUNCTION | request EXECUTE_FUNCTION |
+| 6 | P0_PAGE_PK CLEAR | after CANCEL_CNTNR_XRAY deleted the record |
+| 10 | SEARCH_CNTNR KEY-NEXT-ITEM | request EXECUTE_QUERY |
+| 20 | VC_INSPCTS PRE-INSERT | request SAVE_INSPECTION |
+| 30 | VC_INSPCTS INSERT | request SAVE_INSPECTION |
+| 40 | INSPECTION CLEAR | request SAVE_INSPECTION |
+
+The branch then returns to page 7501.
+
+**Validations:** SEARCH_CNTNR VALIDATION and INSPCT_RESULT_CD VALIDATION.
+
+**DAs:**
+- SEARCH_CNTNR KEY-ENTER;
+- INSPCT_RESULT_CD WHEN-VALIDATE-ITEM;
+- INSPCT_RESULT_CD WHEN-LIST-CHANGED;
+- SAVE_INSPECTION WHEN-BUTTON-PRESSED, which shows confirm 18-363, then the second confirm of CHK_CONFRM_B4_INSRT;
+- one DA per side-menu function (14 functions) plus FUNCTION CONFIRMED.
+
+## 4. Functions (PU EXEC_FUNS)
+
+**Converted:**
+- SWITCH_AUTO and SWITCH_MANUAL change the work mode.
+- CANCEL_CNTNR_XRAY updates or deletes the record, writes ACTIVITY 20 / 17 / 8, and clears the form after a delete.
+- ADD_INTL_RSLT and ADD_INTL_RSLT_S run their pending checks, then show "not converted" (D4).
+
+**Answered "not converted" (D4/D5):** SHOW_OCR, INBOUND_REQ, DSP_DEC_CNTNR_LOV, DSP_CNTNR_DATA_CMPLT,
+DSP_CNTNR_DATA_CMPLT_TRNST, PRINT_INSPCT_RESULT, DSP_CNTNR_XRAY_IMG, MOD_CALL_BACK and CD01_DEL_CNTNR_IMG.
+
+## 5. Deviations
+
+| # | Forms | APEX | Status |
+|---|---|---|---|
+| D1 | Timers CHECK_NEW_CNTNR / GET_TU_CNTNR_MRKTXT; reading the OCR text file and OCRDELETE | Before Header CHECK_NEW_CNTNR on each page load in work mode 1. The user reloads the page, or uses SEARCH, to get the next container. No OCR file is read. | pending – needs a decision (auto refresh?) |
+| D2 | WHEN-CREATE-RECORD and WHEN-NEW-RECORD-INSTANCE of VC_INSPCTS both decide the new record | One member that follows the WNRI rules. They differ for auto-selected containers in mode 1. | pending – test |
+| D3 | FORM_TRIGGER_FAILURE in VC POST-QUERY (stage checks) | P0_PAGE_PK is cleared, and the APEX-only message c_msg_not_shown is added to the Forms text | pending – approval |
+| D4 | LOV and called forms CNTNRS_INSP (INSP_LOV), XRAY_CNTNRS, MFST_ROUTES, PENDING_RSLTS, INSPCT_DEC_CNTNR, CNTNR_DATA_CMPLT, CNTNR_TRNST_DATA, OCR_SPSS01, XRAY_CNTNR_IMG_HANG, TMPLT_MOD_CALL | Not converted: the function answers c_msg_not_converted. GLOBAL.EXCEPTION_RESULT_4 is treated as 0. | pending |
+| D5 | Report SPSS8956 and PREPARATION_PRINT_DCLTN after commit | Not converted | pending |
+| D6 | FLASH_ALERT (SAS risk message) | Information text in the region PAGE_MESSAGE | pending – approval |
+| D7 | RESULT_COLOR / SET_COLOR | Not shown in colour (a CSS class can be added later) | pending |
+| D8 | SetOwnerName of the X-ray service | Fallback to the user name | pending |
+| D9 | CHK_CONFRM_B4_INSRT alert with a continue button | Second JS confirm (P7501_CONFIRM_DIFFERENT = Y) | pending – approval |
+| D10 | GET_PORT_CD with several setting rows | ROWNUM = 1 (SUGGESTION comment in the body) | pending |
+| D11 | Relations of DCLTN_ITEMS / STATS_ITEMS (CG$SPSS7501_PROD_GLOBALS) | The declaration of DECLARATION POST-QUERY (`P7501_SDO_DCLTN_ISN`) in the port of the container. VC_INSPCTS DEFAULT_WHERE of mode 5 (only rows of the caller's declaration) is not applied: the history shows every row of the container. DUTY_TYPE is shown as its code. | pending – check with data |
+
+Forms oddities are kept as they are and flagged with SUGGESTION comments in the body:
+- KEY-NEXT-ITEM passes a NULL port to GET_DCLTN_FROM_CNTNR_MARK.
+- The mode 4 branch of VC POST-QUERY can never run.
+- The export status checks read SEA_DLVY_ITEMS.DCLTN_STA_CD, which is always empty.
+
+POST-INSERT CHECK_NEW_CNTNR is not converted, because Forms never uses its result.
+
+## 6. Administration (before import)
+
+- Compile `plsql/SPSS7501/spss7501_spec.sql` and `spss7501_body.sql` as LIB_APX_USR. Grant LIB_APX_USR direct access to:
+  - the tables VSSL_CNTNRS, VSSL_CNTNR_INSPCTS, VSSL_BL_ITEMS, VSSL_BLS, SEA_DLVY_ITEMS, SEA_DLVY_ORDERS, DECLARATIONS, IMPORTERS, DCLTN_STATUS, DCLTN_ITEMS, STATS_ITEMS, COUNTRIES, FORIEGN_PORTS, MEASURE_UNITS, TARIFF_DETAILS, CNTNR_TYPES, CG_REF_CODES, XRAY_CNTNR_INSPCTS, SC_PORT_SETTING, SC_USERS and the transit tables;
+  - the packages ACTIVITY_DB and CONSTS (CONSTS.GET_CONST_VAL);
+  - the X-ray web-service access (ACL for XRAYHOST).
+- Menu roles: the modules in section 1 are rows of SC_SYSTEM_OBJECTS, and access is granted per module.
+
+## 7. Trace
+
+`work/SPSS7501/digest.txt` → package SPSS7501 001 → generator → export (selfcheck: no problems) → full build
+(SPSS7501 version 72, page 7501 footer date 09-12-2026 01:37).

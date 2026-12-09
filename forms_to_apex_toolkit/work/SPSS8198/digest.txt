@@ -1,0 +1,237 @@
+# DIGEST SPSS8198 (scripts/forms_digest.py; source = the XML)
+PARAMETERS: P_SHPG_AGNT_NBR, P_BROKER, P_CTRL_LAST_EXEC_CD, P_BANK_CD, P_BANK_BRNCH_CD, P_BRKR_PORT_CD=99, P_LIC_TYPE=2, P_BRKR_NBR=1365, P_CLASS_CD=1, P_MODULE_TYPE, P_DEPT_ID, P_JOB_ID, TRAN_SECT, P_CURRENT_ITEM, P_GROUP_CD=1, P_USER_TYPE=1, P_PORT_TYPE, P_MODULE_ID=1143, P_APPLICATION_NAME=إسم النظام, P_WS_ID=TRMFETO_01, CG$STARTUP_MODE=NORMAL, P_INST_TYPE=9, REPORT_NO, V_ORDER, STR_SELECT, TRAN_SELECT, P_SYS_ID, P_CURR_PORT_CD, P_REP_NO, P_REPORT_PATH=D:\PROD\sea_shpmt\FMX\, P_REPORT_FILE=SPSS8198.REP, P_MODULE_FILE_NAME, P_MODULE_CODE, P_USER_NAME=اسم المستخدم, P_MODULE_NAME, P_USER_ID=99
+CANVASES: CG$PAGE_1
+
+# BLOCKS  (flags I/U/D/Q = insert / update / delete / query allowed; items: type db req flags canvas lov)
+BLOCK ZATCA_LOGOS src=(control) rows=1 IUDQ where=- order=-
+  ZATCA_LOGO | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  ZATCA_COMPANY | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+BLOCK CALLING_PARAMETERS src=(control) rows=1 IUDQ where=- order=-
+  FROM_PORT_CD | Text Item(Number3) | db=Y req=N iuq | -/- | lov=- | 
+  START_DT | Text Item(Datetime20) | db=N req=N iuq | CG$PAGE_1/- | lov=- | مــن تــاريــخ :
+  END_DT | Text Item(Datetime20) | db=N req=N iuq | CG$PAGE_1/- | lov=- | إلـــــى تــاريــخ :
+
+# LOVS / RECORD GROUPS
+
+# ALERTS
+ALERT CFG_SYSTEM_ERROR [موافق/]: 
+ALERT CFG_ERROR [موافق/]: 
+ALERT CFG_INFORMATION [موافق/]: 
+ALERT CFG_WARNING_A [موافق/]: 
+ALERT USR_WARNING_B [موافق/إلغاء]: 
+ALERT USR_CONFIRM [نعم/لا]: 
+
+# CODE  (FORM triggers, block / item triggers, program units)
+## FORM.PRE-FORM
+declare
+ix pls_integer ;
+BEGIN
+ix := win_api_utility.get_active_window;
+win_api_session.change_mdi_icon(ix,'gamarek.ico',0);
+END;
+BEGIN
+set_window_property('CGSO$WINDOW_1',TITLE,'');
+set_window_property(FORMS_MDI_WINDOW,TITLE,' [ ] - بسم الله الرحمن الرحيم');
+END;
+BEGIN
+set_application_property(DATE_FORMAT_COMPATIBILITY_MODE, '5.0');
+set_application_property(PLSQL_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+set_application_property(BUILTIN_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+forms_ddl('ALTER SESSION SET NLS_DATE_FORMAT = ''YYYY/MM/DD HH24:MI:SS''');
+END;
+## FORM.WHEN-NEW-FORM-INSTANCE
+SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW,WINDOW_STATE,MAXIMIZE);
+SET_WINDOW_PROPERTY('CGSO$WINDOW_1',WINDOW_STATE,MAXIMIZE);
+:title.user_name := :PARAMETER.P_USER_NAME;
+:title.SYSTEM_DATE := HIJDATE.Cur_Hij_Date;
+:title.SCREEN_NAME := :PARAMETER.P_MODULE_NAME;
+LOAD_ZATCA_LOGOS;
+:GLOBAL.TYPE_REPORT := 1;
+SELECT TO_CHAR(SYSDATE,'rrrr-mm-dd') INTO :title.SYSTEM_G_DATE FROM DUAL;
+:REPORT_NO := :PARAMETER.P_SYS_ID ||'-'||:PARAMETER.P_REP_NO ;
+BEGIN
+IF :PARAMETER.P_CURR_PORT_CD NOT IN (98, 99) THEN
+SELECT PORT_NAME
+INTO :P_CURR_PORT_NAME
+FROM SD_PORTS
+WHERE PORT_CD = :PARAMETER.P_CURR_PORT_CD ;
+GO_ITEM('START_DT');
+ELSE
+:P_CURR_PORT_NAME := NULL;
+END IF;
+IF :PARAMETER.P_CURR_PORT_CD NOT IN (98, 99) THEN
+SELECT PORT_NAME
+INTO :P_CURR_PORT_NAME
+FROM SD_PORTS
+WHERE PORT_CD = :PARAMETER.P_CURR_PORT_CD ;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+NULL ;
+END ;
+## FORM.WHEN-WINDOW-ACTIVATED
+declare
+x number := 0.0;
+y number := 4.96;
+begin
+SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW,WINDOW_STATE,MAXIMIZE);
+SET_WINDOW_PROPERTY('CGSO$WINDOW_1',WINDOW_STATE,MAXIMIZE);
+end;
+## FORM.KEY-F4
+BEGIN
+PRINT_CHECK_VALUE;
+END;
+## FORM.KEY-LISTVAL
+CLEAR_BLOCK(NO_VALIDATE);
+## FORM.KEY-F5
+BEGIN
+CHECK_VALUE;
+END;
+## CALLING_PARAMETERS.START_DT.KEY-LISTVAL
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+## CALLING_PARAMETERS.START_DT.KEY-F4
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+## CALLING_PARAMETERS.START_DT.WHEN-VALIDATE-ITEM
+DECLARE
+HDATE DATE;
+BEGIN
+IF :System.TRIGGER_ITEM = :System.CURSOR_ITEM THEN
+IF :System.Cursor_Value IS NOT NULL THEN
+HDATE := TO_DATE(:System.Cursor_Value);
+IF NOT HIJDATE.VALID_HIJ_DATE(HDATE) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+END IF;
+END;
+## CALLING_PARAMETERS.END_DT.KEY-LISTVAL = SAME AS CALLING_PARAMETERS.START_DT.KEY-LISTVAL
+## CALLING_PARAMETERS.END_DT.KEY-F4 = SAME AS CALLING_PARAMETERS.START_DT.KEY-F4
+## CALLING_PARAMETERS.END_DT.WHEN-VALIDATE-ITEM = SAME AS CALLING_PARAMETERS.START_DT.WHEN-VALIDATE-ITEM
+## PU CHECK_VALUE
+PROCEDURE check_value IS
+V_COUNT NUMBER(5);
+pl_id ParamList;
+V_REPORT_FILE VARCHAR2(100);
+BEGIN
+V_COUNT := 0;
+IF :END_DT IS NULL AND :START_DT IS NULL THEN
+STR.DISPALERT('يجب اختيار تاريخ البداية والنهاية ','ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+ELSIF :END_DT IS NULL AND :START_DT IS NOT NULL THEN
+:END_DT := :START_DT;
+ELSIF :START_DT IS NULL AND :END_DT IS NOT NULL THEN
+:START_DT := :END_DT;
+END IF;
+SELECT 1 into v_count
+FROM vssl_bls vb, vssl_mfsts vm, bl_owners bo, shpg_agnts shpa, sea_dlvy_orders sdo
+WHERE ( (vm.port_cd = vb.port_cd) AND (vm.mfst_type = vb.mfst_type) AND (vm.mfst_nbr = vb.mfst_nbr) AND (vm.mfst_dt = vb.mfst_dt) AND (vm.port_cd = bo.port_cd) AND (vm.mfst_type = bo.mfst_type) AND (vm.mfst_nbr = bo.mfst_nbr) AND (vm.mfst_dt = bo.mfst_dt) AND (bo.port_cd = vb.port_cd) AND (bo.mfst_type = vb.mfst_type) AND (bo.mfst_nbr = vb.mfst_nbr) AND (bo.mfst_dt = vb.mfst_dt) AND (bo.owner_nbr = vb.owner_nbr) AND (shpa.shpg_agnt_nbr = vb.shpg_agnt_nbr) AND (shpa.shpg_agnt_nbr = vm.shpg_agnt_nbr) AND (vm.port_cd = sdo.mfst_port_cd) AND (vm.mfst_type = sdo.mfst_type) AND (vm.mfst_nbr = sdo.mfst_nbr) AND (vm.mfst_dt = sdo.mfst_dt) AND (bo.port_cd = sdo.mfst_port_cd) AND (bo.mfst_type = sdo.mfst_type) AND (bo.mfst_nbr = sdo.mfst_nbr) AND (bo.mfst_dt = sdo.mfst_dt) AND (bo.owner_nbr = sdo.owner_nbr) AND (shpa.shpg_agnt_nbr = sdo.shpg_agnt_nbr) and sdo.port_cd = :parameter.p_curr_port_Cd and DO_ISS_DT between :START_DT and :END_DT and sdo.DCLTN_ISN is null and rownum = 1 )
+;
+pl_id := Get_Parameter_List('tmpdata');
+IF NOT Id_Null(pl_id) THEN
+Destroy_Parameter_List( pl_id );
+END IF;
+pl_id := Create_Parameter_List('tmpdata');
+Add_Parameter(pl_id,'DESTYPE',TEXT_PARAMETER,'SCREEN');
+Add_Parameter(pl_id,'PARAMFORM',TEXT_PARAMETER,'no');
+Add_Parameter(pl_id,'PRINTJOB',TEXT_PARAMETER,'yes');
+Add_Parameter(pl_id,'P_CURR_PORT_CD',TEXT_PARAMETER,:PARAMETER.P_CURR_PORT_CD);
+Add_Parameter(pl_id,'P_MODULE_NAME',TEXT_PARAMETER,:PARAMETER.P_MODULE_NAME);
+Add_Parameter(pl_id,'P_REPORT_NO',TEXT_PARAMETER,:REPORT_NO);
+Add_Parameter(pl_id,'START_DT',TEXT_PARAMETER,TO_CHAR(:START_DT,'MI-MM-RRRR'));
+Add_Parameter(pl_id,'END_DT',TEXT_PARAMETER,TO_CHAR(:END_DT,'MI-MM-RRRR'));
+ADD_PARAMETER(pl_id,'ORACLE_SHUTDOWN',TEXT_PARAMETER,'YES');
+ADD_PARAMETER(pl_id,'MAXIMIZE',TEXT_PARAMETER,'YES');
+V_REPORT_FILE := :PARAMETER.P_REPORT_PATH||:PARAMETER.P_REPORT_FILE;
+REP.Run_Product( REPORTS , V_REPORT_FILE , SYNCHRONOUS, RUNTIME , FILESYSTEM , pl_id , NULL);
+exception when no_data_found then
+STR.DISPALERT('لا يوجد سجلات تحقق المطلوب','ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END;
+## PU PRINT_CHECK_VALUE
+PROCEDURE print_check_value IS
+V_COUNT NUMBER(5);
+pl_id ParamList;
+V_REPORT_FILE VARCHAR2(100);
+BEGIN
+V_COUNT := 0;
+IF :END_DT IS NULL AND :START_DT IS NULL THEN
+STR.DISPALERT('يجب اختيار تاريخ البداية والنهاية ','ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+ELSIF :END_DT IS NULL AND :START_DT IS NOT NULL THEN
+:END_DT := :START_DT;
+ELSIF :START_DT IS NULL AND :END_DT IS NOT NULL THEN
+:START_DT := :END_DT;
+END IF;
+SELECT 1 into v_count
+FROM vssl_bls vb, vssl_mfsts vm, bl_owners bo, shpg_agnts shpa, sea_dlvy_orders sdo
+WHERE ( (vm.port_cd = vb.port_cd) AND (vm.mfst_type = vb.mfst_type) AND (vm.mfst_nbr = vb.mfst_nbr) AND (vm.mfst_dt = vb.mfst_dt) AND (vm.port_cd = bo.port_cd) AND (vm.mfst_type = bo.mfst_type) AND (vm.mfst_nbr = bo.mfst_nbr) AND (vm.mfst_dt = bo.mfst_dt) AND (bo.port_cd = vb.port_cd) AND (bo.mfst_type = vb.mfst_type) AND (bo.mfst_nbr = vb.mfst_nbr) AND (bo.mfst_dt = vb.mfst_dt) AND (bo.owner_nbr = vb.owner_nbr) AND (shpa.shpg_agnt_nbr = vb.shpg_agnt_nbr) AND (shpa.shpg_agnt_nbr = vm.shpg_agnt_nbr) AND (vm.port_cd = sdo.mfst_port_cd) AND (vm.mfst_type = sdo.mfst_type) AND (vm.mfst_nbr = sdo.mfst_nbr) AND (vm.mfst_dt = sdo.mfst_dt) AND (bo.port_cd = sdo.mfst_port_cd) AND (bo.mfst_type = sdo.mfst_type) AND (bo.mfst_nbr = sdo.mfst_nbr) AND (bo.mfst_dt = sdo.mfst_dt) AND (bo.owner_nbr = sdo.owner_nbr) AND (shpa.shpg_agnt_nbr = sdo.shpg_agnt_nbr) and sdo.port_cd = :parameter.p_curr_port_Cd and DO_ISS_DT between :START_DT and :END_DT and sdo.DCLTN_ISN is null and rownum = 1 )
+;
+pl_id := Get_Parameter_List('tmpdata');
+IF NOT Id_Null(pl_id) THEN
+Destroy_Parameter_List( pl_id );
+END IF;
+pl_id := Create_Parameter_List('tmpdata');
+Add_Parameter(pl_id,'DESTYPE',TEXT_PARAMETER,'PRINTER');
+Add_Parameter(pl_id,'PARAMFORM',TEXT_PARAMETER,'no');
+Add_Parameter(pl_id,'PRINTJOB',TEXT_PARAMETER,'yes');
+Add_Parameter(pl_id,'P_CURR_PORT_CD',TEXT_PARAMETER,:PARAMETER.P_CURR_PORT_CD);
+Add_Parameter(pl_id,'P_MODULE_NAME',TEXT_PARAMETER,:PARAMETER.P_MODULE_NAME);
+Add_Parameter(pl_id,'P_REPORT_NO',TEXT_PARAMETER,:REPORT_NO);
+Add_Parameter(pl_id,'START_DT',TEXT_PARAMETER,TO_CHAR(:START_DT,'MI-MM-RRRR'));
+Add_Parameter(pl_id,'END_DT',TEXT_PARAMETER,TO_CHAR(:END_DT,'MI-MM-RRRR'));
+ADD_PARAMETER(pl_id,'ORACLE_SHUTDOWN',TEXT_PARAMETER,'YES');
+ADD_PARAMETER(pl_id,'MAXIMIZE',TEXT_PARAMETER,'YES');
+V_REPORT_FILE := :PARAMETER.P_REPORT_PATH||:PARAMETER.P_REPORT_FILE;
+REP.Run_Product( REPORTS , V_REPORT_FILE , SYNCHRONOUS, RUNTIME , FILESYSTEM , pl_id , NULL);
+exception when no_data_found then
+STR.DISPALERT('لا يوجد سجلات تحقق المطلوب','ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+end;

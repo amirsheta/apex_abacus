@@ -1,0 +1,286 @@
+== DATA MODEL
+<data>
+    <userParameter name="P_ADD_WHERE" datatype="character" width="1000"
+     initialValue="AND TO_CHAR(TVM.VYG_DT,&apos;RRRR-MM-MI&apos;) &gt;= &apos;1421-06-01&apos; AND TO_CHAR(TVM.VYG_DT,&apos;RRRR-MM-MI&apos;) &lt;= &apos;1421-06-03&apos;"
+     label="P Add Where" defaultWidth="0" defaultHeight="0" display="no"/>
+    <userParameter name="P_SHPG_AGNT_NBR" datatype="character" width="40"
+     label="P Shpg Agnt Nbr" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_CURR_PORT_CD" datatype="number"
+     label="P Curr Port Cd2" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_VYG_NBR" datatype="character" width="40"
+     label="P Vyg Nbr" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_CNTNR_TYPE_CD" datatype="character" width="40"
+     label="P Cntnr Type Cd" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_REPORT_TYPE" datatype="character" width="40"
+     label="P Report Type" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="START_DT" datatype="date" precision="10"
+     inputMask="MI-MM-YYYY" label="Start Dt" defaultWidth="0"
+     defaultHeight="0"/>
+    <userParameter name="END_DT" datatype="date" precision="10"
+     inputMask="MI-MM-YYYY" label="End Dt" defaultWidth="0" defaultHeight="0"
+    />
+    <userParameter name="P_CURR_PORT_CD2" datatype="number" precision="10"
+     defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_CNTNR_TYPE_CD2" datatype="number" precision="10"
+     defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_MODULE_NAME" datatype="character" width="200"
+     precision="10" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="p_report_no" datatype="character" width="200"
+     precision="10" defaultWidth="0" defaultHeight="0"/>
+    <userParameter name="P_SHPMT_TYPE_CD" datatype="number" precision="10"
+     defaultWidth="0" defaultHeight="0"/>
+    <dataSource name="Q_1">
+      <select>
+      <![CDATA[SELECT  DISTINCT
+STL.VYG_NBR VYG_NBR3,
+STL.VYG_DT VYG_DT2,
+VC.CNTNR_MRK,
+STL.VYG_ARVL_DT,
+STL.VYG_UNLD_DT
+FROM
+CNTNR_TYPES CT,
+SHPMTS_TRNFR_LETRS STL,
+SHPMTS_TRNFR_MFSTS TVM,
+VSSL_CNTNRS VC,
+VSSL_BL_ITEMS VBI,
+SHPMTS_TRNFR_ITEMS STI
+WHERE
+STI.SRCE_PORT_CD = TVM.SRCE_PORT_CD AND
+STI.VYG_MFST_NBR = TVM.VYG_MFST_NBR AND
+STI.VYG_MFST_DT = TVM.VYG_MFST_DT AND
+TVM.SRCE_PORT_CD = STL.SRCE_PORT_CD AND
+TVM.VYG_NBR = STL.VYG_NBR AND
+TVM.VYG_DT = STL.VYG_DT AND
+STI.SRCE_PORT_CD = VBI.PORT_CD AND
+STI.MFST_TYPE = VBI.MFST_TYPE AND
+STI.VSSL_MFST_NBR = VBI.MFST_NBR AND
+STI.VSSL_MFST_DT = VBI.MFST_DT AND
+STI.BL_SEQ = VBI.BL_SEQ AND
+STI.BL_ITEM_SEQ = VBI.ITEM_SEQ AND
+VBI.PORT_CD = VC.PORT_CD  AND
+VBI.MFST_TYPE = VC.MFST_TYPE  AND
+VBI.MFST_NBR = VC.MFST_NBR AND
+VBI.MFST_DT = VC.MFST_DT AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ  AND
+CT.CNTNR_TYPE_CD = VC.CNTNR_TYPE_CD 
+--00000000000000000000000000000000000000000000000000000000000000000000000
+--ADDED BY ALI.J AAMER IN 04/04/1428
+AND 	(VC.SHPMT_TYPE_CD=:P_SHPMT_TYPE_CD OR :P_SHPMT_TYPE_CD IS NULL)
+--00000000000000000000000000000000000000000000000000000000000000000000000
+AND (VC.SHPG_AGNT_NBR  = :P_SHPG_AGNT_NBR OR :P_SHPG_AGNT_NBR IS NULL)
+AND TVM.SRCE_PORT_CD  = :P_CURR_PORT_CD2 
+AND (TVM.VYG_NBR = :P_VYG_NBR OR :P_VYG_NBR IS NULL) AND
+(
+ (:P_CNTNR_TYPE_CD = 1 AND VC.CNTNR_TYPE_CD IN (11,14,21,22,23,24,33))
+OR
+ (:P_CNTNR_TYPE_CD = 2 AND VC.CNTNR_TYPE_CD IN (12,15,25,26,27,28,29,30,31))
+ OR
+(:P_CNTNR_TYPE_CD IS NULL)
+)
+--*AND 	TO_CHAR(STL.VYG_DT,'RRRR-MM-MI') = TO_CHAR(:P_VYG_DT,'RRRR-MM-MI')
+AND :P_REPORT_TYPE=2 
+&P_ADD_WHERE]]>
+      </select>
+      <displayInfo x="124.79590" y="19.49414" width="50.39648"
+       height="14.39648"/>
+      <group name="G_VYG_NBR3">
+        <displayInfo x="94.25391" y="59.39648" width="105.49512"
+         height="80.22656"/>
+        <item VYG_NBR3>
+        <formula name="CF_1" source="cf_1formula" datatype="character"
+         width="1000" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf 1"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <item VYG_DT2>
+        <item VYG_ARVL_DT>
+        <item VYG_UNLD_DT>
+      </group>
+      <group name="G_CNTNR_MRK">
+        <displayInfo x="92.75977" y="201.83203" width="107.86816"
+         height="55.61719"/>
+        <item CNTNR_MRK>
+        <summary name="CS_1" source="CNTNR_MRK" function="count" width="20"
+         precision="10" reset="G_VYG_NBR3" compute="report" defaultWidth="0"
+         defaultHeight="0" columnFlags="8">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </summary>
+      </group>
+    </dataSource>
+    <formula name="V_NAME" source="v_nameformula" datatype="character"
+     width="200" precision="10" defaultWidth="0" defaultHeight="0"
+     columnFlags="16" breakOrder="none">
+      <displayInfo x="249.75000" y="94.50000" width="78.75000"
+       height="14.39648"/>
+    </formula>
+    <formula name="CF_SHPMT_TYPE" source="cf_shpmt_typeformula"
+     datatype="character" width="200" precision="10" defaultWidth="0"
+     defaultHeight="0" columnFlags="16" breakOrder="none">
+      <displayInfo x="254.99707" y="121.50000" width="80.25293"
+       height="14.39648"/>
+    </formula>
+  
+== PROGRAM UNITS / triggers
+-- cf_1formula
+function CF_1Formula return Char is
+V_TYPE VARCHAR2(1000);
+begin
+  IF :P_CNTNR_TYPE_CD=1 THEN
+  	V_TYPE:='حاوية عشرين قدم';
+  ELSIF :P_CNTNR_TYPE_CD=2 THEN
+  	V_TYPE:='حاوية أربعين قدم';
+  ELSE
+  	V_TYPE:='الجميع';
+  END IF;
+  RETURN(V_TYPE);
+end;
+-- r_2formattrigger
+function R_2FormatTrigger return boolean is
+begin
+
+  return (TRUE);
+end;
+-- v_port_name_sec1formattrigger
+/*function V_PORT_NAME_SEC2FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+begin
+SELECT PORT_NAME
+INTO   V_NAME
+FROM   SD_PORTS
+ WHERE  PORT_CD = :P_CURR_PORT_CD ;
+ SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ 
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+RETURN(NULL);
+RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;
+*/
+-----------------------------
+function V_PORT_NAME_SEC1FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+BEGIN
+	IF :P_CURR_PORT_CD = 99 THEN
+	RETURN(TRUE);
+	ELSE
+		
+  SELECT PORT_NAME
+  INTO   V_NAME
+  FROM   SD_PORTS
+  WHERE  PORT_CD = :P_CURR_PORT_CD ;
+  SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ END IF;
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+--RETURN(NULL);
+	RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;
+-- v_nameformula
+function V_NAMEFormula return Char is
+begin
+  IF :START_DT IS NOT NULL THEN
+  	RETURN (' خلال الفترة من تاريخ '||TO_CHAR(:START_DT,'MI-MM-YYYY') || '  الى تاريخ '||TO_CHAR(:END_DT,'MI-MM-YYYY'));
+  ELSE
+  	RETURN(NULL);
+  END IF;
+  
+end;
+-- f_date4_sec1_sec1_sec1formattr
+function F_DATE4_SEC1_SEC1_SEC1FormatTr return boolean is
+	
+begin
+  
+	srw.set_field_date(0, HIJDATE.CUR_HIJ_DATE);
+ return (TRUE);
+end;
+-- cf_shpmt_typeformula
+-- ADDED BY ALI.J AAMER IN 04/04/1428 : DISPLAY SHPMT_TYPE MEANING 
+--HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+function CF_SHPMT_TYPEFormula return Char is
+V_DESC VARCHAR2(170);
+begin
+	IF :P_SHPMT_TYPE_CD IS NULL THEN
+		RETURN(NULL);
+	ELSE
+	
+SELECT S.RV_MEANING
+INTO V_DESC
+FROM CG_REF_CODES S
+WHERE 
+S.RV_DOMAIN LIKE'CNTNR_SHPMT_TYPE'
+AND S.RV_LOW_VALUE=:P_SHPMT_TYPE_CD;
+
+RETURN (V_DESC);
+
+END IF;
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN 
+	RETURN(NULL); 
+end;
+== LABELS
+B_5 | م
+B_4 | رقـــم الـــحـــاويـــة
+B_3 | رقم الرحلة  :
+B_2 | تاريخها :
+B_SDP_PORT_NAME2 | تاريخ الوصول :
+B_SDP_PORT_NAME1 | تاريخ التفريغ :
+B_1 | نوع الحاوية :
+B_12 | نوع الإرسالية :
+B_3_SEC1 | التاريــخ :
+B_2_SEC1 | المرفقات :
+B_1_SEC1 | الـرقــــم :
+B_8 | المملـكــة الـعـــربيـة السـعــــوديـة
+B_7 | وزارة الــمــالــيــــــة
+B_6 | مصــلحة الجمارك
+B_3_SEC1_SEC1 | هـ
+B_2_SEC1_SEC1 | م
+B_1_SEC2 | رقم التقرير :
+B_3_SEC2 | تاريخه :
+PB_3 | معاملات التقرير
+PB_4 | أدخل قيم المعاملات
+PB_P_SHPG_AGNT_NBR1 | P Shpg Agnt Nbr
+PB_P_CURR_PORT_CD1 | P Curr Port Cd2
+PB_P_VYG_NBR1 | P Vyg Nbr
+PB_P_CNTNR_TYPE_CD1 | P Cntnr Type Cd
+PB_P_REPORT_TYPE1 | P Report Type
+PB_START_DT | Start Dt
+PB_END_DT | End Dt
+== FIELDS
+SEQ1 CS_1
+CNTNR_MRK1 CNTNR_MRK
+VYG_NBR1 VYG_NBR3
+VYG_DT1 VYG_DT2
+F_VYG_ARVL_DT1 VYG_ARVL_DT
+F_SHPMT_TYPE CF_SHPMT_TYPE
+F_VYG_UNLD_DT1 VYG_UNLD_DT
+TYPE1 CF_1
+F_2 P_MODULE_NAME
+V_PORT_NAME_SEC1 DESNAME
+F_1 V_NAME
+F$PageNum_SEC1_SEC1_SEC1 PageNumber
+F_1_SEC1_SEC1_SEC1 TotalPages
+F_1_SEC2_SEC1_SEC2 CurrentDate
+F_1_SEC2_SEC1_SEC1 p_report_no
+F_DATE4_SEC1_SEC1_SEC1 CurrentDate
+PF_P_SHPG_AGNT_NBR1 P_SHPG_AGNT_NBR
+PF_P_CURR_PORT_CD1 P_CURR_PORT_CD
+PF_P_VYG_NBR1 P_VYG_NBR
+PF_P_CNTNR_TYPE_CD1 P_CNTNR_TYPE_CD
+PF_P_REPORT_TYPE1 P_REPORT_TYPE
+PF_START_DT START_DT
+PF_END_DT END_DT
+== FORMAT TRIGGERS
+r_2formattrigger
+v_port_name_sec1formattrigger
+f_date4_sec1_sec1_sec1formattr

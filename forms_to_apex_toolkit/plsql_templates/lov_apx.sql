@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 038
+-- Version     : 041
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -185,11 +185,22 @@
 --                          declarations of the port and type, DCLTN_DT DESC, DCLTN_NBR DESC; R = D = DCLTN_NBR, DCLTN_DT
 --                          Hijri text = Additional Output). Existing functions unchanged. Previous version:
 --                          rollback/LOV_APX/v037/
+--               2026-12-09 Claude Code 039 SPSS8195: new LOV_SHIP_NAMES_ALL_PORTS / LOV_SHIP_IMO_ALL_PORTS (LOV form
+--                          LOV_SHIPS_ALL_PORTS: SHIPS_CD of every port, DISTINCT; R = D = VSSL_ARBC_NAME / IMO_CD,
+--                          NTLY_CTRY_CD, CRTY_ARBC_NAME = Additional Outputs). Existing functions unchanged. Previous
+--                          version: rollback/LOV_APX/v038/
+--               2026-12-09 Claude Code 040 SPSS8200: new LOV_TRANSFER_VSSL_MFSTS (LOV form LOV_VSSL_MFSTS of the grid
+--                          column VSSL_MFST_NBR: import manifests (type 1) of the voyage source port; R = D = MFST_NBR,
+--                          MFST_DT Hijri text, ship, agent, vessel voyage, arrival / unloading = Additional Outputs).
+--                          Existing functions unchanged. Previous version: rollback/LOV_APX/v039/
+--               2026-12-09 Claude Code 041 SPSS8220: LOV_SEA_TRANSFER_VOYAGES P_DEST_PORT_ITEM optional (DEFAULT NULL:
+--                          no destination filter, as LOV form LOV_SEA_TRNFR_VYGS without P_DEST_PORT). Existing calls
+--                          unchanged. Previous version: rollback/LOV_APX/v040/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '038';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '041';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -641,7 +652,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
 
     -- Source: SPSS6200 PU CALL_VYG_LOV -> LOV form LOV_SEA_TRNFR_VYGS (P_SRC_PORT, P_DEST_PORT; SHPMTS_TRNFR_LETRS)
     FUNCTION LOV_SEA_TRANSFER_VOYAGES (P_SOURCE_PORT_ITEM IN VARCHAR2,
-                                       P_DEST_PORT_ITEM   IN VARCHAR2)
+                                       P_DEST_PORT_ITEM   IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2;
 
     -- Source: SPSS7503 XRAY_CUSTOMS_STATIONS.XRAY_BUILDING_HOST LOV CGFK$XRAY_CUSTOMS_STATIONS_XRA (XRAY_SYSTEMS_INFO)
@@ -674,6 +685,24 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         IMPR_NBR for an import declaration (types 1, 2), AGENT_NBR otherwise). Version 038.
     FUNCTION LOV_BROKER_DECLARATIONS (P_PORT_ITEM       IN VARCHAR2,
                                       P_DCLTN_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+    -- Source: SPSS8195 PU CALL_SHIP_LOV (VSSL_ARBC_NAME / IMO KEY-LISTVAL, B_VSL_NAME / B_IMO) -> LOV form
+    --         LOV_SHIPS_ALL_PORTS (P_STD_NAME or P_IMO = the Popup LOV search; every port). One row per distinct
+    --         vessel name + IMO + nationality of SHIPS_CD. R = D = VSSL_ARBC_NAME (a typed part of a name is allowed:
+    --         manual entry), IMO_CD, NTLY_CTRY_CD, CRTY_ARBC_NAME (= :GLOBAL.NTLY_CTRY_CD, Additional Outputs). Version 039.
+    FUNCTION LOV_SHIP_NAMES_ALL_PORTS
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8195 IMO.KEY-LISTVAL / B_IMO -> CALL_SHIP_LOV (LOV form LOV_SHIPS_ALL_PORTS with P_IMO).
+    --         R = D = IMO_CD, VSSL_ARBC_NAME, NTLY_CTRY_CD, CRTY_ARBC_NAME (Additional Outputs). Version 039.
+    FUNCTION LOV_SHIP_IMO_ALL_PORTS
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8200 SHPMTS_TRNFR_MFSTS.VSSL_MFST_NBR KEY-LISTVAL / VSSL_MFST_LOV_BUT -> PU CALL_VSSL_MFSTS_LOV (LOV form
+    --         LOV_VSSL_MFSTS: P_PORT_CD = voyage source port, P_MFST_TYPE 1, ORDER BY MFST_DT DESC, MFST_NBR DESC).
+    --         R = D = MFST_NBR (repeats by date: no manual entry), MFST_DT (Hijri text), SHIP_CD, VSSL_ARBC_NAME, VYG_NBR,
+    --         SHPG_AGNT_NBR, AGNT_ARBC_NAME, ARRVL_DT, UNLD_DT (Hijri text) = Additional Outputs. Version 040.
+    FUNCTION LOV_TRANSFER_VSSL_MFSTS (P_PORT_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -1567,7 +1596,7 @@ AS
 
 
     FUNCTION LOV_SEA_TRANSFER_VOYAGES (P_SOURCE_PORT_ITEM IN VARCHAR2,
-                                       P_DEST_PORT_ITEM   IN VARCHAR2)
+                                       P_DEST_PORT_ITEM   IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2
     IS
     BEGIN
@@ -1579,7 +1608,8 @@ AS
               || HIJRI_TEXT_SQL ('stl.vyg_unld_dt') || ' vyg_unld_dt, sdp.port_name'
               || ' FROM shpmts_trnfr_letrs stl, sd_ports sdp'
               || ' WHERE stl.srce_port_cd = ' || BIND_VARIABLE (P_SOURCE_PORT_ITEM)
-              || ' AND stl.dest_port_cd = NVL(' || BIND_VARIABLE (P_DEST_PORT_ITEM) || ', stl.dest_port_cd)'
+              || CASE WHEN P_DEST_PORT_ITEM IS NOT NULL   -- 041: no destination item = every destination
+                      THEN ' AND stl.dest_port_cd = NVL(' || BIND_VARIABLE (P_DEST_PORT_ITEM) || ', stl.dest_port_cd)' END
               || ' AND sdp.port_cd (+) = stl.dest_port_cd'
               || ' ORDER BY stl.vyg_dt DESC, stl.vyg_arvl_dt DESC, stl.vyg_nbr';
     END LOV_SEA_TRANSFER_VOYAGES;
@@ -1661,6 +1691,42 @@ AS
               || ' AND imp.impr_nbr (+) = CASE WHEN d.dcltn_type_cd IN (1, 2) THEN d.impr_nbr ELSE d.agent_nbr END'
               || ' ORDER BY d.dcltn_dt DESC, d.dcltn_nbr DESC';
     END LOV_BROKER_DECLARATIONS;
+
+    -- SPSS8195 (version 039): vessels of every port (SHIPS_CD), DISTINCT - one ship code per port
+    FUNCTION LOV_SHIP_NAMES_ALL_PORTS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT DISTINCT shp.vssl_arbc_name d, shp.vssl_arbc_name r, shp.imo_cd, shp.ntly_ctry_cd, c.crty_arbc_name'
+              || ' FROM ships_cd shp, countries c'
+              || ' WHERE c.ctry_cd (+) = shp.ntly_ctry_cd AND shp.vssl_arbc_name IS NOT NULL'
+              || ' ORDER BY 1';
+    END LOV_SHIP_NAMES_ALL_PORTS;
+
+    FUNCTION LOV_SHIP_IMO_ALL_PORTS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    'SELECT DISTINCT shp.imo_cd d, shp.imo_cd r, shp.vssl_arbc_name, shp.ntly_ctry_cd, c.crty_arbc_name'
+              || ' FROM ships_cd shp, countries c'
+              || ' WHERE c.ctry_cd (+) = shp.ntly_ctry_cd AND shp.imo_cd IS NOT NULL'
+              || ' ORDER BY 1';
+    END LOV_SHIP_IMO_ALL_PORTS;
+
+    -- SPSS8200 (version 040): import vessel manifests of the voyage source port (LOV form LOV_VSSL_MFSTS, type 1)
+    FUNCTION LOV_TRANSFER_VSSL_MFSTS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'vm.mfst_nbr d, vm.mfst_nbr r, ' || HIJRI_TEXT_SQL ('vm.mfst_dt') || ' mfst_dt,'
+              || ' vm.ship_cd, shp.vssl_arbc_name, vm.vyg_nbr, vm.shpg_agnt_nbr, shag.agnt_arbc_name,'
+              || ' ' || HIJRI_TEXT_SQL ('vm.arrvl_dt') || ' arrvl_dt, ' || HIJRI_TEXT_SQL ('vm.unld_dt') || ' unld_dt'
+              || ' FROM vssl_mfsts vm, ships shp, shpg_agnts shag'
+              || ' WHERE vm.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM) || ' AND vm.mfst_type = 1'
+              || ' AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd'
+              || ' AND shag.shpg_agnt_nbr (+) = vm.shpg_agnt_nbr'
+              || ' ORDER BY vm.mfst_dt DESC, vm.mfst_nbr DESC';
+    END LOV_TRANSFER_VSSL_MFSTS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 042
+-- Version     : 043
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -200,11 +200,15 @@
 --                          P_PORT_CD / P_SHPG_AGNT: delivery orders of the port and agent items, DO_ISS_DT DESC, DO_NBR
 --                          DESC; R = D = DO_NBR, DO_ISS_DT Hijri text = Additional Output, owner, agent). Existing
 --                          functions unchanged. Previous version: rollback/LOV_APX/v041/
+--               2026-12-10 Claude Code 043 SPSS8311: new LOV_TARIFF_CHAPTERS (LOV form LOV_TARRIF_CHAPTER: R = D =
+--                          CHPT_CODE, CHPT_ARBC_DESC) and LOV_CHAPTER_HARMONIZED_TARIFF (LOV form LOV_HARM_TARIFF with
+--                          P_CHPT_CODE: tariff items of the chapter item, every item when it is empty). Existing
+--                          functions unchanged. Previous version: rollback/LOV_APX/v042/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '042';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '043';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -716,6 +720,17 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     FUNCTION LOV_SEA_DELIVERY_ORDERS (P_PORT_ITEM         IN VARCHAR2,
                                       P_DEFAULT_PORT_ITEM IN VARCHAR2,
                                       P_AGENT_ITEM        IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8311 CHPT_CODE.KEY-LISTVAL / CHPT_CODE2 -> PU CALL_CHPT_LOV (LOV form LOV_TARRIF_CHAPTER).
+    --         R = D = CHPT_CODE, CHPT_ARBC_DESC (:GLOBAL.CHPT_ARBC_DESC = Additional Output). Version 043.
+    FUNCTION LOV_TARIFF_CHAPTERS
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8311 HRMNZD_CODE.KEY-LISTVAL / SECT_LOV -> LOV form LOV_HARM_TARIFF with P_CHPT_CODE = :CHPT_CODE
+    --         (tariff items of the chapter; every item when the chapter is empty, as WHEN-VALIDATE-ITEM NVL).
+    --         R = D = HRMNZD_CODE, ITEM_ARBC_DESC (Additional Output), CHPT_CODE. Version 043.
+    FUNCTION LOV_CHAPTER_HARMONIZED_TARIFF (P_CHAPTER_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -1759,6 +1774,26 @@ AS
               || ' AND shag.shpg_agnt_nbr (+) = sdo.shpg_agnt_nbr'
               || ' ORDER BY sdo.do_iss_dt DESC, sdo.do_nbr DESC';
     END LOV_SEA_DELIVERY_ORDERS;
+
+    -- SPSS8311 (version 043): tariff chapters (LOV form LOV_TARRIF_CHAPTER)
+    FUNCTION LOV_TARIFF_CHAPTERS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'tc.chpt_code d, tc.chpt_code r, tc.chpt_arbc_desc FROM tariff_chapters tc'
+              || ' ORDER BY tc.chpt_code';
+    END LOV_TARIFF_CHAPTERS;
+
+    -- SPSS8311 (version 043): tariff items of the chapter item (LOV form LOV_HARM_TARIFF with P_CHPT_CODE)
+    FUNCTION LOV_CHAPTER_HARMONIZED_TARIFF (P_CHAPTER_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'ht.hrmnzd_code d, ht.hrmnzd_code r, ht.item_arbc_desc, ht.chpt_code'
+              || ' FROM harmonized_tariff ht'
+              || ' WHERE ht.chpt_code = NVL(' || BIND_VARIABLE (P_CHAPTER_ITEM) || ', ht.chpt_code)'
+              || ' ORDER BY ht.hrmnzd_code';
+    END LOV_CHAPTER_HARMONIZED_TARIFF;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

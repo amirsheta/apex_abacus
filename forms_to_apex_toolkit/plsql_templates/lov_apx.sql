@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 035
+-- Version     : 037
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -173,11 +173,19 @@
 --                          P_MFST_TYPE / P_MFST_NBR / P_MFST_DT: BL_OWNERS of the manifest picked by page items, Hijri date
 --                          item; R = D = OWNER_NBR, OWNER_NAME). Existing functions unchanged. Previous version:
 --                          rollback/LOV_APX/v034/
+--               2026-12-09 Claude Code 036 SPSS8170: new LOV_SEA_FOREIGN_PORTS (LOV form LOV_SEA_FRGN_PORTS with
+--                          P_CTRY_CD / P_PORT_TYPE_CD = 1: sea ports of the country picked by a page item; R = D = PORT_CD,
+--                          PORT_ENG_NAME, PORT_ARBC_NAME). Package version string corrected (was 034). Existing functions
+--                          unchanged. Previous version: rollback/LOV_APX/v035/
+--               2026-12-09 Claude Code 037 SPSS8180: new LOV_DELIVERY_PORT_MANIFESTS (LOV form LOV_VSSL_MFSTS with
+--                          P_MFST_TYPE, no port: manifests of the type holding a BL delivered to the port item -
+--                          SPSS8180.rdf filters VB.DLVRY_PORT_CD; R = D = MFST_NBR, MFST_DT Hijri text). Existing
+--                          functions unchanged. Previous version: rollback/LOV_APX/v036/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '037';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -519,6 +527,20 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
                                   P_MFST_TYPE_ITEM IN VARCHAR2,
                                   P_MFST_NBR_ITEM  IN VARCHAR2,
                                   P_MFST_DT_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8170 TXT_FRGN_NBR KEY-LISTVAL -> LOV form LOV_SEA_FRGN_PORTS (P_CTRY_CD = the country item,
+    --         P_PORT_TYPE_CD = 1 sea port; P_STATUS not sent: every status; ORDER BY PORT_ENG_NAME). R = D = PORT_CD,
+    --         PORT_ENG_NAME = :GLOBAL.FPORT_ENG_NAME (Additional Output). Version 036.
+    FUNCTION LOV_SEA_FOREIGN_PORTS (P_COUNTRY_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8180 P_MFST_NBR KEY-LISTVAL -> LOV form LOV_VSSL_MFSTS (P_MFST_TYPE only; the report SPSS8180.rdf
+    --         keeps the BLs with VB.DLVRY_PORT_CD = the port, so the list shows the manifests of the type with at least
+    --         one BL delivered to the port item, whatever the manifest port). R = D = MFST_NBR, MFST_DT Hijri text
+    --         (Additional Output). Version 037.
+    FUNCTION LOV_DELIVERY_PORT_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
+                                          P_MFST_TYPE_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 
 
@@ -1326,6 +1348,36 @@ AS
               || ' WHERE' || manifest_keys ('bo', P_PORT_ITEM, P_MFST_TYPE_ITEM, P_MFST_NBR_ITEM, P_MFST_DT_ITEM)
               || ' ORDER BY bo.owner_nbr';
     END LOV_MANIFEST_OWNERS;
+
+
+    FUNCTION LOV_SEA_FOREIGN_PORTS (P_COUNTRY_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'fp.port_cd d, fp.port_cd r, fp.port_eng_name, fp.port_arbc_name'
+              || ' FROM foriegn_ports fp'
+              || ' WHERE fp.ctry_cd = ' || BIND_VARIABLE (P_COUNTRY_ITEM)
+              || ' AND fp.port_type_cd = 1'
+              || ' ORDER BY fp.port_eng_name';
+    END LOV_SEA_FOREIGN_PORTS;
+
+
+    FUNCTION LOV_DELIVERY_PORT_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
+                                          P_MFST_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'vm.mfst_nbr d, vm.mfst_nbr r, vm.mfst_nbr,'
+              || ' vm.mfst_year, ' || HIJRI_TEXT_SQL ('vm.mfst_dt') || ' mfst_dt,'
+              || ' shp.vssl_arbc_name, vm.vyg_nbr, ' || HIJRI_TEXT_SQL ('vm.arrvl_dt') || ' arrvl_dt'
+              || ' FROM vssl_mfsts vm, ships shp'
+              || ' WHERE vm.mfst_type = ' || BIND_VARIABLE (P_MFST_TYPE_ITEM)
+              || ' AND EXISTS (SELECT 1 FROM vssl_bls vb WHERE vb.port_cd = vm.port_cd AND vb.mfst_type = vm.mfst_type'
+              || ' AND vb.mfst_nbr = vm.mfst_nbr AND vb.mfst_dt = vm.mfst_dt'
+              || ' AND vb.dlvry_port_cd = ' || BIND_VARIABLE (P_PORT_ITEM) || ')'
+              || ' AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd'
+              || ' ORDER BY vm.mfst_dt DESC, vm.mfst_nbr DESC';
+    END LOV_DELIVERY_PORT_MANIFESTS;
 
 
     FUNCTION LOV_MANIFEST_BLS (P_PORT_ITEM      IN VARCHAR2,

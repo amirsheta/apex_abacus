@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 041
+-- Version     : 042
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -196,17 +196,21 @@
 --               2026-12-09 Claude Code 041 SPSS8220: LOV_SEA_TRANSFER_VOYAGES P_DEST_PORT_ITEM optional (DEFAULT NULL:
 --                          no destination filter, as LOV form LOV_SEA_TRNFR_VYGS without P_DEST_PORT). Existing calls
 --                          unchanged. Previous version: rollback/LOV_APX/v040/
+--               2026-12-10 Claude Code 042 SPSS8250: new LOV_SEA_DELIVERY_ORDERS (LOV form LOV_SEA_DLVY_ORDERS with
+--                          P_PORT_CD / P_SHPG_AGNT: delivery orders of the port and agent items, DO_ISS_DT DESC, DO_NBR
+--                          DESC; R = D = DO_NBR, DO_ISS_DT Hijri text = Additional Output, owner, agent). Existing
+--                          functions unchanged. Previous version: rollback/LOV_APX/v041/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '041';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '042';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '09-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '10-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -703,6 +707,15 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         R = D = MFST_NBR (repeats by date: no manual entry), MFST_DT (Hijri text), SHIP_CD, VSSL_ARBC_NAME, VYG_NBR,
     --         SHPG_AGNT_NBR, AGNT_ARBC_NAME, ARRVL_DT, UNLD_DT (Hijri text) = Additional Outputs. Version 040.
     FUNCTION LOV_TRANSFER_VSSL_MFSTS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8250 DO_NBR.KEY-LISTVAL / ITEM461 -> LOV form LOV_SEA_DLVY_ORDERS (PRE-FORM DEFAULT_WHERE:
+    --         PORT_CD = P_PORT_CD (the port item, else the user port) AND SHPG_AGNT_NBR = P_SHPG_AGNT; ORDER BY
+    --         DO_ISS_DT DESC, DO_NBR DESC). R = D = DO_NBR (repeats by date: no manual entry), DO_ISS_DT (Hijri text,
+    --         :GLOBAL.DO_ISS_DT = Additional Output), OWNER_NAME, SHPG_AGNT_NBR, AGNT_ARBC_NAME. Version 042.
+    FUNCTION LOV_SEA_DELIVERY_ORDERS (P_PORT_ITEM         IN VARCHAR2,
+                                      P_DEFAULT_PORT_ITEM IN VARCHAR2,
+                                      P_AGENT_ITEM        IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -1727,6 +1740,25 @@ AS
               || ' AND shag.shpg_agnt_nbr (+) = vm.shpg_agnt_nbr'
               || ' ORDER BY vm.mfst_dt DESC, vm.mfst_nbr DESC';
     END LOV_TRANSFER_VSSL_MFSTS;
+
+    -- SPSS8250 (version 042): delivery orders of the port and the shipping agent (LOV form LOV_SEA_DLVY_ORDERS)
+    FUNCTION LOV_SEA_DELIVERY_ORDERS (P_PORT_ITEM         IN VARCHAR2,
+                                      P_DEFAULT_PORT_ITEM IN VARCHAR2,
+                                      P_AGENT_ITEM        IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'sdo.do_nbr d, sdo.do_nbr r, ' || HIJRI_TEXT_SQL ('sdo.do_iss_dt') || ' do_iss_dt,'
+              || ' l_bo.owner_name, sdo.shpg_agnt_nbr, shag.agnt_arbc_name'
+              || ' FROM sea_dlvy_orders sdo, bl_owners l_bo, shpg_agnts shag'
+              || ' WHERE sdo.port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', ' || BIND_VARIABLE (P_DEFAULT_PORT_ITEM) || ')'
+              || ' AND sdo.shpg_agnt_nbr = ' || BIND_VARIABLE (P_AGENT_ITEM)
+              || ' AND l_bo.port_cd (+) = sdo.mfst_port_cd AND l_bo.mfst_type (+) = sdo.mfst_type'
+              || ' AND l_bo.mfst_nbr (+) = sdo.mfst_nbr AND l_bo.mfst_dt (+) = sdo.mfst_dt'
+              || ' AND l_bo.owner_nbr (+) = sdo.owner_nbr'
+              || ' AND shag.shpg_agnt_nbr (+) = sdo.shpg_agnt_nbr'
+              || ' ORDER BY sdo.do_iss_dt DESC, sdo.do_nbr DESC';
+    END LOV_SEA_DELIVERY_ORDERS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

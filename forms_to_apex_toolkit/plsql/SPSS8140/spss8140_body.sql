@@ -34,13 +34,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number: the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return / item): trimmed text, never TO_NUMBER - a LOV may return characters
+    -- (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- a Hijri date text of the page as a DATE (NULL stays NULL; a wrong text stops with the FORMS_APX message)
     FUNCTION page_date (p_text IN VARCHAR2)
@@ -63,15 +64,15 @@ AS
     END ard_parameter;
 
     -- Source: PU CHECK_VAL, the count before REP.Run_Product (FROM / WHERE of the report query CG$Q_VSSL_BLS)
-    FUNCTION bl_count (p_port_cd     IN NUMBER,
+    FUNCTION bl_count (p_port_cd     IN VARCHAR2,
                        p_start_dt    IN DATE,
                        p_end_dt      IN DATE,
-                       p_mfst_type   IN NUMBER,
-                       p_mfst_nbr    IN NUMBER,
+                       p_mfst_type   IN VARCHAR2,
+                       p_mfst_nbr    IN VARCHAR2,
                        p_mfst_dt     IN DATE,
-                       p_owner_nbr   IN NUMBER,
+                       p_owner_nbr   IN VARCHAR2,
                        p_owner_name  IN VARCHAR2,
-                       p_agent_nbr   IN NUMBER)
+                       p_agent_nbr   IN VARCHAR2)
        RETURN NUMBER
     IS
         v_count NUMBER;
@@ -160,8 +161,8 @@ AS
                                       P_P_SHPG_AGNT_NBR  IN  VARCHAR2,
                                       P_CURR_PORT_CD     IN  VARCHAR2)
     IS
-        v_curr_port_cd NUMBER := number_or_null(P_CURR_PORT_CD);
-        v_agent_nbr    NUMBER := number_or_null(P_P_SHPG_AGNT_NBR);
+        v_curr_port_cd VARCHAR2(100) := page_value(P_CURR_PORT_CD);
+        v_agent_nbr    VARCHAR2(100) := page_value(P_P_SHPG_AGNT_NBR);
     BEGIN
         P_REPORT_NO      := FORMS_APX.REPORT_NUMBER(P_MODULE_ID => P_MODULE_ID);
         P_PORT           := TO_CHAR(v_curr_port_cd);   -- :port := TO_CHAR(:parameter.P_CURR_PORT_CD) (also head office)
@@ -208,16 +209,16 @@ AS
                                P_REPORT_URL       OUT VARCHAR2)
     IS
         -- outside head office the port is hidden and holds the user's port (WHEN-NEW-FORM-INSTANCE)
-        v_port_cd    NUMBER := CASE WHEN PORT_IS_VISIBLE(P_CURR_PORT_CD => P_CURR_PORT_CD)
-                                    THEN number_or_null(P_PORT)
-                                    ELSE number_or_null(P_CURR_PORT_CD) END;
-        v_mfst_type  NUMBER := number_or_null(P_MFST_TYPE);
-        v_agent_nbr  NUMBER := number_or_null(P_SHIP_AGENT_NBR);
+        v_port_cd    VARCHAR2(100) := CASE WHEN PORT_IS_VISIBLE(P_CURR_PORT_CD => P_CURR_PORT_CD)
+                                    THEN page_value(P_PORT)
+                                    ELSE page_value(P_CURR_PORT_CD) END;
+        v_mfst_type  VARCHAR2(100) := page_value(P_MFST_TYPE);
+        v_agent_nbr  VARCHAR2(100) := page_value(P_SHIP_AGENT_NBR);
         v_start_dt   DATE;
         v_end_dt     DATE;
-        v_mfst_nbr   NUMBER;
+        v_mfst_nbr   VARCHAR2(100);
         v_mfst_dt    DATE;
-        v_owner_nbr  NUMBER;
+        v_owner_nbr  VARCHAR2(100);
         v_owner_name VARCHAR2(4000);
     BEGIN
         IF v_port_cd IS NULL THEN
@@ -235,14 +236,14 @@ AS
             FORMS_APX.CHECK_ERROR(c_msg_period);
         ELSE
             -- one manifest: OWNER_NBR.WHEN-NEW-ITEM-INSTANCE (owner by number of LOV_BL_OWNERS)
-            v_mfst_nbr := number_or_null(P_MFST_NBR);
+            v_mfst_nbr := page_value(P_MFST_NBR);
             v_mfst_dt  := page_date(P_MFST_DT);
             IF v_mfst_nbr IS NULL AND v_mfst_dt IS NULL THEN
                 FORMS_APX.CHECK_ERROR(c_msg_no_criteria);
             ELSIF v_mfst_nbr IS NULL OR v_mfst_dt IS NULL THEN
                 FORMS_APX.CHECK_ERROR(c_msg_manifest);
             END IF;
-            v_owner_nbr  := number_or_null(P_OWNER_NBR);
+            v_owner_nbr  := page_value(P_OWNER_NBR);
             v_owner_name := CASE WHEN v_owner_nbr IS NOT NULL
                                  THEN owner_name(v_port_cd, v_mfst_type, v_mfst_nbr, v_mfst_dt, v_owner_nbr) END;
         END IF;

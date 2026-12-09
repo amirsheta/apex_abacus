@@ -264,7 +264,7 @@ AS
         SELECT COUNT(*)
           INTO v_count
           FROM importers i
-         WHERE i.impr_nbr = TO_NUMBER(TRIM(IMPR_NO_VALIDATION.P_IMPR_NO));
+         WHERE i.impr_nbr = TRIM(IMPR_NO_VALIDATION.P_IMPR_NO);   -- LOV value stays text (user rule 2026-12-09)
         RETURN CASE WHEN v_count = 0 THEN c_msg_importer END;
     END IMPR_NO_VALIDATION;
 

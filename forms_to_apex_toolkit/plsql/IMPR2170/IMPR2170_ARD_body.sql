@@ -38,7 +38,7 @@ AS
     end;
 
     -- CF_X1Formula بالحرف من الـ RDF
-    FUNCTION CF_X1Formula (P_PORT_CD_F1 NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_X1Formula (P_PORT_CD_F1 VARCHAR2) RETURN VARCHAR2 IS
     X_PORT_NAME VARCHAR2(100);
     begin
       SELECT PORT_NAME
@@ -52,19 +52,19 @@ AS
     end;
 
     -- CF_IMPR_NBR_XFormula بالحرف من الـ RDF
-    FUNCTION CF_IMPR_NBR_XFormula (P_IMPR_NBR_F1 NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_IMPR_NBR_XFormula (P_IMPR_NBR_F1 VARCHAR2) RETURN VARCHAR2 IS
     BEGIN
-    	IF P_IMPR_NBR_F1 IS NULL OR P_IMPR_NBR_F1 = 0
+    	IF P_IMPR_NBR_F1 IS NULL OR P_IMPR_NBR_F1 = '0'
     		THEN RETURN(' ');
     	ELSE RETURN(P_IMPR_NBR_F1);
     	END IF;
     END;
 
     -- impr_name_dumFormula بالحرف من الـ RDF
-    FUNCTION impr_name_dumFormula (P_PORT_F0 NUMBER, P_BUS_ID VARCHAR2, P_PORT_CD_F1 NUMBER, P_IMPR_NBR_F1 NUMBER) RETURN VARCHAR2 IS
+    FUNCTION impr_name_dumFormula (P_PORT_F0 VARCHAR2, P_BUS_ID VARCHAR2, P_PORT_CD_F1 VARCHAR2, P_IMPR_NBR_F1 VARCHAR2) RETURN VARCHAR2 IS
     dummy varchar2(150);
     begin
-    	IF P_PORT_F0 = 0 THEN
+    	IF P_PORT_F0 = '0' THEN
       	select ARBC_IMPR_NAME into dummy from importers where BUS_ID=P_BUS_ID AND ROWNUM<=1 AND ARBC_IMPR_NAME IS NOT NULL;
     	ELSE
       	select ARBC_IMPR_NAME into dummy
@@ -77,10 +77,10 @@ AS
     end;
 
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -105,11 +105,11 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_pport_cd             NUMBER := TO_NUMBER (P_PARAMETER2);
-        v_pselect1             NUMBER := TO_NUMBER (P_PARAMETER3);
-        v_pimpr_nbr            NUMBER := TO_NUMBER (P_PARAMETER4);
-        v_phq_impr_nbr         NUMBER := TO_NUMBER (P_PARAMETER5);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_pport_cd             VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_pselect1             VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_pimpr_nbr            VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_phq_impr_nbr         VARCHAR2 (100) := TRIM (P_PARAMETER5);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER6;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER7;
         v_p_bus_id             VARCHAR2 (100);   -- P_BUS_ID (BeforeReport)
@@ -206,8 +206,8 @@ body, table, td, p { font-family: Somar; }
                          HI.BUS_ID         X0_BUS_ID,
                          HI.BUS_ID_BRNCH   X0_BUS_ID_BRNCH
                     FROM IMPORTERS IMP, HQ_IMPRS HI, SINGLE_IMPORTERS SI
-                   WHERE     (   (v_pselect1 = 1 AND IMP.PORT_CD = v_pport_cd AND IMP.IMPR_NBR = v_pimpr_nbr)
-                              OR (v_pselect1 = 2 AND IMP.HQ_IMPR_NBR = v_phq_impr_nbr))
+                   WHERE     (   (v_pselect1 = '1' AND IMP.PORT_CD = v_pport_cd AND IMP.IMPR_NBR = v_pimpr_nbr)
+                              OR (v_pselect1 = '2' AND IMP.HQ_IMPR_NBR = v_phq_impr_nbr))
                          AND HI.HQ_IMPR_NBR = IMP.HQ_IMPR_NBR
                          AND IMP.HQ_IMPR_NBR = SI.HQ_IMPR_NBR
                 GROUP BY SI.ARBC_IMPR_NAME, HI.HQ_IMPR_NBR, HI.BUS_ID, HI.BUS_ID_BRNCH

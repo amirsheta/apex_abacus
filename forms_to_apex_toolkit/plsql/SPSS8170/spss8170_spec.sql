@@ -92,7 +92,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8170 AS
        RETURN VARCHAR2;
 
     -- Source: TXT_FRGN_NBR.WHEN-VALIDATE-ITEM (FORIEGN_PORTS of the country, PORT_TYPE_CD = 1; not found ->
-    --         ' لا يوجد ميناء بهذا الرمز'). Name = Additional Output; NULL = OK.
+    --         ' لا يوجد ميناء بهذا الرمز'). Name = Additional Output; NULL = OK. PORT_CD is a code text
+    --         (VARCHAR2, e.g. JED): compared as text, never TO_NUMBER (ORA-01722).
     FUNCTION TXT_FRGN_NBR_VALIDATION (P_TXT_CTRY_NBR IN VARCHAR2,
                                       P_TXT_FRGN_NBR IN VARCHAR2)
        RETURN VARCHAR2;

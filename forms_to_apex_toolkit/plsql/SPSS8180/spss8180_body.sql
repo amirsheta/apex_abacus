@@ -31,13 +31,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number: the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return / item): trimmed text, never TO_NUMBER - a LOV may return characters
+    -- (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- a Hijri date text of the page as a DATE (NULL stays NULL; a wrong text stops with the FORMS_APX message)
     FUNCTION page_date (p_text IN VARCHAR2)
@@ -61,9 +62,9 @@ AS
 
     -- Source: PU CHECK_VAL, the count before REP.Run_Product. The three CG_REF_CODES outer joins of the Forms query
     --         are left out: an outer join to a code table never removes a row (spec D6).
-    FUNCTION bl_item_count (p_port_cd   IN NUMBER,
-                            p_mfst_type IN NUMBER,
-                            p_mfst_nbr  IN NUMBER,
+    FUNCTION bl_item_count (p_port_cd   IN VARCHAR2,
+                            p_mfst_type IN VARCHAR2,
+                            p_mfst_nbr  IN VARCHAR2,
                             p_mfst_dt   IN DATE)
        RETURN NUMBER
     IS
@@ -135,7 +136,7 @@ AS
                                       P_MODULE_ID        IN  VARCHAR2,
                                       P_CURR_PORT_CD     IN  VARCHAR2)
     IS
-        v_curr_port_cd NUMBER := number_or_null(P_CURR_PORT_CD);
+        v_curr_port_cd VARCHAR2(100) := page_value(P_CURR_PORT_CD);
     BEGIN
         P_REPORT_NO      := FORMS_APX.REPORT_NUMBER(P_MODULE_ID => P_MODULE_ID);
         P_PORT_CD        := NULL;
@@ -169,7 +170,7 @@ AS
     FUNCTION P_PORT_CD_VALIDATION (P_PORT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(P_PORT_CD);
+        v_port_cd VARCHAR2(100) := page_value(P_PORT_CD);
         v_count   NUMBER;
     BEGIN
         IF TRIM(P_PORT_CD) IS NULL THEN
@@ -197,12 +198,12 @@ AS
                                P_REPORT_URL     OUT VARCHAR2)
     IS
         -- P_CURR_PORT_CD := NVL(:P_PORT_CD, :PARAMETER.P_CURR_PORT_CD); outside head office the port is hidden
-        v_port_cd   NUMBER := CASE WHEN PORT_IS_VISIBLE(P_CURR_PORT_CD => P_CURR_PORT_CD)
-                                   THEN number_or_null(P_PORT_CD)
-                                   ELSE number_or_null(P_CURR_PORT_CD) END;
+        v_port_cd   VARCHAR2(100) := CASE WHEN PORT_IS_VISIBLE(P_CURR_PORT_CD => P_CURR_PORT_CD)
+                                   THEN page_value(P_PORT_CD)
+                                   ELSE page_value(P_CURR_PORT_CD) END;
         v_mfst_dt  DATE;
     BEGIN
-        IF P_MFST_DT IS NULL OR number_or_null(P_MFST_NBR) IS NULL THEN
+        IF P_MFST_DT IS NULL OR page_value(P_MFST_NBR) IS NULL THEN
             FORMS_APX.CHECK_ERROR(c_msg_mfst_dt);
         END IF;
         -- head office: Forms counted with port 99 (no rows) when P_PORT_CD was empty; the page asks for it (spec D3)
@@ -210,17 +211,17 @@ AS
             FORMS_APX.CHECK_ERROR(c_msg_port);
         END IF;
         FORMS_APX.CHECK_ERROR(P_PORT_CD_VALIDATION(P_PORT_CD => TO_CHAR(v_port_cd)));
-        IF number_or_null(P_MFST_TYPE) IS NULL THEN
+        IF page_value(P_MFST_TYPE) IS NULL THEN
             FORMS_APX.CHECK_ERROR(c_msg_mfst_type);
         END IF;
         v_mfst_dt := page_date(P_MFST_DT);
-        IF bl_item_count(v_port_cd, number_or_null(P_MFST_TYPE), number_or_null(P_MFST_NBR), v_mfst_dt) = 0 THEN
+        IF bl_item_count(v_port_cd, page_value(P_MFST_TYPE), page_value(P_MFST_NBR), v_mfst_dt) = 0 THEN
             FORMS_APX.CHECK_ERROR(c_msg_no_rows);
         END IF;
         P_REPORT_URL := PRINT_SPSS8180_ARD(p_curr_port_cd => TO_CHAR(v_port_cd),
-                                           p_mfst_nbr     => TO_CHAR(number_or_null(P_MFST_NBR)),
+                                           p_mfst_nbr     => page_value(P_MFST_NBR),
                                            p_mfst_dt      => TO_CHAR(v_mfst_dt, c_ard_date_format),
-                                           p_mfst_type    => TO_CHAR(number_or_null(P_MFST_TYPE)),
+                                           p_mfst_type    => page_value(P_MFST_TYPE),
                                            p_module_name  => P_HERO_TITLE,
                                            p_report_no    => P_REPORT_NO);
     END PRINT_CHECK_VAL;

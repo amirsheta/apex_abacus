@@ -616,8 +616,8 @@ AS
     END REV_DT_VALIDATION;
 
     PROCEDURE NEW_BANK_LOV_BUT_PRESSED (P_NEW_BANK_LOV_BUT     IN     VARCHAR2,
-                                        P_BANK_CD                 OUT NUMBER,
-                                        P_BANK_BRNCH_CD           OUT NUMBER,
+                                        P_BANK_CD                 OUT VARCHAR2,
+                                        P_BANK_BRNCH_CD           OUT VARCHAR2,
                                         P_BANK_NAME               OUT VARCHAR2,
                                         P_L_BBC_BANK_BRNCH_NAME   OUT VARCHAR2)
     IS
@@ -626,8 +626,8 @@ AS
             RETURN;
         END IF;
         -- LOV_COLL_DURTNS return value '<BANK_CD>-<BANK_BRNCH_CD>' (LOV_APX.LOV_COLL_DURTNS)
-        P_BANK_CD := TO_NUMBER(SUBSTR(P_NEW_BANK_LOV_BUT, 1, INSTR(P_NEW_BANK_LOV_BUT, '-') - 1));
-        P_BANK_BRNCH_CD := TO_NUMBER(SUBSTR(P_NEW_BANK_LOV_BUT, INSTR(P_NEW_BANK_LOV_BUT, '-') + 1));
+        P_BANK_CD := TRIM(SUBSTR(P_NEW_BANK_LOV_BUT, 1, INSTR(P_NEW_BANK_LOV_BUT, '-') - 1));   -- LOV value stays text
+        P_BANK_BRNCH_CD := TRIM(SUBSTR(P_NEW_BANK_LOV_BUT, INSTR(P_NEW_BANK_LOV_BUT, '-') + 1));
         SELECT MAX(b.bank_name) INTO NEW_BANK_LOV_BUT_PRESSED.P_BANK_NAME FROM banks b WHERE b.bank_cd = NEW_BANK_LOV_BUT_PRESSED.P_BANK_CD;
         SELECT MAX(bbc.bank_brnch_name) INTO NEW_BANK_LOV_BUT_PRESSED.P_L_BBC_BANK_BRNCH_NAME FROM bank_brnchs bbc
          WHERE bbc.bank_cd = NEW_BANK_LOV_BUT_PRESSED.P_BANK_CD

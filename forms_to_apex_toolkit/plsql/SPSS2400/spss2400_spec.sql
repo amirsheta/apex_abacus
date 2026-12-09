@@ -208,8 +208,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2400 AS
     -- APEX  : DA "NEW_BANK_LOV_BUT WHEN-BUTTON-PRESSED" (change of the Popup LOV P2400_NEW_BANK_LOV_BUT, value
     --         '<BANK_CD>-<BANK_BRNCH_CD>')
     PROCEDURE NEW_BANK_LOV_BUT_PRESSED (P_NEW_BANK_LOV_BUT     IN     VARCHAR2,
-                                        P_BANK_CD                 OUT NUMBER,
-                                        P_BANK_BRNCH_CD           OUT NUMBER,
+                                        P_BANK_CD                 OUT VARCHAR2,
+                                        P_BANK_BRNCH_CD           OUT VARCHAR2,
                                         P_BANK_NAME               OUT VARCHAR2,
                                         P_L_BBC_BANK_BRNCH_NAME   OUT VARCHAR2);
 

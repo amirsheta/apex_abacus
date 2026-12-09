@@ -48,7 +48,7 @@ AS
     -- BeforeReport (ALTER SESSION NLS_DATE_FORMAT) مش لازم: التواريخ بتتكتب بـ TO_CHAR صريح.
 
     -- الـ formula columns بتاعة الـ RDF بنفس الكود، بتتنادى من جوه الكويري أو اللوب زي الريفرنس
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;
     FUNCTION vm_mfst_type_meanFormula (VM_MFST_TYPE NUMBER) RETURN VARCHAR2;
 
     FUNCTION ARD_SPSS8130 (P_PARAMETER1   IN VARCHAR2 DEFAULT NULL,

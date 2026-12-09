@@ -41,7 +41,7 @@ AS
     -- IMPR_NO: رقم مستورد واحد. CF_PORT_MANGERFormula و V_PORT_CDFormula مش ظاهرين في الـ layout.
 
     -- الـ formula columns بتاعة الـ RDF بنفس الكود، بتتنادى من جوه الكويري أو اللوب زي الريفرنس
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;
 
     FUNCTION ARD_IMPR2143 (P_PARAMETER1   IN VARCHAR2 DEFAULT NULL,
                            P_PARAMETER2   IN VARCHAR2 DEFAULT NULL)

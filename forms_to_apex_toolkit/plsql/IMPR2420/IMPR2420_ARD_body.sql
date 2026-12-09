@@ -36,7 +36,7 @@ AS
     end;
 
     -- CF_PORTFormula بالحرف من الـ RDF
-    FUNCTION CF_PORTFormula (P_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_PORTFormula (P_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     XBUF VARCHAR2(5000);
     begin
     	SELECT PORT_NAME INTO XBUF
@@ -80,7 +80,7 @@ AS
     end;
 
     -- CF_CITYFormula بالحرف من الـ RDF
-    FUNCTION CF_CITYFormula (P_CITY_CODE_OF_ID NUMBER, P_CTRY_CD_OF_ID NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_CITYFormula (P_CITY_CODE_OF_ID VARCHAR2, P_CTRY_CD_OF_ID VARCHAR2) RETURN VARCHAR2 IS
     XBUF VARCHAR2(5000);
     begin
     	SELECT MINS_COMM_CD INTO XBUF
@@ -97,10 +97,10 @@ AS
     end;
 
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -122,8 +122,8 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_type               NUMBER := NVL (TO_NUMBER (P_PARAMETER2), 3);   -- initial value 3 في الـ RDF
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_type               VARCHAR2 (100) := NVL (TRIM (P_PARAMETER2), '3');   -- initial value 3 في الـ RDF
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER3;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER4;
         v_cf_curr_dt           DATE;             -- CF_CURR_DT
@@ -219,9 +219,9 @@ body, table, td, p { font-family: Somar; }
                          AND BUS_ID_TYPE_CD = 2
                          AND PORT_CD = v_p_curr_port_cd
                          AND (COMM_RGSTRTN_TYPE = 1 AND (BUS_ID IS NULL OR BUS_ID_BRNCH IS NOT NULL))
-                         AND (   (v_p_type = 1 AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
-                              OR (v_p_type = 2 AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
-                              OR (v_p_type = 3))
+                         AND (   (v_p_type = '1' AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
+                              OR (v_p_type = '2' AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
+                              OR (v_p_type = '3'))
                   UNION ALL
                   SELECT '2' TYP, PORT_CD, IMPR_NBR, HQ_IMPR_NBR, BUS_ID, BUS_ID_BRNCH, BUS_ID_EXPRD_DT,
                          CTRY_CD_OF_ID, CITY_CODE_OF_ID, ARBC_IMPR_NAME
@@ -230,9 +230,9 @@ body, table, td, p { font-family: Somar; }
                          AND BUS_ID_TYPE_CD = 2
                          AND PORT_CD = v_p_curr_port_cd
                          AND (COMM_RGSTRTN_TYPE = 2 AND BUS_ID_BRNCH IS NULL)
-                         AND (   (v_p_type = 1 AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
-                              OR (v_p_type = 2 AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
-                              OR (v_p_type = 3))
+                         AND (   (v_p_type = '1' AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
+                              OR (v_p_type = '2' AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
+                              OR (v_p_type = '3'))
                   UNION ALL
                   SELECT '3' TYP, PORT_CD, IMPR_NBR, HQ_IMPR_NBR, BUS_ID, BUS_ID_BRNCH, BUS_ID_EXPRD_DT,
                          CTRY_CD_OF_ID, CITY_CODE_OF_ID, ARBC_IMPR_NAME
@@ -241,9 +241,9 @@ body, table, td, p { font-family: Somar; }
                          AND BUS_ID_TYPE_CD = 2
                          AND PORT_CD = v_p_curr_port_cd
                          AND (COMM_RGSTRTN_TYPE = 1 AND LENGTH (LTRIM (RTRIM (BUS_ID))) <> 10)
-                         AND (   (v_p_type = 1 AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
-                              OR (v_p_type = 2 AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
-                              OR (v_p_type = 3))
+                         AND (   (v_p_type = '1' AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
+                              OR (v_p_type = '2' AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
+                              OR (v_p_type = '3'))
                   UNION ALL
                   SELECT '4' TYP, PORT_CD, IMPR_NBR, HQ_IMPR_NBR, BUS_ID, BUS_ID_BRNCH, BUS_ID_EXPRD_DT,
                          CTRY_CD_OF_ID, CITY_CODE_OF_ID, ARBC_IMPR_NAME
@@ -252,9 +252,9 @@ body, table, td, p { font-family: Somar; }
                          AND BUS_ID_TYPE_CD = 2
                          AND PORT_CD = v_p_curr_port_cd
                          AND COMM_RGSTRTN_TYPE = 2 AND LENGTH (LTRIM (RTRIM (BUS_ID))) <> 10
-                         AND (   (v_p_type = 1 AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
-                              OR (v_p_type = 2 AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
-                              OR (v_p_type = 3))
+                         AND (   (v_p_type = '1' AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
+                              OR (v_p_type = '2' AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
+                              OR (v_p_type = '3'))
                   UNION ALL
                   SELECT '5' TYP, PORT_CD, IMPR_NBR, HQ_IMPR_NBR, BUS_ID, BUS_ID_BRNCH, BUS_ID_EXPRD_DT,
                          CTRY_CD_OF_ID, CITY_CODE_OF_ID, ARBC_IMPR_NAME
@@ -263,9 +263,9 @@ body, table, td, p { font-family: Somar; }
                          AND BUS_ID_TYPE_CD = 2
                          AND PORT_CD = v_p_curr_port_cd
                          AND (COMM_RGSTRTN_TYPE = 2 AND BUS_ID = BUS_ID_BRNCH)
-                         AND (   (v_p_type = 1 AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
-                              OR (v_p_type = 2 AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
-                              OR (v_p_type = 3))
+                         AND (   (v_p_type = '1' AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
+                              OR (v_p_type = '2' AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
+                              OR (v_p_type = '3'))
                   UNION ALL
                   SELECT '6' TYP, PORT_CD, IMPR_NBR, HQ_IMPR_NBR, BUS_ID, BUS_ID_BRNCH, BUS_ID_EXPRD_DT,
                          CTRY_CD_OF_ID, CITY_CODE_OF_ID, ARBC_IMPR_NAME
@@ -276,9 +276,9 @@ body, table, td, p { font-family: Somar; }
                          AND NOT EXISTS (SELECT '1' FROM CITIES WHERE CITIES.CTRY_CD = IMPORTERS.CTRY_CD_OF_ID
                                                     AND CITIES.CITY_CD = IMPORTERS.CITY_CODE_OF_ID
                                                     AND SUBSTR (CITIES.MINS_COMM_CD, 1) = SUBSTR (BUS_ID, 1, 4))
-                         AND (   (v_p_type = 1 AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
-                              OR (v_p_type = 2 AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
-                              OR (v_p_type = 3))
+                         AND (   (v_p_type = '1' AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
+                              OR (v_p_type = '2' AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
+                              OR (v_p_type = '3'))
                   UNION ALL
                   SELECT '7' TYP, PORT_CD, IMPR_NBR, HQ_IMPR_NBR, BUS_ID, BUS_ID_BRNCH, BUS_ID_EXPRD_DT,
                          CTRY_CD_OF_ID, CITY_CODE_OF_ID, ARBC_IMPR_NAME
@@ -287,9 +287,9 @@ body, table, td, p { font-family: Somar; }
                          AND BUS_ID_TYPE_CD = 2
                          AND PORT_CD = v_p_curr_port_cd
                          AND (TO_CHAR (BUS_ID)) IN (SELECT TO_CHAR (BUS_ID_BRNCH) FROM COMM_IMPR_RGSTR) AND COMM_RGSTRTN_TYPE = 1
-                         AND (   (v_p_type = 1 AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
-                              OR (v_p_type = 2 AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
-                              OR (v_p_type = 3))
+                         AND (   (v_p_type = '1' AND BUS_ID_EXPRD_DT > v_cf_curr_dt)
+                              OR (v_p_type = '2' AND BUS_ID_EXPRD_DT <= v_cf_curr_dt)
+                              OR (v_p_type = '3'))
                   ORDER BY 2, 1, 3)
         LOOP
             IF v_prev_typ IS NOT NULL AND (v_prev_port <> q.PORT_CD OR v_prev_typ <> q.TYP) THEN

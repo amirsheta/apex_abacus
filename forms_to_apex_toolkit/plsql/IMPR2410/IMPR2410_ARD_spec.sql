@@ -46,7 +46,7 @@ AS
     -- AfterPForm بالحرف: لو P_BUS_ID أو P_BUS_ID_BRNCH مدخل، P_CLNT_ID بيتلغي. P_IMPR_NBR في الـ RDF مش مستخدم.
 
     -- الـ formula columns بتاعة الـ RDF بنفس الكود، بتتنادى من جوه الكويري أو اللوب زي الريفرنس
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;
 
     FUNCTION ARD_IMPR2410 (P_PARAMETER1   IN VARCHAR2 DEFAULT NULL,
                            P_PARAMETER2   IN VARCHAR2 DEFAULT NULL,

@@ -31,7 +31,7 @@ AS
 
     -- CF_PORT_MANGERFormula من الـ RDF (الـ RDF من غير PORT_CD: لو الإعداد في أكتر من جمرك TOO_MANY_ROWS
     -- والتقرير بيقف؛ هنا PORT_CD = P_CURR_PORT_CD زي IMPR2141 / 2143)
-    FUNCTION CF_PORT_MANGERFormula (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_PORT_MANGERFormula (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_MNGR_NAME VARCHAR2(200);
     begin
       SELECT VAR_VALUE
@@ -47,10 +47,10 @@ AS
     end;
 
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -70,7 +70,7 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_impr_no              VARCHAR2 (4000) := TRIM (P_PARAMETER2);
         v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
         v_port_manager         VARCHAR2 (200);   -- CF_PORT_MANGER

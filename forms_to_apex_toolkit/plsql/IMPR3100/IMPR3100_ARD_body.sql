@@ -33,7 +33,7 @@ AS
     END LABEL_VALUE;
 
     -- C_CODEFormula بالحرف من الـ RDF
-    FUNCTION C_CODEFormula (P_CITY_CODE NUMBER) RETURN VARCHAR2 IS
+    FUNCTION C_CODEFormula (P_CITY_CODE VARCHAR2) RETURN VARCHAR2 IS
     C_NAME		VARCHAR2 (100) ;
     begin
       SELECT CITY_ARB_NAME  INTO C_NAME
@@ -46,7 +46,7 @@ AS
     end;
 
     -- v_name2Formula بالحرف من الـ RDF
-    FUNCTION v_name2Formula (P_BUS_ID_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION v_name2Formula (P_BUS_ID_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     begin
       SELECT BUS_ID_TYPE_NAME
@@ -57,7 +57,7 @@ AS
     end;
 
     -- V_NAMEFormula بالحرف من الـ RDF
-    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     begin
        SELECT ' '||IMPR_TYPE_NAME
@@ -68,7 +68,7 @@ AS
     end;
 
     -- CF_SUPP_PORT_NAMEFormula بالحرف من الـ RDF
-    FUNCTION CF_SUPP_PORT_NAMEFormula (P_SUPP_SRCE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_SUPP_PORT_NAMEFormula (P_SUPP_SRCE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_RET VARCHAR2(100);
     begin
       SELECT ' '||PORT_NAME INTO V_RET FROM SD_PORTS WHERE
@@ -80,7 +80,7 @@ AS
     end;
 
     -- CF_DEPTFormula بالحرف من الـ RDF
-    FUNCTION CF_DEPTFormula (P_SUPP_TITLE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_DEPTFormula (P_SUPP_TITLE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_RET VARCHAR2(100);
     begin
       SELECT ' '||SUPP_TITLE_NM INTO V_RET FROM SUPP_TITLES WHERE
@@ -92,11 +92,11 @@ AS
     end;
 
     -- CF_TITLEFormula بالحرف من الـ RDF
-    FUNCTION CF_TITLEFormula (P_REPORT1 NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_TITLEFormula (P_REPORT1 VARCHAR2) RETURN VARCHAR2 IS
     begin
-      IF P_REPORT1=0 THEN
+      IF P_REPORT1='0' THEN
       	RETURN('بيانات المستوردين المعدلة');
-      ELSIF P_REPORT1=1 THEN
+      ELSIF P_REPORT1='1' THEN
       	RETURN('بيانات المستوردين المضافة');
       ELSE
       	RETURN(NULL);
@@ -104,7 +104,7 @@ AS
     end;
 
     -- CF_USERFormula بالحرف من الـ RDF
-    FUNCTION CF_USERFormula (P_JN_ORACLE_USER VARCHAR2, P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_USERFormula (P_JN_ORACLE_USER VARCHAR2, P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     CH VARCHAR2(100);
     begin
       SELECT USR_ANAME INTO CH FROM SC_USERS WHERE USER_ID=P_JN_ORACLE_USER AND PORT_CD = P_CURR_PORT_CD ;
@@ -115,10 +115,10 @@ AS
     end;
 
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -148,16 +148,16 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_start_dt             DATE := TO_DATE (P_PARAMETER2, 'YYYY-MM-MI');
         v_end_dt               DATE := TO_DATE (P_PARAMETER3, 'YYYY-MM-MI');
-        v_p_supp_srce_cd       NUMBER := TO_NUMBER (P_PARAMETER4);
-        v_p_impr_nbr           NUMBER := TO_NUMBER (P_PARAMETER5);
-        v_p_supp_title_cd      NUMBER := TO_NUMBER (P_PARAMETER6);
+        v_p_supp_srce_cd       VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_p_impr_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER5);
+        v_p_supp_title_cd      VARCHAR2 (100) := TRIM (P_PARAMETER6);
         v_p_letter_nbr         VARCHAR2 (4000) := P_PARAMETER7;
         v_letter_dt            DATE := TO_DATE (P_PARAMETER8, 'YYYY-MM-MI');
         v_p_user_id            VARCHAR2 (4000) := P_PARAMETER9;
-        v_report1              NUMBER := TO_NUMBER (P_PARAMETER10);
+        v_report1              VARCHAR2 (100) := TRIM (P_PARAMETER10);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER11;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER12;
         v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
@@ -281,8 +281,8 @@ body, table, td, p { font-family: Somar; }
                                 TO_CHAR (NVL (v_start_dt, IMP.SUPP_LETR_DT), 'RRRR-MM-MI')
                          AND TO_CHAR (IMP.SUPP_LETR_DT, 'RRRR-MM-MI') <=
                                 TO_CHAR (NVL (v_end_dt, IMP.SUPP_LETR_DT), 'RRRR-MM-MI')
-                         AND (   (IMP.JN_OPERATION IN ('UPB', 'UPA') AND v_report1 = 0)
-                              OR (IMP.JN_OPERATION = 'INS' AND v_report1 = 1))
+                         AND (   (IMP.JN_OPERATION IN ('UPB', 'UPA') AND v_report1 = '0')
+                              OR (IMP.JN_OPERATION = 'INS' AND v_report1 = '1'))
                    ORDER BY IMP.SUPP_SRCE_CD, IMP.SUPP_TITLE_CD, IMP.SUPP_LETR_NO, IMP.JN_ORACLE_USER, IMP.SUPP_LETR_DT)
         LOOP
             v_rows := v_rows + 1;

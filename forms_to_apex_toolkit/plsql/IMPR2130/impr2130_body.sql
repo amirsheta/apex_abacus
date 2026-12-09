@@ -88,7 +88,7 @@ AS
            AND l_imp.port_cd        = p_port_cd
            AND iu.impr_nbr IS NOT NULL                          -- TRAN_SELECT without LICE_NO
            AND (   p_lice_no IS NULL
-                OR iu.impr_nbr IN (SELECT TO_NUMBER(REGEXP_SUBSTR(p_lice_no, '[^,]+', 1, LEVEL))
+                OR iu.impr_nbr IN (SELECT TRIM(REGEXP_SUBSTR(p_lice_no, '[^,]+', 1, LEVEL))
                                      FROM dual
                                   CONNECT BY REGEXP_SUBSTR(p_lice_no, '[^,]+', 1, LEVEL) IS NOT NULL));
         RETURN v_count;

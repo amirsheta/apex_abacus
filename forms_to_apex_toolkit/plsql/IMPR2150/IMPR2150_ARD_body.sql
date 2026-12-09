@@ -30,7 +30,7 @@ AS
     END LABEL_VALUE;
 
     -- CF_REC_STATUSFormula بالحرف من الـ RDF
-    FUNCTION CF_REC_STATUSFormula (P_REC_STATUS NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_REC_STATUSFormula (P_REC_STATUS VARCHAR2) RETURN VARCHAR2 IS
     	V_RV_MEANING CG_REF_CODES.RV_MEANING%TYPE;
     begin
       SELECT RV_MEANING INTO V_RV_MEANING
@@ -43,7 +43,7 @@ AS
     end;
 
     -- CF_REC_STATUS2Formula بالحرف من الـ RDF
-    FUNCTION CF_REC_STATUS2Formula (P_REC_STATUS NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_REC_STATUS2Formula (P_REC_STATUS VARCHAR2) RETURN VARCHAR2 IS
     	V_RV_MEANING CG_REF_CODES.RV_MEANING%TYPE;
     begin
       SELECT RV_MEANING INTO V_RV_MEANING
@@ -56,7 +56,7 @@ AS
     end;
 
     -- CF_RUL_TYPEFormula بالحرف من الـ RDF
-    FUNCTION CF_RUL_TYPEFormula (P_RULE_TYPE NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_RUL_TYPEFormula (P_RULE_TYPE VARCHAR2) RETURN VARCHAR2 IS
     	V_RV_MEANING CG_REF_CODES.RV_MEANING%TYPE;
     begin
       SELECT RV_MEANING INTO V_RV_MEANING
@@ -70,7 +70,7 @@ AS
     end;
 
     -- CF_BUS_TYPE_IDFormula بالحرف من الـ RDF
-    FUNCTION CF_BUS_TYPE_IDFormula (P_BUS_ID_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_BUS_TYPE_IDFormula (P_BUS_ID_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     	V_BUS_ID_TYPE_NAME	VARCHAR2(400);
     begin
     	SELECT BUS_ID_TYPE_NAME INTO V_BUS_ID_TYPE_NAME
@@ -82,10 +82,10 @@ AS
     end;
 
     -- CF_ALL_BRANCHESFormula بالحرف من الـ RDF
-    FUNCTION CF_ALL_BRANCHESFormula (P_ALL_BRNCH_FLAG NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_ALL_BRANCHESFormula (P_ALL_BRNCH_FLAG VARCHAR2) RETURN VARCHAR2 IS
     	V_RET VARCHAR2(50);
     begin
-      IF P_ALL_BRNCH_FLAG = 1 THEN
+      IF P_ALL_BRNCH_FLAG = '1' THEN
       	V_RET :='جميع الفروع' ;
       ELSE
       	V_RET :='فرع محدد' ;
@@ -104,10 +104,10 @@ AS
     end;
 
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -131,10 +131,10 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_hq_impr_nbr        NUMBER := TO_NUMBER (P_PARAMETER2);
-        v_p_rec_status         NUMBER := TO_NUMBER (P_PARAMETER3);
-        v_p_rule_type          NUMBER := TO_NUMBER (P_PARAMETER4);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_hq_impr_nbr        VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_p_rec_status         VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_p_rule_type          VARCHAR2 (100) := TRIM (P_PARAMETER4);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER5;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER6;
         v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
@@ -236,8 +236,8 @@ body, table, td, p { font-family: Somar; }
                          AND (IMPR_RULES.RULE_TYPE = v_p_rule_type OR v_p_rule_type IS NULL)
                          AND IMPR_RULES.HQ_IMPR_NBR = SINGLE_IMPORTERS.HQ_IMPR_NBR
                          AND (IMPR_RULES.HQ_IMPR_NBR = v_p_hq_impr_nbr OR v_p_hq_impr_nbr IS NULL)
-                         AND (   (v_p_rec_status = 1 AND IMPR_RULES.REC_STATUS = 1 AND IMPR_RULE_PORTS.REC_STATUS = 1)
-                              OR (v_p_rec_status = 0 AND IMPR_RULES.REC_STATUS = 0))
+                         AND (   (v_p_rec_status = '1' AND IMPR_RULES.REC_STATUS = 1 AND IMPR_RULE_PORTS.REC_STATUS = 1)
+                              OR (v_p_rec_status = '0' AND IMPR_RULES.REC_STATUS = 0))
                    ORDER BY IMPR_RULES.HQ_IMPR_NBR, SINGLE_IMPORTERS.ARBC_IMPR_NAME, IMPR_RULES.BUS_ID,
                             IMPR_RULES.BUS_ID_BRNCH, IMPR_RULES.BUS_ID_TYPE_CD, IMPR_RULES.RULE_ISN,
                             IMPR_RULES.RULE_TYPE, IMPR_RULES.ALL_BRNCH_FLAG, IMPR_RULE_PORTS.REC_STATUS,

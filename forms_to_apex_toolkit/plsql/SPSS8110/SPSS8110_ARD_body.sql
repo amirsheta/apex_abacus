@@ -60,11 +60,11 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_mfst_type          NUMBER := TO_NUMBER (P_PARAMETER2);
-        v_p_mfst_nbr           NUMBER := TO_NUMBER (P_PARAMETER3);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_mfst_type          VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_p_mfst_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER3);
         v_p_mfst_dt            DATE := TO_DATE (P_PARAMETER4, 'YYYY-MM-MI');
-        v_p_bl_seq             NUMBER := TO_NUMBER (P_PARAMETER5);
+        v_p_bl_seq             VARCHAR2 (100) := TRIM (P_PARAMETER5);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER6;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER7;
         v_prev_key             VARCHAR2 (4000);  -- G_MFST_TYPE1 اللي فات (break)

@@ -30,7 +30,7 @@ AS
     END LABEL_VALUE;
 
     -- C_LIC_TYPEFormula بالحرف من الـ RDF
-    FUNCTION C_LIC_TYPEFormula (P_LIC_TYPE NUMBER) RETURN VARCHAR2 IS
+    FUNCTION C_LIC_TYPEFormula (P_LIC_TYPE VARCHAR2) RETURN VARCHAR2 IS
     V_DESC VARCHAR2(200);
     begin
       SELECT RV_MEANING
@@ -45,10 +45,10 @@ AS
     end;
 
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -70,8 +70,8 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_lic_type           NUMBER := TO_NUMBER (P_PARAMETER2);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_lic_type           VARCHAR2 (100) := TRIM (P_PARAMETER2);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER3;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER4;
         v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
@@ -182,13 +182,13 @@ body, table, td, p { font-family: Somar; }
                                                            BKM.PORT_CD,
                                                            BKM.NEW_ID_NBR
                                              FROM BRKR_MSTR BKM
-                                            WHERE     (BKM.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL OR v_p_curr_port_cd = 99)
+                                            WHERE     (BKM.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL OR v_p_curr_port_cd = '99')
                                                   AND (BKM.LIC_TYPE = v_p_lic_type OR v_p_lic_type IS NULL))
                                           UNION ALL
                                           (SELECT DISTINCT 2, REP.REP_NBR, 0, ' ' || REP.REP_NAME, REP.PORT_CD, REP.NEW_ID_NBR
                                              FROM REPS REP
-                                            WHERE     (REP.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL OR v_p_curr_port_cd = 99)
-                                                  AND (v_p_lic_type = 4 OR v_p_lic_type IS NULL))) B
+                                            WHERE     (REP.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL OR v_p_curr_port_cd = '99')
+                                                  AND (v_p_lic_type = '4' OR v_p_lic_type IS NULL))) B
                                    WHERE CIR.RESPONSIBLE_ID_CARD LIKE B.NEW_ID_NBR) C
                            WHERE     IMP.BUS_ID = C.BUS_ID
                                  AND (   (IMP.BUS_ID_BRNCH LIKE C.BRNCH_BUS_ID)

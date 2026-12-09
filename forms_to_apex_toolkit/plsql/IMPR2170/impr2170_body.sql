@@ -37,13 +37,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number (Forms Number item): the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return / item): trimmed text, never TO_NUMBER - a LOV may return characters
+    -- (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- the port of the user outside head office, else the port item (PU ENB_DISP_FLDS: :P_PORT_CD := P_CURR_PORT_CD)
     FUNCTION effective_port (p_port_cd IN VARCHAR2, p_curr_port_cd IN VARCHAR2)
@@ -76,8 +77,8 @@ AS
     -- -------------------------------------------------------------------------
 
     -- COUNT_SUSP1 checks XBUF1 .. XBUF8 (every user)
-    FUNCTION count_susp1_common (p_impr_nbr IN NUMBER, p_port_cd IN NUMBER, p_hq_impr_nbr IN NUMBER,
-                                 p_select1  IN NUMBER, p_xdt     IN DATE)
+    FUNCTION count_susp1_common (p_impr_nbr IN VARCHAR2, p_port_cd IN VARCHAR2, p_hq_impr_nbr IN VARCHAR2,
+                                 p_select1  IN VARCHAR2, p_xdt     IN DATE)
        RETURN NUMBER
     IS
         v_found NUMBER := 0;
@@ -161,7 +162,7 @@ AS
                               AND accused_type = 1                 -- unqualified, as in Forms
                               AND ca.port_cd = cc.port_cd AND ca.case_seq = cc.case_seq AND ca.case_date = cc.case_date
                               AND case_type != 21                  -- unqualified, as in Forms
-                              AND p_select1 = 1
+                              AND p_select1 = '1'
                               AND EXISTS (SELECT 1 FROM importers i
                                            WHERE ((imp.impr_nbr = p_impr_nbr AND i.port_cd = p_port_cd) OR imp.hq_impr_nbr = p_hq_impr_nbr)
                                              AND imp.bus_id = i.bus_id));
@@ -187,8 +188,8 @@ AS
     -- COUNT_SUSP1 checks XBUF11 .. XBUF16 (P_CURR_PORT_CD != 99) and XBUF21 .. XBUF26 (P_CURR_PORT_CD = 99).
     -- The two groups differ only in the user's port rule and in XBUF16 / XBUF26 (see below); they run the same
     -- waiver / exclusion checks in the same order.
-    FUNCTION count_susp1_waivers (p_impr_nbr IN NUMBER, p_port_cd IN NUMBER, p_hq_impr_nbr IN NUMBER,
-                                  p_curr_port_cd IN NUMBER, p_xdt IN DATE)
+    FUNCTION count_susp1_waivers (p_impr_nbr IN VARCHAR2, p_port_cd IN VARCHAR2, p_hq_impr_nbr IN VARCHAR2,
+                                  p_curr_port_cd IN VARCHAR2, p_xdt IN DATE)
        RETURN NUMBER
     IS
         v_found NUMBER := 0;
@@ -253,7 +254,7 @@ AS
         IF v_found > 0 THEN RETURN v_found; END IF;
         -- item type 7 issued from 1430-02-01, status not 9
         BEGIN
-            IF p_curr_port_cd != 99 THEN
+            IF p_curr_port_cd != '99' THEN
                 -- XBUF16 (port user): WVR_ITEMS_GLOBALS of the same business id
                 SELECT COUNT(1) INTO v_found FROM dual
                  WHERE EXISTS (SELECT 1 FROM importers imp, wvr_items_globals wvr
@@ -287,8 +288,8 @@ AS
     --     IF :PARAMETER.P_CURR_PORT_CD != 99 THEN XBUF11 .. XBUF16 ELSE XBUF21 .. XBUF26 END IF; END IF;
     --   RETURN the sum; EXCEPTION WHEN OTHERS THEN RETURN 0.
     -- (COUNT_SUSP1_OLD is an unused earlier copy: not converted.)
-    FUNCTION COUNT_SUSP1 (p_impr_nbr IN NUMBER, p_port_cd IN NUMBER, p_hq_impr_nbr IN NUMBER,
-                          p_select1  IN NUMBER, p_curr_port_cd IN NUMBER)
+    FUNCTION COUNT_SUSP1 (p_impr_nbr IN VARCHAR2, p_port_cd IN VARCHAR2, p_hq_impr_nbr IN VARCHAR2,
+                          p_select1  IN VARCHAR2, p_curr_port_cd IN VARCHAR2)
        RETURN NUMBER
     IS
         v_xdt   DATE := FORMS_APX.CUR_HIJ_DATE;
@@ -377,7 +378,7 @@ AS
     FUNCTION P_PORT_CD_VALIDATION (P_PORT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(P_PORT_CD);
+        v_port_cd VARCHAR2(100) := page_value(P_PORT_CD);
         v_count   NUMBER;
     BEGIN
         IF TRIM(P_PORT_CD) IS NULL THEN
@@ -411,8 +412,8 @@ AS
                                            P_PORT_CD        IN     VARCHAR2,
                                            P_CURR_PORT_CD   IN     VARCHAR2)
     IS
-        v_impr_nbr NUMBER := number_or_null(P_IMPR_NBR);
-        v_port_cd  NUMBER := number_or_null(effective_port(P_PORT_CD, P_CURR_PORT_CD));
+        v_impr_nbr VARCHAR2(100) := page_value(P_IMPR_NBR);
+        v_port_cd  VARCHAR2(100) := page_value(effective_port(P_PORT_CD, P_CURR_PORT_CD));
         v_count    NUMBER;
     BEGIN
         IF TRIM(P_IMPR_NBR) IS NULL THEN
@@ -446,31 +447,31 @@ AS
                                P_REPORT_URL     OUT VARCHAR2)
     IS
         v_select1     VARCHAR2(1) := P_SELECT1;
-        v_port_cd     NUMBER;
-        v_impr_nbr    NUMBER;
-        v_hq_impr_nbr NUMBER;
+        v_port_cd     VARCHAR2(100);
+        v_impr_nbr    VARCHAR2(100);
+        v_hq_impr_nbr VARCHAR2(100);
     BEGIN
         IF NVL(P_CURR_PORT_CD, c_all_ports) <> c_all_ports THEN
             v_select1 := c_select_port;                -- ENB_DISP_FLDS: :SELECT1 := 1 outside head office
         END IF;
         FORMS_APX.CHECK_ERROR(SELECT1_VALIDATION(P_SELECT1 => v_select1));
         IF v_select1 = c_select_port THEN              -- ENB_DISP_FLDS clears HQ_IMPR_NBR
-            v_impr_nbr := number_or_null(P_IMPR_NBR);
+            v_impr_nbr := page_value(P_IMPR_NBR);
             IF v_impr_nbr IS NULL THEN
                 FORMS_APX.CHECK_ERROR(c_msg_importer);
             END IF;
             FORMS_APX.CHECK_ERROR(FORMS_APX.REQUIRED_VALIDATION(ITEM_VALUE => effective_port(P_PORT_CD, P_CURR_PORT_CD),
                                                                 ITEM_LABEL => c_label_port));
             FORMS_APX.CHECK_ERROR(P_PORT_CD_VALIDATION(P_PORT_CD => effective_port(P_PORT_CD, P_CURR_PORT_CD)));
-            v_port_cd  := number_or_null(effective_port(P_PORT_CD, P_CURR_PORT_CD));
+            v_port_cd  := page_value(effective_port(P_PORT_CD, P_CURR_PORT_CD));
         ELSE                                           -- ENB_DISP_FLDS clears P_PORT_CD and IMPR_NBR
-            v_hq_impr_nbr := number_or_null(P_HQ_IMPR_NBR);
+            v_hq_impr_nbr := page_value(P_HQ_IMPR_NBR);
             IF v_hq_impr_nbr IS NULL THEN
                 FORMS_APX.CHECK_ERROR(c_msg_unified);
             END IF;
         END IF;
-        IF COUNT_SUSP1(v_impr_nbr, v_port_cd, v_hq_impr_nbr, TO_NUMBER(v_select1),
-                       number_or_null(NVL(P_CURR_PORT_CD, c_all_ports))) = 0 THEN
+        IF COUNT_SUSP1(v_impr_nbr, v_port_cd, v_hq_impr_nbr, v_select1,
+                       page_value(NVL(P_CURR_PORT_CD, c_all_ports))) = 0 THEN
             FORMS_APX.CHECK_ERROR(c_msg_no_suspension);
         END IF;
         P_REPORT_URL := PRINT_IMPR2170_ARD(p_curr_port_cd => P_CURR_PORT_CD,

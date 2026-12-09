@@ -48,7 +48,7 @@ AS
     -- M_5FormatTrigger: إطار الأعداد كله بيتطبع بس لما نوع المانفيست مش 1 (وارد).
 
     -- الـ formula columns بتاعة الـ RDF بنفس الكود، بتتنادى من جوه الكويري أو اللوب زي الريفرنس
-    FUNCTION DPTR_ROTSFormula (P_PORT_CD NUMBER, P_MFST_TYPE NUMBER, PORT_CD NUMBER, MFST_NBR NUMBER,
+    FUNCTION DPTR_ROTSFormula (P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2, PORT_CD NUMBER, MFST_NBR NUMBER,
                                MFST_DT DATE, MFST_TYPE NUMBER) RETURN VARCHAR2;
     FUNCTION CF_PORT_NAMEFormula (PORT_CD NUMBER) RETURN VARCHAR2;
     FUNCTION CF_1Formula (PORT_CD NUMBER, MFST_TYPE NUMBER, MFST_NBR NUMBER, MFST_DT DATE) RETURN NUMBER;

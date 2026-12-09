@@ -38,13 +38,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number (Forms Number item): the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return / item): trimmed text, never TO_NUMBER - a LOV may return characters
+    -- (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- the port sent to the report: the user's port outside head office (WHEN-NEW-FORM-INSTANCE :P_PORT_CD :=
     -- P_CURR_PORT_CD), else the port item, else P_CURR_PORT_CD (as IMPR2310)
@@ -60,7 +61,7 @@ AS
     FUNCTION port_error (p_port_cd IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(p_port_cd);
+        v_port_cd VARCHAR2(100) := page_value(p_port_cd);
         v_count   NUMBER;
     BEGIN
         IF TRIM(p_port_cd) IS NULL THEN
@@ -80,7 +81,7 @@ AS
     FUNCTION port_name (p_port_cd IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(p_port_cd);
+        v_port_cd VARCHAR2(100) := page_value(p_port_cd);
         v_name    sd_ports.port_name%TYPE;
     BEGIN
         SELECT MAX(p.port_name)
@@ -129,9 +130,9 @@ AS
     -- The port line is commented out in Forms: the count runs on every port, the report on one (spec 12, SUGGESTION).
     -- The unqualified columns are qualified (one table: IMP.).
     FUNCTION journal_count (p_report        IN VARCHAR2,
-                            p_impr_nbr      IN NUMBER,
-                            p_supp_srce_cd  IN NUMBER,
-                            p_supp_title_cd IN NUMBER,
+                            p_impr_nbr      IN VARCHAR2,
+                            p_supp_srce_cd  IN VARCHAR2,
+                            p_supp_title_cd IN VARCHAR2,
                             p_letter_nbr    IN VARCHAR2,
                             p_user_id       IN VARCHAR2,
                             p_letter_dt     IN DATE,
@@ -287,7 +288,7 @@ AS
     FUNCTION SUPP_TITLE_CD_VALIDATION (P_SUPP_TITLE_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_supp_title_cd NUMBER := number_or_null(P_SUPP_TITLE_CD);
+        v_supp_title_cd VARCHAR2(100) := page_value(P_SUPP_TITLE_CD);
         v_count         NUMBER;
     BEGIN
         IF TRIM(P_SUPP_TITLE_CD) IS NULL THEN
@@ -318,7 +319,7 @@ AS
                                  P_CURR_PORT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(report_port(P_PORT_CD, P_CURR_PORT_CD));
+        v_port_cd VARCHAR2(100) := page_value(report_port(P_PORT_CD, P_CURR_PORT_CD));
         v_count   NUMBER;
     BEGIN
         IF P_USER_ID IS NULL THEN
@@ -352,7 +353,7 @@ AS
     --              request 2026-12-05); this member keeps only the Forms check.
     PROCEDURE IMPR_NBR1_WHEN_VALIDATE_ITEM (P_IMPR_NBR1 IN OUT VARCHAR2)
     IS
-        v_impr_nbr NUMBER := number_or_null(P_IMPR_NBR1);
+        v_impr_nbr VARCHAR2(100) := page_value(P_IMPR_NBR1);
         v_count    NUMBER;
     BEGIN
         IF TRIM(P_IMPR_NBR1) IS NULL THEN
@@ -415,17 +416,17 @@ AS
            AND TO_CHAR(v_end_dt, 'RRRR-MM-MI') < TO_CHAR(v_start_dt, 'RRRR-MM-MI') THEN
             FORMS_APX.CHECK_ERROR(c_msg_period);
         END IF;
-        IF journal_count(P_REPORT, number_or_null(P_IMPR_NBR1), number_or_null(P_SUP_PORT_CD),
-                         number_or_null(P_SUPP_TITLE_CD), TRIM(P_LETTER_NBR), P_USER_ID,
+        IF journal_count(P_REPORT, page_value(P_IMPR_NBR1), page_value(P_SUP_PORT_CD),
+                         page_value(P_SUPP_TITLE_CD), TRIM(P_LETTER_NBR), P_USER_ID,
                          v_letter_dt, v_start_dt, v_end_dt) = 0 THEN
             FORMS_APX.CHECK_ERROR(c_msg_no_rows);
         END IF;
         P_REPORT_URL := PRINT_IMPR3100_ARD(p_curr_port_cd  => v_port_cd,
                                            p_start_dt      => ard_date(v_start_dt),
                                            p_end_dt        => ard_date(v_end_dt),
-                                           p_supp_srce_cd  => TO_CHAR(number_or_null(P_SUP_PORT_CD)),
-                                           p_impr_nbr      => TO_CHAR(number_or_null(P_IMPR_NBR1)),
-                                           p_supp_title_cd => TO_CHAR(number_or_null(P_SUPP_TITLE_CD)),
+                                           p_supp_srce_cd  => page_value(P_SUP_PORT_CD),
+                                           p_impr_nbr      => page_value(P_IMPR_NBR1),
+                                           p_supp_title_cd => page_value(P_SUPP_TITLE_CD),
                                            p_letter_nbr    => TRIM(P_LETTER_NBR),
                                            p_letter_dt     => ard_date(v_letter_dt),
                                            p_user_id       => P_USER_ID,

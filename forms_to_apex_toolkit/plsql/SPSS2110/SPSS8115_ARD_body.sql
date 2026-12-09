@@ -31,7 +31,7 @@ AS
     END LABEL_VALUE;
 
     -- DPTR_ROTSFormula من الـ RDF: دول مسار الرحلة (أول 10)، الـ binds :P_PORT_CD / :P_MFST_TYPE / :MFST_NBR / :MFST_DT
-    FUNCTION DPTR_ROTSFormula (P_PORT_CD NUMBER, P_MFST_TYPE NUMBER, PORT_CD NUMBER, MFST_NBR NUMBER, MFST_DT DATE,
+    FUNCTION DPTR_ROTSFormula (P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2, PORT_CD NUMBER, MFST_NBR NUMBER, MFST_DT DATE,
                                MFST_TYPE NUMBER) RETURN VARCHAR2 IS
     CURSOR C_M_R IS
     SELECT CN.CRTY_ARBC_NAME
@@ -235,11 +235,11 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_port_cd            NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_mfst_type          NUMBER := TO_NUMBER (P_PARAMETER2);
-        v_p_mfst_nbr           NUMBER := TO_NUMBER (P_PARAMETER3);
+        v_p_port_cd            VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_mfst_type          VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_p_mfst_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER3);
         v_p_mfst_dt            DATE := TO_DATE (P_PARAMETER4, 'YYYY-MM-MI');
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER5);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER5);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER6;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER7;
         v_cf_1                 NUMBER;

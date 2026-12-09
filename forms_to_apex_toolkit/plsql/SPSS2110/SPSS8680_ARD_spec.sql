@@ -47,7 +47,7 @@ AS
     -- P_ADD_WHERE و START_DT / END_DT / P_SHPG_AGNT_NBR مش مستعملين في الكويري، اتشالوا.
 
     -- الـ formula columns بتاعة الـ RDF بنفس الكود، بتتنادى من جوه الكويري أو اللوب زي الريفرنس
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;
 
     FUNCTION ARD_SPSS8680 (P_PARAMETER1   IN VARCHAR2 DEFAULT NULL,
                            P_PARAMETER2   IN VARCHAR2 DEFAULT NULL,

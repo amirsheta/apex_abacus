@@ -33,10 +33,10 @@ AS
     END LABEL_VALUE;
 
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -119,15 +119,15 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_start_dt             DATE := TO_DATE (P_PARAMETER2, 'YYYY-MM-MI');
         v_end_dt               DATE := TO_DATE (P_PARAMETER3, 'YYYY-MM-MI');
-        v_p_mfst_type          NUMBER := TO_NUMBER (P_PARAMETER4);
-        v_p_mfst_nbr           NUMBER := TO_NUMBER (P_PARAMETER5);
+        v_p_mfst_type          VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_p_mfst_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER5);
         v_p_mfst_dt            DATE := TO_DATE (P_PARAMETER6, 'YYYY-MM-MI');
-        v_p_owner_nbr          NUMBER := TO_NUMBER (P_PARAMETER7);
+        v_p_owner_nbr          VARCHAR2 (100) := TRIM (P_PARAMETER7);
         v_p_owner_name         VARCHAR2 (4000) := P_PARAMETER8;
-        v_p_ship_agent_nbr     NUMBER := TO_NUMBER (P_PARAMETER9);
+        v_p_ship_agent_nbr     VARCHAR2 (100) := TRIM (P_PARAMETER9);
         v_p_shmnt_agnt_name    VARCHAR2 (4000) := P_PARAMETER10;
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER11;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER12;

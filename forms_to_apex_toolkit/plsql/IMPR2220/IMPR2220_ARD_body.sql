@@ -30,7 +30,7 @@ AS
     END LABEL_VALUE;
 
     -- V_NAMEFormula بالحرف من الـ RDF
-    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     begin
        SELECT IMPR_TYPE_NAME
@@ -41,7 +41,7 @@ AS
     end;
 
     -- V_NAME2Formula بالحرف من الـ RDF
-    FUNCTION V_NAME2Formula (P_L_IMP_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_NAME2Formula (P_L_IMP_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     begin
       SELECT IMPR_TYPE_NAME
@@ -52,10 +52,10 @@ AS
     end;
 
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -78,7 +78,7 @@ AS
         RETURN CLOB
     IS
         retVal                 CLOB;
-        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_impr_list            VARCHAR2 (4000) := RTRIM (REGEXP_REPLACE (P_PARAMETER2, '\s', ''), ',');
         v_single_nbr           VARCHAR2 (4000) := TRIM (P_PARAMETER3);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER4;
@@ -180,11 +180,11 @@ body, table, td, p { font-family: Somar; }
                              AND AG.IMPR_NBR = L_IMP.IMPR_NBR
                              AND AG.PORT_CD = IMP.PORT_CD
                              AND AG.IMPR_NBR_AGENT_ID = IMP.IMPR_NBR
-                             AND (v_single_nbr IS NULL OR L_IMP.IMPR_NBR = TO_NUMBER (v_single_nbr))
+                             AND (v_single_nbr IS NULL OR L_IMP.IMPR_NBR = v_single_nbr)
                              AND (IMP.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL)
                              -- &IMPR_NBR (:parameter.TRAN_SELECT of the form)
                              AND IMP.IMPR_NBR IS NOT NULL
-                             AND (v_impr_list IS NULL OR IMP.IMPR_NBR IN (SELECT TO_NUMBER (REGEXP_SUBSTR (v_impr_list, '[^,]+', 1, LEVEL)) FROM DUAL
+                             AND (v_impr_list IS NULL OR IMP.IMPR_NBR IN (SELECT TRIM (REGEXP_SUBSTR (v_impr_list, '[^,]+', 1, LEVEL)) FROM DUAL
                                     CONNECT BY REGEXP_SUBSTR (v_impr_list, '[^,]+', 1, LEVEL) IS NOT NULL))
                        ORDER BY IMP.IMPR_NBR, IMP.ARBC_IMPR_NAME, AG.ATHRZTN_SEQ_NBR)
             LOOP

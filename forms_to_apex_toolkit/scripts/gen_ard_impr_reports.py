@@ -25,18 +25,18 @@ NUMBER_PATTERN = "    c_number_pattern CONSTANT VARCHAR2 (60) := '^[0-9]+$';\n"
 
 
 def list_in(var='v_impr_list'):
-    return ("(SELECT TO_NUMBER (REGEXP_SUBSTR (%s, '[^,]+', 1, LEVEL)) FROM DUAL\n"
+    return ("(SELECT TRIM (REGEXP_SUBSTR (%s, '[^,]+', 1, LEVEL)) FROM DUAL\n"
             "                                    CONNECT BY REGEXP_SUBSTR (%s, '[^,]+', 1, LEVEL) IS NOT NULL)") % (var, var)
 
 
 # ----------------------------------------------------------------------------- shared PL/SQL pieces
-PORT_NAME_TRIGGER_DECL = "    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;\n"
+PORT_NAME_TRIGGER_DECL = "    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;\n"
 PORT_NAME_TRIGGER = r"""
     -- V_PORT_NAME_SEC1FormatTrigger من الـ RDF: SRW.SET_FIELD_CHAR(0, V_NAME) -> بترجع الاسم؛ جمرك 99 من غير اسم
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     BEGIN
-    	IF P_CURR_PORT_CD = 99 THEN
+    	IF P_CURR_PORT_CD = '99' THEN
     	RETURN(NULL);
     	ELSE
 
@@ -270,7 +270,7 @@ IMPR2120 = dict(
     notes=['الفلتر: &CG$P_IMPR_NBR في الـ RDF هو :parameter.TRAN_SELECT في الفورم (" AND IMP.IMPR_NBR in (LICE_NO)")،',
            'هنا القايمة بتتقرا أرقام (من غير lexical) زي IMPR2110_ARD.',
            'TITFormula و C_CODEFormula مش ظاهرين في الـ layout فمش منقولين.'],
-    decls=("    FUNCTION C_PORT_CDFormula (P_PORT_CD NUMBER) RETURN VARCHAR2;\n"
+    decls=("    FUNCTION C_PORT_CDFormula (P_PORT_CD VARCHAR2) RETURN VARCHAR2;\n"
            "    FUNCTION C_DATEFormula RETURN DATE;\n"
            "    FUNCTION V_MEANFormula (P_SUSPN_RLSE_DT DATE, P_SUSPN_STRT_DT DATE, P_SUSPN_END_DT DATE) RETURN VARCHAR2;\n"
            + PORT_NAME_TRIGGER_DECL),
@@ -283,11 +283,11 @@ IMPR2120 = dict(
     consts=LIST_PATTERN,
     formulas=r"""
     -- C_PORT_CDFormula بالحرف من الـ RDF (بيقرا PORT_CD بتاع أول توقيف في المجموعة)
-    FUNCTION C_PORT_CDFormula (P_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION C_PORT_CDFormula (P_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     	v_port  varchar2 (20) := 'الجمــــرك';
     	R_VALUE CHAR(20) := 'المصلحة';
     begin
-      if P_PORT_CD = 99 then
+      if P_PORT_CD = '99' then
       	RETURN (R_VALUE);
       else
       	RETURN (V_PORT);
@@ -317,9 +317,9 @@ IMPR2120 = dict(
       END IF ;
     end;
 """ + PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_impr_list            VARCHAR2 (4000) := RTRIM (REGEXP_REPLACE (P_PARAMETER2, '\s', ''), ',');
-        v_p_type               NUMBER := TO_NUMBER (P_PARAMETER3);
+        v_p_type               VARCHAR2 (100) := TRIM (P_PARAMETER3);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER4;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER5;
         v_c_date               DATE;             -- C_DATE
@@ -355,10 +355,10 @@ IMPR2120 = dict(
                              AND (v_p_curr_port_cd IS NULL OR IS_1.PORT_CD = v_p_curr_port_cd)
                              AND (   (    (v_c_date BETWEEN IS_1.SUSPN_STRT_DT AND IS_1.SUSPN_END_DT)
                                       AND IS_1.SUSPN_RLSE_DT IS NULL
-                                      AND (v_p_type = 2 OR v_p_type = 3))
+                                      AND (v_p_type = '2' OR v_p_type = '3'))
                                   OR (    (   (v_c_date NOT BETWEEN IS_1.SUSPN_STRT_DT AND IS_1.SUSPN_END_DT)
                                            OR IS_1.SUSPN_RLSE_DT IS NOT NULL)
-                                      AND (v_p_type = 1 OR v_p_type = 3)))
+                                      AND (v_p_type = '1' OR v_p_type = '3')))
                        ORDER BY IMP.IMPR_NBR, IMP.BUS_ID, IMP.ARBC_IMPR_NAME, IMP.BUS_ID_BRNCH, IS_1.SUSPN_SEQ)
             LOOP
                 v_rows := v_rows + 1;
@@ -447,7 +447,7 @@ IMPR2130 = dict(
             '  kashida stretching of the RDF. Frames print only when there are rows.'],
     consts=LIST_PATTERN,
     formulas=PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_impr_list            VARCHAR2 (4000) := RTRIM (REGEXP_REPLACE (P_PARAMETER2, '\s', ''), ',');
         v_start_dt             DATE := TO_DATE (P_PARAMETER3, 'YYYY-MM-MI');
         v_end_dt               DATE := TO_DATE (P_PARAMETER4, 'YYYY-MM-MI');
@@ -594,7 +594,7 @@ def letter_report(name, query_sql, letter_html, formulas, decls, department, not
                 '  ' + port_filter_note],
         consts=NUMBER_PATTERN,
         formulas=formulas + PORT_NAME_TRIGGER,
-        vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+        vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_impr_no              VARCHAR2 (4000) := TRIM (P_PARAMETER2);
         v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
         v_port_manager         VARCHAR2 (200);   -- CF_PORT_MANGER
@@ -625,10 +625,10 @@ LETTER_ADDRESS = r"""                dbms_lob.append (retVal, '
               <p>الـسـلام عـلـيـكـم ورحـمـة الله وبـركـاتـه ... &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; وبعد:-</p>');
 """
 
-CF_PORT_MANGER_DECL = "    FUNCTION CF_PORT_MANGERFormula (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;\n"
+CF_PORT_MANGER_DECL = "    FUNCTION CF_PORT_MANGERFormula (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;\n"
 CF_PORT_MANGER = r"""
     -- CF_PORT_MANGERFormula من الـ RDF@@NOTE@@
-    FUNCTION CF_PORT_MANGERFormula (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_PORT_MANGERFormula (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     V_MNGR_NAME VARCHAR2(200);
     begin
       SELECT VAR_VALUE
@@ -733,18 +733,18 @@ IMPR2143 = letter_report(
     'Query: as the RDF.')
 
 # ============================================================================= IMPR2150
-RULE_FORMULAS_DECL = ("    FUNCTION CF_REC_STATUSFormula (P_REC_STATUS NUMBER) RETURN VARCHAR2;\n"
-                      "    FUNCTION CF_REC_STATUS2Formula (P_REC_STATUS NUMBER) RETURN VARCHAR2;\n"
-                      "    FUNCTION CF_RUL_TYPEFormula (P_RULE_TYPE NUMBER) RETURN VARCHAR2;\n"
-                      "    FUNCTION CF_BUS_TYPE_IDFormula (P_BUS_ID_TYPE_CD NUMBER) RETURN VARCHAR2;\n"
-                      "    FUNCTION CF_ALL_BRANCHESFormula (P_ALL_BRNCH_FLAG NUMBER) RETURN VARCHAR2;\n"
+RULE_FORMULAS_DECL = ("    FUNCTION CF_REC_STATUSFormula (P_REC_STATUS VARCHAR2) RETURN VARCHAR2;\n"
+                      "    FUNCTION CF_REC_STATUS2Formula (P_REC_STATUS VARCHAR2) RETURN VARCHAR2;\n"
+                      "    FUNCTION CF_RUL_TYPEFormula (P_RULE_TYPE VARCHAR2) RETURN VARCHAR2;\n"
+                      "    FUNCTION CF_BUS_TYPE_IDFormula (P_BUS_ID_TYPE_CD VARCHAR2) RETURN VARCHAR2;\n"
+                      "    FUNCTION CF_ALL_BRANCHESFormula (P_ALL_BRNCH_FLAG VARCHAR2) RETURN VARCHAR2;\n"
                       "    FUNCTION CF_BRCH_LBLFormula (P_BUS_ID_BRNCH VARCHAR2) RETURN VARCHAR2;\n")
 
 
 def rule_formulas(rule_type_rownum):
     return r"""
     -- CF_REC_STATUSFormula بالحرف من الـ RDF
-    FUNCTION CF_REC_STATUSFormula (P_REC_STATUS NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_REC_STATUSFormula (P_REC_STATUS VARCHAR2) RETURN VARCHAR2 IS
     	V_RV_MEANING CG_REF_CODES.RV_MEANING%TYPE;
     begin
       SELECT RV_MEANING INTO V_RV_MEANING
@@ -757,7 +757,7 @@ def rule_formulas(rule_type_rownum):
     end;
 
     -- CF_REC_STATUS2Formula بالحرف من الـ RDF
-    FUNCTION CF_REC_STATUS2Formula (P_REC_STATUS NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_REC_STATUS2Formula (P_REC_STATUS VARCHAR2) RETURN VARCHAR2 IS
     	V_RV_MEANING CG_REF_CODES.RV_MEANING%TYPE;
     begin
       SELECT RV_MEANING INTO V_RV_MEANING
@@ -770,7 +770,7 @@ def rule_formulas(rule_type_rownum):
     end;
 
     -- CF_RUL_TYPEFormula بالحرف من الـ RDF
-    FUNCTION CF_RUL_TYPEFormula (P_RULE_TYPE NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_RUL_TYPEFormula (P_RULE_TYPE VARCHAR2) RETURN VARCHAR2 IS
     	V_RV_MEANING CG_REF_CODES.RV_MEANING%TYPE;
     begin
       SELECT RV_MEANING INTO V_RV_MEANING
@@ -783,7 +783,7 @@ def rule_formulas(rule_type_rownum):
     end;
 
     -- CF_BUS_TYPE_IDFormula بالحرف من الـ RDF
-    FUNCTION CF_BUS_TYPE_IDFormula (P_BUS_ID_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_BUS_TYPE_IDFormula (P_BUS_ID_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     	V_BUS_ID_TYPE_NAME	VARCHAR2(400);
     begin
     	SELECT BUS_ID_TYPE_NAME INTO V_BUS_ID_TYPE_NAME
@@ -795,10 +795,10 @@ def rule_formulas(rule_type_rownum):
     end;
 
     -- CF_ALL_BRANCHESFormula بالحرف من الـ RDF
-    FUNCTION CF_ALL_BRANCHESFormula (P_ALL_BRNCH_FLAG NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_ALL_BRANCHESFormula (P_ALL_BRNCH_FLAG VARCHAR2) RETURN VARCHAR2 IS
     	V_RET VARCHAR2(50);
     begin
-      IF P_ALL_BRNCH_FLAG = 1 THEN
+      IF P_ALL_BRNCH_FLAG = '1' THEN
       	V_RET :='جميع الفروع' ;
       ELSE
       	V_RET :='فرع محدد' ;
@@ -837,10 +837,10 @@ IMPR2150 = dict(
             '  R_1 (per exception): header row + rows: مسلسل الإستثناء, حالة السجل, نوع الإستثناء, استخدام الإستثناء',
             '  (first port line) next to R_CG$G_AGNTS (per port): رمز الجمرك, اسم الجمرك, حالة السجل.'],
     formulas=rule_formulas(True) + PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_hq_impr_nbr        NUMBER := TO_NUMBER (P_PARAMETER2);
-        v_p_rec_status         NUMBER := TO_NUMBER (P_PARAMETER3);
-        v_p_rule_type          NUMBER := TO_NUMBER (P_PARAMETER4);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_hq_impr_nbr        VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_p_rec_status         VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_p_rule_type          VARCHAR2 (100) := TRIM (P_PARAMETER4);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER5;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER6;
         v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
@@ -870,8 +870,8 @@ IMPR2150 = dict(
                          AND (IMPR_RULES.RULE_TYPE = v_p_rule_type OR v_p_rule_type IS NULL)
                          AND IMPR_RULES.HQ_IMPR_NBR = SINGLE_IMPORTERS.HQ_IMPR_NBR
                          AND (IMPR_RULES.HQ_IMPR_NBR = v_p_hq_impr_nbr OR v_p_hq_impr_nbr IS NULL)
-                         AND (   (v_p_rec_status = 1 AND IMPR_RULES.REC_STATUS = 1 AND IMPR_RULE_PORTS.REC_STATUS = 1)
-                              OR (v_p_rec_status = 0 AND IMPR_RULES.REC_STATUS = 0))
+                         AND (   (v_p_rec_status = '1' AND IMPR_RULES.REC_STATUS = 1 AND IMPR_RULE_PORTS.REC_STATUS = 1)
+                              OR (v_p_rec_status = '0' AND IMPR_RULES.REC_STATUS = 0))
                    ORDER BY IMPR_RULES.HQ_IMPR_NBR, SINGLE_IMPORTERS.ARBC_IMPR_NAME, IMPR_RULES.BUS_ID,
                             IMPR_RULES.BUS_ID_BRNCH, IMPR_RULES.BUS_ID_TYPE_CD, IMPR_RULES.RULE_ISN,
                             IMPR_RULES.RULE_TYPE, IMPR_RULES.ALL_BRNCH_FLAG, IMPR_RULE_PORTS.REC_STATUS,
@@ -938,9 +938,9 @@ IMPR2170 = dict(
     notes=['BeforeReport بالحرف: P_BUS_ID من IMPORTERS بالمستورد أو الرقم الموحد (ROWNUM <= 1)؛ لو مفيش -> من غير سطور.',
            'TITFormula و CF_1Formula مش ظاهرين في الـ layout. المسلسل # (CS_1) بيتعد في كل جدول (G_PORT_F0).'],
     decls=("    FUNCTION CF_CURR_DTFormula RETURN DATE;\n"
-           "    FUNCTION CF_X1Formula (P_PORT_CD_F1 NUMBER) RETURN VARCHAR2;\n"
-           "    FUNCTION CF_IMPR_NBR_XFormula (P_IMPR_NBR_F1 NUMBER) RETURN VARCHAR2;\n"
-           "    FUNCTION impr_name_dumFormula (P_PORT_F0 NUMBER, P_BUS_ID VARCHAR2, P_PORT_CD_F1 NUMBER, P_IMPR_NBR_F1 NUMBER) RETURN VARCHAR2;\n"
+           "    FUNCTION CF_X1Formula (P_PORT_CD_F1 VARCHAR2) RETURN VARCHAR2;\n"
+           "    FUNCTION CF_IMPR_NBR_XFormula (P_IMPR_NBR_F1 VARCHAR2) RETURN VARCHAR2;\n"
+           "    FUNCTION impr_name_dumFormula (P_PORT_F0 VARCHAR2, P_BUS_ID VARCHAR2, P_PORT_CD_F1 VARCHAR2, P_IMPR_NBR_F1 VARCHAR2) RETURN VARCHAR2;\n"
            + PORT_NAME_TRIGGER_DECL),
     layout=['Layout of IMPR2170.rdf (Landscape, right to left, 2024 design):',
             '  margin : title P_MODULE_NAME and port name (V_PORT_NAME_SEC1 on PPORT_CD) right, logo left,',
@@ -957,7 +957,7 @@ IMPR2170 = dict(
     end;
 
     -- CF_X1Formula بالحرف من الـ RDF
-    FUNCTION CF_X1Formula (P_PORT_CD_F1 NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_X1Formula (P_PORT_CD_F1 VARCHAR2) RETURN VARCHAR2 IS
     X_PORT_NAME VARCHAR2(100);
     begin
       SELECT PORT_NAME
@@ -971,19 +971,19 @@ IMPR2170 = dict(
     end;
 
     -- CF_IMPR_NBR_XFormula بالحرف من الـ RDF
-    FUNCTION CF_IMPR_NBR_XFormula (P_IMPR_NBR_F1 NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_IMPR_NBR_XFormula (P_IMPR_NBR_F1 VARCHAR2) RETURN VARCHAR2 IS
     BEGIN
-    	IF P_IMPR_NBR_F1 IS NULL OR P_IMPR_NBR_F1 = 0
+    	IF P_IMPR_NBR_F1 IS NULL OR P_IMPR_NBR_F1 = '0'
     		THEN RETURN(' ');
     	ELSE RETURN(P_IMPR_NBR_F1);
     	END IF;
     END;
 
     -- impr_name_dumFormula بالحرف من الـ RDF
-    FUNCTION impr_name_dumFormula (P_PORT_F0 NUMBER, P_BUS_ID VARCHAR2, P_PORT_CD_F1 NUMBER, P_IMPR_NBR_F1 NUMBER) RETURN VARCHAR2 IS
+    FUNCTION impr_name_dumFormula (P_PORT_F0 VARCHAR2, P_BUS_ID VARCHAR2, P_PORT_CD_F1 VARCHAR2, P_IMPR_NBR_F1 VARCHAR2) RETURN VARCHAR2 IS
     dummy varchar2(150);
     begin
-    	IF P_PORT_F0 = 0 THEN
+    	IF P_PORT_F0 = '0' THEN
       	select ARBC_IMPR_NAME into dummy from importers where BUS_ID=P_BUS_ID AND ROWNUM<=1 AND ARBC_IMPR_NAME IS NOT NULL;
     	ELSE
       	select ARBC_IMPR_NAME into dummy
@@ -995,11 +995,11 @@ IMPR2170 = dict(
     	RETURN NULL;
     end;
 """ + PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_pport_cd             NUMBER := TO_NUMBER (P_PARAMETER2);
-        v_pselect1             NUMBER := TO_NUMBER (P_PARAMETER3);
-        v_pimpr_nbr            NUMBER := TO_NUMBER (P_PARAMETER4);
-        v_phq_impr_nbr         NUMBER := TO_NUMBER (P_PARAMETER5);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_pport_cd             VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_pselect1             VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_pimpr_nbr            VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_phq_impr_nbr         VARCHAR2 (100) := TRIM (P_PARAMETER5);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER6;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER7;
         v_p_bus_id             VARCHAR2 (100);   -- P_BUS_ID (BeforeReport)
@@ -1072,8 +1072,8 @@ IMPR2170 = dict(
                          HI.BUS_ID         X0_BUS_ID,
                          HI.BUS_ID_BRNCH   X0_BUS_ID_BRNCH
                     FROM IMPORTERS IMP, HQ_IMPRS HI, SINGLE_IMPORTERS SI
-                   WHERE     (   (v_pselect1 = 1 AND IMP.PORT_CD = v_pport_cd AND IMP.IMPR_NBR = v_pimpr_nbr)
-                              OR (v_pselect1 = 2 AND IMP.HQ_IMPR_NBR = v_phq_impr_nbr))
+                   WHERE     (   (v_pselect1 = '1' AND IMP.PORT_CD = v_pport_cd AND IMP.IMPR_NBR = v_pimpr_nbr)
+                              OR (v_pselect1 = '2' AND IMP.HQ_IMPR_NBR = v_phq_impr_nbr))
                          AND HI.HQ_IMPR_NBR = IMP.HQ_IMPR_NBR
                          AND IMP.HQ_IMPR_NBR = SI.HQ_IMPR_NBR
                 GROUP BY SI.ARBC_IMPR_NAME, HI.HQ_IMPR_NBR, HI.BUS_ID, HI.BUS_ID_BRNCH
@@ -1133,7 +1133,7 @@ IMPR2180 = dict(
             ('P_REPORT_NO', 'رقم التقرير')],
     notes=['V_HEDFormula و PORT_NAMEFormula مش ظاهرين في الـ layout. P_WORK_PORT_TYPE (format triggers) مش بيتبعت',
            'فكل الأعمدة ظاهرة. إجمالي العدد (CS_3) = عدد المخلصين / المعقبين في النوع، والإجمالي الكلي (CS_2) للتقرير.'],
-    decls="    FUNCTION C_LIC_TYPEFormula (P_LIC_TYPE NUMBER) RETURN VARCHAR2;\n" + PORT_NAME_TRIGGER_DECL,
+    decls="    FUNCTION C_LIC_TYPEFormula (P_LIC_TYPE VARCHAR2) RETURN VARCHAR2;\n" + PORT_NAME_TRIGGER_DECL,
     layout=['Layout of IMPR2180.rdf (Landscape, right to left):',
             '  margin : port name, logo, الرقم / التاريخ / المرفقات, title P_MODULE_NAME, footer report number + dates + page',
             '  R_1 (G_TYP): header row (رقم رخصه المخلص for TYP 1, رقم بطاقة المعقب otherwise) + rows, then إجمالي العدد',
@@ -1141,7 +1141,7 @@ IMPR2180 = dict(
             '  group. After the last group: الإجمالي الكلي.'],
     formulas=r"""
     -- C_LIC_TYPEFormula بالحرف من الـ RDF
-    FUNCTION C_LIC_TYPEFormula (P_LIC_TYPE NUMBER) RETURN VARCHAR2 IS
+    FUNCTION C_LIC_TYPEFormula (P_LIC_TYPE VARCHAR2) RETURN VARCHAR2 IS
     V_DESC VARCHAR2(200);
     begin
       SELECT RV_MEANING
@@ -1155,8 +1155,8 @@ IMPR2180 = dict(
       RETURN NULL;
     end;
 """ + PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_lic_type           NUMBER := TO_NUMBER (P_PARAMETER2);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_lic_type           VARCHAR2 (100) := TRIM (P_PARAMETER2);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER3;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER4;
         v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
@@ -1195,13 +1195,13 @@ IMPR2180 = dict(
                                                            BKM.PORT_CD,
                                                            BKM.NEW_ID_NBR
                                              FROM BRKR_MSTR BKM
-                                            WHERE     (BKM.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL OR v_p_curr_port_cd = 99)
+                                            WHERE     (BKM.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL OR v_p_curr_port_cd = '99')
                                                   AND (BKM.LIC_TYPE = v_p_lic_type OR v_p_lic_type IS NULL))
                                           UNION ALL
                                           (SELECT DISTINCT 2, REP.REP_NBR, 0, ' ' || REP.REP_NAME, REP.PORT_CD, REP.NEW_ID_NBR
                                              FROM REPS REP
-                                            WHERE     (REP.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL OR v_p_curr_port_cd = 99)
-                                                  AND (v_p_lic_type = 4 OR v_p_lic_type IS NULL))) B
+                                            WHERE     (REP.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL OR v_p_curr_port_cd = '99')
+                                                  AND (v_p_lic_type = '4' OR v_p_lic_type IS NULL))) B
                                    WHERE CIR.RESPONSIBLE_ID_CARD LIKE B.NEW_ID_NBR) C
                            WHERE     IMP.BUS_ID = C.BUS_ID
                                  AND (   (IMP.BUS_ID_BRNCH LIKE C.BRNCH_BUS_ID)
@@ -1273,11 +1273,11 @@ IMPR2180 = dict(
 """)
 
 # ============================================================================= IMPR2210 / 2220 / 2230 (AGNTS)
-AGNT_DECL = ("    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2;\n"
-             "    FUNCTION V_NAME2Formula (P_L_IMP_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2;\n")
+AGNT_DECL = ("    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2;\n"
+             "    FUNCTION V_NAME2Formula (P_L_IMP_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2;\n")
 AGNT_FORMULAS = r"""
     -- V_NAMEFormula بالحرف من الـ RDF
-    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     begin
        SELECT IMPR_TYPE_NAME
@@ -1288,7 +1288,7 @@ AGNT_FORMULAS = r"""
     end;
 
     -- V_NAME2Formula بالحرف من الـ RDF
-    FUNCTION V_NAME2Formula (P_L_IMP_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_NAME2Formula (P_L_IMP_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     begin
       SELECT IMPR_TYPE_NAME
@@ -1315,7 +1315,7 @@ AGNT_SELECT = r"""SELECT AG.ATHRZTN_SEQ_NBR   ATHRZTN_SEQ_NBR,
                              AND AG.PORT_CD = IMP.PORT_CD
                              AND AG.IMPR_NBR_AGENT_ID = IMP.IMPR_NBR"""
 
-AGNT_VARS = r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+AGNT_VARS = r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_impr_list            VARCHAR2 (4000) := RTRIM (REGEXP_REPLACE (P_PARAMETER2, '\s', ''), ',');
 """
 
@@ -1403,7 +1403,7 @@ def agnt_grouped(name, title, list_rdf, list_note, single_rdf, single_note, list
         IF     (v_impr_list IS NULL OR REGEXP_LIKE (v_impr_list, c_list_pattern))
            AND (v_single_nbr IS NULL OR REGEXP_LIKE (v_single_nbr, c_number_pattern)) THEN
             FOR q IN (""" + AGNT_SELECT + r"""
-                             AND (v_single_nbr IS NULL OR """ + single_col + r""" = TO_NUMBER (v_single_nbr))
+                             AND (v_single_nbr IS NULL OR """ + single_col + r""" = v_single_nbr)
                              AND (IMP.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL)
                              -- &""" + list_rdf + r""" (:parameter.TRAN_SELECT of the form)
                              AND """ + list_col + r""" IS NOT NULL
@@ -1511,8 +1511,8 @@ IMPR2250 = dict(
             '  R_1 (per exception): مسلسل / نوع / استخدام الاستثناء, نوع الرقم الاستدلالي : الرقم, الفرع, حالة السجل,',
             '  then header row + R_CG$G_AGNTS rows: رمز الجمرك, اسم الجمرك, حالة السجل.'],
     formulas=rule_formulas(False) + PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_bus_id_type_cd     NUMBER := TO_NUMBER (P_PARAMETER2);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_bus_id_type_cd     VARCHAR2 (100) := TRIM (P_PARAMETER2);
         v_p_bus_id             VARCHAR2 (4000) := P_PARAMETER3;
         v_p_bus_id_brnch       VARCHAR2 (4000) := P_PARAMETER4;
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER5;
@@ -1592,13 +1592,13 @@ IMPR2310 = dict(
             ('P_REPORT_NO', 'رقم التقرير')],
     notes=['الكويري في الـ RDF بيقارن IMP.IMPR_NBR = :IMPR_NBR ومفيش parameter بالاسم ده والفورم بيبعت P_IMPR_NBR،',
            'فهنا المقارنة بـ P_IMPR_NBR. التواريخ كانت بتتبعت MI-MM-RRRR، هنا YYYY-MM-MI زي DCLN3300_ARD.'],
-    decls=("    FUNCTION C_CODEFormula (P_CITY_CODE NUMBER) RETURN VARCHAR2;\n"
-           "    FUNCTION v_name2Formula (P_BUS_ID_TYPE_CD NUMBER) RETURN VARCHAR2;\n"
-           "    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2;\n"
-           "    FUNCTION CF_SUPP_PORT_NAMEFormula (P_SUPP_SRCE_CD NUMBER) RETURN VARCHAR2;\n"
-           "    FUNCTION CF_DEPTFormula (P_SUPP_TITLE_CD NUMBER) RETURN VARCHAR2;\n"
-           "    FUNCTION CF_TITLEFormula (P_REPORT1 NUMBER) RETURN VARCHAR2;\n"
-           "    FUNCTION CF_USERFormula (P_JN_ORACLE_USER VARCHAR2, P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;\n"
+    decls=("    FUNCTION C_CODEFormula (P_CITY_CODE VARCHAR2) RETURN VARCHAR2;\n"
+           "    FUNCTION v_name2Formula (P_BUS_ID_TYPE_CD VARCHAR2) RETURN VARCHAR2;\n"
+           "    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2;\n"
+           "    FUNCTION CF_SUPP_PORT_NAMEFormula (P_SUPP_SRCE_CD VARCHAR2) RETURN VARCHAR2;\n"
+           "    FUNCTION CF_DEPTFormula (P_SUPP_TITLE_CD VARCHAR2) RETURN VARCHAR2;\n"
+           "    FUNCTION CF_TITLEFormula (P_REPORT1 VARCHAR2) RETURN VARCHAR2;\n"
+           "    FUNCTION CF_USERFormula (P_JN_ORACLE_USER VARCHAR2, P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;\n"
            + PORT_NAME_TRIGGER_DECL),
     layout=['Layout of IMPR2310.rdf (Landscape, right to left):',
             '  margin : port name, logo, الرقم / التاريخ / المرفقات, title P_MODULE_NAME + CF_TITLE, footer report number',
@@ -1609,7 +1609,7 @@ IMPR2310 = dict(
             '  C_CODEFormula is in the RDF group but not in the layout; kept for the same package API as IMPR2110_ARD.'],
     formulas=r"""
     -- C_CODEFormula بالحرف من الـ RDF
-    FUNCTION C_CODEFormula (P_CITY_CODE NUMBER) RETURN VARCHAR2 IS
+    FUNCTION C_CODEFormula (P_CITY_CODE VARCHAR2) RETURN VARCHAR2 IS
     C_NAME		VARCHAR2 (100) ;
     begin
       SELECT CITY_ARB_NAME  INTO C_NAME
@@ -1622,7 +1622,7 @@ IMPR2310 = dict(
     end;
 
     -- v_name2Formula بالحرف من الـ RDF
-    FUNCTION v_name2Formula (P_BUS_ID_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION v_name2Formula (P_BUS_ID_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     begin
       SELECT BUS_ID_TYPE_NAME
@@ -1633,7 +1633,7 @@ IMPR2310 = dict(
     end;
 
     -- V_NAMEFormula بالحرف من الـ RDF
-    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION V_NAMEFormula (P_IMPR_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_NAME VARCHAR2(100);
     begin
        SELECT ' '||IMPR_TYPE_NAME
@@ -1644,7 +1644,7 @@ IMPR2310 = dict(
     end;
 
     -- CF_SUPP_PORT_NAMEFormula بالحرف من الـ RDF
-    FUNCTION CF_SUPP_PORT_NAMEFormula (P_SUPP_SRCE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_SUPP_PORT_NAMEFormula (P_SUPP_SRCE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_RET VARCHAR2(100);
     begin
       SELECT ' '||PORT_NAME INTO V_RET FROM SD_PORTS WHERE
@@ -1656,7 +1656,7 @@ IMPR2310 = dict(
     end;
 
     -- CF_DEPTFormula بالحرف من الـ RDF
-    FUNCTION CF_DEPTFormula (P_SUPP_TITLE_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_DEPTFormula (P_SUPP_TITLE_CD VARCHAR2) RETURN VARCHAR2 IS
     V_RET VARCHAR2(100);
     begin
       SELECT ' '||SUPP_TITLE_NM INTO V_RET FROM SUPP_TITLES WHERE
@@ -1668,11 +1668,11 @@ IMPR2310 = dict(
     end;
 
     -- CF_TITLEFormula بالحرف من الـ RDF
-    FUNCTION CF_TITLEFormula (P_REPORT1 NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_TITLEFormula (P_REPORT1 VARCHAR2) RETURN VARCHAR2 IS
     begin
-      IF P_REPORT1=0 THEN
+      IF P_REPORT1='0' THEN
       	RETURN('بيانات المستوردين المعدلة');
-      ELSIF P_REPORT1=1 THEN
+      ELSIF P_REPORT1='1' THEN
       	RETURN('بيانات المستوردين المضافة');
       ELSE
       	RETURN(NULL);
@@ -1680,7 +1680,7 @@ IMPR2310 = dict(
     end;
 
     -- CF_USERFormula بالحرف من الـ RDF
-    FUNCTION CF_USERFormula (P_JN_ORACLE_USER VARCHAR2, P_CURR_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_USERFormula (P_JN_ORACLE_USER VARCHAR2, P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     CH VARCHAR2(100);
     begin
       SELECT USR_ANAME INTO CH FROM SC_USERS WHERE USER_ID=P_JN_ORACLE_USER AND PORT_CD = P_CURR_PORT_CD ;
@@ -1690,13 +1690,13 @@ IMPR2310 = dict(
     	RETURN('');
     end;
 """ + PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_select1              NUMBER := TO_NUMBER (P_PARAMETER2);
-        v_report1              NUMBER := TO_NUMBER (P_PARAMETER3);
-        v_p_impr_nbr           NUMBER := TO_NUMBER (P_PARAMETER4);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_select1              VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_report1              VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_p_impr_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER4);
         v_ltr_nbr              VARCHAR2 (4000) := P_PARAMETER5;
         v_ltr_date             DATE := TO_DATE (P_PARAMETER6, 'YYYY-MM-MI');
-        v_supp_srce_cd         NUMBER := TO_NUMBER (P_PARAMETER7);
+        v_supp_srce_cd         VARCHAR2 (100) := TRIM (P_PARAMETER7);
         v_start_dt             DATE := TO_DATE (P_PARAMETER8, 'YYYY-MM-MI');
         v_end_dt               DATE := TO_DATE (P_PARAMETER9, 'YYYY-MM-MI');
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER10;
@@ -1723,11 +1723,11 @@ IMPR2310 = dict(
                          IMP.SUPP_LETR_DT,
                          IMP.JN_ORACLE_USER
                     FROM JOURNAL.IMPORTERS_JN IMP
-                   WHERE     (   (IMP.JN_OPERATION <> 'INS' AND v_report1 = 0)
-                              OR (IMP.JN_OPERATION = 'INS' AND v_report1 = 1))
+                   WHERE     (   (IMP.JN_OPERATION <> 'INS' AND v_report1 = '0')
+                              OR (IMP.JN_OPERATION = 'INS' AND v_report1 = '1'))
                          AND (IMP.PORT_CD = v_p_curr_port_cd)
-                         AND (   (v_select1 = 1 AND IMP.IMPR_NBR = v_p_impr_nbr)
-                              OR (    v_select1 = 2
+                         AND (   (v_select1 = '1' AND IMP.IMPR_NBR = v_p_impr_nbr)
+                              OR (    v_select1 = '2'
                                   AND (   (    IMP.SUPP_LETR_NO = v_ltr_nbr
                                            AND (   TO_CHAR (IMP.SUPP_LETR_DT, 'RRRR-MM-MI') = TO_CHAR (v_ltr_date, 'RRRR-MM-MI')
                                                 OR v_ltr_date IS NULL)
@@ -1796,8 +1796,8 @@ IMPR2410 = dict(
             '           رقم التقرير + التاريخ (Hijri YYYY-MM-MI / Gregorian YYYY-MM-DD) + page',
             '  R_1 (G_PORT_CD): اسم الجمرك on the first line of the port, next to R_CG$G_DCLTN rows.'],
     formulas=PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_port_cd            NUMBER := TO_NUMBER (P_PARAMETER2);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_port_cd            VARCHAR2 (100) := TRIM (P_PARAMETER2);
         v_p_clnt_id            VARCHAR2 (4000) := P_PARAMETER3;
         v_p_bus_id             VARCHAR2 (4000) := P_PARAMETER4;
         v_p_bus_id_brnch       VARCHAR2 (4000) := P_PARAMETER5;
@@ -1920,9 +1920,9 @@ def impr2420_query():
                       "                         AND BUS_ID_TYPE_CD = 2\n"
                       "                         AND PORT_CD = v_p_curr_port_cd\n"
                       "                         AND %s\n"
-                      "                         AND (   (v_p_type = 1 AND BUS_ID_EXPRD_DT %s v_cf_curr_dt)\n"
-                      "                              OR (v_p_type = 2 AND BUS_ID_EXPRD_DT %s v_cf_curr_dt)\n"
-                      "                              OR (v_p_type = 3))") % (typ, cond, expired, active))
+                      "                         AND (   (v_p_type = '1' AND BUS_ID_EXPRD_DT %s v_cf_curr_dt)\n"
+                      "                              OR (v_p_type = '2' AND BUS_ID_EXPRD_DT %s v_cf_curr_dt)\n"
+                      "                              OR (v_p_type = '3'))") % (typ, cond, expired, active))
     return '\n                  UNION ALL\n                  '.join(parts) + '\n                  ORDER BY 2, 1, 3'
 
 
@@ -1937,10 +1937,10 @@ IMPR2420 = dict(
     notes=['الكويري: نفس الـ 7 UNION ALL بتاعة الـ RDF بالأعمدة اللي الـ layout بيستخدمها بس (الـ RDF بيجيب كل أعمدة',
            'IMPORTERS). المسلسل م (CS_1) بيتعد في كل نوع خطأ. TITFormula و CF_1Formula مش ظاهرين في الـ layout.'],
     decls=("    FUNCTION CF_CURR_DTFormula RETURN DATE;\n"
-           "    FUNCTION CF_PORTFormula (P_PORT_CD NUMBER) RETURN VARCHAR2;\n"
+           "    FUNCTION CF_PORTFormula (P_PORT_CD VARCHAR2) RETURN VARCHAR2;\n"
            "    FUNCTION CF_TYPFormula (P_TYP VARCHAR2) RETURN VARCHAR2;\n"
            "    FUNCTION CF_TYPEFormula (P_BUS_ID_EXPRD_DT DATE, P_CF_CURR_DT DATE) RETURN VARCHAR2;\n"
-           "    FUNCTION CF_CITYFormula (P_CITY_CODE_OF_ID NUMBER, P_CTRY_CD_OF_ID NUMBER) RETURN VARCHAR2;\n"
+           "    FUNCTION CF_CITYFormula (P_CITY_CODE_OF_ID VARCHAR2, P_CTRY_CD_OF_ID VARCHAR2) RETURN VARCHAR2;\n"
            + PORT_NAME_TRIGGER_DECL),
     layout=['Layout of IMPR2420.rdf (Landscape, right to left):',
             '  margin : port name, logo, الرقم / التاريخ / المرفقات, title P_MODULE_NAME, footer report number + dates + page',
@@ -1955,7 +1955,7 @@ IMPR2420 = dict(
     end;
 
     -- CF_PORTFormula بالحرف من الـ RDF
-    FUNCTION CF_PORTFormula (P_PORT_CD NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_PORTFormula (P_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
     XBUF VARCHAR2(5000);
     begin
     	SELECT PORT_NAME INTO XBUF
@@ -1999,7 +1999,7 @@ IMPR2420 = dict(
     end;
 
     -- CF_CITYFormula بالحرف من الـ RDF
-    FUNCTION CF_CITYFormula (P_CITY_CODE_OF_ID NUMBER, P_CTRY_CD_OF_ID NUMBER) RETURN VARCHAR2 IS
+    FUNCTION CF_CITYFormula (P_CITY_CODE_OF_ID VARCHAR2, P_CTRY_CD_OF_ID VARCHAR2) RETURN VARCHAR2 IS
     XBUF VARCHAR2(5000);
     begin
     	SELECT MINS_COMM_CD INTO XBUF
@@ -2015,8 +2015,8 @@ IMPR2420 = dict(
     	WHEN OTHERS THEN RETURN('غير معروف');
     end;
 """ + PORT_NAME_TRIGGER,
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
-        v_p_type               NUMBER := NVL (TO_NUMBER (P_PARAMETER2), 3);   -- initial value 3 في الـ RDF
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_type               VARCHAR2 (100) := NVL (TRIM (P_PARAMETER2), '3');   -- initial value 3 في الـ RDF
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER3;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER4;
         v_cf_curr_dt           DATE;             -- CF_CURR_DT
@@ -2109,16 +2109,16 @@ IMPR3100 = dict(
             '  C_CODEFormula is in the RDF group but not in the layout; kept for the same package API as IMPR2310_ARD.',
             '  The RDF DECODE of JN_OPERATION (OPERATION) is not in the layout and its Arabic text is lost in the XML: left out.'],
     formulas=IMPR2310['formulas'],
-    vars=r"""        v_p_curr_port_cd       NUMBER := TO_NUMBER (P_PARAMETER1);
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
         v_start_dt             DATE := TO_DATE (P_PARAMETER2, 'YYYY-MM-MI');
         v_end_dt               DATE := TO_DATE (P_PARAMETER3, 'YYYY-MM-MI');
-        v_p_supp_srce_cd       NUMBER := TO_NUMBER (P_PARAMETER4);
-        v_p_impr_nbr           NUMBER := TO_NUMBER (P_PARAMETER5);
-        v_p_supp_title_cd      NUMBER := TO_NUMBER (P_PARAMETER6);
+        v_p_supp_srce_cd       VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_p_impr_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER5);
+        v_p_supp_title_cd      VARCHAR2 (100) := TRIM (P_PARAMETER6);
         v_p_letter_nbr         VARCHAR2 (4000) := P_PARAMETER7;
         v_letter_dt            DATE := TO_DATE (P_PARAMETER8, 'YYYY-MM-MI');
         v_p_user_id            VARCHAR2 (4000) := P_PARAMETER9;
-        v_report1              NUMBER := TO_NUMBER (P_PARAMETER10);
+        v_report1              VARCHAR2 (100) := TRIM (P_PARAMETER10);
         v_p_module_name        VARCHAR2 (4000) := P_PARAMETER11;
         v_p_report_no          VARCHAR2 (4000) := P_PARAMETER12;
         v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
@@ -2168,8 +2168,8 @@ IMPR3100 = dict(
                                 TO_CHAR (NVL (v_start_dt, IMP.SUPP_LETR_DT), 'RRRR-MM-MI')
                          AND TO_CHAR (IMP.SUPP_LETR_DT, 'RRRR-MM-MI') <=
                                 TO_CHAR (NVL (v_end_dt, IMP.SUPP_LETR_DT), 'RRRR-MM-MI')
-                         AND (   (IMP.JN_OPERATION IN ('UPB', 'UPA') AND v_report1 = 0)
-                              OR (IMP.JN_OPERATION = 'INS' AND v_report1 = 1))
+                         AND (   (IMP.JN_OPERATION IN ('UPB', 'UPA') AND v_report1 = '0')
+                              OR (IMP.JN_OPERATION = 'INS' AND v_report1 = '1'))
                    ORDER BY IMP.SUPP_SRCE_CD, IMP.SUPP_TITLE_CD, IMP.SUPP_LETR_NO, IMP.JN_ORACLE_USER, IMP.SUPP_LETR_DT)
         LOOP
             v_rows := v_rows + 1;

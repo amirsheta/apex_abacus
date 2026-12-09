@@ -51,7 +51,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_query_column_name=>'D'
 ,p_heading=>unistr('\0631\0645\0632 \0627\0644\0645\064A\0646\0627\0621')
 ,p_display_sequence=>10
-,p_data_type=>'NUMBER'
+,p_data_type=>'VARCHAR2'
 );
 wwv_flow_api.create_list_of_values_cols(
  p_id=>wwv_flow_api.id(8817006000020)
@@ -75,7 +75,7 @@ wwv_flow_api.create_list_of_values_cols(
 ,p_query_column_name=>'R'
 ,p_heading=>unistr('\0631\0645\0632 \0627\0644\0645\064A\0646\0627\0621')
 ,p_display_sequence=>40
-,p_data_type=>'NUMBER'
+,p_data_type=>'VARCHAR2'
 ,p_is_visible=>'N'
 );
 end;
@@ -315,7 +315,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_cascade_parent_items=>'P8170_TXT_CTRY_NBR'
 ,p_ajax_optimize_refresh=>'Y'
 ,p_cSize=>30
-,p_cMaxlength=>6
+,p_cMaxlength=>10
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3

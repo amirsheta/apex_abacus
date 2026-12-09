@@ -42,8 +42,8 @@ AS
     -- الـ RDF من غير letterhead (ورق مطبوع)؛ هنا اللوجو زي باقي تقارير ARD.
 
     -- الـ formula columns بتاعة الـ RDF بنفس الكود، بتتنادى من جوه الكويري أو اللوب زي الريفرنس
-    FUNCTION CF_PORT_MANGERFormula (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;
+    FUNCTION CF_PORT_MANGERFormula (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;
 
     FUNCTION ARD_IMPR2141 (P_PARAMETER1   IN VARCHAR2 DEFAULT NULL,
                            P_PARAMETER2   IN VARCHAR2 DEFAULT NULL)

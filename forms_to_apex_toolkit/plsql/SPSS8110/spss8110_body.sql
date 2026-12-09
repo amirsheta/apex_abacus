@@ -32,13 +32,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number: the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return / item): trimmed text, never TO_NUMBER - a LOV may return characters
+    -- (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- the port of the manifest: the user's port outside head office (P_PORT_CD hidden and set to it), else the item
     FUNCTION report_port (p_port_cd IN VARCHAR2, p_curr_port_cd IN VARCHAR2)
@@ -73,11 +74,11 @@ AS
     --   SELECT count(1) into v_count FROM dual where exists ( select 1 from VSSL_BLS VB WHERE
     --   VB.PORT_CD = :P_PORT_CD AND VB.MFST_TYPE = :MFST_TYPE AND VB.MFST_NBR = :MFST_NBR AND
     --   VB.MFST_DT = :MFST_DT AND (:BL_SEQ IS NULL OR VB.BL_SEQ =:BL_SEQ ) );
-    FUNCTION bls_count (p_port_cd   IN NUMBER,
-                        p_mfst_type IN NUMBER,
-                        p_mfst_nbr  IN NUMBER,
+    FUNCTION bls_count (p_port_cd   IN VARCHAR2,
+                        p_mfst_type IN VARCHAR2,
+                        p_mfst_nbr  IN VARCHAR2,
                         p_mfst_dt   IN DATE,
-                        p_bl_seq    IN NUMBER)
+                        p_bl_seq    IN VARCHAR2)
        RETURN NUMBER
     IS
         v_count NUMBER;
@@ -148,7 +149,7 @@ AS
     FUNCTION P_PORT_CD_VALIDATION (P_PORT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(P_PORT_CD);
+        v_port_cd VARCHAR2(100) := page_value(P_PORT_CD);
         v_count   NUMBER;
     BEGIN
         IF TRIM(P_PORT_CD) IS NULL THEN
@@ -170,9 +171,9 @@ AS
                                             P_CURR_PORT_CD     IN  VARCHAR2,
                                             P_CRTY_ARBC_NAME   OUT VARCHAR2)
     IS
-        v_port_cd   NUMBER := number_or_null(report_port(P_PORT_CD, P_CURR_PORT_CD));
-        v_mfst_type NUMBER := number_or_null(P_MFST_TYPE);
-        v_mfst_nbr  NUMBER := number_or_null(P_MFST_NBR);
+        v_port_cd   VARCHAR2(100) := page_value(report_port(P_PORT_CD, P_CURR_PORT_CD));
+        v_mfst_type VARCHAR2(100) := page_value(P_MFST_TYPE);
+        v_mfst_nbr  VARCHAR2(100) := page_value(P_MFST_NBR);
         v_mfst_dt   DATE;
     BEGIN
         P_CRTY_ARBC_NAME := NULL;
@@ -218,25 +219,25 @@ AS
             FORMS_APX.CHECK_ERROR(c_msg_port);
         END IF;
         FORMS_APX.CHECK_ERROR(P_PORT_CD_VALIDATION(P_PORT_CD => v_port_cd));
-        IF number_or_null(P_MFST_TYPE) IS NULL THEN
+        IF page_value(P_MFST_TYPE) IS NULL THEN
             FORMS_APX.CHECK_ERROR(c_msg_mfst_type);
         END IF;
-        IF number_or_null(P_MFST_NBR) IS NULL THEN
+        IF page_value(P_MFST_NBR) IS NULL THEN
             FORMS_APX.CHECK_ERROR(c_msg_mfst_nbr);
         END IF;
         IF P_MFST_DT IS NULL THEN
             FORMS_APX.CHECK_ERROR(c_msg_mfst_dt);
         END IF;
         v_mfst_dt := page_date(P_MFST_DT);
-        IF bls_count(number_or_null(v_port_cd), number_or_null(P_MFST_TYPE), number_or_null(P_MFST_NBR),
-                     v_mfst_dt, number_or_null(P_BL_SEQ)) = 0 THEN
+        IF bls_count(page_value(v_port_cd), page_value(P_MFST_TYPE), page_value(P_MFST_NBR),
+                     v_mfst_dt, page_value(P_BL_SEQ)) = 0 THEN
             FORMS_APX.CHECK_ERROR(c_msg_no_rows);
         END IF;
         P_REPORT_URL := PRINT_SPSS8110_ARD(p_curr_port_cd => v_port_cd,
-                                           p_mfst_type    => TO_CHAR(number_or_null(P_MFST_TYPE)),
-                                           p_mfst_nbr     => TO_CHAR(number_or_null(P_MFST_NBR)),
+                                           p_mfst_type    => page_value(P_MFST_TYPE),
+                                           p_mfst_nbr     => page_value(P_MFST_NBR),
                                            p_mfst_dt      => TO_CHAR(v_mfst_dt, c_ard_date_format),
-                                           p_bl_seq       => TO_CHAR(number_or_null(P_BL_SEQ)),
+                                           p_bl_seq       => page_value(P_BL_SEQ),
                                            p_module_name  => P_HERO_TITLE,
                                            p_report_no    => P_REPORT_NO);
     END PRINT_CHECK_VAL;

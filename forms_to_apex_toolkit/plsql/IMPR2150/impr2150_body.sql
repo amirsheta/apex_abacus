@@ -52,7 +52,7 @@ AS
     --   and the PDF can be empty. The count also ignores RULE_TYPE, which the report filters on. The probable intent is
     --   (IR.HQ_IMPR_NBR = :HQ_IMPR_NBR OR :HQ_IMPR_NBR IS NULL) AND ... AND IR.RULE_TYPE = :RULE_TYPE. To confirm with
     --   the business owner.
-    FUNCTION rules_count (p_hq_impr_nbr  IN NUMBER,
+    FUNCTION rules_count (p_hq_impr_nbr  IN VARCHAR2,
                           p_rec_status   IN VARCHAR2,
                           p_bus_id_brnch IN VARCHAR2)
        RETURN NUMBER
@@ -153,7 +153,7 @@ AS
         SELECT COUNT(*)
           INTO v_count
           FROM single_importers si, bus_id_types bt
-         WHERE si.hq_impr_nbr    = TO_NUMBER(TRIM(HQ_IMPR_NBR_VALIDATION.P_HQ_IMPR_NBR))
+         WHERE si.hq_impr_nbr    = TRIM(HQ_IMPR_NBR_VALIDATION.P_HQ_IMPR_NBR)
            AND bt.bus_id_type_cd = si.bus_id_type_cd;
         -- exactly one importer row with one business id type, as the two SELECT ... INTO
         IF v_count <> 1 THEN
@@ -162,7 +162,7 @@ AS
         SELECT COUNT(*)
           INTO v_count
           FROM single_importers si
-         WHERE si.hq_impr_nbr = TO_NUMBER(TRIM(HQ_IMPR_NBR_VALIDATION.P_HQ_IMPR_NBR));
+         WHERE si.hq_impr_nbr = TRIM(HQ_IMPR_NBR_VALIDATION.P_HQ_IMPR_NBR);
         RETURN CASE WHEN v_count <> 1 THEN c_msg_importer END;
     END HQ_IMPR_NBR_VALIDATION;
 
@@ -225,14 +225,14 @@ AS
                                P_CURR_PORT_CD   IN  VARCHAR2,
                                P_REPORT_URL     OUT VARCHAR2)
     IS
-        v_hq_impr_nbr  NUMBER;
+        v_hq_impr_nbr  VARCHAR2(100);
         v_bus_id_brnch VARCHAR2(30);
     BEGIN
         FORMS_APX.CHECK_ERROR(HQ_IMPR_NBR_VALIDATION(P_HQ_IMPR_NBR => P_HQ_IMPR_NBR));
         FORMS_APX.CHECK_ERROR(REC_STATUS_VALIDATION(P_REC_STATUS => P_REC_STATUS));
         FORMS_APX.CHECK_ERROR(RULE_TYPE_VALIDATION(P_RULE_TYPE => P_RULE_TYPE));
         IF TRIM(P_HQ_IMPR_NBR) IS NOT NULL THEN
-            v_hq_impr_nbr := TO_NUMBER(TRIM(P_HQ_IMPR_NBR));
+            v_hq_impr_nbr := TRIM(P_HQ_IMPR_NBR);   -- LOV value stays text (user rule 2026-12-09)
             SELECT si.bus_id_brnch
               INTO v_bus_id_brnch
               FROM single_importers si

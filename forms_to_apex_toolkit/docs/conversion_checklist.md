@@ -22,6 +22,8 @@ memory note, just keep the call in the generator.
    Write one memory file `<form>-conversion.md` + its MEMORY.md line. Do not commit.
 
 ## Rules a script does not check
+- **LOV values stay text**: a value returned by a LOV (page item -> package parameter -> ARD P_PARAMETERn) is VARCHAR2,
+  TRIM only; never TO_NUMBER / number_or_null / a NUMBER parameter (some LOVs return characters, ORA-01722 - user 2026-12-09).
 - Names: full words, ≤ 30 bytes; package parameters named after the bind without I_/O_ (`P<page>_X` → `P_X`), qualified in SQL.
 - Common helpers only in FORMS_APX (CHECK_ERROR, REQUIRED_VALIDATION, Hijri helpers, ARABIC_MESSAGE ...); pages call them.
 - MSGGETTEXT / DISPARBMSG texts = Arabic CIC_AMSG texts (`scripts/cic_amsg.py`), never the English default.

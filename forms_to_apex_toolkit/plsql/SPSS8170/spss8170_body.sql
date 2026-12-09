@@ -18,7 +18,6 @@ AS
     c_msg_ard_setting  CONSTANT VARCHAR2(200) := 'إعداد خادم التقارير غير موجود في SC_PORT_SETTING (SYSOBJ_ID 999، PORT_CD 99): ';
     c_ard_function     CONSTANT VARCHAR2(60) := 'LIB_APX_USR.SPSS8170_ARD.ARD_SPSS8170';
     c_ard_date_format  CONSTANT VARCHAR2(20) := 'YYYY-MM-MI';  -- date text read by SPSS8170_ARD
-    c_number_pattern   CONSTANT VARCHAR2(20) := '^[0-9]+$';
 
     -- Forms texts (PU CHECK_VAL, WHEN-VALIDATE-ITEM triggers)
     c_msg_port_code    CONSTANT VARCHAR2(100) := 'رمز الجمرك غير صحيح';
@@ -33,13 +32,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number: the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return, item): trimmed text, never TO_NUMBER - a LOV may return characters
+    --         (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- a Hijri date text of the page as a DATE (NULL stays NULL; a wrong text stops with the FORMS_APX message)
     FUNCTION page_date (p_text IN VARCHAR2)
@@ -63,10 +63,10 @@ AS
 
     -- Source: PU CHECK_VAL / PRINT_CHECK_VAL, the count before REP.Run_Product: the RDF join of Q_1 without the
     --         item tables (VSSL_BL_ITEMS rows only matter through EXISTS) and the period test of the RDF (spec D6)
-    FUNCTION bl_count (p_ctry         IN NUMBER,
-                       p_frgn_port_cd IN NUMBER,
-                       p_mfst_type    IN NUMBER,
-                       p_mfst_nbr     IN NUMBER,
+    FUNCTION bl_count (p_ctry         IN VARCHAR2,
+                       p_frgn_port_cd IN VARCHAR2,   -- FORIEGN_PORTS.PORT_CD is a code text
+                       p_mfst_type    IN VARCHAR2,
+                       p_mfst_nbr     IN VARCHAR2,
                        p_start_dt     IN DATE,
                        p_end_dt       IN DATE)
        RETURN NUMBER
@@ -129,7 +129,7 @@ AS
                                       P_MODULE_ID        IN  VARCHAR2,
                                       P_CURR_PORT_CD     IN  VARCHAR2)
     IS
-        v_curr_port_cd NUMBER := number_or_null(P_CURR_PORT_CD);
+        v_curr_port_cd VARCHAR2(20) := page_value(P_CURR_PORT_CD);
     BEGIN
         P_REPORT_NO      := FORMS_APX.REPORT_NUMBER(P_MODULE_ID => P_MODULE_ID);
         P_PORT_CD        := NULL;
@@ -137,7 +137,7 @@ AS
         IF PORT_IS_VISIBLE(P_CURR_PORT_CD => P_CURR_PORT_CD) THEN
             RETURN;   -- head office: :P_CURR_PORT_NAME := NULL, the port is chosen on the page
         END IF;
-        P_PORT_CD := TO_CHAR(v_curr_port_cd);   -- hidden; Forms: NVL(:P_PORT_CD, P_CURR_PORT_CD) in PU CHECK_VAL
+        P_PORT_CD := v_curr_port_cd;   -- hidden; Forms: NVL(:P_PORT_CD, P_CURR_PORT_CD) in PU CHECK_VAL
         SELECT p.port_name
           INTO WHEN_NEW_FORM_INSTANCE.P_CURR_PORT_NAME
           FROM sd_ports p
@@ -163,7 +163,7 @@ AS
     FUNCTION P_PORT_CD_VALIDATION (P_PORT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(P_PORT_CD);
+        v_port_cd VARCHAR2(20) := page_value(P_PORT_CD);
         v_count   NUMBER;
     BEGIN
         IF TRIM(P_PORT_CD) IS NULL THEN
@@ -180,7 +180,7 @@ AS
     FUNCTION TXT_CTRY_NBR_VALIDATION (P_TXT_CTRY_NBR IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_ctry_cd NUMBER := number_or_null(P_TXT_CTRY_NBR);
+        v_ctry_cd VARCHAR2(20) := page_value(P_TXT_CTRY_NBR);
         v_count   NUMBER;
     BEGIN
         IF TRIM(P_TXT_CTRY_NBR) IS NULL THEN
@@ -198,8 +198,8 @@ AS
                                       P_TXT_FRGN_NBR IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_ctry_cd NUMBER := number_or_null(P_TXT_CTRY_NBR);
-        v_port_cd NUMBER := number_or_null(P_TXT_FRGN_NBR);
+        v_ctry_cd VARCHAR2(20) := page_value(P_TXT_CTRY_NBR);
+        v_port_cd VARCHAR2(20) := page_value(P_TXT_FRGN_NBR);   -- code text (e.g. JED)
         v_count   NUMBER;
     BEGIN
         IF TRIM(P_TXT_FRGN_NBR) IS NULL THEN
@@ -232,13 +232,13 @@ AS
                                P_REPORT_URL     OUT VARCHAR2)
     IS
         -- report P_CURR_PORT_CD := NVL(:P_PORT_CD, :PARAMETER.P_CURR_PORT_CD) (header port name only - spec D3)
-        v_port_cd   NUMBER := CASE WHEN PORT_IS_VISIBLE(P_CURR_PORT_CD => P_CURR_PORT_CD)
-                                   THEN NVL(number_or_null(P_PORT_CD), number_or_null(P_CURR_PORT_CD))
-                                   ELSE number_or_null(P_CURR_PORT_CD) END;
-        v_ctry      NUMBER := number_or_null(P_TXT_CTRY_NBR);
-        v_frgn      NUMBER := number_or_null(P_TXT_FRGN_NBR);
-        v_mfst_type NUMBER := number_or_null(P_MFST_TYPE);
-        v_mfst_nbr  NUMBER := number_or_null(P_MFST_NBR);
+        v_port_cd   VARCHAR2(20) := CASE WHEN PORT_IS_VISIBLE(P_CURR_PORT_CD => P_CURR_PORT_CD)
+                                         THEN NVL(page_value(P_PORT_CD), page_value(P_CURR_PORT_CD))
+                                         ELSE page_value(P_CURR_PORT_CD) END;
+        v_ctry      VARCHAR2(20) := page_value(P_TXT_CTRY_NBR);
+        v_frgn      VARCHAR2(20) := page_value(P_TXT_FRGN_NBR);
+        v_mfst_type VARCHAR2(20) := page_value(P_MFST_TYPE);
+        v_mfst_nbr  VARCHAR2(20) := page_value(P_MFST_NBR);
         v_start_dt  DATE;
         v_end_dt    DATE;
     BEGIN
@@ -255,11 +255,11 @@ AS
         IF bl_count(v_ctry, v_frgn, v_mfst_type, v_mfst_nbr, v_start_dt, v_end_dt) = 0 THEN
             FORMS_APX.CHECK_ERROR(c_msg_no_rows);
         END IF;
-        P_REPORT_URL := PRINT_SPSS8170_ARD(p_curr_port_cd => TO_CHAR(v_port_cd),
-                                           p_ctry         => TO_CHAR(v_ctry),
-                                           p_frgn_port_cd => TO_CHAR(v_frgn),
-                                           p_mfst_type    => TO_CHAR(v_mfst_type),
-                                           p_mfst_nbr     => TO_CHAR(v_mfst_nbr),
+        P_REPORT_URL := PRINT_SPSS8170_ARD(p_curr_port_cd => v_port_cd,
+                                           p_ctry         => v_ctry,
+                                           p_frgn_port_cd => v_frgn,
+                                           p_mfst_type    => v_mfst_type,
+                                           p_mfst_nbr     => v_mfst_nbr,
                                            p_start_dt     => TO_CHAR(v_start_dt, c_ard_date_format),
                                            p_end_dt       => TO_CHAR(v_end_dt, c_ard_date_format),
                                            p_module_name  => P_HERO_TITLE,

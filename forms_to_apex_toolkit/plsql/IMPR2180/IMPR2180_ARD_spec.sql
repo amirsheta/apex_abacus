@@ -44,8 +44,8 @@ AS
     -- فكل الأعمدة ظاهرة. إجمالي العدد (CS_3) = عدد المخلصين / المعقبين في النوع، والإجمالي الكلي (CS_2) للتقرير.
 
     -- الـ formula columns بتاعة الـ RDF بنفس الكود، بتتنادى من جوه الكويري أو اللوب زي الريفرنس
-    FUNCTION C_LIC_TYPEFormula (P_LIC_TYPE NUMBER) RETURN VARCHAR2;
-    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD NUMBER) RETURN VARCHAR2;
+    FUNCTION C_LIC_TYPEFormula (P_LIC_TYPE VARCHAR2) RETURN VARCHAR2;
+    FUNCTION V_PORT_NAME_SEC1FormatTrigger (P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;
 
     FUNCTION ARD_IMPR2180 (P_PARAMETER1   IN VARCHAR2 DEFAULT NULL,
                            P_PARAMETER2   IN VARCHAR2 DEFAULT NULL,

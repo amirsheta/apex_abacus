@@ -30,6 +30,12 @@
 9. الرسائل العربية منقولة من الفورم بالحرف (`أدخل رمز بلد الشحن`، `يجب إختيار نوع المنافيست`، `لا توجد دولة بهذا الرقم`،
    `لا يوجد ميناء بهذا الرمز`، `لا يوجد سجلات تحقق المطلوب`).
 
+## تصحيح 2026-12-09 (ORA-01722)
+- رمز ميناء الشحن (FORIEGN_PORTS.PORT_CD / VSSL_BLS.FRGN_PORT_CD) نص زي `JED` مش رقم. كان متعرّف NUMBER في
+  TXT_FRGN_NBR_VALIDATION و bl_count و PRINT_CHECK_VAL و SPSS8170_ARD، فـ Oracle كان بيحوّل العمود بـ TO_NUMBER ويطلع
+  ORA-01722. دلوقتي VARCHAR2 في كل الأماكن دي (مع TRIM بس)، وعمود D في LOV SPSS8170_FOREIGN_PORTS بقى VARCHAR2،
+  وطول الحقل بقى 10.
+
 ## الإعداد المطلوب
 - تركيب LOV_APX 036 قبل الباكدجات، ثم SPSS8170_ARD ثم SPSS8170، ثم استيراد apex/f203530_full.sql.
 - صلاحيات SELECT لـ LIB_APX_USR على PKG_TYPES و FORIEGN_PORTS و COUNTRIES وباقي الجداول المذكورة في رأس الـ spec.

@@ -37,7 +37,7 @@ gen_common.load(globals(), 'head')   # ROOT, check modules, PKG / OUT, f345 ids,
 
 LOVS = [   # name, LOV_APX call, list columns (Popup LOV), source
     ('SPSS8170_FOREIGN_PORTS', lov_apx.call('LOV_SEA_FOREIGN_PORTS', P_COUNTRY_ITEM='P8170_TXT_CTRY_NBR'),
-     [('D', 'رمز الميناء', 'NUMBER'), ('PORT_ENG_NAME', 'اسم الميناء', 'VARCHAR2'),
+     [('D', 'رمز الميناء', 'VARCHAR2'), ('PORT_ENG_NAME', 'اسم الميناء', 'VARCHAR2'),
       ('PORT_ARBC_NAME', 'الاسم العربي', 'VARCHAR2')],
      'CALLING_PARAMETERS.TXT_FRGN_NBR.KEY-LISTVAL / LOV_FRGN (LOV form LOV_SEA_FRGN_PORTS, P_CTRY_CD = TXT_CTRY_NBR, '
      'P_PORT_TYPE_CD = 1; :GLOBAL.FPORT_ENG_NAME = Additional Output; bound to P8170_TXT_CTRY_NBR - LOV_APX 036)'),
@@ -76,7 +76,7 @@ PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
     dict(name='P8170_TXT_CTRY_NAME', kind='NATIVE_DISPLAY_ONLY', label='اسم البلد', newline=False, span=6,
          comment=S + 'TXT_CTRY_NAME (:GLOBAL.CRTY_ARBC_NAME)'),
     dict(name='P8170_TXT_FRGN_NBR', kind='NATIVE_POPUP_LOV', label='ميناء الشحن', lov='SPSS8170_FOREIGN_PORTS',
-         maxlen=6, span=3, cascade='P8170_TXT_CTRY_NBR', outputs='PORT_ENG_NAME:P8170_TXT_FRGN_NAME',
+         maxlen=10, span=3, cascade='P8170_TXT_CTRY_NBR', outputs='PORT_ENG_NAME:P8170_TXT_FRGN_NAME',
          comment=S + 'TXT_FRGN_NBR (KEY-LISTVAL / LOV_FRGN -> LOV_SEA_FRGN_PORTS = Popup LOV, cascading parent the '
                      'country; name = Additional Output; optional)'),
     dict(name='P8170_TXT_FRGN_NAME', kind='NATIVE_DISPLAY_ONLY', label='اسم الميناء', newline=False, span=6,

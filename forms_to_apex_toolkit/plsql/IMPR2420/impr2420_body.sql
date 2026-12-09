@@ -30,13 +30,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number (Forms Number item): the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return / item): trimmed text, never TO_NUMBER - a LOV may return characters
+    -- (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- ardpdf parameter: &P_PARAMETER<n>=<value>, URL-escaped (UTF-8), as PRINT_IMPR2110_ARD
     FUNCTION ard_parameter (p_n IN PLS_INTEGER, p_value IN VARCHAR2)
@@ -73,7 +74,7 @@ AS
                                       P_MODULE_ID        IN  VARCHAR2,
                                       P_CURR_PORT_CD     IN  VARCHAR2)
     IS
-        v_curr_port_cd NUMBER := number_or_null(P_CURR_PORT_CD);
+        v_curr_port_cd VARCHAR2(100) := page_value(P_CURR_PORT_CD);
     BEGIN
         -- BUTTON_LAST CALL_RUN_REPORT: P_SYS_ID = :GLOBAL.SYSTEM_OBJ, P_REP_NO = SEQ_NO of the module (not
         -- SC_PORT_SETTING, where neither exists: the number was '-'; user decision 2026-12-03)

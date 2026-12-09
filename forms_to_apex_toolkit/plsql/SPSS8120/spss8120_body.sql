@@ -29,13 +29,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number: the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return / item): trimmed text, never TO_NUMBER - a LOV may return characters
+    -- (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- the port of the report: the user's port outside head office (P_PORT_CD hidden and set to it), else the item
     FUNCTION report_port (p_port_cd IN VARCHAR2, p_curr_port_cd IN VARCHAR2)
@@ -68,10 +69,10 @@ AS
 
     -- Source: PU CHECK_VALUE, the count before REP.Run_Product (both Forms branches: the port is report_port)
     --   SELECT count(*) into v_count FROM COUNTRIES L_CTRY, SHIPS SHP, SHPG_AGNTS SHAG, VSSL_MFSTS VM WHERE ...
-    FUNCTION manifests_count (p_port_cd   IN NUMBER,
-                              p_ship_cd   IN NUMBER,
-                              p_imo_cd    IN NUMBER,
-                              p_mfst_type IN NUMBER,
+    FUNCTION manifests_count (p_port_cd   IN VARCHAR2,
+                              p_ship_cd   IN VARCHAR2,
+                              p_imo_cd    IN VARCHAR2,
+                              p_mfst_type IN VARCHAR2,
                               p_from      IN DATE,
                               p_to        IN DATE)
        RETURN NUMBER
@@ -146,7 +147,7 @@ AS
     FUNCTION P_PORT_CD_VALIDATION (P_PORT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(P_PORT_CD);
+        v_port_cd VARCHAR2(100) := page_value(P_PORT_CD);
         v_count   NUMBER;
     BEGIN
         IF TRIM(P_PORT_CD) IS NULL THEN
@@ -165,8 +166,8 @@ AS
                                           P_CURR_PORT_CD           IN  VARCHAR2,
                                           P_L_CTRY_CRTY_ARBC_NAME  OUT VARCHAR2)
     IS
-        v_port_cd NUMBER := number_or_null(report_port(P_PORT_CD, P_CURR_PORT_CD));
-        v_ship_cd NUMBER := number_or_null(P_SHIP_CD);
+        v_port_cd VARCHAR2(100) := page_value(report_port(P_PORT_CD, P_CURR_PORT_CD));
+        v_ship_cd VARCHAR2(100) := page_value(P_SHIP_CD);
     BEGIN
         P_L_CTRY_CRTY_ARBC_NAME := NULL;
         IF TRIM(P_SHIP_CD) IS NULL THEN
@@ -221,14 +222,14 @@ AS
         IF v_from > v_to THEN
             FORMS_APX.DISPLAY_ARABIC_ERROR(1, 50);
         END IF;
-        IF manifests_count(number_or_null(v_port_cd), number_or_null(P_SHIP_CD), number_or_null(P_IMO_CD),
-                           number_or_null(P_MFST_TYPE), v_from, v_to) = 0 THEN
+        IF manifests_count(page_value(v_port_cd), page_value(P_SHIP_CD), page_value(P_IMO_CD),
+                           page_value(P_MFST_TYPE), v_from, v_to) = 0 THEN
             FORMS_APX.CHECK_ERROR(c_msg_no_rows);
         END IF;
         P_REPORT_URL := PRINT_SPSS8120_ARD(p_curr_port_cd => v_port_cd,
-                                           p_ship_cd      => TO_CHAR(number_or_null(P_SHIP_CD)),
-                                           p_imo_cd       => TO_CHAR(number_or_null(P_IMO_CD)),
-                                           p_mfst_type    => TO_CHAR(number_or_null(P_MFST_TYPE)),
+                                           p_ship_cd      => page_value(P_SHIP_CD),
+                                           p_imo_cd       => page_value(P_IMO_CD),
+                                           p_mfst_type    => page_value(P_MFST_TYPE),
                                            p_start_dt     => TO_CHAR(v_from, c_ard_date_format),
                                            p_end_dt       => TO_CHAR(v_to, c_ard_date_format),
                                            p_module_name  => P_HERO_TITLE,

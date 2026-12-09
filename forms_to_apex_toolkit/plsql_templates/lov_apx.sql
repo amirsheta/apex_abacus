@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 037
+-- Version     : 038
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -181,11 +181,15 @@
 --                          P_MFST_TYPE, no port: manifests of the type holding a BL delivered to the port item -
 --                          SPSS8180.rdf filters VB.DLVRY_PORT_CD; R = D = MFST_NBR, MFST_DT Hijri text). Existing
 --                          functions unchanged. Previous version: rollback/LOV_APX/v036/
+--               2026-12-09 Claude Code 038 SPSS8193: new LOV_BROKER_DECLARATIONS (LOV form LOV_BRKR_DCLTNS: the
+--                          declarations of the port and type, DCLTN_DT DESC, DCLTN_NBR DESC; R = D = DCLTN_NBR, DCLTN_DT
+--                          Hijri text = Additional Output). Existing functions unchanged. Previous version:
+--                          rollback/LOV_APX/v037/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '037';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '038';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -660,6 +664,16 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         ORDER BY ORDER_BY_COL), called by SPSS7507 SUB_RESON_LOV_BTN. P_REASON_ITEM = the item / grid column of
     --         the reason. R = D = SUB_RESON_CD.
     FUNCTION MANUAL_INSPECTION_SUB_REASONS (P_REASON_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8193 PU CHECK_LIST_VAL (D_DCLTN_NBR KEY-LISTVAL / LOV_DECLT_NBR) -> LOV form LOV_BRKR_DCLTNS (PORT_CD,
+    --         DCLTN_TYPE_CD; DCLTN_NBR = the Popup LOV search; P_SELECT / P_LIC_TYPE / DCLTN_STA_CD not sent, so the
+    --         WHERE is (NVL(DEC_DHL, 0) = 1 OR DCLTN_STA_CD = DCLTN_STA_CD); ORDER BY DCLTN_DT DESC, DCLTN_NBR DESC).
+    --         R = D = DCLTN_NBR (the number repeats: no manual entry), DCLTN_DT Hijri text = :GLOBAL.DCLTN_DT
+    --         (Additional Output), TYPE_NAME, DCLTN_STA_DESC, importer / exporter name (POST-QUERY of the LOV form:
+    --         IMPR_NBR for an import declaration (types 1, 2), AGENT_NBR otherwise). Version 038.
+    FUNCTION LOV_BROKER_DECLARATIONS (P_PORT_ITEM       IN VARCHAR2,
+                                      P_DCLTN_TYPE_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -1628,6 +1642,25 @@ AS
               || ' FROM manual_insp_sub_rsns s WHERE s.reson_cd = ' || v_reason || ' AND s.status = 1'
               || ' ORDER BY s.order_by_col';
     END MANUAL_INSPECTION_SUB_REASONS;
+
+    FUNCTION LOV_BROKER_DECLARATIONS (P_PORT_ITEM       IN VARCHAR2,
+                                      P_DCLTN_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'd.dcltn_nbr d, d.dcltn_nbr r, d.dcltn_nbr, '
+              || HIJRI_TEXT_SQL ('d.dcltn_dt') || ' dcltn_dt, dt.type_name, ds.dcltn_sta_desc,'
+              || ' NVL(imp.arbc_impr_name, ''غير معروف'') impr_name'
+              || ' FROM declarations d, dcltn_types dt, dcltn_status ds, importers imp'
+              || ' WHERE d.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND d.dcltn_type_cd = NVL(' || BIND_VARIABLE (P_DCLTN_TYPE_ITEM) || ', d.dcltn_type_cd)'
+              || ' AND (NVL(d.dec_dhl, 0) = 1 OR d.dcltn_sta_cd = d.dcltn_sta_cd)'
+              || ' AND dt.type_id (+) = d.dcltn_type_cd'
+              || ' AND ds.dcltn_sta_cd (+) = d.dcltn_sta_cd AND ds.dcltn_type_cd (+) = d.dcltn_type_cd'
+              || ' AND imp.port_cd (+) = d.port_cd'
+              || ' AND imp.impr_nbr (+) = CASE WHEN d.dcltn_type_cd IN (1, 2) THEN d.impr_nbr ELSE d.agent_nbr END'
+              || ' ORDER BY d.dcltn_dt DESC, d.dcltn_nbr DESC';
+    END LOV_BROKER_DECLARATIONS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

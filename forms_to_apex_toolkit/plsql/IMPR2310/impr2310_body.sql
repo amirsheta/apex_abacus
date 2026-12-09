@@ -40,13 +40,14 @@ AS
     -- PRIVATE HELPERS
     -- =========================================================================
 
-    -- a typed number (Forms Number item): the number, or NULL when it is empty or not digits only
-    FUNCTION number_or_null (p_value IN VARCHAR2)
-       RETURN NUMBER
+    -- a value of the page (LOV return / item): trimmed text, never TO_NUMBER - a LOV may return characters
+    -- (user rule 2026-12-09); a NUMBER column compared with it converts the text side only
+    FUNCTION page_value (p_value IN VARCHAR2)
+       RETURN VARCHAR2
     IS
     BEGIN
-        RETURN CASE WHEN REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN TO_NUMBER(TRIM(p_value)) END;
-    END number_or_null;
+        RETURN TRIM(p_value);
+    END page_value;
 
     -- the port sent to the report: the user's port outside head office (WHEN-NEW-FORM-INSTANCE :P_PORT_CD :=
     -- P_CURR_PORT_CD), else the port item, else P_CURR_PORT_CD (as IMPR2130 NVL(P_PORT_CD, P_CURR_PORT_CD))
@@ -91,10 +92,10 @@ AS
     -- SUPP_SRCE_CD / SUPP_LETR_DT were unqualified (one table: IMP.).
     FUNCTION journal_count (p_select1      IN VARCHAR2,
                             p_report       IN VARCHAR2,
-                            p_impr_nbr     IN NUMBER,
+                            p_impr_nbr     IN VARCHAR2,
                             p_ltr_nbr      IN VARCHAR2,
                             p_ltr_date     IN DATE,
-                            p_supp_srce_cd IN NUMBER,
+                            p_supp_srce_cd IN VARCHAR2,
                             p_start_dt     IN DATE,
                             p_end_dt       IN DATE)
        RETURN NUMBER
@@ -187,7 +188,7 @@ AS
     FUNCTION P_PORT_CD_VALIDATION (P_PORT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
-        v_port_cd NUMBER := number_or_null(P_PORT_CD);
+        v_port_cd VARCHAR2(100) := page_value(P_PORT_CD);
         v_count   NUMBER;
     BEGIN
         IF TRIM(P_PORT_CD) IS NULL THEN
@@ -241,7 +242,7 @@ AS
     --              request 2026-12-05); this member keeps only the Forms check.
     PROCEDURE IMPR_NBR_WHEN_VALIDATE_ITEM (P_IMPR_NBR  IN OUT VARCHAR2)
     IS
-        v_impr_nbr NUMBER := number_or_null(P_IMPR_NBR);
+        v_impr_nbr VARCHAR2(100) := page_value(P_IMPR_NBR);
         v_count    NUMBER;
     BEGIN
         IF TRIM(P_IMPR_NBR) IS NULL THEN
@@ -277,10 +278,10 @@ AS
                                P_CURR_PORT_CD   IN  VARCHAR2,
                                P_REPORT_URL     OUT VARCHAR2)
     IS
-        v_impr_nbr     NUMBER;
+        v_impr_nbr     VARCHAR2(100);
         v_ltr_nbr      VARCHAR2(60);
         v_ltr_date     DATE;
-        v_supp_srce_cd NUMBER;
+        v_supp_srce_cd VARCHAR2(100);
         v_start_dt     DATE;
         v_end_dt       DATE;
         v_port_cd      VARCHAR2(30) := report_port(P_PORT_CD, P_CURR_PORT_CD);
@@ -289,7 +290,7 @@ AS
         FORMS_APX.CHECK_ERROR(REPORT_VALIDATION(P_REPORT => P_REPORT));
         FORMS_APX.CHECK_ERROR(P_PORT_CD_VALIDATION(P_PORT_CD => v_port_cd));
         IF P_SELECT1 = c_select_importer THEN          -- SELECT1.WHEN-RADIO-CHANGED cleared the letter / period items
-            v_impr_nbr := number_or_null(P_IMPR_NBR);
+            v_impr_nbr := page_value(P_IMPR_NBR);
             IF v_impr_nbr IS NULL THEN
                 FORMS_APX.CHECK_ERROR(c_msg_importer);
             END IF;
@@ -299,7 +300,7 @@ AS
             FORMS_APX.CHECK_ERROR(FORMS_APX.HIJRI_DATE_ERROR(P_END_DT));
             v_ltr_nbr      := TRIM(P_LTR_NBR);
             v_ltr_date     := CASE WHEN P_LTR_DATE IS NOT NULL THEN FORMS_APX.HIJRI_TEXT_TO_DATE(P_LTR_DATE) END;
-            v_supp_srce_cd := number_or_null(P_SUPP_SRCE_CD);
+            v_supp_srce_cd := page_value(P_SUPP_SRCE_CD);
             v_start_dt     := CASE WHEN P_START_DT IS NOT NULL THEN FORMS_APX.HIJRI_TEXT_TO_DATE(P_START_DT) END;
             v_end_dt       := CASE WHEN P_END_DT IS NOT NULL THEN FORMS_APX.HIJRI_TEXT_TO_DATE(P_END_DT) END;
             IF v_ltr_nbr IS NULL AND (v_start_dt IS NULL OR v_end_dt IS NULL) THEN

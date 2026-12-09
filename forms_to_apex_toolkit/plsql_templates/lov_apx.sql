@@ -538,9 +538,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Source: SPSS8180 P_MFST_NBR KEY-LISTVAL -> LOV form LOV_VSSL_MFSTS (P_MFST_TYPE only; the report SPSS8180.rdf
     --         keeps the BLs with VB.DLVRY_PORT_CD = the port, so the list shows the manifests of the type with at least
     --         one BL delivered to the port item, whatever the manifest port). R = D = MFST_NBR, MFST_DT Hijri text
-    --         (Additional Output). Version 037.
-    FUNCTION LOV_DELIVERY_PORT_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
-                                          P_MFST_TYPE_ITEM IN VARCHAR2)
+    --         (Additional Output). The port item is hidden (not rendered) outside head office, so an empty port
+    --         falls back to P_DEFAULT_PORT_ITEM (the user port P_CURR_PORT_CD). Version 037.
+    FUNCTION LOV_DELIVERY_PORT_MANIFESTS (P_PORT_ITEM         IN VARCHAR2,
+                                          P_MFST_TYPE_ITEM    IN VARCHAR2,
+                                          P_DEFAULT_PORT_ITEM IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD')
        RETURN VARCHAR2;
 
 
@@ -1362,8 +1364,9 @@ AS
     END LOV_SEA_FOREIGN_PORTS;
 
 
-    FUNCTION LOV_DELIVERY_PORT_MANIFESTS (P_PORT_ITEM      IN VARCHAR2,
-                                          P_MFST_TYPE_ITEM IN VARCHAR2)
+    FUNCTION LOV_DELIVERY_PORT_MANIFESTS (P_PORT_ITEM         IN VARCHAR2,
+                                          P_MFST_TYPE_ITEM    IN VARCHAR2,
+                                          P_DEFAULT_PORT_ITEM IN VARCHAR2 DEFAULT 'P_CURR_PORT_CD')
        RETURN VARCHAR2
     IS
     BEGIN
@@ -1374,7 +1377,8 @@ AS
               || ' WHERE vm.mfst_type = ' || BIND_VARIABLE (P_MFST_TYPE_ITEM)
               || ' AND EXISTS (SELECT 1 FROM vssl_bls vb WHERE vb.port_cd = vm.port_cd AND vb.mfst_type = vm.mfst_type'
               || ' AND vb.mfst_nbr = vm.mfst_nbr AND vb.mfst_dt = vm.mfst_dt'
-              || ' AND vb.dlvry_port_cd = ' || BIND_VARIABLE (P_PORT_ITEM) || ')'
+              || ' AND vb.dlvry_port_cd = NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', '
+              || BIND_VARIABLE (P_DEFAULT_PORT_ITEM) || '))'
               || ' AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd'
               || ' ORDER BY vm.mfst_dt DESC, vm.mfst_nbr DESC';
     END LOV_DELIVERY_PORT_MANIFESTS;

@@ -58,18 +58,17 @@ MESSAGES = []   # no table written: no constraint message
 
 # ----------------------------------------------------------------------------- page 8110
 R_HERO, R_PARAMS = '8110:plug:HERO', '8110:plug:CALLING_PARAMETERS'
-PORT_VISIBLE = 'SPSS8110.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
 MFST_OUTPUTS = ['P8110_MFST_DT', 'P8110_L_SHP_VSSL_ARBC_NAME', 'P8110_VYG_NBR', 'P8110_ARRVL_DT']
 BL_OUTPUTS = ['P8110_BL_NBR', 'P8110_BL_SHPMT_GNRL_DESC', 'P8110_OWNER_NBR']
 S = 'Source: SPSS8110.CALLING_PARAMETERS.'
 
 PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
     dict(name='P8110_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
-         outputs='PORT_NAME:P8110_P_PORT_NAME', display_when=PORT_VISIBLE,
+         outputs='PORT_NAME:P8110_P_PORT_NAME',
          comment=S + 'P_PORT_CD (P_LOV_PORT -> REP_LOV_SD_PORTS = Popup LOV, name = Additional Output; hidden and set '
                      'to P_CURR_PORT_CD outside head office - WHEN-NEW-FORM-INSTANCE)'),
     dict(name='P8110_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', label='اسم الجمرك', newline=False, span=9,
-         display_when=PORT_VISIBLE, comment=S + 'P_PORT_NAME (P_PORT_CD.POST-CHANGE / :GLOBAL.PORT_NAME)'),
+         comment=S + 'P_PORT_NAME (P_PORT_CD.POST-CHANGE / :GLOBAL.PORT_NAME)'),
     dict(name='P8110_MFST_TYPE', kind='NATIVE_SELECT_LIST', label='نوع المانفيست', lov='LOV_MFST_TYPES', span=3,
          req_label=True, comment=S + 'MFST_TYPE (List Item, PU POPULAT_LIST: CG_REF_CODES MFST_TYPES)'),
     dict(name='P8110_MFST_NBR', kind='NATIVE_POPUP_LOV', label='رقم المانفيست', lov='SPSS8110_MANIFESTS', maxlen=7,
@@ -146,6 +145,11 @@ PRINT_SUBMIT = ['P8110_P_PORT_CD', 'P8110_MFST_TYPE', 'P8110_MFST_NBR', 'P8110_M
 OPEN_URL = "var u = $v('P8110_REPORT_URL'); if (u) { window.open(u, '_blank'); }"
 
 DAS = [   # name, event, selection, condition, init, actions, source  (gen_common.da)
+    # D2 fix (user 2026-12-09): the port items are always rendered (a server condition left the cascading LOVs
+    # without P8110_P_PORT_CD = no manifest); outside head office they are hidden on page load
+    ('P_PORT_CD HIDE', 'ready', None, ('JAVASCRIPT_EXPRESSION', "$v('P8110_P_CURR_PORT_NAME') !== ''"), False,
+     [dict(action='NATIVE_HIDE', items='P8110_P_PORT_CD,P8110_P_PORT_NAME')],
+     'WHEN-NEW-FORM-INSTANCE (SET_ITEM_PROPERTY P_PORT_CD VISIBLE FALSE when P_CURR_PORT_CD != 99)'),
     ('P_PORT_CD WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P8110_P_PORT_CD'), None, False,
      [CLEAR(['P8110_P_PORT_NAME']),
       FOS('FORMS_APX.CHECK_ERROR(SPSS8110.P_PORT_CD_VALIDATION(P_PORT_CD => :P8110_P_PORT_CD));', ['P8110_P_PORT_CD'])],

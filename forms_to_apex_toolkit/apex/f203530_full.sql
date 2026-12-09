@@ -59897,7 +59897,6 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (7507) then ''09-12-2026 10:30''',
 '    when :APP_PAGE_ID in (7508, 750801) then ''09-12-2026 10:35''',
 '    when :APP_PAGE_ID in (7610, 761001) then ''09-12-2026 10:44''',
-'    when :APP_PAGE_ID in (8110) then ''09-12-2026 10:55''',
 '    when :APP_PAGE_ID in (8115) then ''09-12-2026 11:00''',
 '    when :APP_PAGE_ID in (8116) then ''09-12-2026 11:04''',
 '    when :APP_PAGE_ID in (8120) then ''09-12-2026 11:12''',
@@ -59907,6 +59906,7 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (8160) then ''09-12-2026 11:41''',
 '    when :APP_PAGE_ID in (8170) then ''09-12-2026 11:51''',
 '    when :APP_PAGE_ID in (8180) then ''09-12-2026 12:03''',
+'    when :APP_PAGE_ID in (8110) then ''09-12-2026 12:51''',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 );
@@ -220962,9 +220962,6 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
-,p_display_when=>'SPSS8110.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
-,p_display_when2=>'PLSQL'
-,p_display_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543248452991997409)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -220986,9 +220983,6 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
-,p_display_when=>'SPSS8110.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
-,p_display_when2=>'PLSQL'
-,p_display_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543248452991997409)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -221337,8 +221331,29 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(921353033443127670)
-,p_name=>'P_PORT_CD WHEN-VALIDATE-ITEM'
+,p_name=>'P_PORT_CD HIDE'
 ,p_event_sequence=>10
+,p_triggering_condition_type=>'JAVASCRIPT_EXPRESSION'
+,p_triggering_expression=>'$v(''P8110_P_CURR_PORT_NAME'') !== '''''
+,p_bind_type=>'bind'
+,p_bind_event_type=>'ready'
+,p_da_event_comment=>'Source: SPSS8110.WHEN-NEW-FORM-INSTANCE (SET_ITEM_PROPERTY P_PORT_CD VISIBLE FALSE when P_CURR_PORT_CD != 99) / spec 10'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(921353033444127670)
+,p_event_id=>wwv_flow_api.id(921353033443127670)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_HIDE'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P8110_P_PORT_CD,P8110_P_PORT_NAME'
+,p_attribute_01=>'N'
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(921353033443127680)
+,p_name=>'P_PORT_CD WHEN-VALIDATE-ITEM'
+,p_event_sequence=>20
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8110_P_PORT_CD'
 ,p_bind_type=>'bind'
@@ -221346,8 +221361,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8110.CALLING_PARAMETERS.P_PORT_CD.POST-CHANGE (name = Additional Output of the Popup LOV, check only) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(921353033444127670)
-,p_event_id=>wwv_flow_api.id(921353033443127670)
+ p_id=>wwv_flow_api.id(921353033444127680)
+,p_event_id=>wwv_flow_api.id(921353033443127680)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -221356,8 +221371,8 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_elements=>'P8110_P_PORT_NAME'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(921353033444127680)
-,p_event_id=>wwv_flow_api.id(921353033443127670)
+ p_id=>wwv_flow_api.id(921353033444127690)
+,p_event_id=>wwv_flow_api.id(921353033443127680)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
@@ -221369,9 +221384,9 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(921353033443127680)
+ p_id=>wwv_flow_api.id(921353033443127690)
 ,p_name=>'MFST_NBR WHEN-VALIDATE-ITEM'
-,p_event_sequence=>20
+,p_event_sequence=>30
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8110_MFST_NBR'
 ,p_bind_type=>'bind'
@@ -221379,8 +221394,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8110.CALLING_PARAMETERS.MFST_NBR (a new manifest: its values come again as Additional Outputs; the BL is cleared by the cascading LOV) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(921353033444127690)
-,p_event_id=>wwv_flow_api.id(921353033443127680)
+ p_id=>wwv_flow_api.id(921353033444127700)
+,p_event_id=>wwv_flow_api.id(921353033443127690)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -221389,9 +221404,9 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_elements=>'P8110_MFST_DT,P8110_L_SHP_VSSL_ARBC_NAME,P8110_VYG_NBR,P8110_ARRVL_DT,P8110_CRTY_ARBC_NAME,P8110_BL_NBR,P8110_BL_SHPMT_GNRL_DESC,P8110_OWNER_NBR'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(921353033443127690)
+ p_id=>wwv_flow_api.id(921353033443127700)
 ,p_name=>'MFST_DT WHEN-NEW-ITEM-INSTANCE'
-,p_event_sequence=>30
+,p_event_sequence=>40
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8110_MFST_DT'
 ,p_bind_type=>'bind'
@@ -221399,8 +221414,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8110.CALLING_PARAMETERS.WHEN-NEW-ITEM-INSTANCE (vessel nationality; the other values are Additional Outputs) - spec D3 / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(921353033444127700)
-,p_event_id=>wwv_flow_api.id(921353033443127690)
+ p_id=>wwv_flow_api.id(921353033444127710)
+,p_event_id=>wwv_flow_api.id(921353033443127700)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -221413,35 +221428,14 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(921353033443127700)
+ p_id=>wwv_flow_api.id(921353033443127710)
 ,p_name=>'BL_SEQ WHEN-VALIDATE-ITEM'
-,p_event_sequence=>40
+,p_event_sequence=>50
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8110_BL_SEQ'
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'change'
 ,p_da_event_comment=>'Source: SPSS8110.CALLING_PARAMETERS.BL_SEQ.POST-CHANGE (values = Additional Outputs of the Popup LOV) / spec 10'
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(921353033444127710)
-,p_event_id=>wwv_flow_api.id(921353033443127700)
-,p_event_result=>'TRUE'
-,p_action_sequence=>10
-,p_execute_on_page_init=>'N'
-,p_action=>'NATIVE_CLEAR'
-,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P8110_BL_NBR,P8110_BL_SHPMT_GNRL_DESC,P8110_OWNER_NBR'
-);
-wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(921353033443127710)
-,p_name=>'REPORT_PRINT'
-,p_event_sequence=>50
-,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
-,p_triggering_element=>'document'
-,p_bind_type=>'bind'
-,p_bind_event_type=>'custom'
-,p_bind_event_type_custom=>'REPORT_PRINT'
-,p_da_event_comment=>'Source: SPSS8110.KEY-PRINT / KEY-F4 -> PU PRINT_CHECK_VAL, KEY-F5 -> PU CHECK_VALUE (same code, spec D1), report SPSS8110_ARD (page 0 button REPORT_PRINT triggers the custom event; standard 13-b) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(921353033444127720)
@@ -221451,11 +221445,32 @@ wwv_flow_api.create_page_da_action(
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_CLEAR'
 ,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P8110_REPORT_URL'
+,p_affected_elements=>'P8110_BL_NBR,P8110_BL_SHPMT_GNRL_DESC,P8110_OWNER_NBR'
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(921353033443127720)
+,p_name=>'REPORT_PRINT'
+,p_event_sequence=>60
+,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
+,p_triggering_element=>'document'
+,p_bind_type=>'bind'
+,p_bind_event_type=>'custom'
+,p_bind_event_type_custom=>'REPORT_PRINT'
+,p_da_event_comment=>'Source: SPSS8110.KEY-PRINT / KEY-F4 -> PU PRINT_CHECK_VAL, KEY-F5 -> PU CHECK_VALUE (same code, spec D1), report SPSS8110_ARD (page 0 button REPORT_PRINT triggers the custom event; standard 13-b) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(921353033444127730)
-,p_event_id=>wwv_flow_api.id(921353033443127710)
+,p_event_id=>wwv_flow_api.id(921353033443127720)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P8110_REPORT_URL'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(921353033444127740)
+,p_event_id=>wwv_flow_api.id(921353033443127720)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
@@ -221468,8 +221483,8 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(921353033444127740)
-,p_event_id=>wwv_flow_api.id(921353033443127710)
+ p_id=>wwv_flow_api.id(921353033444127750)
+,p_event_id=>wwv_flow_api.id(921353033443127720)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
 ,p_execute_on_page_init=>'N'

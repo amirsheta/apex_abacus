@@ -85,23 +85,24 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8180 AS
        RETURN VARCHAR2;
 
     -- Source: LOV_MFST_NBR.WHEN-BUTTON-PRESSED (LOV form LOV_VSSL_MFSTS -> :GLOBAL.MFST_NBR / MFST_DT)
-    -- APEX  : Popup LOV P8180_P_MFST_NBR on SPSS8180_MANIFESTS (cascading parents port + type, MFST_DT = Additional
-    --         Output to P8180_START_DT); no member (spec D2).
+    -- APEX  : Popup LOV P8180_P_MFST_NBR on SPSS8180_MANIFESTS (LOV_APX.LOV_DELIVERY_PORT_MANIFESTS: manifests with a BL
+    --         delivered to the port; cascading parents port + type, MFST_DT = Additional Output to P8180_P_MFST_DT);
+    --         no member (spec D2).
 
     -- =========================================================================
     -- BLOCK TOOLBAR  (PRINT -> page 0 button REPORT_PRINT)
     -- =========================================================================
     -- Source: PU CHECK_VAL (KEY-F5) = PU PRINT_CHECK_VAL (KEY-F4) - spec D1:
-    --   IF :START_DT IS NULL THEN MESSAGE(' يجب إدخال رقم وتاريخ المانفيست '); FTF;
+    --   IF :P_MFST_DT IS NULL THEN MESSAGE(' يجب إدخال رقم وتاريخ المانفيست '); FTF;
     --   P_CURR_PORT_CD := NVL(:P_PORT_CD, :PARAMETER.P_CURR_PORT_CD);
-    --   SELECT COUNT(1) FROM DUAL WHERE EXISTS (the joins of the report query CG$Q_VSSL_BL_ITEMS + VBI.MFST_TYPE =
-    --   :P_MFST_TYPE); 0 -> 'لا يوجد سجلات تحقق المطلوب'; else REP.Run_Product(SPSS8180) with P_MODULE_NAME,
-    --   P_MFST_DT (TO_CHAR(:START_DT,'MI-MM-YYYY')), P_MFST_NBR, P_MFST_TYPE, P_CURR_PORT_CD, P_REPORT_NO.
+    --   SELECT COUNT(1) FROM DUAL WHERE EXISTS (the joins of the report query + VB.DLVRY_PORT_CD = P_CURR_PORT_CD
+    --   + VB.MFST_TYPE = :P_MFST_TYPE + TO_CHAR(VB.MFST_DT,'MI-MM-YYYY') = TO_CHAR(:P_MFST_DT,'MI-MM-YYYY')); 0 -> 'لا يوجد سجلات تحقق المطلوب'; else REP.Run_Product(SPSS8180) with P_MODULE_NAME,
+    --   P_MFST_DT (TO_CHAR(:P_MFST_DT,'MI-MM-YYYY')), P_MFST_NBR, P_MFST_TYPE, P_CURR_PORT_CD, P_REPORT_NO.
     -- APEX  : DA "REPORT_PRINT" (custom event of page 0): FOS, Items to Return P8180_REPORT_URL.
     PROCEDURE PRINT_CHECK_VAL (P_PORT_CD        IN  VARCHAR2,
                                P_MFST_TYPE      IN  VARCHAR2,
                                P_MFST_NBR       IN  VARCHAR2,
-                               P_MFST_DT       IN  VARCHAR2,
+                               P_MFST_DT        IN  VARCHAR2,
                                P_REPORT_NO      IN  VARCHAR2,
                                P_HERO_TITLE     IN  VARCHAR2,
                                P_CURR_PORT_CD   IN  VARCHAR2,
@@ -113,12 +114,13 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8180 AS
     -- Source: REP.Run_Product(REPORTS, :PARAMETER.P_REPORT_PATH || :PARAMETER.P_REPORT_FILE, ...)
     -- Returns the ardpdf link of SPSS8180_ARD.ARD_SPSS8180 (standard 13-c), parameters in the order of
     -- plsql/SPSS8180/SPSS8180_ARD_spec.sql: 1 P_CURR_PORT_CD, 2 P_MFST_NBR, 3 P_MFST_DT 'YYYY-MM-MI',
-    -- 4 P_MODULE_NAME, 5 P_REPORT_NO. P_MFST_TYPE is not sent: SPSS8180.rdf has no such parameter (spec D7).
+    -- 4 P_MFST_TYPE, 5 P_MODULE_NAME, 6 P_REPORT_NO (SPSS8180.rdf filters the type, unlike SPSS8150).
     -- ARD_URL / ARD_DSNAME: SC_PORT_SETTING (SYSOBJ_ID 999, PORT_CD 99); missing -> error message.
     -- Not sent: DESTYPE, PARAMFORM, PRINTJOB, MAXIMIZE, ORACLE_SHUTDOWN (Reports options).
     FUNCTION PRINT_SPSS8180_ARD (p_curr_port_cd  IN VARCHAR2,
                                  p_mfst_nbr      IN VARCHAR2,
                                  p_mfst_dt       IN VARCHAR2,
+                                 p_mfst_type     IN VARCHAR2,
                                  p_module_name   IN VARCHAR2,
                                  p_report_no     IN VARCHAR2)
        RETURN VARCHAR2;

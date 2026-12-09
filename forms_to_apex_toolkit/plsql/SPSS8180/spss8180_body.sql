@@ -59,63 +59,58 @@ AS
         RETURN CHR(38) || 'P_PARAMETER' || p_n || '=' || UTL_URL.ESCAPE(p_value, TRUE, 'UTF-8');
     END ard_parameter;
 
-    -- Source: PU CHECK_VAL, the count before REP.Run_Product (the joins of the report query CG$Q_VSSL_BL_ITEMS
-    --         + VBI.MFST_TYPE = :P_MFST_TYPE, which the report itself does not filter - spec D7)
+    -- Source: PU CHECK_VAL, the count before REP.Run_Product. The three CG_REF_CODES outer joins of the Forms query
+    --         are left out: an outer join to a code table never removes a row (spec D6).
     FUNCTION bl_item_count (p_port_cd   IN NUMBER,
-                                 p_mfst_type IN NUMBER,
-                                 p_mfst_nbr  IN NUMBER,
-                                 p_mfst_dt   IN DATE)
+                            p_mfst_type IN NUMBER,
+                            p_mfst_nbr  IN NUMBER,
+                            p_mfst_dt   IN DATE)
        RETURN NUMBER
     IS
         v_count NUMBER;
     BEGIN
+        -- PU CHECK_VAL / PRINT_CHECK_VAL: the FROM / WHERE of SPSS8180.rdf, delivery port = the chosen port
         SELECT COUNT(1)
           INTO v_count
           FROM dual
-         WHERE EXISTS (SELECT vbi.mfst_type
-                         FROM cg_ref_codes cg1, cg_ref_codes cg, countries l_ctry2, foriegn_ports l_fp,
-                              shpg_agnts l_shag2, bl_owners l_bo, vssl_bls vb, sea_goods_types sgt, countries l_ctry,
-                              ships l_shp, shpg_agnts l_shag, vssl_mfsts vm, cntnr_types l_cntt, vssl_cntnrs l_vc,
-                              vssl_bl_items vbi
+         WHERE EXISTS (SELECT vb.mfst_nbr
+                         FROM cntnr_types cntt, vssl_cntnrs vc, pkg_types l_pt, countries l_ctry, ships shp,
+                              shpg_agnts shag, vssl_mfsts vm, shpg_agnts l_shag, bl_owners bo, countries l_ctry2,
+                              foriegn_ports l_fp, vssl_bls vb, vssl_bl_items vbi
                         WHERE vb.mfst_nbr = bl_item_count.p_mfst_nbr
-                          AND vbi.mfst_type = bl_item_count.p_mfst_type
                           AND TO_CHAR(vb.mfst_dt, c_ard_date_format) = TO_CHAR(bl_item_count.p_mfst_dt, c_ard_date_format)
-                          AND vb.port_cd = bl_item_count.p_port_cd
-                          AND vbi.mfst_nbr IS NOT NULL
-                          AND vbi.port_cd = l_vc.port_cd
-                          AND vbi.mfst_type = l_vc.mfst_type
-                          AND vbi.mfst_nbr = l_vc.mfst_nbr
-                          AND vbi.mfst_dt = l_vc.mfst_dt
-                          AND vbi.cntnr_seq = l_vc.cntnr_seq
-                          AND l_vc.cntnr_type_cd = l_cntt.cntnr_type_cd
-                          AND l_vc.port_cd = vm.port_cd
-                          AND l_vc.mfst_type = vm.mfst_type
-                          AND l_vc.mfst_nbr = vm.mfst_nbr
-                          AND l_vc.mfst_dt = vm.mfst_dt
-                          AND vm.shpg_agnt_nbr = l_shag.shpg_agnt_nbr
-                          AND vm.port_cd = l_shp.port_cd
-                          AND vm.ship_cd = l_shp.ship_cd
-                          AND l_shp.ntly_ctry_cd = l_ctry.ctry_cd
-                          AND vbi.gds_type_cd = sgt.gds_type_cd
+                          AND vb.dlvry_port_cd = bl_item_count.p_port_cd
+                          AND vb.mfst_type = bl_item_count.p_mfst_type
                           AND vbi.port_cd = vb.port_cd
                           AND vbi.mfst_type = vb.mfst_type
                           AND vbi.mfst_nbr = vb.mfst_nbr
                           AND vbi.mfst_dt = vb.mfst_dt
                           AND vbi.bl_seq = vb.bl_seq
-                          AND vb.port_cd = l_bo.port_cd
-                          AND vb.mfst_type = l_bo.mfst_type
-                          AND vb.mfst_nbr = l_bo.mfst_nbr
-                          AND vb.mfst_dt = l_bo.mfst_dt
-                          AND vb.owner_nbr = l_bo.owner_nbr
-                          AND vb.shpg_agnt_nbr = l_shag2.shpg_agnt_nbr
                           AND vb.frgn_port_cd = l_fp.port_cd
                           AND vb.ctry_cd = l_fp.ctry_cd
                           AND vb.frgn_port_type_cd = l_fp.port_type_cd
                           AND l_fp.ctry_cd = l_ctry2.ctry_cd
-                          AND cg.rv_domain = 'MFST_TYPES'
-                          AND cg.rv_low_value = vbi.mfst_type
-                          AND cg1.rv_domain (+) = 'CNTNR_SHPMT_TYPE'
-                          AND cg1.rv_low_value (+) = l_vc.shpmt_type_cd);
+                          AND vb.port_cd = bo.port_cd (+)
+                          AND vb.mfst_type = bo.mfst_type (+)
+                          AND vb.mfst_nbr = bo.mfst_nbr (+)
+                          AND vb.mfst_dt = bo.mfst_dt (+)
+                          AND vb.owner_nbr = bo.owner_nbr (+)
+                          AND vb.shpg_agnt_nbr = l_shag.shpg_agnt_nbr
+                          AND vb.port_cd = vm.port_cd
+                          AND vb.mfst_type = vm.mfst_type
+                          AND vb.mfst_nbr = vm.mfst_nbr
+                          AND vb.mfst_dt = vm.mfst_dt
+                          AND vm.shpg_agnt_nbr = shag.shpg_agnt_nbr
+                          AND vm.port_cd = shp.port_cd
+                          AND vm.ship_cd = shp.ship_cd
+                          AND shp.ntly_ctry_cd = l_ctry.ctry_cd
+                          AND vbi.pkg_type_cd = l_pt.pkg_type_cd
+                          AND vbi.port_cd = vc.port_cd (+)
+                          AND vbi.mfst_type = vc.mfst_type (+)
+                          AND vbi.mfst_nbr = vc.mfst_nbr (+)
+                          AND vbi.mfst_dt = vc.mfst_dt (+)
+                          AND vbi.cntnr_seq = vc.cntnr_seq (+)
+                          AND vc.cntnr_type_cd = cntt.cntnr_type_cd (+));
         RETURN v_count;
     END bl_item_count;
 
@@ -195,7 +190,7 @@ AS
     PROCEDURE PRINT_CHECK_VAL (P_PORT_CD        IN  VARCHAR2,
                                P_MFST_TYPE      IN  VARCHAR2,
                                P_MFST_NBR       IN  VARCHAR2,
-                               P_MFST_DT       IN  VARCHAR2,
+                               P_MFST_DT        IN  VARCHAR2,
                                P_REPORT_NO      IN  VARCHAR2,
                                P_HERO_TITLE     IN  VARCHAR2,
                                P_CURR_PORT_CD   IN  VARCHAR2,
@@ -225,6 +220,7 @@ AS
         P_REPORT_URL := PRINT_SPSS8180_ARD(p_curr_port_cd => TO_CHAR(v_port_cd),
                                            p_mfst_nbr     => TO_CHAR(number_or_null(P_MFST_NBR)),
                                            p_mfst_dt      => TO_CHAR(v_mfst_dt, c_ard_date_format),
+                                           p_mfst_type    => TO_CHAR(number_or_null(P_MFST_TYPE)),
                                            p_module_name  => P_HERO_TITLE,
                                            p_report_no    => P_REPORT_NO);
     END PRINT_CHECK_VAL;
@@ -237,6 +233,7 @@ AS
     FUNCTION PRINT_SPSS8180_ARD (p_curr_port_cd  IN VARCHAR2,
                                  p_mfst_nbr      IN VARCHAR2,
                                  p_mfst_dt       IN VARCHAR2,
+                                 p_mfst_type     IN VARCHAR2,
                                  p_module_name   IN VARCHAR2,
                                  p_report_no     IN VARCHAR2)
        RETURN VARCHAR2
@@ -255,8 +252,9 @@ AS
                || ard_parameter(1, p_curr_port_cd)
                || ard_parameter(2, p_mfst_nbr)
                || ard_parameter(3, p_mfst_dt)
-               || ard_parameter(4, p_module_name)
-               || ard_parameter(5, p_report_no)
+               || ard_parameter(4, p_mfst_type)
+               || ard_parameter(5, p_module_name)
+               || ard_parameter(6, p_report_no)
                || CHR(38) || 'DsName=' || UTL_URL.ESCAPE(v_dsname, TRUE, 'UTF-8');
     END PRINT_SPSS8180_ARD;
 

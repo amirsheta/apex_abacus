@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 033
+-- Version     : 035
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -164,13 +164,22 @@
 --                          images XRAY_CNTNR_INSPCTS of the declaration P_DCLTN_ISN (export: VSSL_BLS.DCLTN_ISN, import:
 --                          SEA_DLVY_ORDERS.DCLTN_ISN), without a declaration the manifest type of the mode; R = ROWID of
 --                          VSSL_CNTNRS, D = CNTNR_MRK). Existing functions unchanged. Previous version: rollback/LOV_APX/v032/
+--               2026-12-09 Claude Code 034 SPSS7507: new MANUAL_INSPECTION_REASONS (LOV form LOV_MANUAL_INSP_RSN:
+--                          MANUAL_INSPCT_RESONS STATUS = 1 ORDER BY ORDER_BY_COL; R = D = RESON_CD, RESON_DESC) and
+--                          MANUAL_INSPECTION_SUB_REASONS (LOV form LOV_MANUAL_SUB_RSN: MANUAL_INSP_SUB_RSNS of the reason
+--                          P_RESON_CD, STATUS = 1; R = D = SUB_RESON_CD, RESON_DESC). Existing functions unchanged.
+--                          Previous version: rollback/LOV_APX/v033/
+--               2026-12-09 Claude Code 035 SPSS8140: new LOV_MANIFEST_OWNERS (LOV form LOV_BL_OWNERS with P_PORT_CD /
+--                          P_MFST_TYPE / P_MFST_NBR / P_MFST_DT: BL_OWNERS of the manifest picked by page items, Hijri date
+--                          item; R = D = OWNER_NBR, OWNER_NAME). Existing functions unchanged. Previous version:
+--                          rollback/LOV_APX/v034/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '033';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '033';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '033';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
@@ -503,6 +512,15 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
                                    P_MFST_TYPE_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 
+    -- Source: SPSS8140 LOV_MFST_OWNER -> LOV form LOV_BL_OWNERS (P_PORT_CD, P_MFST_TYPE, P_MFST_NBR, P_MFST_DT): the
+    --         owners BL_OWNERS of one manifest; the manifest date item holds the Hijri text. R = D = OWNER_NBR,
+    --         OWNER_NAME = :GLOBAL.OWNER_NAME (Additional Output). Version 035.
+    FUNCTION LOV_MANIFEST_OWNERS (P_PORT_ITEM      IN VARCHAR2,
+                                  P_MFST_TYPE_ITEM IN VARCHAR2,
+                                  P_MFST_NBR_ITEM  IN VARCHAR2,
+                                  P_MFST_DT_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
 
     -- Source: SPSS3120 PU CALL_MFST_BLS_LOV -> LOV form LOV_VSSL_BLS (P_PORT_CD, P_MFST_TYPE, P_MFST_NBR, P_MFST_DT;
     --         the other parameters are not sent: SHPG_AGNT_NBR / BL_STA_CD not null; ORDER BY BL_SEQ). The manifest date
@@ -607,6 +625,17 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         R = ROWID of VSSL_CNTNRS, D = CNTNR_MRK.
     FUNCTION LOV_XRAY_CNTNRS (P_DCLTN_MODE_ITEM IN VARCHAR2,
                               P_DCLTN_ISN_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_MANUAL_INSP_RSN (block MANUAL_INSPCT_RESONS WHERE STATUS = 1 ORDER BY ORDER_BY_COL), called by
+    --         SPSS7507 CNTNR_INSPECT_RSNS.RESON_CD.KEY-LISTVAL (:GLOBAL.REASON_CD / REASON_DESC). R = D = RESON_CD.
+    FUNCTION MANUAL_INSPECTION_REASONS
+       RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_MANUAL_SUB_RSN (WHEN-NEW-BLOCK-INSTANCE: RESON_CD = :PARAMETER.P_RESON_CD AND STATUS = 1,
+    --         ORDER BY ORDER_BY_COL), called by SPSS7507 SUB_RESON_LOV_BTN. P_REASON_ITEM = the item / grid column of
+    --         the reason. R = D = SUB_RESON_CD.
+    FUNCTION MANUAL_INSPECTION_SUB_REASONS (P_REASON_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -1285,6 +1314,19 @@ AS
               || ' ORDER BY vm.mfst_dt DESC, vm.mfst_nbr DESC';
     END LOV_MANIFEST_NUMBERS;
 
+    FUNCTION LOV_MANIFEST_OWNERS (P_PORT_ITEM      IN VARCHAR2,
+                                  P_MFST_TYPE_ITEM IN VARCHAR2,
+                                  P_MFST_NBR_ITEM  IN VARCHAR2,
+                                  P_MFST_DT_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'bo.owner_nbr d, bo.owner_nbr r, bo.owner_name, bo.owner_eng_name, bo.impr_nbr'
+              || ' FROM bl_owners bo'
+              || ' WHERE' || manifest_keys ('bo', P_PORT_ITEM, P_MFST_TYPE_ITEM, P_MFST_NBR_ITEM, P_MFST_DT_ITEM)
+              || ' ORDER BY bo.owner_nbr';
+    END LOV_MANIFEST_OWNERS;
+
 
     FUNCTION LOV_MANIFEST_BLS (P_PORT_ITEM      IN VARCHAR2,
                                P_MFST_TYPE_ITEM IN VARCHAR2,
@@ -1512,6 +1554,24 @@ AS
               || ' AND ad.dcltn_isn = ' || v_isn || ')))'
               || ' ORDER BY x.entry_date_time DESC';
     END LOV_XRAY_CNTNRS;
+
+    FUNCTION MANUAL_INSPECTION_REASONS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'r.reson_cd d, r.reson_cd r, r.reson_desc'
+              || ' FROM manual_inspct_resons r WHERE r.status = 1 ORDER BY r.order_by_col';
+    END MANUAL_INSPECTION_REASONS;
+
+    FUNCTION MANUAL_INSPECTION_SUB_REASONS (P_REASON_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_reason VARCHAR2 (40) := BIND_VARIABLE (P_REASON_ITEM);
+    BEGIN
+       RETURN    c_lov_select || 's.sub_reson_cd d, s.sub_reson_cd r, s.reson_desc'
+              || ' FROM manual_insp_sub_rsns s WHERE s.reson_cd = ' || v_reason || ' AND s.status = 1'
+              || ' ORDER BY s.order_by_col';
+    END MANUAL_INSPECTION_SUB_REASONS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

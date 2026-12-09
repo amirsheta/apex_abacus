@@ -1,0 +1,12 @@
+[
+ "IG Popup LOV column p_attribute_10 Additional Outputs LOV_COLUMN:GRID_COLUMN (as SPSS2110)",
+ "IG column Custom Attributes p_item_attributes readonly tabindex=\"-1\" (Text Field set by Additional Outputs / a column DA; as SPSS2110)",
+ "IG column read-only condition EXPRESSION / PLSQL: p_readonly_for_each_row false = one test for the grid (MAKE_BLOCK_QUERY_ONLY for REQ_STA_CD 4 / 6), true = per row (container status <> 3; as SPSS3140)",
+ "IG popup LOV column on a shared LOV: p_lov_type => SHARED + p_lov_id (f345 shows only SQL_QUERY; IMPR1120 / IMPR1140 / SPSS2110 use it)",
+ "IG popup LOV column with a cascading parent column (p_lov_cascade_parent_items, p_ajax_items_to_submit; as SPSS2110)",
+ "IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as SPSS1600)",
+ "NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)",
+ "create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

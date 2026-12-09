@@ -1,0 +1,1151 @@
+# DIGEST SPSS7610 (scripts/forms_digest.py; source = the XML)
+PARAMETERS: P_SHPG_AGNT_NBR, P_CTRL_LAST_EXEC_CD, P_BANK_CD, P_BANK_BRNCH_CD, P_BRKR_PORT_CD, P_LIC_TYPE, P_BRKR_NBR, P_CLASS_CD, P_JOB_ID, P_CURRENT_ITEM, P_GROUP_CD, P_USER_TYPE, P_PORT_TYPE, P_CURR_PORT_CD, P_MODULE_ID, P_MODULE_NAME, P_APPLICATION_NAME, P_USER_ID, P_WS_ID, P_USER_NAME, CG$STARTUP_MODE=NORMAL, P_ALIAS, P_PW, P_UN, P_PASS
+CANVASES: LSIDE, EDI_MSG, TITLE, TOOLBAR, CG$PAGE_1, CG$M_TAB_1(tab:CG$M_TAB_1_PAGE_1,CG$M_TAB_1_PAGE_2,CG$M_TAB_1_PAGE_3,CG$M_TAB_1_PAGE_4,CG$M_TAB_1_PAGE_5,CG$M_TAB_1_PAGE_6,CG$M_TAB_1_PAGE_7,CG$M_TAB_1_PAGE_8,CG$M_TAB_1_PAGE_9,CG$M_TAB_1_PAGE_10,CG$M_TAB_1_PAGE_11), CG$TAB_1(tab:CG$TAB_PAGE_1,CG$TAB_PAGE_2)
+
+# BLOCKS  (flags I/U/D/Q = insert / update / delete / query allowed; items: type db req flags canvas lov)
+BLOCK PC_VSL_PRE_ARVLS src=PC_VSL_PRE_ARVLS rows=1 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=Y iuq | CG$PAGE_1/- | lov=- | اسم الجمرك
+  B1 | Text Item(2) | db=N req=N iuq | CG$PAGE_1/- | lov=- | 
+  SDP_PORT_NAME | Text Item(40) | db=N req=N iuq | CG$PAGE_1/- | lov=CGFK$PC_VSL_PRE_ARVLS_SDP_PORT | 
+  DOC_REF_NO | Text Item(15) | db=Y req=N iuq | CG$PAGE_1/- | lov=- | رقم الوثيقة
+  CALL_SIGN | Text Item(10) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- |  نداء الإشارة
+  VSSL_IMO_NO | Text Item(8) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | رقم السفينة الدولي
+  PVI_VSSL_NATIONALITY | Text Item(50) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=CGFK$PC_VSL_PRE_ARVLS_PVI_VSSL | جنسية السفينة
+  DUM | Text Item() | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
+  ETA_DT | Text Item() | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | وقت الوصول المتوقع
+  ETD_DT | Text Item() | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | وقت المغادرة المتوقع
+  ARRIVAL_DRAFT | Text Item(10) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | عمق الغاطس عند الوصول
+  MARINE_AGENT_NAME | Text Item(100) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | الوكيل الملاحي
+  PVI_VSSL_ENG_NAME | Text Item(100) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | اسم السفينةE
+  PVI_VSSL_ARB_NAME | Text Item(100) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | اسم السفينة عربي
+  PVI_VSSL_TYPE | Text Item(20) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | نوع السفينة
+  PVI_OWNER_TENANT | Text Item(100) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | المالك/المستأجر
+  PVI_LENGTH_OVERALL | Text Item(9) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | طول السفينة الكلي
+  PVI_MAX_DRAFT | Text Item(10) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | ع غاطس السفينة
+  PVI_GROSS_REG_TNAGE | Text Item(13) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | الطنبة القائمة
+  PVI_NET_REG_TNAGE | Text Item(13) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | الطنبة الصافية
+  PVI_DEAD_WT_TNAGE | Text Item(13) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | الطنبة الساكنة
+  PVI_SECURITY_LVL | Text Item(3) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | مستوى الامن
+  PVI_NO_OF_HATCHES | Text Item(4) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | عدد العنابر
+  PVI_HATCH_DISTRIBUTION | Text Item(200) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | توزيع العنابر
+  VSSL_STATUS_CD | Text Item(3) | db=Y req=N  | -/- | lov=CGDV$PC_VSL_PRE_ARVLS_VSSL_STA | Vssl Status Cd
+  VSSL_STATUS_CD2 | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  CARGO_TYPE | Text Item(80) | db=Y req=N  | -/- | lov=- | Cargo Type
+  CARGO_TNAGE_WT | Text Item(13) | db=Y req=N  | -/- | lov=- | Cargo Tnage Wt
+  CARGO_WT_CMT | Text Item(13) | db=Y req=N  | -/- | lov=- | Cargo Wt Cmt
+  NO_OF_BARRELS | Text Item(11) | db=Y req=N  | -/- | lov=- | No Of Barrels
+  ARMS_EQUP_FLAG | Text Item(2) | db=Y req=N  | -/- | lov=- | Arms Equp Flag
+  EQUP_STATUS | Text Item(20) | db=Y req=N  | -/- | lov=- | Equp Status
+  EQUP_LOCATION | Text Item(100) | db=Y req=N  | -/- | lov=- | Equp Location
+  CAPTAIN_NAME | Text Item(50) | db=Y req=N  | -/- | lov=- | Captain Name
+BLOCK PC_VSL_DOCS src=PC_VSL_DOCS rows=3 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  ITEM_SEQ | Text Item(3) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_1 | lov=- | المسلسل
+  DOC_TYPE | Text Item(Number3) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_1 | lov=- | نوع الوثيقة init=1
+      list 1 = شهادة مغادرة اخر ميناء
+      list 2 = شهادة تعقيم
+      list 3 = اقرار عبور
+      list 4 = شهادة امن
+      list 5 = تصريح قدوم سفينة
+      list 6 = تصريح مغادرة سفينة
+      list 7 = معلومات المستودعات
+      list 8 = ختم المستودعات بالبواخر
+  FILE_NAME | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_1 | lov=- | اسم الملف
+  FILE_PATH | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_1 | lov=- | مسار الملف
+  B1 | Text Item(2) | db=N req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_1 | lov=- | 
+BLOCK PC_VSL_CARGO_DTLS src=PC_VSL_CARGO_DTLS rows=3 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  ITEM_SEQ | Text Item(6) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_2 | lov=- | التسلسل
+  QNTY | Text Item(11) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_2 | lov=- | كمية البضاعة
+  CARGO_SPEC_TYPE | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_2 | lov=- | نوع البضاعة
+  CARGO_DESC | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_2 | lov=- | وصف البضاعة
+BLOCK PC_VSL_CREWS src=PC_VSL_CREWS rows=3 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  ITEM_SEQ | Text Item(4) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_3 | lov=- | التسلسل
+  CREW_COUNT | Text Item(11) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_3 | lov=- | عدد الطاقم
+  NATIONALITY | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_3 | lov=- | جنسية الطاقم
+BLOCK PC_VSL_PIER_ASSIGNS src=PC_VSL_PIER_ASSIGNS rows=3 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  ITEM_SEQ | Text Item(4) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_4 | lov=- | التسلسل
+  PORT_CONTRACTOR | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_4 | lov=- | مشغل الميناء
+  VSSL_STATUS_CD | Text Item(3) | db=Y req=N  | -/- | lov=CGDV$PC_VSL_PIER_ASSIGNS_VSSL_ | Vssl Status Cd
+  VSSL_STATUS_CD2 | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  ESTMT_DOCK_DT | Text Item() | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_4 | lov=- | الوقت المتوقع للترصيف
+  PIER1 | Text Item(5) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_4 | lov=- | الرصيف الأول
+  PIER2 | Text Item(5) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_4 | lov=- | الرصيف الثاني
+  PIER3 | Text Item(5) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_4 | lov=- | الرصيف الثالث
+  PIER4 | Text Item(5) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_4 | lov=- | الرصيف الرابع
+BLOCK PC_VSL_ACTL_ARVLS src=PC_VSL_ACTL_ARVLS rows=1 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  FIRST_CALL_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | تاريخ النداء الاول
+  ACTL_ARVL_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | تاريخ الوصول
+  ANCHOR_INR_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | وقت الدخول للمخطاف د
+  ANCHOR_OUT_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | وقت الخروج خ
+  PILOT_NAME | Text Item(50) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | اسم المرشد
+  PILOT_DPRT_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | مغادرة المرشد
+  PILOT_ON_BOARD_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | تاريخ صعود المرشد
+  VSL_ON_PIER_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | تاريخ الوقوف
+  PILOT_LEFT_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_5 | lov=- | تاريخ مغادرة المرشد
+  VSSL_STATUS_CD | Text Item(3) | db=Y req=N  | -/- | lov=CGDV$PC_VSL_ACTL_ARVLS_VSSL_ST | Vssl Status Cd
+  VSSL_STATUS_CD2 | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+BLOCK PC_VSL_ARVL_RMRKS src=PC_VSL_ARVL_RMRKS rows=3 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  ITEM_SEQ | Text Item(4) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_6 | lov=- | تسلسل
+  REMARK | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_6 | lov=- | ملاحظات
+BLOCK PC_VSL_CMPLT_CRTFCTS src=PC_VSL_CMPLT_CRTFCTS rows=1 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  START_ACTN_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_7 | lov=- | تاريخ بدء العمليات على السفينة
+  END_ACTN_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_7 | lov=- | تاريخ إنتهاء العمليات على السفينة
+  FILE_PATH | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_7 | lov=- | شهادة إنتهاء الشحن والتفريغ
+  COMPLT_CRTFCT_FILE | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_7 | lov=- | File Name
+BLOCK PC_VSL_CLRNC_CRTFCTS src=PC_VSL_CLRNC_CRTFCTS rows=1 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  COMPLT_CRTFCT_FILE | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_8 | lov=- | اسم الملف
+  B1 | Text Item(2) | db=N req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_8 | lov=- | 
+  FILE_PATH | Text Item(100) | db=Y req=N  | -/- | lov=- | File Path
+BLOCK PC_VSL_ACTL_DPRLS src=PC_VSL_ACTL_DPRLS rows=1 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  PILOT_NAME | Text Item(50) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_9 | lov=- | اسم المرشد
+  NO_OF_TUGS | Text Item(6) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_9 | lov=- | عدد القاطرات
+  ACTL_DPRL_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_9 | lov=- | وقت المغادرة الفعلي
+  LAST_CALL_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_9 | lov=- | تاريخ النداء الأخير
+  VSL_ON_PIER_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_9 | lov=- | تاريخ مغادرة الرصيف
+  ANCHOR_OUT_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_9 | lov=- | تاريخ الدخول للمخطاف خ
+  ANCHOR_INR_DT | Text Item() | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_9 | lov=- | تاريخ الدخول المخطاف د
+BLOCK PC_VSL_DPRL_RMRKS src=PC_VSL_DPRL_RMRKS rows=3 Q where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  ITEM_SEQ | Text Item(4) | db=Y req=N q | CG$M_TAB_1/CG$M_TAB_1_PAGE_10 | lov=- | مسلسل
+  REMARK | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_10 | lov=- | ملاحظات
+BLOCK PC_VSL_APRVLS src=PC_VSL_APRVLS rows=1 IUQ where=- order=-
+  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | Port Cd
+  DOC_REF_NO | Text Item(15) | db=Y req=N  | -/- | lov=- | Doc Ref No
+  GOVR_AGENCY_NAME | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_11 | lov=- | اسم الجهة
+  START_ACT_RQST | Text Item(3) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_11 | lov=- | الموافقة على بدء العمليات على السفينة init=APR
+      list APR = موافقة
+      list PND = تحت الاجراء
+      list REJ = مرفوض
+  REMARK | Text Item(100) | db=Y req=N iuq | CG$M_TAB_1/CG$M_TAB_1_PAGE_11 | lov=- | ملاحظات
+BLOCK CG$CTRL src=(control) rows=1 IUDQ where=- order=-
+  CG$PAGE_1_LIST | Text Item(2000) | db=Y req=N iuq | -/- | lov=- | 
+  CG$WINDOWCGSO$WINDOW_1_PAGE | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  CG$LAST_CANVAS | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+
+# LOVS / RECORD GROUPS
+LOV CGDV$PC_VSL_ACTL_ARVLS_VSSL_ST rg=CGDV$PC_VSL_STATUS_CD cols=RV_LOW_VALUE->PC_VSL_ACTL_ARVLS.VSSL_STATUS_CD,RV_MEANING->
+LOV CGFK$PC_VSL_PRE_ARVLS_PVI_VSSL rg=CGFK$PC_VSL_PRE_ARVLS_PVI_VSSL cols=PORT_CD->PC_VSL_PRE_ARVLS.PORT_CD,PVI_VSSL_ENG_NAME->PC_VSL_PRE_ARVLS.PVI_VSSL_ENG_NAME,PVI_OWNER_TENANT->PC_VSL_PRE_ARVLS.PVI_OWNER_TENANT,PVI_GROSS_REG_TNAGE->PC_VSL_PRE_ARVLS.PVI_GROSS_REG_TNAGE,PVI_SECURITY_LVL->PC_VSL_PRE_ARVLS.PVI_SECURITY_LVL,PVI_NO_OF_HATCHES->PC_VSL_PRE_ARVLS.PVI_NO_OF_HATCHES,PVI_HATCH_DISTRIBUTION->PC_VSL_PRE_ARVLS.PVI_HATCH_DISTRIBUTION,PVI_NET_REG_TNAGE->PC_VSL_PRE_ARVLS.PVI_NET_REG_TNAGE,PVI_DEAD_WT_TNAGE->PC_VSL_PRE_ARVLS.PVI_DEAD_WT_TNAGE,PVI_LENGTH_OVERALL->PC_VSL_PRE_ARVLS.PVI_LENGTH_OVERALL,PVI_MAX_DRAFT->PC_VSL_PRE_ARVLS.PVI_MAX_DRAFT,VSSL_IMO_NO->PC_VSL_PRE_ARVLS.VSSL_IMO_NO,PVI_VSSL_NATIONALITY->PC_VSL_PRE_ARVLS.PVI_VSSL_NATIONALITY,PVI_VSSL_ARB_NAME->PC_VSL_PRE_ARVLS.PVI_VSSL_ARB_NAME,PVI_VSSL_TYPE->PC_VSL_PRE_ARVLS.PVI_VSSL_TYPE
+LOV CGFK$PC_VSL_PRE_ARVLS_SDP_PORT rg=CGFK$PC_VSL_PRE_ARVLS_SDP_PORT cols=PORT_CD->PC_VSL_PRE_ARVLS.PORT_CD,SDP_PORT_NAME->PC_VSL_PRE_ARVLS.SDP_PORT_NAME
+LOV CGDV$PC_VSL_PIER_ASSIGNS_VSSL_ rg=CGDV$PC_VSL_STATUS_CD cols=RV_LOW_VALUE->PC_VSL_PIER_ASSIGNS.VSSL_STATUS_CD,RV_MEANING->
+LOV CGDV$PC_VSL_PRE_ARVLS_VSSL_STA rg=CGDV$PC_VSL_STATUS_CD cols=RV_LOW_VALUE->PC_VSL_PRE_ARVLS.VSSL_STATUS_CD,RV_MEANING->
+RG CGDV$PC_VSL_STATUS_CD: SELECT substr(RV_LOW_VALUE,1,1) RV_LOW_VALUE , substr(RV_MEANING,1,10) RV_MEANING FROM CG_REF_CODES WHERE RV_DOMAIN = 'PC_VSL_STATUS_CD' ORDER BY RV_LOW_VALUE
+RG CGLT$CVS_DATA: 
+RG CGFK$PC_VSL_PRE_ARVLS_PVI_VSSL: SELECT PVI.PORT_CD PORT_CD /* CG$FK */ ,PVI.VSSL_ENG_NAME PVI_VSSL_ENG_NAME ,PVI.OWNER_TENANT PVI_OWNER_TENANT ,PVI.GROSS_REG_TNAGE PVI_GROSS_REG_TNAGE ,PVI.SECURITY_LVL PVI_SECURITY_LVL ,PVI.NO_OF_HATCHES PVI_NO_OF_HATCHES ,PVI.HATCH_DISTRIBUTION PVI_HATCH_DISTRIBUTION ,PVI.NET_REG_TNAGE PVI_NET_REG_TNAGE ,PVI.DEAD_WT_TNAGE PVI_DEAD_WT_TNAGE ,PVI.LENGTH_OVERALL PVI_LENGTH_OVERALL ,PVI.MAX_DRAFT PVI_MAX_DRAFT ,PVI.VSSL_IMO_NO VSSL_IMO_NO ,PVI.VSSL_NATIONALITY PVI_VSSL_NATIONALITY ,PVI.VSSL_ARB_NAME PVI_VSSL_ARB_NAME ,PVI.VSSL_TYPE PVI_VSSL_TYPE FROM PC_VSL_INFO PVI
+RG CGFK$PC_VSL_PRE_ARVLS_SDP_PORT: SELECT SDP.PORT_CD PORT_CD /* CG$FK */ ,SDP.PORT_NAME SDP_PORT_NAME FROM SD_PORTS SDP
+
+# ALERTS
+ALERT USR_CONFIRM_B [/]: 
+ALERT USR_CONFIRM [/]: 
+ALERT USR_WARNING_C [/]: 
+ALERT USR_WARNING_B [/]: 
+ALERT CFG_WARNING_A [/]: 
+ALERT CFG_INFORMATION [/]: 
+ALERT CFG_ERROR [/]: 
+ALERT CFG_SYSTEM_ERROR [/]: 
+ALERT CFG_ASK_COMMIT [/]: 
+
+# CODE  (FORM triggers, block / item triggers, program units)
+## FORM.KEY-EDIT
+NIB.KEY_EDIT;
+## FORM.KEY-DUPREC
+NIB.KEY_DUPREC;
+## FORM.PRE-FORM
+NIB.PRE_FORM;
+BEGIN
+set_application_property(DATE_FORMAT_COMPATIBILITY_MODE, '5.0');
+set_application_property(PLSQL_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+set_application_property(BUILTIN_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+forms_ddl('ALTER SESSION SET NLS_DATE_FORMAT = ''YYYY/MM/DD HH24:MI:SS''');
+END;
+BEGIN
+:GLOBAL.CG$HP_HPATH := CGHP$PRE_FORM;
+END;
+## FORM.WHEN-NEW-FORM-INSTANCE
+NIB.WHEN_NEW_FORM_INSTANCE;
+BEGIN
+CGBS2$.SET_COORD_STYLE( 'F' );
+CGBS2$.SET_QRY_ON_ENTRY( 'Y' );
+BEGIN
+CG$WHEN_NEW_FORM_INSTANCE;
+EXCEPTION
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END;
+BEGIN
+set_block_property('PC_VSL_APRVLS',update_allowed,PROPERTY_FALSE);
+set_block_property('PC_VSL_APRVLS',insert_allowed,PROPERTY_FALSE);
+SET_ITEM_PROPERTY('DUM',VISIBLE,PROPERTY_FALSE);
+END;
+## FORM.WHEN-WINDOW-ACTIVATED
+NIB.WHEN_WINDOW_ACTIVATED;
+BEGIN
+:GLOBAL.BL_SEQ_ARRAY:='(';
+:GLOBAL.MFST_NBR:=NULL;
+:GLOBAL.MFST_DT:=NULL;
+END;
+## FORM.KEY-ENTQRY
+NIB.KEY_ENTQRY;
+BEGIN
+NULL;
+END;
+## FORM.ON-ERROR
+NIB.ON_ERROR;
+## FORM.ON-MESSAGE
+NIB.ON_MESSAGE;
+## FORM.KEY-CLRBLK
+NIB.KEY_CLRBLK;
+BEGIN
+NULL;
+END;
+## FORM.KEY-DELREC
+NIB.KEY_DELREC;
+## FORM.KEY-F5
+NIB.KEY_F5;
+## FORM.KEY-NXTREC
+NIB.KEY_NXTREC;
+## FORM.KEY-PRVREC
+NIB.KEY_PRVREC;
+## FORM.KEY-DOWN
+NIB.KEY_DOWN;
+## FORM.KEY-UP
+NIB.KEY_UP;
+## FORM.KEY-SCRUP
+NIB.KEY_SCRUP;
+## FORM.KEY-SCRDOWN
+NIB.KEY_SCRDOWN;
+## FORM.KEY-PRINT
+NIB.KEY_PRINT;
+## FORM.KEY-EXIT
+NIB.KEY_EXIT;
+## FORM.WHEN-MOUSE-DOWN
+NIB.WHEN_MOUSE_DOWN;
+## FORM.KEY-EXEQRY
+NIB.KEY_EXEQRY;
+BEGIN
+NULL;
+END;
+## FORM.KEY-F9
+DECLARE
+PROP VARCHAR2(10);
+VIS VARCHAR2(200);
+V_FUN VARCHAR2(200);
+BEGIN
+VIS := GET_VIEW_PROPERTY('LSIDE', VISIBLE);
+V_FUN := GET_ITEM_PROPERTY('FUN_BUT',VISIBLE);
+IF VIS = 'TRUE' THEN
+SET_VIEW_PROPERTY('LSIDE', VISIBLE, PROPERTY_FALSE);
+GO_ITEM(NAME_IN('PARAMETER.P_CURRENT_ITEM'));
+COPY('', 'PARAMETER.P_CURRENT_ITEM');
+ELSE
+IF V_FUN = 'TRUE' THEN
+COPY(NAME_IN('SYSTEM.CURSOR_ITEM'), 'PARAMETER.P_CURRENT_ITEM');
+ADJ_FUNS;
+GO_ITEM('DUMMY');
+TMPLT.Populate_Functions;
+TMPLT.USING_KEYB := TRUE;
+TMPLT.CURSOR_AT := 1;
+TMPLT.KEYB_UP_DOWN(0);
+END IF;
+END IF;
+END;
+## FORM.WHEN-TIMER-EXPIRED
+NIB.WHEN_TIMER_EXPIRED;
+## FORM.WHEN-NEW-BLOCK-INSTANCE
+DECLARE
+current_canvas VARCHAR2(61) := GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ITEM_CANVAS);
+base_canvas VARCHAR2(61);
+BEGIN
+CGLY$GET_RELATED_CANVASES(current_canvas, base_canvas);
+IF( base_canvas IN ( 'CG$PAGE_1' ) ) THEN
+CGLT$TAB_BLOCKS.ACTIVATE := TRUE;
+ELSE
+CGLT$TAB_BLOCKS.ACTIVATE := FALSE;
+END IF;
+END;
+BEGIN
+CGLY$CANVAS_MANAGEMENT;
+END;
+BEGIN
+IF CGLT$TAB_BLOCKS.ACTIVATE = TRUE THEN
+CGLT$TAB_BLOCKS.CGLT$NEW_BLOCK;
+END IF;
+END;
+BEGIN
+CGBS$.NEW_BLOCK( :SYSTEM.CURSOR_BLOCK, :GLOBAL.CG$QUERY_MODE);
+END;
+## FORM.ON-CLEAR-DETAILS
+BEGIN
+IF (FORM_FAILURE AND :SYSTEM.COORDINATION_OPERATION IN ('MOUSE', 'DUPLICATE_RECORD')) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+IF (:SYSTEM.MASTER_BLOCK = :SYSTEM.TRIGGER_BLOCK) THEN
+CGBS$.CLEAR_MASTER_DETAIL( :SYSTEM.MASTER_BLOCK, :SYSTEM.COORDINATION_OPERATION );
+END IF;
+END;
+## FORM.ON-POPULATE-DETAILS
+BEGIN
+CGBS$.QUERY_DETAILS( :SYSTEM.CURSOR_BLOCK, :GLOBAL.CG$QUERY_MODE );
+END;
+## FORM.KEY-CQUERY
+BEGIN
+IF (get_block_property( :SYSTEM.TRIGGER_BLOCK, QUERY_ALLOWED) = 'FALSE') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(37, 'Query not allowed in this block'), 'E', 'OFG', 37);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+CGBS$.DO_KEYQRY( :SYSTEM.TRIGGER_BLOCK, 'COUNT_QUERY', :SYSTEM.MODE);
+END;
+## FORM.KEY-CLRREC
+BEGIN
+IF ( CGBS2$.IS_RECORD_DIRTY(:SYSTEM.TRIGGER_BLOCK) ) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+IF (:SYSTEM.BLOCK_STATUS = 'CHANGED' OR CGBS2$.IS_COMMIT_NEEDED( :SYSTEM.TRIGGER_BLOCK ) ) THEN
+CGBS2$.DO_COMMIT_DIALOGUE;
+END IF;
+clear_record;
+END;
+## FORM.KEY-NXTKEY
+BEGIN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(30, 'Key not valid in this context'), 'E', 'OFG', 30);
+Des$Form_errors.RAISE_FAILURE;
+END;
+## FORM.KEY-MENU
+BEGIN
+CGBS$TOGGLE( :GLOBAL.CG$QUERY_MODE );
+END;
+## FORM.KEY-CLRFRM
+BEGIN
+clear_form;
+IF :SYSTEM.FORM_STATUS = 'CHANGED' THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END;
+BEGIN
+BEGIN
+CG$WHEN_NEW_FORM_INSTANCE;
+EXCEPTION
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+END;
+## FORM.WHEN-TAB-PAGE-CHANGED
+BEGIN
+IF( :SYSTEM.TAB_NEW_PAGE IN ( 'CG$M_TAB_1_PAGE_1', 'CG$M_TAB_1_PAGE_2', 'CG$M_TAB_1_PAGE_3', 'CG$M_TAB_1_PAGE_4', 'CG$M_TAB_1_PAGE_5', 'CG$M_TAB_1_PAGE_6', 'CG$M_TAB_1_PAGE_7', 'CG$M_TAB_1_PAGE_8', 'CG$M_TAB_1_PAGE_9', 'CG$M_TAB_1_PAGE_10', 'CG$M_TAB_1_PAGE_11' ) ) THEN
+CGLT$TAB_BLOCKS.ACTIVATE := TRUE;
+CGLT$TAB_BLOCKS.CGLT$TAB_CHANGED;
+END IF;
+END;
+## PC_VSL_PRE_ARVLS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF server_err = 1031 THEN
+IF (err_type = 'FRM' AND
+err_code = 40508 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الادخال ' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40509 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية التعديل' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40510 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الحذف' ,'E', 'OFG',0);
+END IF;
+END IF;
+END;
+END;
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_PRE_ARVLS.POST-QUERY
+BEGIN
+IF (name_in('PC_VSL_PRE_ARVLS.PORT_CD') IS NOT NULL) THEN
+BEGIN
+CGFK$QRY_PC_VSL_PRE_ARVLS_PVPR( :PC_VSL_PRE_ARVLS.SDP_PORT_NAME ,:PC_VSL_PRE_ARVLS.PORT_CD );
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(13, 'This <p1> does not exist', 'اسم الجمرك' ), 'E', 'OFG', 13);
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+SET_RECORD_PROPERTY(:SYSTEM.TRIGGER_RECORD, 'PC_VSL_PRE_ARVLS', STATUS , QUERY_STATUS);
+END IF;
+END;
+## PC_VSL_PRE_ARVLS.POST-INSERT
+BEGIN
+edi_trg.database_xml_create (3, 'PCS_MSG.CAPSAVAme', 'DBStartActVsl', 'PCS', 'PCS_VSL_START_ACT', :PC_VSL_APRVLS.DOC_REF_NO, :PC_VSL_APRVLS.START_ACT_RQST, :PC_VSL_APRVLS.REMARK );
+END;
+## PC_VSL_PRE_ARVLS.POST-UPDATE = SAME AS PC_VSL_PRE_ARVLS.POST-INSERT
+## PC_VSL_PRE_ARVLS.PORT_CD.KEY-LISTVAL
+-- [Designer KEY-LISTVAL guard cut]
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة إختيار المنافذ السعودية ');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 5.5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+CALL_FORM('REP_LOV_SD_PORTS.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.PORT_CD IS NOT NULL THEN
+:PC_VSL_PRE_ARVLS.PORT_CD := :GLOBAL.PORT_CD ;
+:PC_VSL_PRE_ARVLS.SDP_PORT_NAME := :GLOBAL.PORT_NAME ;
+NULL;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already EXISTS!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## PC_VSL_PRE_ARVLS.B1.WHEN-BUTTON-PRESSED
+NULL;
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة إختيار المنافذ السعودية ');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 5.5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+CALL_FORM('REP_LOV_SD_PORTS.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.PORT_CD IS NOT NULL THEN
+:PC_VSL_PRE_ARVLS.PORT_CD := :GLOBAL.PORT_CD ;
+:PC_VSL_PRE_ARVLS.SDP_PORT_NAME := :GLOBAL.PORT_NAME ;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already EXISTS!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+-- [Designer KEY-LISTVAL guard cut]
+## PC_VSL_PRE_ARVLS.DOC_REF_NO.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.CALL_SIGN.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.VSSL_IMO_NO.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_VSSL_NATIONALITY.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.DUM.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.ARRIVAL_DRAFT.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.MARINE_AGENT_NAME.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_VSSL_ENG_NAME.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_VSSL_ARB_NAME.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_VSSL_TYPE.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_OWNER_TENANT.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_LENGTH_OVERALL.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_MAX_DRAFT.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_GROSS_REG_TNAGE.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_NET_REG_TNAGE.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_DEAD_WT_TNAGE.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_SECURITY_LVL.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_NO_OF_HATCHES.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.PVI_HATCH_DISTRIBUTION.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.VSSL_STATUS_CD.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.VSSL_STATUS_CD2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('PC_VSL_PRE_ARVLS.VSSL_STATUS_CD');
+do_key('List_values');
+END;
+## PC_VSL_PRE_ARVLS.CARGO_TNAGE_WT.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.CARGO_WT_CMT.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PRE_ARVLS.NO_OF_BARRELS.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_DOCS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'Pc Vsl Docs','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'Pc Vsl Docs','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_DOCS.DOC_REF_NO.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_DOCS.B1.WHEN-BUTTON-PRESSED
+NULL;
+BEGIN
+host('explorer.exe '||:PC_VSL_DOCS.FILE_PATH ||:PC_VSL_DOCS.FILE_NAME, NO_SCREEN );
+END;
+## PC_VSL_CARGO_DTLS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'Pc Vsl Cargo Dt','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'Pc Vsl Cargo D','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_CARGO_DTLS.DOC_REF_NO.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_CARGO_DTLS.QNTY.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_CREWS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'Pc Vsl Crews','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'Pc Vsl Crews','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_CREWS.DOC_REF_NO.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PIER_ASSIGNS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'الارصفة البحرية','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'الارصفة البحري','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_PIER_ASSIGNS.DOC_REF_NO.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_PIER_ASSIGNS.VSSL_STATUS_CD2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('PC_VSL_PIER_ASSIGNS.VSSL_STATUS_CD');
+do_key('List_values');
+END;
+## PC_VSL_ACTL_ARVLS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF server_err = 1031 THEN
+IF (err_type = 'FRM' AND
+err_code = 40508 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الادخال ' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40509 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية التعديل' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40510 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الحذف' ,'E', 'OFG',0);
+END IF;
+END IF;
+END;
+END;
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'Pc Vsl Pre Arvl','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'Pc Vsl Pre Arv','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_ACTL_ARVLS.PORT_CD.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_ACTL_ARVLS.PILOT_NAME.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_ACTL_ARVLS.VSSL_STATUS_CD.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_ACTL_ARVLS.VSSL_STATUS_CD2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('PC_VSL_ACTL_ARVLS.VSSL_STATUS_CD');
+do_key('List_values');
+END;
+## PC_VSL_ARVL_RMRKS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'Pc Vsl Arvl Rmrks','Pc Vsl Pre Arvls' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'Pc Vsl Arvl Rmrks','Pc Vsl Pre Arvls' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_ARVL_RMRKS.DOC_REF_NO.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_CMPLT_CRTFCTS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF server_err = 1031 THEN
+IF (err_type = 'FRM' AND
+err_code = 40508 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الادخال ' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40509 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية التعديل' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40510 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الحذف' ,'E', 'OFG',0);
+END IF;
+END IF;
+END;
+END;
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'Pc Vsl COMPLETE','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'Pc Vsl COMPLET','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_CMPLT_CRTFCTS.PORT_CD.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_CMPLT_CRTFCTS.FILE_PATH.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_CMPLT_CRTFCTS.COMPLT_CRTFCT_FILE.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_CLRNC_CRTFCTS.ON-ERROR = SAME AS PC_VSL_CMPLT_CRTFCTS.ON-ERROR
+## PC_VSL_CLRNC_CRTFCTS.PORT_CD.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_CLRNC_CRTFCTS.COMPLT_CRTFCT_FILE.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_CLRNC_CRTFCTS.B1.WHEN-BUTTON-PRESSED
+NULL;
+BEGIN
+host('explorer.exe '||:PC_VSL_CLRNC_CRTFCTS.FILE_PATH ||:PC_VSL_CLRNC_CRTFCTS.COMPLT_CRTFCT_FILE, NO_SCREEN );
+END;
+## PC_VSL_ACTL_DPRLS.ON-ERROR = SAME AS PC_VSL_ACTL_ARVLS.ON-ERROR
+## PC_VSL_ACTL_DPRLS.PORT_CD.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_ACTL_DPRLS.PILOT_NAME.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_ACTL_DPRLS.NO_OF_TUGS.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_DPRL_RMRKS.ON-ERROR = SAME AS PC_VSL_ARVL_RMRKS.ON-ERROR
+## PC_VSL_DPRL_RMRKS.DOC_REF_NO.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PC_VSL_APRVLS.ON-ERROR
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF server_err = 1031 THEN
+IF (err_type = 'FRM' AND
+err_code = 40508 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الادخال ' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40509 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية التعديل' ,'E', 'OFG',0);
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40510 ) THEN
+Des$Form_errors.PUSH('ليس لديك صلاحية الحذف' ,'E', 'OFG',0);
+END IF;
+END IF;
+END;
+END;
+BEGIN
+DECLARE
+err_code CONSTANT NUMBER := ERROR_CODE;
+err_type CONSTANT VARCHAR2(3) := ERROR_TYPE;
+server_err NUMBER := abs(DBMS_ERROR_CODE);
+server_msg VARCHAR2(2000) := DBMS_ERROR_TEXT;
+constraint_name VARCHAR2(61);
+BEGIN
+IF (err_type = 'FRM' AND
+err_code IN (40506, 40508, 40509, 40510) ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+IF ( CGTE$CHECK_CONSTRAINT_VIO(server_err, server_msg) ) THEN
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+constraint_name := CGTE$STRIP_CONSTRAINT(server_msg);
+IF (server_err = 2291) THEN
+IF (constraint_name = 'PCA_PVPR_FK') THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(13, 'This <p1> does not exist', 'Port Cd,Doc Ref No' ), 'E', 'OFG', 13);
+ELSE
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+IF (server_err = 2292) THEN
+IF (err_code = 40509) THEN
+Des$Form_errors.PUSH(server_msg, 'I', 'OFG', 0);
+END IF;
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code IN (41105, 41106) ) THEN
+IF (err_code = 41105) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(35, 'Query of <p1> must be in context of <p2>', 'Pc Vsl Aprvls','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 35);
+Des$Form_errors.RAISE_FAILURE;
+ELSIF (err_code = 41106) THEN
+Des$Form_errors.PUSH(Des$Form_errors.MSGGETTEXT(36, 'Insert of <p1> must be in context of <p2>', 'Pc Vsl Aprvls','معلومات السفينة قبل الوصول' ), 'E', 'OFG', 36);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+END IF;
+IF (err_type = 'FRM' AND
+err_code = 40735 ) THEN
+WHILE (server_err = 604) LOOP
+CGTE$POP_ERROR_STACK(server_err, server_msg);
+END LOOP;
+Des$Form_errors.PUSH(err_type||'-'||to_char(server_err)||': '||server_msg, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END IF;
+Des$Form_errors.PUSH(err_type||'-'||to_char(err_code)||': '||ERROR_TEXT, 'I', 'OFG', 0);
+Des$Form_errors.RAISE_FAILURE;
+END;
+END;
+## PC_VSL_APRVLS.POST-INSERT
+BEGIN
+set_block_property('PC_VSL_APRVLS',update_allowed,PROPERTY_FALSE);
+set_block_property('PC_VSL_APRVLS',insert_allowed,PROPERTY_FALSE);
+END;
+## PC_VSL_APRVLS.POST-UPDATE = SAME AS PC_VSL_APRVLS.POST-INSERT
+## PC_VSL_APRVLS.PORT_CD.KEY-LISTVAL = SAME AS PC_VSL_PRE_ARVLS.SDP_PORT_NAME.KEY-LISTVAL
+## PU CHECK_TIMEOUT = template unit, cut
+## PU MOUSE_CLICK = template unit, cut
+## PU TOGGEL_WND = template unit, cut
+## PU PRINT_REPORT = template unit, cut
+## PU EXECUTE_FUNCTION = template unit, cut
+## PU TERMINATE_FUN = template unit, cut
+## PU CHECK_EDI_MSG_LOV = template unit, cut
+## PU CHECK_EDI_MSG_TIMER = template unit, cut
+## PU CHECK_EDI_ROLE_ID = template unit, cut
+## PU EDI_MSG_LOV = template unit, cut
+## PU FOR_EDI_MSG = template unit, cut
+## PU RETURN_MSG = template unit, cut
+## PU TURN_MSG = template unit, cut
+## PU WHEN_TIMER_EXPIRED_MSG = template unit, cut
+## PU CG$WHEN_NEW_FORM_INSTANCE
+PROCEDURE CG$WHEN_NEW_FORM_INSTANCE IS
+BEGIN
+BEGIN
+CGDV$POPULATE_DYNAMIC_LISTS;
+EXCEPTION
+WHEN OTHERS THEN
+CGTE$OTHER_EXCEPTIONS;
+END;
+BEGIN
+CGLY$CANVAS_MANAGEMENT;
+END;
+BEGIN
+CGLT$TAB_BLOCKS.ACTIVATE := TRUE;
+CGLT$TAB_BLOCKS.CGLT$NEW_BLOCK;
+END;
+BEGIN
+:GLOBAL.CG$QUERY_MODE := 'A';
+CGBS$.SET_RELATIONS( :GLOBAL.CG$QUERY_MODE );
+CGBS$SET_QUERY_MODE( :GLOBAL.CG$QUERY_MODE );
+END;
+END;
+## PU CGDV$POPULATE_DYNAMIC_LISTS
+PROCEDURE CGDV$POPULATE_DYNAMIC_LISTS IS
+temp NUMBER;
+rg_id RECORDGROUP;
+BEGIN
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_MEANING, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''PC_VSL_DOC_TYPES'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('PC_VSL_DOCS.DOC_TYPE', rg_id);
+delete_group(rg_id);
+rg_id := create_group_from_query('CGDV$DLRG', 'SELECT RV_MEANING, RV_LOW_VALUE '||
+'FROM CG_REF_CODES '||
+'WHERE RV_DOMAIN = ''PC_VSL_STRT_ACTN_RQST_CD'' '||
+'ORDER BY 2');
+temp := populate_group(rg_id);
+populate_list('PC_VSL_APRVLS.START_ACT_RQST', rg_id);
+delete_group(rg_id);
+END;
+## PU CGFK$QRY_PC_VSL_PRE_ARVLS_PVPR
+PROCEDURE CGFK$QRY_PC_VSL_PRE_ARVLS_PVPR( P_SDP_PORT_NAME IN OUT VARCHAR2 ,P_PORT_CD IN NUMBER ) IS
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT SDP.PORT_NAME
+FROM SD_PORTS SDP
+WHERE SDP.PORT_CD = P_PORT_CD;
+BEGIN
+OPEN C;
+FETCH C
+INTO P_SDP_PORT_NAME;
+IF C%NOTFOUND THEN
+CLOSE C;
+RAISE NO_DATA_FOUND;
+END IF;
+CLOSE C;
+END;
+END;
+## PU CGFK$CHK_PC_VSL_APRVLS_PCA_PVP
+PROCEDURE CGFK$CHK_PC_VSL_APRVLS_PCA_PVP( P_DOC_REF_NO IN VARCHAR2 ,P_PORT_CD IN NUMBER ) IS
+CG$DUMMY VARCHAR2(1);
+BEGIN
+DECLARE
+CURSOR C IS
+SELECT '1'
+FROM PC_VSL_PRE_ARVLS
+WHERE PORT_CD = P_PORT_CD AND DOC_REF_NO = P_DOC_REF_NO;
+BEGIN
+[fetch C: NO_DATA_FOUND when no row]
+END;
+END;
+## PU CGTE$CHECK_CONSTRAINT_VIO
+CGTE$CHECK_CONSTRAINT_VIO constraint messages:
+  ORA-00001 PCA_PK: Des$Form_errors.MSGGETTEXT(6, 'Row exists already with same <p1>', 'Port Cd,Doc Ref No' )
+## PU CGLY$DISPLAY_CANVASES
+PROCEDURE CGLY$DISPLAY_CANVASES( P_CANVAS_LIST IN OUT VARCHAR2 ,P_CURRENT_CANVAS IN VARCHAR2 ,P_BASE_CANVAS IN VARCHAR2) IS
+canvas_list VARCHAR2(255);
+canvas_to_raise VARCHAR2(255);
+BEGIN
+IF ( P_CURRENT_CANVAS = P_BASE_CANVAS) THEN
+P_CANVAS_LIST := P_CURRENT_CANVAS || ',';
+ELSE
+P_CANVAS_LIST := replace(P_CANVAS_LIST, P_CURRENT_CANVAS || ',');
+IF ( get_view_property(P_BASE_CANVAS, VISIBLE) = 'FALSE') THEN
+canvas_list := P_CANVAS_LIST;
+WHILE (canvas_list IS NOT NULL) LOOP
+canvas_to_raise := substr(canvas_list, 1, instr(canvas_list, ','));
+canvas_list := replace(canvas_list, canvas_to_raise);
+CGLY$RAISE_CANVAS(rtrim(canvas_to_raise, ','));
+END LOOP;
+END IF;
+P_CANVAS_LIST := P_CANVAS_LIST || P_CURRENT_CANVAS || ',';
+END IF;
+CGLY$RAISE_CANVAS(P_CURRENT_CANVAS);
+END;
+## PU CGLY$GET_RELATED_CANVASES
+PROCEDURE CGLY$GET_RELATED_CANVASES( P_CURRENT_CANVAS IN OUT VARCHAR2 ,P_BASE_CANVAS IN OUT VARCHAR2) IS
+BEGIN
+IF ( P_CURRENT_CANVAS = 'CG$TAB_1') THEN
+P_CURRENT_CANVAS := 'CG$PAGE_1';
+END IF;
+IF ( P_current_canvas = 'CG$M_TAB_1') THEN
+P_base_canvas := 'CG$PAGE_1';
+ELSE
+P_BASE_CANVAS := P_CURRENT_CANVAS;
+END IF;
+IF (get_view_property(P_CURRENT_CANVAS, WINDOW_NAME) = 'CGSO$WINDOW_1') THEN
+:CG$CTRL.CG$WINDOWCGSO$WINDOW_1_PAGE := P_BASE_CANVAS;
+END IF;
+END;
+## PU CGLY$RAISE_CANVAS
+PROCEDURE CGLY$RAISE_CANVAS( P_CANVAS IN VARCHAR2) IS
+BEGIN
+set_view_property(P_CANVAS, VISIBLE, PROPERTY_ON);
+IF ( P_CANVAS = 'CG$PAGE_1') THEN
+set_view_property('CG$TAB_1', VISIBLE, PROPERTY_ON);
+set_view_property('CG$M_TAB_1', VISIBLE, PROPERTY_ON);
+END IF;
+END;
+## PU CGLY$CANVAS_MANAGEMENT
+PROCEDURE CGLY$CANVAS_MANAGEMENT IS
+current_canvas VARCHAR2(61) := get_item_property(:SYSTEM.CURSOR_ITEM, ITEM_CANVAS);
+base_canvas VARCHAR2(61);
+canvas_list VARCHAR2(255);
+BEGIN
+IF ( (:CG$CTRL.CG$LAST_CANVAS IS NULL) OR (:CG$CTRL.CG$LAST_CANVAS != current_canvas) ) THEN
+:CG$CTRL.CG$LAST_CANVAS := current_canvas;
+set_window_property( get_view_property( current_canvas, WINDOW_NAME ), VISIBLE, PROPERTY_ON);
+CGLY$GET_RELATED_CANVASES(current_canvas, base_canvas);
+IF ( base_canvas = 'CG$PAGE_1') THEN
+canvas_list := :CG$CTRL.CG$PAGE_1_LIST;
+END IF;
+CGLY$DISPLAY_CANVASES(canvas_list, current_canvas, base_canvas);
+IF ( base_canvas = 'CG$PAGE_1') THEN
+:CG$CTRL.CG$PAGE_1_LIST := canvas_list;
+END IF;
+END IF;
+END;
+## PU CGBS$TOGGLE = template unit, cut
+## PU CGBS$SET_QUERY_MODE = template unit, cut
+## PU CGBS$MESSAGE_QUERY_MODE = template unit, cut
+## PU EXEC_FUNS
+PROCEDURE exec_funs(f_code VARCHAR2) IS
+BEGIN
+set_block_property('PC_VSL_APRVLS',update_allowed,property_true);
+set_block_property('PC_VSL_APRVLS',insert_allowed,property_true);
+:PARAMETER.P_CURRENT_ITEM := 'PC_VSL_APRVLS.GOVR_AGENCY_NAME';
+END;
+## PU ADJ_FUNS
+PROCEDURE adj_funs IS
+BEGIN
+NULL;
+END;

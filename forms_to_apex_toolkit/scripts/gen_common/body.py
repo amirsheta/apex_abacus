@@ -245,6 +245,9 @@ def da(page, n, name, event, selection, condition, init, actions, source):
             base += [('p_action', q('NATIVE_JAVASCRIPT_CODE')), ('p_affected_elements_type', q('ITEM')),
                      ('p_affected_elements', q(a['items'])),
                      ('p_attribute_01', q(lock_items.LOCK_JS if act == 'LOCK' else lock_items.UNLOCK_JS))]
+        elif act == 'NATIVE_CLEAR':  # Popup LOV Additional Output targets cleared first (rule 3j; as IMPR3100)
+            base += [('p_action', q('NATIVE_CLEAR')), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q(a['items']))]
+            UNCERTAIN.add('NATIVE_CLEAR with p_affected_elements_type ITEM (IMPR1120 uses it)')
         elif act in ('NATIVE_DIALOG_CANCEL', 'NATIVE_DIALOG_CLOSE'):
             base += [('p_action', q(act))]
         elif act == 'NATIVE_ALERT':

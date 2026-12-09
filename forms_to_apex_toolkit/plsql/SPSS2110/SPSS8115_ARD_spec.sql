@@ -4,7 +4,7 @@
 -- Pattern     : ARD reports (Forms_to_APEX standard 13-c, DEC-014 / DEC-024), as plsql/Shared/DCLN3300_ARD
 --               and plsql/IMPR2110/IMPR2110_ARD: ARD_SPSS8115 returns the report as HTML, the ARD server (ardpdf)
 --               turns it into PDF.
--- Called from : page 2110 (SPSS2110) function PRINT_UNLOAD_PERMIT through SPSS2110.CALL_FUNCTION (ardpdf link; plsql/SPSS2110/spss2110_body.sql print_report).
+-- Called from : page 2110 (SPSS2110) function PRINT_UNLOAD_PERMIT through SPSS2110.CALL_FUNCTION (ardpdf link; plsql/SPSS2110/spss2110_body.sql print_report). Also page 8115 (report screen SPSS8115) through SPSS8115.PRINT_SPSS8115_ARD (plsql/SPSS8115/spss8115_body.sql).
 -- Generated   : scripts/gen_ard_spss_reports.py (a change goes there, then re-run)
 -- Author      : Claude Code      Created: 2026-11-30      Version: 001
 -- Status      : NOT COMPILED. Depends on HIJDATE_DB (no logo: the RDF margin has none).

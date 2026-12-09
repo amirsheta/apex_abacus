@@ -1,0 +1,10 @@
+[
+ "IG Select List column on a shared LOV without null entry (MFST_TYPE; as SPSS2110 VISA_TYPE_CD)",
+ "IG column read-only condition EXPRESSION / PLSQL: p_readonly_for_each_row false = one test for the grid (MAKE_BLOCK_QUERY_ONLY for REQ_STA_CD 4 / 6), true = per row (container status <> 3; as SPSS3140)",
+ "IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog",
+ "NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)",
+ "Tabs Container CG_M_TAB_1 (REGION_TABS) with grids as direct tab children in the slot SUB_REGIONS",
+ "create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

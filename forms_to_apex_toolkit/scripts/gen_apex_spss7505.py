@@ -208,8 +208,9 @@ DI_SQL = '\n'.join([
 
 XRAY_SQL = '\n'.join([
     '-- block XRAY_IMG_BLK: X-ray images of the container (relation CGFK$CINSPS_VCNTS_FK); POST-QUERY SHOW_IMAGE reads',
-    '-- the file XRAY_IMAGE_PATH into the image item - the path is shown, the image needs a decision (spec D5).',
-    "SELECT ROWIDTOCHAR(x.ROWID) AS row_id, TO_CHAR(x.entry_date_time, 'YYYY/MM/DD HH24:MI') AS entry_date_time,",
+    '-- the file XRAY_IMAGE_PATH into the image item - the path is shown; the scan id opens SPSS7506 (SHOW_PIC).',
+    "SELECT TRANSLATE(ROWIDTOCHAR(x.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
+    "       TO_CHAR(x.entry_date_time, 'YYYY/MM/DD HH24:MI') AS entry_date_time,",
     '       x.xray_scan_id, x.xray_image_file_name, x.xray_image_path',
     '  FROM vssl_cntnrs vc, xray_cntnr_inspcts x',
     ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',
@@ -252,9 +253,11 @@ GRIDS = [
     dict(key='7505:plug:XRAY_IMG_BLK', block='XRAY_IMG_BLK', title='صـــــورة الأشعـــــة', seq=50, parent=None,
          uid='750500000610', sql=XRAY_SQL, items='', empty='لا توجد صور أشعة للحاوية', display=RECORD,
          cols=[('ROW_ID', None, 'VARCHAR2', PK), ('ENTRY_DATE_TIME', 'وقت الفحص', 'VARCHAR2', T),
-               ('XRAY_SCAN_ID', 'رقم تعريف الصورة', 'VARCHAR2', T), ('XRAY_IMAGE_FILE_NAME', 'اسم ملف الصورة', 'VARCHAR2', T),
+               ('XRAY_SCAN_ID', 'رقم تعريف الصورة (تكبير الصورة)', 'VARCHAR2', 'link'), ('XRAY_IMAGE_FILE_NAME', 'اسم ملف الصورة', 'VARCHAR2', T),
                ('XRAY_IMAGE_PATH', 'مسار الصورة', 'VARCHAR2', T)],
-         src='SPSS7505.XRAY_IMG_BLK (XRAY_CNTNR_INSPCTS of the container, query only, canvas CG$PAGE_1)'),
+         link='f?p=&APP_ID.:7506:&SESSION.::&DEBUG.:RP,7506:P7506_XRAY_ROW_ID:&ROW_ID.',
+         src='SPSS7505.XRAY_IMG_BLK (XRAY_CNTNR_INSPCTS of the container, query only, canvas CG$PAGE_1; button SHOW_PIC '
+             'CALL_FORM SPSS7506 = link of XRAY_SCAN_ID to the modal dialog 7506)'),
 ]
 
 FORM_INIT = "'INIT'"
@@ -457,7 +460,7 @@ def main_page():
     UNCERTAIN.add('Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD / 02 Y / 03 N, template Tabs '
                   'Container (as SPSS6100)')
     for g in GRIDS:
-        out = list_grid(PG, g, g['parent'], None)
+        out = list_grid(PG, g, g['parent'], g.get('link'))
         if not g['parent']:
             out[0] = out[0].replace(",p_plug_template=>", ",p_include_in_reg_disp_sel_yn=>'Y'\n,p_plug_template=>", 1)
         P_.extend(out)

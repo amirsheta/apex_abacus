@@ -1965,8 +1965,9 @@ wwv_flow_api.create_page_plug(
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block XRAY_IMG_BLK: X-ray images of the container (relation CGFK$CINSPS_VCNTS_FK); POST-QUERY SHOW_IMAGE reads',
-'-- the file XRAY_IMAGE_PATH into the image item - the path is shown, the image needs a decision (spec D5).',
-'SELECT ROWIDTOCHAR(x.ROWID) AS row_id, TO_CHAR(x.entry_date_time, ''YYYY/MM/DD HH24:MI'') AS entry_date_time,',
+'-- the file XRAY_IMAGE_PATH into the image item - the path is shown; the scan id opens SPSS7506 (SHOW_PIC).',
+'SELECT TRANSLATE(ROWIDTOCHAR(x.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
+'       TO_CHAR(x.entry_date_time, ''YYYY/MM/DD HH24:MI'') AS entry_date_time,',
 '       x.xray_scan_id, x.xray_image_file_name, x.xray_image_path',
 '  FROM vssl_cntnrs vc, xray_cntnr_inspcts x',
 ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',
@@ -1978,7 +1979,7 @@ wwv_flow_api.create_page_plug(
 ,p_plug_display_condition_type=>'EXPRESSION'
 ,p_plug_display_when_condition=>':P0_PAGE_PK IS NOT NULL'
 ,p_plug_display_when_cond2=>'PLSQL'
-,p_plug_comment=>'Source: SPSS7505.XRAY_IMG_BLK (XRAY_CNTNR_INSPCTS of the container, query only, canvas CG$PAGE_1) / spec 3'
+,p_plug_comment=>'Source: SPSS7505.XRAY_IMG_BLK (XRAY_CNTNR_INSPCTS of the container, query only, canvas CG$PAGE_1; button SHOW_PIC CALL_FORM SPSS7506 = link of XRAY_SCAN_ID to the modal dialog 7506) / spec 3'
 );
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(87505002000380)
@@ -2033,13 +2034,13 @@ wwv_flow_api.create_region_column(
 ,p_source_expression=>'XRAY_SCAN_ID'
 ,p_data_type=>'VARCHAR2'
 ,p_is_query_only=>false
-,p_item_type=>'NATIVE_DISPLAY_ONLY'
-,p_heading=>unistr('\0631\0642\0645 \062A\0639\0631\064A\0641 \0627\0644\0635\0648\0631\0629')
+,p_item_type=>'NATIVE_LINK'
+,p_heading=>unistr('\0631\0642\0645 \062A\0639\0631\064A\0641 \0627\0644\0635\0648\0631\0629 (\062A\0643\0628\064A\0631 \0627\0644\0635\0648\0631\0629)')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>30
 ,p_value_alignment=>'CENTER'
-,p_attribute_02=>'VALUE'
-,p_attribute_05=>'PLAIN'
+,p_link_target=>'f?p=&APP_ID.:7506:&SESSION.::&DEBUG.:RP,7506:P7506_XRAY_ROW_ID:&ROW_ID.'
+,p_link_text=>'&XRAY_SCAN_ID.'
 ,p_enable_filter=>true
 ,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
 ,p_filter_is_required=>false

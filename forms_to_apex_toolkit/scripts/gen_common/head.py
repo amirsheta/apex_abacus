@@ -27,6 +27,7 @@ import cic_amsg         # Des$Form_errors.MSGGETTEXT texts of the library CIC_AM
 import forms_apx_helpers
 import parameter_names
 import per_request_items  # a Before Header process never reads a Per Request item emptied by the redirect
+import conditional_parent_items  # no server condition on an item other components depend on (user 2026-12-09)
 REF = os.path.join(ROOT, 'apex', 'Reference', 'f345.sql')
 PKG = os.path.join(ROOT, 'plsql', FORM, FORM.lower() + '_spec.sql')
 OUT = os.path.join(ROOT, 'apex', FORM, 'f345_' + FORM.lower() + '.sql')

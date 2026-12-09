@@ -166,9 +166,6 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
-,p_display_when=>'SPSS8150.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
-,p_display_when2=>'PLSQL'
-,p_display_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621984380233869750)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -190,9 +187,6 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>9
-,p_display_when=>'SPSS8150.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
-,p_display_when2=>'PLSQL'
-,p_display_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -401,8 +395,30 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(88150008000010)
-,p_name=>'P_PORT_CD WHEN-VALIDATE-ITEM'
+,p_name=>'PORT HIDE'
 ,p_event_sequence=>10
+,p_display_when_type=>'EXPRESSION'
+,p_display_when_cond=>'NOT SPSS8150.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
+,p_display_when_cond2=>'PLSQL'
+,p_bind_type=>'bind'
+,p_bind_event_type=>'ready'
+,p_da_event_comment=>'Source: SPSS8150.WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99) / spec 10'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88150009000010)
+,p_event_id=>wwv_flow_api.id(88150008000010)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_HIDE'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P8150_P_PORT_CD,P8150_P_PORT_NAME'
+,p_attribute_01=>'N'
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(88150008000020)
+,p_name=>'P_PORT_CD WHEN-VALIDATE-ITEM'
+,p_event_sequence=>20
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8150_P_PORT_CD'
 ,p_bind_type=>'bind'
@@ -410,8 +426,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8150.CALLING_PARAMETERS.P_PORT_CD.WHEN-VALIDATE-ITEM (name = Additional Output of the Popup LOV, check only) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88150009000010)
-,p_event_id=>wwv_flow_api.id(88150008000010)
+ p_id=>wwv_flow_api.id(88150009000020)
+,p_event_id=>wwv_flow_api.id(88150008000020)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -420,8 +436,8 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_elements=>'P8150_P_PORT_NAME'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88150009000020)
-,p_event_id=>wwv_flow_api.id(88150008000010)
+ p_id=>wwv_flow_api.id(88150009000030)
+,p_event_id=>wwv_flow_api.id(88150008000020)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
@@ -433,35 +449,14 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(88150008000020)
+ p_id=>wwv_flow_api.id(88150008000030)
 ,p_name=>'P_MFST_NBR WHEN-VALIDATE-ITEM'
-,p_event_sequence=>20
+,p_event_sequence=>30
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8150_P_MFST_NBR'
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'change'
 ,p_da_event_comment=>'Source: SPSS8150.CALLING_PARAMETERS.P_MFST_NBR.WHEN-VALIDATE-ITEM (a new manifest: its date comes again as Additional Output) / spec 10'
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88150009000030)
-,p_event_id=>wwv_flow_api.id(88150008000020)
-,p_event_result=>'TRUE'
-,p_action_sequence=>10
-,p_execute_on_page_init=>'N'
-,p_action=>'NATIVE_CLEAR'
-,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P8150_START_DT,P8150_VSSL_ARBC_NAME'
-);
-wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(88150008000030)
-,p_name=>'REPORT_PRINT'
-,p_event_sequence=>30
-,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
-,p_triggering_element=>'document'
-,p_bind_type=>'bind'
-,p_bind_event_type=>'custom'
-,p_bind_event_type_custom=>'REPORT_PRINT'
-,p_da_event_comment=>'Source: SPSS8150.KEY-F4 PRINT_CHECK_VAL / KEY-F5 CHECK_VAL (same count, DESTYPE PRINTER / SCREEN) -> report SPSS8150_ARD (page 0 button REPORT_PRINT triggers the custom event; standard 13-b - spec D1) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(88150009000040)
@@ -471,11 +466,32 @@ wwv_flow_api.create_page_da_action(
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_CLEAR'
 ,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P8150_REPORT_URL'
+,p_affected_elements=>'P8150_START_DT,P8150_VSSL_ARBC_NAME'
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(88150008000040)
+,p_name=>'REPORT_PRINT'
+,p_event_sequence=>40
+,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
+,p_triggering_element=>'document'
+,p_bind_type=>'bind'
+,p_bind_event_type=>'custom'
+,p_bind_event_type_custom=>'REPORT_PRINT'
+,p_da_event_comment=>'Source: SPSS8150.KEY-F4 PRINT_CHECK_VAL / KEY-F5 CHECK_VAL (same count, DESTYPE PRINTER / SCREEN) -> report SPSS8150_ARD (page 0 button REPORT_PRINT triggers the custom event; standard 13-b - spec D1) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(88150009000050)
-,p_event_id=>wwv_flow_api.id(88150008000030)
+,p_event_id=>wwv_flow_api.id(88150008000040)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P8150_REPORT_URL'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88150009000060)
+,p_event_id=>wwv_flow_api.id(88150008000040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
@@ -488,8 +504,8 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88150009000060)
-,p_event_id=>wwv_flow_api.id(88150008000030)
+ p_id=>wwv_flow_api.id(88150009000070)
+,p_event_id=>wwv_flow_api.id(88150008000040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
 ,p_execute_on_page_init=>'N'

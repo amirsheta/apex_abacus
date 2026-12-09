@@ -190,7 +190,11 @@ def da(page, n, name, event, selection, condition, init, actions, source):
         prm += [('p_triggering_element_type', q('REGION')), ('p_triggering_region_id', ref(selection[1]))]
         UNCERTAIN.add('IG Selection Change DA: p_triggering_element_type REGION + p_bind_event_type '
                       "'NATIVE_IG|REGION TYPE|interactivegridselectionchange' (21.2 export form; not in f345)")
-    if condition:
+    if condition and condition[0] == 'SERVER':   # server-side condition of the DA (PL/SQL expression)
+        prm += [('p_display_when_type', q('EXPRESSION')), ('p_display_when_cond', q(condition[1])),
+                ('p_display_when_cond2', q('PLSQL'))]
+        UNCERTAIN.add('DA server-side condition p_display_when_type EXPRESSION / p_display_when_cond / _cond2 PLSQL (not in f345)')
+    elif condition:
         prm.append(('p_triggering_condition_type', q(condition[0])))
         if condition[1]:
             prm.append(('p_triggering_expression', q(condition[1])))
@@ -686,7 +690,7 @@ def names_of(text, api):
         if m: out.append(m.group(1))
     return out
 def selfcheck(text):
-    problems = (per_request_items.check(text) + region_display_selector.check(text) + page_popup_lov.check(text) + ig_popup_lov.check(text) + static_ids.check(text) + tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
+    problems = (conditional_parent_items.check(text) + per_request_items.check(text) + region_display_selector.check(text) + page_popup_lov.check(text) + ig_popup_lov.check(text) + static_ids.check(text) + tabs_container.check(text) + ig_column_action.check(text) + never_process.check(text) + ig_sort.check(text) + readonly_text.check(text) + items_to_submit.check(text) + client_condition.check(text)
                 + search_page.check(text) + item_icons.check(text) + lov_apx.check(text) + functions_drawer.check_form_page(text)
                 + cic_amsg.check_export(text) + (lock_items.check(text) if hasattr(lock_items, 'check') else []))
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()

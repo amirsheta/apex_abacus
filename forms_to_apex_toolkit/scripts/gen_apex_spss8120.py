@@ -48,7 +48,6 @@ MESSAGES = []   # no table written: no constraint message
 
 # ----------------------------------------------------------------------------- page 8120
 R_HERO, R_PARAMS = '8120:plug:HERO', '8120:plug:CALLING_PARAMETERS'
-PORT_VISIBLE = 'SPSS8120.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
 SHIP_OUTPUTS = ['P8120_VSSL_ARBC_NAME', 'P8120_NTLY_CTRY_CD']
 S = 'Source: SPSS8120.CALLING_PARAMETERS.'
 DATE_SRC = (' (Hijri date, OLB CGSO$HDATE_ARB; WHEN-VALIDATE-ITEM HIJDATE.VALID_HIJ_DATE -> FORMS_APX.HIJRI_DATE_ERROR; '
@@ -56,11 +55,11 @@ DATE_SRC = (' (Hijri date, OLB CGSO$HDATE_ARB; WHEN-VALIDATE-ITEM HIJDATE.VALID_
 
 PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
     dict(name='P8120_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
-         req_label=True, outputs='PORT_NAME:P8120_P_PORT_NAME', display_when=PORT_VISIBLE,
+         req_label=True, outputs='PORT_NAME:P8120_P_PORT_NAME',
          comment=S + 'P_PORT_CD (P_LOV_PORT / KEY-LISTVAL -> PU CHECK_LIST_VAL1 -> REP_LOV_SD_PORTS = Popup LOV, name = '
                      'Additional Output; hidden and set to P_CURR_PORT_CD outside head office - WHEN-NEW-FORM-INSTANCE)'),
     dict(name='P8120_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', label='اسم الجمرك', newline=False, span=9,
-         display_when=PORT_VISIBLE, comment=S + 'P_PORT_NAME (P_PORT_CD.POST-CHANGE / :GLOBAL.PORT_NAME)'),
+         comment=S + 'P_PORT_NAME (P_PORT_CD.POST-CHANGE / :GLOBAL.PORT_NAME)'),
     dict(name='P8120_IMO_CD', kind='NATIVE_NUMBER_FIELD', label='IMO', maxlen=10, span=3,
          comment=S + 'IMO_CD (Number, optional: empty = every vessel - Q_1 filter P_IMO_CD)'),
     dict(name='P8120_SHIP_CD', kind='NATIVE_POPUP_LOV', label='الباخرة', lov='SPSS8120_SHIPS', maxlen=6, span=3,
@@ -131,6 +130,10 @@ PRINT_SUBMIT = ['P8120_P_PORT_CD', 'P8120_SHIP_CD', 'P8120_IMO_CD', 'P8120_MFST_
 OPEN_URL = "var u = $v('P8120_REPORT_URL'); if (u) { window.open(u, '_blank'); }"
 
 DAS = [   # name, event, selection, condition, init, actions, source  (gen_common.da)
+    # port items always rendered, hidden on page load outside head office (conditional_parent_items.py, user 2026-12-09)
+    ('PORT HIDE', 'ready', None, ('SERVER', 'NOT SPSS8120.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'), False,
+     [dict(action='NATIVE_HIDE', items='P8120_P_PORT_CD,P8120_P_PORT_NAME')],
+     'WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99)'),
     ('P_PORT_CD WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P8120_P_PORT_CD'), None, False,
      [CLEAR(['P8120_P_PORT_NAME']),
       FOS('FORMS_APX.CHECK_ERROR(SPSS8120.P_PORT_CD_VALIDATION(P_PORT_CD => :P8120_P_PORT_CD));', ['P8120_P_PORT_CD'])],

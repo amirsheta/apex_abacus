@@ -57,16 +57,15 @@ MESSAGES = []   # no table written: no constraint message
 # ----------------------------------------------------------------------------- page 8170
 R_HERO, R_PARAMS = '8170:plug:HERO', '8170:plug:CALLING_PARAMETERS'
 S = 'Source: SPSS8170.CALLING_PARAMETERS.'
-PORT_VISIBLE = 'SPSS8170.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
 
 PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
     dict(name='P8170_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
-         outputs='PORT_NAME:P8170_P_PORT_NAME', display_when=PORT_VISIBLE,
+         outputs='PORT_NAME:P8170_P_PORT_NAME',
          comment=S + 'P_PORT_CD (P_LOV_PORT / KEY-LISTVAL -> REP_LOV_SD_PORTS = Popup LOV, name = Additional Output; '
                      'hidden outside head office - WHEN-NEW-FORM-INSTANCE; only the manifest LOV and the report header '
                      'use it: the RDF has no port filter - spec D3)'),
     dict(name='P8170_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', label='اسم الجمرك', newline=False, span=9,
-         display_when=PORT_VISIBLE, comment=S + 'P_PORT_NAME (:GLOBAL.PORT_NAME of REP_LOV_SD_PORTS)'),
+         comment=S + 'P_PORT_NAME (:GLOBAL.PORT_NAME of REP_LOV_SD_PORTS)'),
     dict(name='P8170_MFST_TYPE', kind='NATIVE_SELECT_LIST', label='نوع المانفيست', lov='LOV_MFST_TYPES', span=3,
          req_label=True, default='1', lov_null='NO',
          comment=S + 'MFST_TYPE (List Item, required in CHECK_VAL, initial 1; PU POPULAT_LIST: CG_REF_CODES MFST_TYPES)'),
@@ -149,6 +148,10 @@ def DATE_CHECK(item):
     return FOS('FORMS_APX.CHECK_ERROR(FORMS_APX.HIJRI_DATE_ERROR(:%s));' % item, [item])
 
 DAS = [   # name, event, selection, condition, init, actions, source  (gen_common.da)
+    # port items always rendered, hidden on page load outside head office (conditional_parent_items.py, user 2026-12-09)
+    ('PORT HIDE', 'ready', None, ('SERVER', 'NOT SPSS8170.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'), False,
+     [dict(action='NATIVE_HIDE', items='P8170_P_PORT_CD,P8170_P_PORT_NAME')],
+     'WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99)'),
     ('P_PORT_CD WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P8170_P_PORT_CD'), None, False,
      [CLEAR(['P8170_P_PORT_NAME']),
       FOS('FORMS_APX.CHECK_ERROR(SPSS8170.P_PORT_CD_VALIDATION(P_PORT_CD => :P8170_P_PORT_CD));', ['P8170_P_PORT_CD'])],

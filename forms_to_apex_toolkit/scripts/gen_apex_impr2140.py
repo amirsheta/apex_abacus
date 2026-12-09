@@ -346,6 +346,10 @@ def da(page, seq, name, trigger, event, actions, s, cond=None, init=False):
         p += [('p_triggering_element_type', q('JAVASCRIPT_EXPRESSION')), ('p_triggering_element', q('document'))]
     elif trigger[0] == 'BUTTON':
         p += [('p_triggering_element_type', q('BUTTON')), ('p_triggering_button_id', ref(trigger[1]))]
+    if isinstance(cond, tuple) and cond[0] == 'SERVER':   # server-side condition of the DA (rule 3k)
+        p += [('p_display_when_type', q('EXPRESSION')), ('p_display_when_cond', q(cond[1])), ('p_display_when_cond2', q('PLSQL'))]
+        UNCERTAIN.add('DA server-side condition p_display_when_type EXPRESSION / p_display_when_cond / _cond2 PLSQL (not in f345)')
+        cond = None
     if cond == 'NOT_NULL':
         p.append(('p_triggering_condition_type', q('NOT_NULL')))
         UNCERTAIN.add('DA client-side condition p_triggering_condition_type => NOT_NULL (not in f345; IMPR1110 uses it)')
@@ -374,10 +378,10 @@ R_HERO, R_PARAMS = '2140:plug:TITLE', '2140:plug:CALLING_PARAMETERS'
 PORT_VISIBLE = 'IMPR2140.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
 
 PARAM_ITEMS = [
-    dict(name='P2140_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', outputs='PORT_NAME:P2140_P_PORT_NAME', span=3, cond=PORT_VISIBLE,
+    dict(name='P2140_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', outputs='PORT_NAME:P2140_P_PORT_NAME', span=3,
          comment='Source: IMPR2140.CALLING_PARAMETERS.P_PORT_CD (KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS; '
                  'hidden when P_CURR_PORT_CD != 99, WHEN-NEW-FORM-INSTANCE)'),
-    dict(name='P2140_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9, cond=PORT_VISIBLE,
+    dict(name='P2140_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR2140.CALLING_PARAMETERS.P_PORT_NAME (set by P_PORT_CD WHEN-VALIDATE-ITEM)'),
     # Forms list item LETTER_DIRCTION (canvas text «توجيه الخطاب»): elements in the XML order, InitializeValue 1, Required
     dict(name='P2140_LETTER_DIRCTION', kind='NATIVE_SELECT_LIST', label='توجيه الخطاب',
@@ -528,6 +532,11 @@ end;
     for seq, name, code, cond, s in procs:
         A(process(PG, '2140:proc:%s:%s' % (BH, name), seq, BH, name, code, cond, s))
     # dynamic actions (spec 10)
+    # port items always rendered, hidden on page load outside head office (CLAUDE.md 3k, user 2026-12-09)
+    A(da(PG, 5, 'P_PORT_CD HIDE', ('READY',), 'ready', [
+        [('p_action', q('NATIVE_HIDE')), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q('P2140_P_PORT_CD,P2140_P_PORT_NAME')),
+         ('p_attribute_01', q('N'))]],
+        'IMPR2140 WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99)', cond=('SERVER', 'NOT ' + PORT_VISIBLE)))
     A(da(PG, 10, 'P_PORT_CD WHEN-VALIDATE-ITEM', ('ITEM', 'P2140_P_PORT_CD'), 'change', [
         item_action('NATIVE_CLEAR', 'P2140_P_PORT_NAME'),
         fos('IMPR2140.P_PORT_CD_WHEN_VALIDATE_ITEM(P_PORT_CD => :P2140_P_PORT_CD);', ['P2140_P_PORT_CD'])],

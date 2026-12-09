@@ -354,6 +354,10 @@ def da(page, seq, name, trigger, event, actions, s, cond=None, init=False):
         p += [('p_triggering_element_type', q('JAVASCRIPT_EXPRESSION')), ('p_triggering_element', q('document'))]
     elif trigger[0] == 'BUTTON':
         p += [('p_triggering_element_type', q('BUTTON')), ('p_triggering_button_id', ref(trigger[1]))]
+    if isinstance(cond, tuple) and cond[0] == 'SERVER':   # server-side condition of the DA (rule 3k)
+        p += [('p_display_when_type', q('EXPRESSION')), ('p_display_when_cond', q(cond[1])), ('p_display_when_cond2', q('PLSQL'))]
+        UNCERTAIN.add('DA server-side condition p_display_when_type EXPRESSION / p_display_when_cond / _cond2 PLSQL (not in f345)')
+        cond = None
     if cond == 'NOT_NULL':
         p.append(('p_triggering_condition_type', q('NOT_NULL')))
         UNCERTAIN.add('DA client-side condition p_triggering_condition_type => NOT_NULL (not in f345; IMPR1110 uses it)')
@@ -386,14 +390,13 @@ PARAM_ITEMS = [
     # Forms radio group SELECT1 (Number, InitializeValue 1; buttons REP1 / REP2 in the XML order; no prompt in Forms:
     # the label «نوع الاستعلام» is new)
     dict(name='P2170_SELECT1', kind='NATIVE_RADIOGROUP', label='نوع الاستعلام', static='STATIC2:جمرك محدد;1,جميع الجمارك;2',
-         default='1', req=True, columns=2, span=12, cond=PORT_VISIBLE,
+         default='1', req=True, columns=2, span=12,
          comment='Source: IMPR2170.CALLING_PARAMETERS.SELECT1 (Radio Group REP1 = 1, REP2 = 2, InitializeValue 1; hidden '
                  'when P_CURR_PORT_CD != 99 - PU ENB_DISP_FLDS)'),
     dict(name='P2170_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', outputs='PORT_NAME:P2170_P_PORT_NAME', maxlen=4, span=3,
-         cond=PORT_VISIBLE,
          comment='Source: IMPR2170.CALLING_PARAMETERS.P_PORT_CD (KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS; hidden when '
                  'P_CURR_PORT_CD != 99 and then set to it - PU ENB_DISP_FLDS, WHEN-NEW-FORM-INSTANCE)'),
-    dict(name='P2170_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9, cond=PORT_VISIBLE,
+    dict(name='P2170_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR2170.CALLING_PARAMETERS.P_PORT_NAME (Enabled No; set by P_PORT_CD WHEN-VALIDATE-ITEM)'),
     # IMPR_NBR: Number item typed or picked (KEY-LISTVAL / LOV_IMPR -> PU CHECK_LIST_VAL -> LOV form LOV_IMPR_NBR)
     dict(name='P2170_IMPR_NBR', kind='NATIVE_POPUP_LOV', label='رقم المستورد / المصدر', lov='LOV_IMPR2170_LOV_IMPR_NBR', outputs='ARBC_IMPR_NAME:P2170_IMPR_NAME',
@@ -404,10 +407,10 @@ PARAM_ITEMS = [
          comment='Source: IMPR2170.CALLING_PARAMETERS.IMPR_NAME (Display Item; set by IMPR_NBR WHEN-VALIDATE-ITEM)'),
     # HQ_IMPR_NBR: Enabled No at design time, enabled by ENB_DISP_FLDS for SELECT1 = 2
     dict(name='P2170_HQ_IMPR_NBR', kind='NATIVE_POPUP_LOV', label='الرقم الموحد للمستورد / المصدر', lov='LOV_IMPORT_HQ_NBR', outputs='ARBC_IMPR_NAME:P2170_HQ_IMPR_NAME',
-         maxlen=11, span=3, cond=PORT_VISIBLE,
+         maxlen=11, span=3,
          comment='Source: IMPR2170.CALLING_PARAMETERS.HQ_IMPR_NBR (KEY-LISTVAL) / HQ_LOV_IMPR (button) -> PU CHECK_LIST_VAL '
                  '(SELECT1 = 2) -> LOV form LOV_IMPR_NBR; required by PRINT_CHECK_VAL when SELECT1 = 2'),
-    dict(name='P2170_HQ_IMPR_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9, cond=PORT_VISIBLE,
+    dict(name='P2170_HQ_IMPR_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR2170.CALLING_PARAMETERS.HQ_IMPR_NAME (Display Item; set by HQ_IMPR_NBR WHEN-VALIDATE-ITEM / '
                  'PU GET_HQ_IMPR_NAME)'),
 ]
@@ -549,7 +552,13 @@ end;
         A(process(PG, '2170:proc:%s:%s' % (BH, name), seq, BH, name, code, cond, s))
     # dynamic actions (spec 10)
     # PU ENB_DISP_FLDS (WHEN-NEW-RECORD-INSTANCE + SELECT1.WHEN-RADIO-CHANGED), head office branch: runs on change and
-    # on page load; outside head office the radio group is not rendered, so the FALSE branch runs on load
+    # on page load; outside head office the radio group is hidden by P_PORT_CD HIDE and stays 1 (default), so the FALSE
+    # branch runs on load (PRINT_CHECK_VAL forces SELECT1 = 1 there)
+    # port items always rendered, hidden on page load outside head office (CLAUDE.md 3k, user 2026-12-09)
+    A(da(PG, 5, 'P_PORT_CD HIDE', ('READY',), 'ready', [
+        [('p_action', q('NATIVE_HIDE')), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q('P2170_SELECT1,P2170_P_PORT_CD,P2170_P_PORT_NAME,P2170_HQ_IMPR_NBR,P2170_HQ_IMPR_NAME')),
+         ('p_attribute_01', q('N'))]],
+        'IMPR2170 WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99)', cond=('SERVER', 'NOT ' + PORT_VISIBLE)))
     A(da(PG, 10, 'SELECT1 WHEN-RADIO-CHANGED', ('ITEM', 'P2170_SELECT1'), 'change', [
         item_action('NATIVE_CLEAR', 'P2170_P_PORT_CD,P2170_P_PORT_NAME,P2170_IMPR_NBR,P2170_IMPR_NAME'),
         item_action('NATIVE_DISABLE', 'P2170_P_PORT_CD,P2170_IMPR_NBR'),

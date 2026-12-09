@@ -356,6 +356,12 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    WHEN-VALIDATE-ITEM member keeps only the Forms check (no name SELECT / OUT parameter); its change DA clears the targets
    first. A target is a readonly Text Field, never Display Only. Generators run `scripts/page_popup_lov.py` (`fix` before
    writing, `check` refuses a missing target / LOV column and a change DA that still returns a target).
+3k. **No server-side condition on an item that other components depend on (user rule 2026-12-09, SPSS8110 D2).** An
+   item with a Server-side Condition that is false is not rendered, so a Popup LOV / Select List / region that names it as
+   a cascading parent, in Items to Submit or in its LOV_APX call gets no value (the port hidden outside head office: no
+   manifest in the list). Such an item is always rendered; a page-load DA (`ready`, NATIVE_HIDE) with the **server-side
+   condition on the DA** (`gen_common.da` condition `('SERVER', 'NOT <FORM>.<ITEM>_IS_VISIBLE(...)')`) hides it, so it
+   keeps its value and is submitted. Every generator runs `scripts/conditional_parent_items.py` (`check` in the self-check).
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

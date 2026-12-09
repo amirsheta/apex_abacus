@@ -363,6 +363,10 @@ def da(page, seq, name, trigger, event, actions, s, cond=None, init=False):
         p += [('p_triggering_element_type', q('JAVASCRIPT_EXPRESSION')), ('p_triggering_element', q('document'))]
     elif trigger[0] == 'BUTTON':
         p += [('p_triggering_element_type', q('BUTTON')), ('p_triggering_button_id', ref(trigger[1]))]
+    if isinstance(cond, tuple) and cond[0] == 'SERVER':   # server-side condition of the DA (rule 3k)
+        p += [('p_display_when_type', q('EXPRESSION')), ('p_display_when_cond', q(cond[1])), ('p_display_when_cond2', q('PLSQL'))]
+        UNCERTAIN.add('DA server-side condition p_display_when_type EXPRESSION / p_display_when_cond / _cond2 PLSQL (not in f345)')
+        cond = None
     if cond == 'NOT_NULL':
         p.append(('p_triggering_condition_type', q('NOT_NULL')))
         UNCERTAIN.add('DA client-side condition p_triggering_condition_type => NOT_NULL (not in f345; IMPR1110 uses it)')
@@ -404,10 +408,9 @@ PARAM_ITEMS = [
                  ':REPORT := 0; sent to the report as REPORT1). Also the f345 report-page flag: page 0 shows only '
                  'REPORT_PRINT, CLEAR, BACK when P<page>_REPORT exists (scripts/report_toolbar.py, DEC-018)'),
     dict(name='P3100_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', outputs='PORT_NAME:P3100_P_PORT_NAME', maxlen=4, span=3,
-         cond=PORT_VISIBLE,
          comment='Source: IMPR3100.CALLING_PARAMETERS.P_PORT_CD (KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS; hidden when '
                  'P_CURR_PORT_CD != 99 and then set to it - WHEN-NEW-FORM-INSTANCE)'),
-    dict(name='P3100_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9, cond=PORT_VISIBLE,
+    dict(name='P3100_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR3100.CALLING_PARAMETERS.P_PORT_NAME (Enabled No; set by P_PORT_CD WHEN-VALIDATE-ITEM)'),
     dict(name='P3100_START_DT', kind='NATIVE_TEXT_FIELD', label='من تاريخ', maxlen=10, hijri=True, span=6,
          comment='Source: IMPR3100.CALLING_PARAMETERS.START_DT ' + HIJRI_SRC),
@@ -630,6 +633,11 @@ end;
          ['P3100_IMPR_NBR1'], ['P3100_IMPR_NBR1'],
          'IMPR3100.CALLING_PARAMETERS.IMPR_NBR1.WHEN-VALIDATE-ITEM (+ KEY-LISTVAL / LOV_IMPR -> PU CHECK_LIST_VAL) / spec 10'),
     ]
+    # port items always rendered, hidden on page load outside head office (CLAUDE.md 3k, user 2026-12-09)
+    A(da(PG, 5, 'P_PORT_CD HIDE', ('READY',), 'ready', [
+        [('p_action', q('NATIVE_HIDE')), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q('P3100_P_PORT_CD,P3100_P_PORT_NAME')),
+         ('p_attribute_01', q('N'))]],
+        'IMPR3100 WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99)', cond=('SERVER', 'NOT ' + PORT_VISIBLE)))
     for seq, forms_item, item, name_item, code, submit, ret, s in lookups:
         A(da(PG, seq, '%s WHEN-VALIDATE-ITEM' % forms_item, ('ITEM', item), 'change', [
             item_action('NATIVE_CLEAR', name_item), fos(code, submit, ret)], s))

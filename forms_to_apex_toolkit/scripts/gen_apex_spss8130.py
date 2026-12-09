@@ -50,13 +50,12 @@ MESSAGES = []   # no table written: no constraint message
 
 # ----------------------------------------------------------------------------- page 8130
 R_HERO, R_PARAMS = '8130:plug:HERO', '8130:plug:CALLING_PARAMETERS'
-PORT_VISIBLE = 'SPSS8130.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
 MFST_OUTPUTS = ['P8130_MFST_DT']
 S = 'Source: SPSS8130.CALLING_PARAMETERS.'
 
 PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
     dict(name='P8130_PORT', kind='NATIVE_POPUP_LOV', label='الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=4,
-         req_label=True, display_when=PORT_VISIBLE,
+         req_label=True,
          comment=S + 'PORT (List Item, PU PORTS: SD_PORTS; hidden and set to P_CURR_PORT_CD outside head office - '
                      'WHEN-NEW-FORM-INSTANCE / WHEN-CREATE-RECORD; Popup LOV as the SPSS report pages - spec D2)'),
     dict(name='P8130_MFST_TYPE', kind='NATIVE_SELECT_LIST', label='نوع المانفيست', lov='LOV_MFST_TYPES', span=3,
@@ -115,6 +114,10 @@ PRINT_SUBMIT = ['P8130_PORT', 'P8130_MFST_TYPE', 'P8130_MFST_NBR', 'P8130_MFST_D
 OPEN_URL = "var u = $v('P8130_REPORT_URL'); if (u) { window.open(u, '_blank'); }"
 
 DAS = [   # name, event, selection, condition, init, actions, source  (gen_common.da)
+    # port items always rendered, hidden on page load outside head office (conditional_parent_items.py, user 2026-12-09)
+    ('PORT HIDE', 'ready', None, ('SERVER', 'NOT SPSS8130.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'), False,
+     [dict(action='NATIVE_HIDE', items='P8130_PORT')],
+     'WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99)'),
     ('MFST_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P8130_MFST_NBR'), None, False,
      [CLEAR(MFST_OUTPUTS)],
      'CALLING_PARAMETERS.MFST_NBR.WHEN-VALIDATE-ITEM / MFST_TYPE.WHEN-LIST-CHANGED (MFST_NBR, MFST_DT := NULL; the '

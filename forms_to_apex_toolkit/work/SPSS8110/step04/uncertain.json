@@ -1,6 +1,6 @@
 [
- "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
  "DA on a custom event of document (REPORT_PRINT, as the IMPR report pages / real export f202604)",
+ "DA server-side condition p_display_when_type EXPRESSION / p_display_when_cond / _cond2 PLSQL (not in f345)",
  "NATIVE_CLEAR with p_affected_elements_type ITEM (IMPR1120 uses it)",
  "NATIVE_SHOW / NATIVE_HIDE / NATIVE_SET_FOCUS with p_affected_elements items (f345 hides a region only)",
  "Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows 04 N / 05 Y; the unique Forms keys BL_SEQ / ITEM_SEQ are also typed)",

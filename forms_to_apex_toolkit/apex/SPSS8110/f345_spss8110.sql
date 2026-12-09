@@ -612,8 +612,9 @@ wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(88110008000010)
 ,p_name=>'P_PORT_CD HIDE'
 ,p_event_sequence=>10
-,p_triggering_condition_type=>'JAVASCRIPT_EXPRESSION'
-,p_triggering_expression=>'$v(''P8110_P_CURR_PORT_NAME'') !== '''''
+,p_display_when_type=>'EXPRESSION'
+,p_display_when_cond=>'NOT SPSS8110.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
+,p_display_when_cond2=>'PLSQL'
 ,p_bind_type=>'bind'
 ,p_bind_event_type=>'ready'
 ,p_da_event_comment=>'Source: SPSS8110.WHEN-NEW-FORM-INSTANCE (SET_ITEM_PROPERTY P_PORT_CD VISIBLE FALSE when P_CURR_PORT_CD != 99) / spec 10'

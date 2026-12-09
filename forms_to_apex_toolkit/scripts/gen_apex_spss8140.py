@@ -57,12 +57,11 @@ MESSAGES = []   # no table written: no constraint message
 
 # ----------------------------------------------------------------------------- page 8140
 R_HERO, R_PARAMS = '8140:plug:HERO', '8140:plug:CALLING_PARAMETERS'
-PORT_VISIBLE = 'SPSS8140.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'
 S = 'Source: SPSS8140.CALLING_PARAMETERS.'
 
 PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
     dict(name='P8140_PORT', kind='NATIVE_POPUP_LOV', label='الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=4,
-         req_label=True, display_when=PORT_VISIBLE,
+         req_label=True,
          comment=S + 'PORT (List Item, PU PORTS: SD_PORTS; hidden and set to P_CURR_PORT_CD outside head office - '
                      'WHEN-NEW-FORM-INSTANCE; Popup LOV as the SPSS report pages - spec D2)'),
     dict(name='P8140_MFST_TYPE', kind='NATIVE_SELECT_LIST', label='نوع المانفيست', lov='LOV_MFST_TYPES', span=3,
@@ -150,6 +149,10 @@ def DATE_CHECK(item):
     return FOS('FORMS_APX.CHECK_ERROR(FORMS_APX.HIJRI_DATE_ERROR(:%s));' % item, [item])
 
 DAS = [   # name, event, selection, condition, init, actions, source  (gen_common.da)
+    # port items always rendered, hidden on page load outside head office (conditional_parent_items.py, user 2026-12-09)
+    ('PORT HIDE', 'ready', None, ('SERVER', 'NOT SPSS8140.PORT_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'), False,
+     [dict(action='NATIVE_HIDE', items='P8140_PORT')],
+     'WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99)'),
     ('MFST_TYPE WHEN-LIST-CHANGED', 'change', ('ITEM', 'P8140_MFST_TYPE'), None, False,
      [CLEAR(['P8140_MFST_DT', 'P8140_OWNER_NAME'])],
      'CALLING_PARAMETERS.MFST_TYPE.WHEN-LIST-CHANGED (MFST_DT, MFST_NBR, OWNER_NBR, OWNER_NAME := NULL; number and '

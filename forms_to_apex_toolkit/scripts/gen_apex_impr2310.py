@@ -361,6 +361,10 @@ def da(page, seq, name, trigger, event, actions, s, cond=None, init=False):
         p += [('p_triggering_element_type', q('JAVASCRIPT_EXPRESSION')), ('p_triggering_element', q('document'))]
     elif trigger[0] == 'BUTTON':
         p += [('p_triggering_element_type', q('BUTTON')), ('p_triggering_button_id', ref(trigger[1]))]
+    if isinstance(cond, tuple) and cond[0] == 'SERVER':   # server-side condition of the DA (rule 3k)
+        p += [('p_display_when_type', q('EXPRESSION')), ('p_display_when_cond', q(cond[1])), ('p_display_when_cond2', q('PLSQL'))]
+        UNCERTAIN.add('DA server-side condition p_display_when_type EXPRESSION / p_display_when_cond / _cond2 PLSQL (not in f345)')
+        cond = None
     if cond == 'NOT_NULL':
         p.append(('p_triggering_condition_type', q('NOT_NULL')))
         UNCERTAIN.add('DA client-side condition p_triggering_condition_type => NOT_NULL (not in f345; IMPR1110 uses it)')
@@ -407,10 +411,9 @@ PARAM_ITEMS = [
                  'to the report as REPORT1). Also the f345 report-page flag: page 0 shows only REPORT_PRINT, CLEAR, BACK '
                  'when P<page>_REPORT exists (scripts/report_toolbar.py, DEC-018)'),
     dict(name='P2310_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', outputs='PORT_NAME:P2310_P_PORT_NAME', maxlen=4, span=3,
-         cond=PORT_VISIBLE,
          comment='Source: IMPR2310.CALLING_PARAMETERS.P_PORT_CD (KEY-LISTVAL / P_LOV_PORT -> REP_LOV_SD_PORTS; hidden when '
                  'P_CURR_PORT_CD != 99 and then set to it - WHEN-NEW-FORM-INSTANCE)'),
-    dict(name='P2310_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9, cond=PORT_VISIBLE,
+    dict(name='P2310_P_PORT_NAME', kind='NATIVE_DISPLAY_ONLY', newline=False, span=9,
          comment='Source: IMPR2310.CALLING_PARAMETERS.P_PORT_NAME (Enabled No; set by P_PORT_CD WHEN-VALIDATE-ITEM)'),
     # support letter / period (SELECT1 = 2; enabled by WHEN-NEW-FORM-INSTANCE and SELECT1.WHEN-RADIO-CHANGED)
     dict(name='P2310_LTR_NBR', kind='NATIVE_TEXT_FIELD', label='رقم الخطاب', maxlen=60, span=4,
@@ -594,6 +597,11 @@ end;
     # dynamic actions (spec 10)
     # SELECT1.WHEN-RADIO-CHANGED + the Enable / Disable lines of WHEN-NEW-FORM-INSTANCE (SELECT1 := 2): runs on change
     # and on page load
+    # port items always rendered, hidden on page load outside head office (CLAUDE.md 3k, user 2026-12-09)
+    A(da(PG, 5, 'P_PORT_CD HIDE', ('READY',), 'ready', [
+        [('p_action', q('NATIVE_HIDE')), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q('P2310_P_PORT_CD,P2310_P_PORT_NAME')),
+         ('p_attribute_01', q('N'))]],
+        'IMPR2310 WHEN-NEW-FORM-INSTANCE (port hidden when P_CURR_PORT_CD != 99)', cond=('SERVER', 'NOT ' + PORT_VISIBLE)))
     A(da(PG, 10, 'SELECT1 WHEN-RADIO-CHANGED', ('ITEM', 'P2310_SELECT1'), 'change', [
         item_action('NATIVE_CLEAR', 'P2310_IMPR_NBR,P2310_IMPR_NAME'),
         item_action('NATIVE_DISABLE', 'P2310_IMPR_NBR'),

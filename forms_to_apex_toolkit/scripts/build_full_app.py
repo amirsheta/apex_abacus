@@ -23,6 +23,7 @@ import report_toolbar   # page 0 buttons on report pages: PRINT, CLEAR, BACK onl
 import form_version     # current Forms version on every page (user request 2026-12-03)
 import page_updated     # date of the last change of each page in its footer (user request 2026-12-03)
 import query_only       # Forms Database Item = No -> Query Only = Yes on every page (user request 2026-12-03)
+import conditional_parent_items   # no server condition on an item other components depend on (2026-12-09)
 import ig_popup_lov     # grid Popup LOV: column Static ID = name, settable Additional Output targets (user 2026-12-03)
 import screen_entry_reset  # SCREEN ENTRY RESET skips modal dialogs (user report 2026-12-03: P0_PAGE_PK null on SPSS3120)
 import user_parameters  # Forms login / BUTTON_LAST user parameters P_JOB_ID, P_SHPG_AGNT_NBR ... (user request 2026-12-03)
@@ -104,6 +105,9 @@ def main(argv):
         body = query_only.fix(body)
         if query_only.check(body):
             sys.exit('%s: %s' % (c, query_only.check(body)[0]))
+        # no server-side condition on an item other components depend on (CLAUDE.md 3k, scripts/conditional_parent_items.py)
+        if conditional_parent_items.check(body):
+            sys.exit('%s: %s' % (c, conditional_parent_items.check(body)[0]))
         # grid Popup LOV standard: every column Static ID = its name, Additional Output targets settable readonly Text
         # Fields (scripts/ig_popup_lov.py)
         body = ig_popup_lov.fix(body)

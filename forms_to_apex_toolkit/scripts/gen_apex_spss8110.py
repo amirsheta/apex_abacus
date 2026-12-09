@@ -147,7 +147,7 @@ OPEN_URL = "var u = $v('P8110_REPORT_URL'); if (u) { window.open(u, '_blank'); }
 DAS = [   # name, event, selection, condition, init, actions, source  (gen_common.da)
     # D2 fix (user 2026-12-09): the port items are always rendered (a server condition left the cascading LOVs
     # without P8110_P_PORT_CD = no manifest); outside head office they are hidden on page load
-    ('P_PORT_CD HIDE', 'ready', None, ('JAVASCRIPT_EXPRESSION', "$v('P8110_P_CURR_PORT_NAME') !== ''"), False,
+    ('P_PORT_CD HIDE', 'ready', None, ('SERVER', 'NOT SPSS8110.P_PORT_CD_IS_VISIBLE(P_CURR_PORT_CD => :P_CURR_PORT_CD)'), False,
      [dict(action='NATIVE_HIDE', items='P8110_P_PORT_CD,P8110_P_PORT_NAME')],
      'WHEN-NEW-FORM-INSTANCE (SET_ITEM_PROPERTY P_PORT_CD VISIBLE FALSE when P_CURR_PORT_CD != 99)'),
     ('P_PORT_CD WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P8110_P_PORT_CD'), None, False,

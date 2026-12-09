@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 032
+-- Version     : 033
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -160,13 +160,17 @@
 --               2026-12-09 Claude Code 032 SPSS7503: new LOV_XRAY_BUILDING_HOSTS (LOV CGFK$XRAY_CUSTOMS_STATIONS_XRA:
 --                          record group on XRAY_SYSTEMS_INFO, no WHERE; R = D = XRAY_BUILDING_HOST, column PORT_CD =
 --                          Additional Output). Existing functions unchanged. Previous version: rollback/LOV_APX/v031/
+--               2026-12-09 Claude Code 033 SPSS7505: new LOV_XRAY_CNTNRS (LOV form LOV_XRAY_CNTNRS, PU GET_DATA: X-ray
+--                          images XRAY_CNTNR_INSPCTS of the declaration P_DCLTN_ISN (export: VSSL_BLS.DCLTN_ISN, import:
+--                          SEA_DLVY_ORDERS.DCLTN_ISN), without a declaration the manifest type of the mode; R = ROWID of
+--                          VSSL_CNTNRS, D = CNTNR_MRK). Existing functions unchanged. Previous version: rollback/LOV_APX/v032/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '032';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '032';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '032';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '033';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '033';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '033';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
@@ -596,6 +600,13 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
 
     -- Source: SPSS7503 XRAY_CUSTOMS_STATIONS.XRAY_BUILDING_HOST LOV CGFK$XRAY_CUSTOMS_STATIONS_XRA (XRAY_SYSTEMS_INFO)
     FUNCTION LOV_XRAY_BUILDING_HOSTS
+       RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_XRAY_CNTNRS (block XRAY_CNTNRS_INSPCTS, PU GET_DATA, ORDER BY ENTRY_DATE_TIME DESC), called by
+    --         SPSS7505 PU CALL_LOV_XRAY_CNTNR (P_DCLTN_MODE, P_DCLTN_ISN; the mark P_CNTNR_MRK = the Popup LOV search).
+    --         R = ROWID of VSSL_CNTNRS, D = CNTNR_MRK.
+    FUNCTION LOV_XRAY_CNTNRS (P_DCLTN_MODE_ITEM IN VARCHAR2,
+                              P_DCLTN_ISN_ITEM  IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -1469,6 +1480,38 @@ AS
        RETURN    c_lov_select || 'xray_building_host d, xray_building_host r, port_cd FROM xray_systems_info'
               || ' ORDER BY port_cd, xray_building_host';
     END LOV_XRAY_BUILDING_HOSTS;
+
+    FUNCTION LOV_XRAY_CNTNRS (P_DCLTN_MODE_ITEM IN VARCHAR2,
+                              P_DCLTN_ISN_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_mode VARCHAR2 (40) := BIND_VARIABLE (P_DCLTN_MODE_ITEM);
+       v_isn  VARCHAR2 (40) := BIND_VARIABLE (P_DCLTN_ISN_ITEM);
+       v_keys VARCHAR2 (400) := ' AND vc.port_cd = vbi.port_cd AND vc.mfst_type = vbi.mfst_type AND vc.mfst_nbr = vbi.mfst_nbr'
+                             || ' AND vc.mfst_dt = vbi.mfst_dt AND vc.cntnr_seq = vbi.cntnr_seq'
+                             || ' AND EXISTS (SELECT 1 FROM vssl_cntnr_inspcts vci WHERE vci.port_cd = vc.port_cd'
+                             || ' AND vci.mfst_type = vc.mfst_type AND vci.mfst_nbr = vc.mfst_nbr'
+                             || ' AND vci.mfst_dt = vc.mfst_dt AND vci.cntnr_seq = vc.cntnr_seq)';
+    BEGIN
+       RETURN    c_lov_select || 'vc.cntnr_mrk d, ROWIDTOCHAR(vc.ROWID) r, vc.mfst_nbr, '
+              || HIJRI_TEXT_SQL ('vc.mfst_dt') || ' mfst_dt, vc.cntnr_seq,'
+              || ' TO_CHAR(x.entry_date_time, ''YYYY/MM/DD HH24:MI'') entry_date_time, x.xray_scan_id, x.cstms_ws_id'
+              || ' FROM xray_cntnr_inspcts x, vssl_cntnrs vc'
+              || ' WHERE vc.port_cd = x.port_cd AND vc.mfst_type = x.mfst_type AND vc.mfst_nbr = x.mfst_nbr'
+              || ' AND vc.mfst_dt = x.mfst_dt AND vc.cntnr_seq = x.cntnr_seq'
+              || ' AND ((' || v_isn || ' IS NULL AND vc.mfst_type = CASE WHEN ' || v_mode || ' = 2 THEN 2 ELSE 1 END)'
+              || ' OR (' || v_isn || ' IS NOT NULL AND NVL(' || v_mode || ', 0) = 2 AND EXISTS (SELECT 1'
+              || ' FROM vssl_bls vb, vssl_bl_items vbi WHERE vbi.port_cd = vb.port_cd AND vbi.mfst_type = vb.mfst_type'
+              || ' AND vbi.mfst_nbr = vb.mfst_nbr AND vbi.mfst_dt = vb.mfst_dt AND vbi.bl_seq = vb.bl_seq' || v_keys
+              || ' AND vb.dcltn_isn = ' || v_isn || '))'
+              || ' OR (' || v_isn || ' IS NOT NULL AND NVL(' || v_mode || ', 0) <> 2 AND EXISTS (SELECT 1'
+              || ' FROM sea_dlvy_orders ad, sea_dlvy_items sdi, vssl_bl_items vbi WHERE ad.port_cd = sdi.port_cd'
+              || ' AND ad.shpg_agnt_nbr = sdi.shpg_agnt_nbr AND ad.do_nbr = sdi.do_nbr AND ad.do_iss_dt = sdi.do_iss_dt'
+              || ' AND vbi.port_cd = sdi.mfst_port_cd AND vbi.mfst_type = sdi.mfst_type AND vbi.mfst_nbr = sdi.mfst_nbr'
+              || ' AND vbi.mfst_dt = sdi.mfst_dt AND vbi.bl_seq = sdi.bl_seq AND vbi.item_seq = sdi.item_seq' || v_keys
+              || ' AND ad.dcltn_isn = ' || v_isn || ')))'
+              || ' ORDER BY x.entry_date_time DESC';
+    END LOV_XRAY_CNTNRS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

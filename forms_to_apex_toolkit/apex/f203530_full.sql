@@ -59887,11 +59887,10 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (7503) then ''09-12-2026 02:04''',
 '    when :APP_PAGE_ID in (7506) then ''09-12-2026 10:19''',
 '    when :APP_PAGE_ID in (7507) then ''09-12-2026 10:30''',
-'    when :APP_PAGE_ID in (7508, 750801) then ''09-12-2026 10:35''',
+'    when :APP_PAGE_ID in (750801) then ''09-12-2026 10:35''',
 '    when :APP_PAGE_ID in (8115) then ''09-12-2026 11:00''',
 '    when :APP_PAGE_ID in (8116) then ''09-12-2026 11:04''',
 '    when :APP_PAGE_ID in (8110, 8120, 8130, 8140, 8150, 8160, 8180) then ''09-12-2026 15:19''',
-'    when :APP_PAGE_ID in (8190) then ''09-12-2026 15:30''',
 '    when :APP_PAGE_ID in (8191) then ''09-12-2026 15:56''',
 '    when :APP_PAGE_ID in (8192) then ''09-12-2026 16:01''',
 '    when :APP_PAGE_ID in (8194) then ''09-12-2026 17:03''',
@@ -59918,7 +59917,11 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (8313) then ''10-12-2026 12:06''',
 '    when :APP_PAGE_ID in (1600) then ''10-12-2026 13:20''',
 '    when :APP_PAGE_ID in (750301) then ''10-12-2026 13:22''',
-'    when :APP_PAGE_ID in (1900, 190001, 2110, 2120, 212002, 212003, 212004, 212005, 2130, 2140, 2150, 2151, 2210, 221002, 221003, 221004, 2220, 2400, 2410, 3120, 3130, 3140, 3141, 314101, 3142, 314201, 4120, 4121, 4130, 4140, 4200, 4300, 6100, 6200, 6300, 6400, 6510, 6520, 7200, 7501, 7502, 7504, 7505, 7610, 761001, 8200) then ''10-12-2026 14:07''',
+'    when :APP_PAGE_ID in (1900, 190001, 2120, 212005, 2130, 2140, 2150, 2151, 221002, 221003, 221004, 2220, 2410, 3120, 3130, 3141, 314101, 3142, 314201, 4121, 4130, 4140, 4200, 4300, 6100, 6200, 6300, 6400, 6520, 7200, 7502, 7504, 7505, 7610, 761001, 8200) then ''10-12-2026 14:07''',
+'    when :APP_PAGE_ID in (2110, 8190) then ''10-12-2026 14:58''',
+'    when :APP_PAGE_ID in (2400, 4120, 6510, 7508) then ''10-12-2026 15:17''',
+'    when :APP_PAGE_ID in (212002, 212003, 212004) then ''10-12-2026 15:21''',
+'    when :APP_PAGE_ID in (2210, 3140, 7501) then ''10-12-2026 15:22''',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 );
@@ -105847,22 +105850,18 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
-,p_tag_css_classes=>'hijri-date-default'
 ,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_read_only_when=>'SPSS2110.ITEM_IS_READ_ONLY(P_ITEM_NAME => ''MFST_DT'', P_PAGE_PK => :P0_PAGE_PK, P_HEADER_LOCKED => :P2110_HEADER_LOCKED, P_CHOSEN_FUN => :P2110_CHOSEN_FUN, P_CHANGE_ACTIVITY => :P2110_CHANGE_ACTIVITY, P_MFST_TYPE => :P2110_MFST_TYPE, P_EDI_ACCOUNT_ID => :P2110_EDI_ACCOUNT_ID, P_CURR_PORT_CD => :P_CURR_PORT_CD, V_USR_TYPE => :V_USR_TYPE)'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543249303668997410)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
-,p_tag_attributes=>unistr('placeholder="\0633\0646\0629-\0634\0647\0631-\064A\0648\0645"')
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
-,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB_DO Required, Hijri, Update Allowed = false; SET_DFLTS := today)'
+,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB_DO Required, Hijri, inherited Enabled = false, never enabled: locked, no calendar - filled by SET_DFLTS := today and by the MFST_NBR Popup LOV output; review 2026-12-10)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921347033439127730)
@@ -105870,6 +105869,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_prompt=>unistr('\0628\0627\0644\0645\064A\0644\0627\062F\064A')
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
@@ -105880,7 +105880,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_02=>'VALUE'
 ,p_attribute_04=>'N'
 ,p_attribute_05=>'PLAIN'
-,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS.MFST_G_DT (non-database CGSO$GDATE_ARB_DO; MFST_DT.POST-CHANGE HIJDATE.TO_GREG)'
+,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS.MFST_G_DT (non-database CGSO$GDATE_ARB_DO, mask DD-MM-RRRR = &GREGORIAN_DATE_FORMAT.; MFST_DT.POST-CHANGE HIJDATE.TO_GREG)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921347033439127740)
@@ -106218,7 +106218,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_prompt=>unistr('\0648\0642\062A \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'UNLD_TIME'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -106361,7 +106361,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127710)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'DD-MM-YYYY'
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_source=>'AGNT_MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -106713,7 +106713,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>1090
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
+,p_is_persistent=>'Y'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2110 - VSSL_MFSTS.CHOSEN_FUN (non-database CGSO$CHAR_MD; support function waiting for SAVE)'
 );
@@ -106723,7 +106723,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>1100
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
+,p_is_persistent=>'Y'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2110 - :GLOBAL.ADD_UNLD_CHNG_ACTVTY / ADD_DPTR_CHNG_ACTVTY (UNLD / DPTR: CD25_CRCT_UNLD_DT / UPDT_DPTR_DT waiting for SAVE)'
 );
@@ -118519,15 +118519,13 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'NO'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
-,p_read_only_when=>'NOT (:P212002_FUNCTION_ITEMS = ''*'' OR INSTR('','' || :P212002_FUNCTION_ITEMS || '','', '',VB_TYPE,'') > 0) AND (:P212002_FUNCTION_ONLY = ''Y'' OR ((:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = ''N'') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = ''N'')))'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543249303668997410)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'NONE'
 ,p_attribute_02=>'N'
-,p_item_comment=>'Source: SPSS2120.VSSL_BLS.VB_TYPE (CGSO$POP_DO Required, CG_REF_CODES BL_TYPES, default 1; WHEN-CREATE-RECORD := MFST_TYPE)'
+,p_item_comment=>'Source: SPSS2120.VSSL_BLS.VB_TYPE (CGSO$POP_DO Required, inherited Enabled = false, never enabled: locked; CG_REF_CODES BL_TYPES, default 1; WHEN-CREATE-RECORD := MFST_TYPE; review 2026-12-10)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929476925439127730)
@@ -118554,6 +118552,7 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
+,p_attribute_03=>'UPPER'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SPSS2120.VSSL_BLS.BL_NBR (CGSO$CHAR_EN_CAP Required, 25 characters)'
@@ -122158,6 +122157,7 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
+,p_attribute_03=>'UPPER'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SPSS2120.VSSL_CNTNRS.CNTNR_MRK (CGSO$CHAR_CNTNR_MRK Required: AAAA 9999999)'
@@ -123711,6 +123711,7 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
+,p_attribute_03=>'UPPER'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SPSS2120.VSSL_BL_ITEMS.ITEM_MARK (CGSO$CHAR_EN_CAP; required when the goods type needs a mark)'
@@ -123808,17 +123809,15 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
-,p_read_only_when=>'NOT (:P212004_FUNCTION_ITEMS = ''*'' OR INSTR('','' || :P212004_FUNCTION_ITEMS || '','', '',L_VC_CNTNR_MRK,'') > 0) AND (:P212004_FUNCTION_ONLY = ''Y'' OR ((:P212004_ROW_ID IS NULL AND :P212004_INSERT_ALLOWED = ''N'') OR (:P212004_ROW_ID IS NOT NULL AND :P212004_UPDATE_ALLOWED = ''N'') OR NVL(:P212004_CNTNR_SEQ_LOCKED, ''N'') = ''Y''))'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543248452991997409)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
-,p_item_comment=>'Source: SPSS2120.VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database; typed mark -> CNTNR_SEQ)'
+,p_item_comment=>'Source: SPSS2120.VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database CGSO$CHAR_EN_DO, inherited Enabled = false, never enabled: locked; shown from CNTNR_SEQ - POST-QUERY / CNTNR_SEQ validation; review 2026-12-10)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929476927439127840)
@@ -136649,6 +136648,7 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
+,p_attribute_03=>'UPPER'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SPSS2210.DUMMY.VAR_CNTNR_MRK (CGSO$CHAR_CNTNR_MRK; WHEN-VALIDATE-ITEM format, KEY-NEXT-ITEM attaches the BLs of the container - button ATTACH_CNTNR)'
@@ -146054,6 +146054,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921347323439127850)
 ,p_name=>'P2400_RESPONS_COMMTE_CD'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>190
 ,p_item_plug_id=>wwv_flow_api.id(921347323436127690)
@@ -146067,9 +146068,6 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'NO'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
-,p_read_only_when=>'SPSS2400.SEA_BL_ACTN_RPTS_IS_READ_ONLY(P_RPT_ROW_ID => :P2400_RPT_ROW_ID, P_PAYMENT_UPDATE => :P2400_PAYMENT_UPDATE)'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543248452991997409)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -146080,6 +146078,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921347323439127860)
 ,p_name=>'P2400_RPT_STA'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>200
 ,p_item_plug_id=>wwv_flow_api.id(921347323436127690)
@@ -146093,9 +146092,6 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'NO'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
-,p_read_only_when=>'SPSS2400.SEA_BL_ACTN_RPTS_IS_READ_ONLY(P_RPT_ROW_ID => :P2400_RPT_ROW_ID, P_PAYMENT_UPDATE => :P2400_PAYMENT_UPDATE)'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543248452991997409)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -156958,6 +156954,7 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
+,p_attribute_03=>'UPPER'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
 ,p_item_comment=>unistr('Source: SPSS3140.SEARCH_BLK.SEARCH_CNTNR (Required; hint \0623\062F\062E\0644 \0631\0642\0645 \0627\0644\062D\0627\0648\064A\0629 \0627\0644\0645\0637\0644\0648\0628 \0627\0633\062A\0639\0631\0627\0636 \0628\0636\0627\0626\0639\0647\0627; KEY-NEXT-ITEM = EXECUTE_QUERY of VC: CNTNR_MRK LIKE :SEARCH_CNTNR)')
@@ -161737,6 +161734,7 @@ wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921349043439127710)
 ,p_name=>'P4120_STRG_REQ_DT'
 ,p_is_required=>true
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'DATE'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(921349043436127680)
@@ -161752,9 +161750,6 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
-,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543249303668997410)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_tag_attributes=>unistr('placeholder="\0633\0646\0629-\0634\0647\0631-\064A\0648\0645"')
@@ -189023,6 +189018,7 @@ wwv_flow_api.create_page_branch(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921351433439127670)
 ,p_name=>'P6510_PORT_CD'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(921351433436127680)
@@ -189038,9 +189034,6 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_read_only_when=>':P0_PAGE_PK IS NOT NULL OR NVL(:P_CURR_PORT_CD, 99) <> 99'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543248452991997409)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -201008,6 +201001,7 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'Y'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
+,p_attribute_03=>'UPPER'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
 ,p_item_comment=>'Source: SPSS7501.SEARCH_BLK.SEARCH_CNTNR (Required; KEY-NEXT-ITEM finds the container; automatic work mode 1: the mark comes from the work station - CHECK_NEW_CNTNR)'
@@ -215374,6 +215368,7 @@ wwv_flow_api.create_page_branch(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921352431439127670)
 ,p_name=>'P7508_RESON_CD'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(921352431436127680)
@@ -215386,9 +215381,6 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_read_only_when=>'1 = 1'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543248452991997409)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -215430,6 +215422,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921352431439127690)
 ,p_name=>'P7508_STATUS'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'NUMBER'
 ,p_is_required=>true
 ,p_item_sequence=>30
@@ -215444,9 +215437,6 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'NO'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
-,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12543249303668997410)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -225948,6 +225938,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921353113439127710)
 ,p_name=>'P8190_START_DT_G'
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(921353113436127680)
 ,p_prompt=>unistr('\0627\0644\0645\0648\0627\0641\0642')
@@ -225989,6 +225980,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921353113439127730)
 ,p_name=>'P8190_END_DT_G'
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(921353113436127680)
 ,p_prompt=>unistr('\0627\0644\0645\0648\0627\0641\0642')

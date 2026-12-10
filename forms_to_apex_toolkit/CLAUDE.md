@@ -375,6 +375,10 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    label *Required* (user request 2026-12-10); a business condition (`<ITEM>_IS_REQUIRED`, an item value) or a search
    request (`EXECUTE_QUERY`, `ADD_BL`) keeps only the validation (Value Required is checked on every submit). `scripts/inherited_required.py`, applied to every page of both
    apps by `build_full_app.py` (`fix` + `check`), so new pages need nothing; generators should still set it themselves.
+   Also inherited (2026-12-10): **Database Item = false** (`CGSO$*_CT`, `CONTEXT`, `LABEL` ...) → Query Only (rule 3g,
+   `query_only.py` reads it through `forms_digest.prop`); **Case Restriction = Upper** (`CGSO$CHAR_EN_CAP` / `CHAR_EN_UP` /
+   `CHAR_CNTNR_MRK` / `PSW_EN`) → Text Field *Text Case* = Upper (`p_attribute_03=>'UPPER'`) on every entered Text Field,
+   search fields included (`inherited_required.upper`).
 3m. **Forms Hijri date = Hijri date in APEX (user request 2026-12-10, SPSS6510 ENTRY_DT).** A Forms item whose CIC_OLB
    parent is `CGSO$HDATE*` or whose format mask has the day `MI` without `HH` (`MI-MM-RRRR`, `MI-MM-YYYY`, `YYYY-MM-MI`)
    is a Hijri date: value = Hijri text (`FORMS_APX.HIJRI_TEXT` in the query, `HIJRI_TEXT_TO_DATE` on save, validation with

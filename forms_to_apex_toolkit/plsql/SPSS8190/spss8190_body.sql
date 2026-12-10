@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS8190   (matches spss8190_spec.sql - f345 standard)
--- Source form : SPSS8190.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS8190.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-09   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK, no V('...'),
 --        parameters named after their binds without I_ / IO_ / O_; inside SQL every parameter is qualified with its
@@ -24,7 +24,6 @@ AS
     c_msg_port_code    CONSTANT VARCHAR2(100) := 'رمز الجمرك غير صحيح';
     c_msg_no_rows      CONSTANT VARCHAR2(100) := 'لا يوجد سجلات تحقق المطلوب';
     c_end_dt_label     CONSTANT VARCHAR2(100) := 'إلى تاريخ';
-    c_gregorian_format CONSTANT VARCHAR2(20)  := 'DD-MM-YYYY';
 
     -- =========================================================================
     -- PRIVATE HELPERS
@@ -162,7 +161,7 @@ AS
     IS
         v_date DATE := page_date(P_HIJRI_DATE);
     BEGIN
-        RETURN CASE WHEN v_date IS NOT NULL THEN TO_CHAR(HIJDATE_DB.TO_GREG(v_date), c_gregorian_format) END;
+        RETURN CASE WHEN v_date IS NOT NULL THEN TO_CHAR(HIJDATE_DB.TO_GREG(v_date), FORMS_APX.GREGORIAN_DATE_FORMAT) END;
     END GREGORIAN_DATE_TEXT;
 
     -- =========================================================================

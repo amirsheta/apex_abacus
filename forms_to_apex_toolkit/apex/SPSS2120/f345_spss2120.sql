@@ -7218,15 +7218,13 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'NO'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
-,p_read_only_when=>'NOT (:P212002_FUNCTION_ITEMS = ''*'' OR INSTR('','' || :P212002_FUNCTION_ITEMS || '','', '',VB_TYPE,'') > 0) AND (:P212002_FUNCTION_ONLY = ''Y'' OR ((:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = ''N'') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = ''N'')))'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621984380233869750)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'NONE'
 ,p_attribute_02=>'N'
-,p_item_comment=>'Source: SPSS2120.VSSL_BLS.VB_TYPE (CGSO$POP_DO Required, CG_REF_CODES BL_TYPES, default 1; WHEN-CREATE-RECORD := MFST_TYPE)'
+,p_item_comment=>'Source: SPSS2120.VSSL_BLS.VB_TYPE (CGSO$POP_DO Required, inherited Enabled = false, never enabled: locked; CG_REF_CODES BL_TYPES, default 1; WHEN-CREATE-RECORD := MFST_TYPE; review 2026-12-10)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(8212002004000070)
@@ -12535,17 +12533,15 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
-,p_read_only_when=>'NOT (:P212004_FUNCTION_ITEMS = ''*'' OR INSTR('','' || :P212004_FUNCTION_ITEMS || '','', '',L_VC_CNTNR_MRK,'') > 0) AND (:P212004_FUNCTION_ONLY = ''Y'' OR ((:P212004_ROW_ID IS NULL AND :P212004_INSERT_ALLOWED = ''N'') OR (:P212004_ROW_ID IS NOT NULL AND :P212004_UPDATE_ALLOWED = ''N'') OR NVL(:P212004_CNTNR_SEQ_LOCKED, ''N'') = ''Y''))'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
-,p_item_comment=>'Source: SPSS2120.VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database; typed mark -> CNTNR_SEQ)'
+,p_item_comment=>'Source: SPSS2120.VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database CGSO$CHAR_EN_DO, inherited Enabled = false, never enabled: locked; shown from CNTNR_SEQ - POST-QUERY / CNTNR_SEQ validation; review 2026-12-10)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(8212004004000180)

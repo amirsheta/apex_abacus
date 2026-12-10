@@ -72,6 +72,7 @@ F345 = dict(
 ITEM_OPTS = '#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 # Tabs Container: simple tabs, as SPSS2110 (user report 2026-12-03 "tabs not work", rule 4c.3i)
 TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
+LOCK_ATTRIBUTES = 'readonly tabindex="-1" style="pointer-events:none"'   # CLAUDE.md 3a / 3l: locked, still submitted
 HIJRI_PLACEHOLDER = 'placeholder="%s"' % 'سنة-شهر-يوم'   # FORMS_APX.HIJRI_DATE_FORMAT default YYYY-MM-MI
 DATETIME_MASK = '&GREGORIAN_DATETIME_FORMAT.'   # common format (FORMS_APX 008, user 2026-12-10)
 SAVED = 'تم الحفظ بنجاح'
@@ -427,8 +428,9 @@ BLS_ITEMS = context_items(B, k(B, 'CONTEXT')) + [
     (k(B, 'FORM'), 'BL_SEQ', 'BL_SEQ', 'NATIVE_DISPLAY_ONLY', 'المسلسل', 'NUMBER', True, 2,
      dict(send=True, src='VSSL_BLS.BL_SEQ (CGSO$NUMBER, Update Allowed = false; PRE-INSERT MAX + 1; KEY-LISTVAL LOV_VSSL_BLS = the grid)')),
     (k(B, 'FORM'), 'VB_TYPE', 'VB_TYPE', 'NATIVE_SELECT_LIST', 'نوعها', 'NUMBER', False, 3,
-     dict(req=True, lov='LOV_BL_TYPES', lov_null='NO', default='1', read_only=ro(B),
-          src='VSSL_BLS.VB_TYPE (CGSO$POP_DO Required, CG_REF_CODES BL_TYPES, default 1; WHEN-CREATE-RECORD := MFST_TYPE)')),
+     dict(req=True, lov='LOV_BL_TYPES', lov_null='NO', default='1', tag=LOCK_ATTRIBUTES,
+          src='VSSL_BLS.VB_TYPE (CGSO$POP_DO Required, inherited Enabled = false, never enabled: locked; CG_REF_CODES '
+              'BL_TYPES, default 1; WHEN-CREATE-RECORD := MFST_TYPE; review 2026-12-10)')),
     (k(B, 'FORM'), 'BL_NBR', 'BL_NBR', 'NATIVE_TEXT_FIELD', 'الرقم الأصلي', 'VARCHAR2', False, 3,
      dict(req=True, maxlen=25, read_only=ro(B), src='VSSL_BLS.BL_NBR (CGSO$CHAR_EN_CAP Required, 25 characters)')),
     (k(B, 'FORM'), 'DECOMP_BLS', None, 'NATIVE_NUMBER_FIELD', 'الفرز', None, False, 2,
@@ -695,7 +697,9 @@ ITEMS_ITEMS = context_items(I, k(I, 'CONTEXT')) + [
      dict(lov='LOV_VSSL_CNTNRS', maxlen=5, read_only=ro(I, 'CNTNR_SEQ_LOCKED'),
           src='VSSL_BL_ITEMS.CNTNR_SEQ (CGSO$NUMBER; not entrable when the BL has no containers)')),
     (k(I, 'FORM'), 'L_VC_CNTNR_MRK', None, 'NATIVE_TEXT_FIELD', 'علامة الحاوية', None, False, 3,
-     dict(maxlen=25, read_only=ro(I, 'CNTNR_SEQ_LOCKED'), src='VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database; typed mark -> CNTNR_SEQ)')),
+     dict(maxlen=25, tag=LOCK_ATTRIBUTES,
+          src='VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database CGSO$CHAR_EN_DO, inherited Enabled = false, never enabled: locked; '
+              'shown from CNTNR_SEQ - POST-QUERY / CNTNR_SEQ validation; review 2026-12-10)')),
     (k(I, 'FORM'), 'L_VC_CNTNR_TYPE_CD', None, 'NATIVE_DISPLAY_ONLY', 'نوعها', None, False, 1,
      dict(src='VSSL_BL_ITEMS.L_VC_CNTNR_TYPE_CD (non-database)')),
     (k(I, 'FORM'), 'L_CNTT_CNTNR_TYPE', None, 'NATIVE_DISPLAY_ONLY', 'نوع الحاوية', None, False, 3,
@@ -1455,7 +1459,9 @@ def page_item(page, plug_key, seq, it, form_region=False):
         UNCERTAIN.add('p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)')
     if k != 'NATIVE_HIDDEN':
         p += [('p_field_template', fid('LABEL_REQ' if it.get('req') else 'LABEL_OPT')), ('p_item_template_options', q(ITEM_OPTS))]
-    if it.get('hijri'):
+    if it.get('tag'):
+        p.append(('p_tag_attributes', q(it['tag'])))
+    elif it.get('hijri'):
         p.append(('p_tag_attributes', q(HIJRI_PLACEHOLDER)))
     p.append(('p_is_persistent', q('N')))
     if it.get('protect'):
@@ -1874,7 +1880,8 @@ def page_items(pg, plug_default, items_list, hidden, seq0=0, set_by_da=()):
     out, seq = [], seq0
     for region, name, col, kind, label, dt, newline, span, x in items_list:
         seq += 10
-        if pg in FUNCTION_PAGES and kind in EDITABLE:
+        # a locked item (Forms Enabled = false, no function opens it) gets no read-only condition: never entered, still submitted
+        if pg in FUNCTION_PAGES and kind in EDITABLE and not x.get('tag'):
             x = dict(x, read_only=function_read_only(pg, name, x.get('read_only')))
         it = dict(name='P%d_%s' % (pg, name), kind=kind, label=label, newline=newline, span=span, column=col, data_type=dt,
                   region=region, comment='Source: %s.%s' % (FORM, x['src']), **{a: b for a, b in x.items() if a != 'src'})

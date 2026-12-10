@@ -24,6 +24,7 @@ Field and refuses it in a grid that saves to its table).
 """
 import glob, os, re
 import xml.etree.ElementTree as ET
+import forms_digest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CALL = re.compile(r'(wwv_flow_api\.(create_page_plug|create_interactive_grid|create_region_column|create_page_item)\()'
@@ -51,7 +52,7 @@ def _items(form):
                 if b.tag.split('}')[-1] == 'Block':
                     for it in b:
                         if it.tag.split('}')[-1] == 'Item':
-                            (out if it.get('DatabaseItem') == 'false' else db).setdefault(b.get('Name'), set()).add(
+                            (out if forms_digest.prop(it, 'DatabaseItem') == 'false' else db).setdefault(b.get('Name'), set()).add(
                                 it.get('Name'))
         _forms[form] = out, db
     return _forms[form]

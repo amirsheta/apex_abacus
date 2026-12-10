@@ -18,9 +18,12 @@ The region is tied to its Forms block by the region comment "Source: <FORM>.<BLO
   fix(text)       the component text with the items / columns set to Required (build_full_app.py, every page)
   changes(text)   (form, block, name) of what fix would change
   check(text)     the ones still not Required
+  upper(text)     (form, block, name) Text Fields whose Forms item is Case Restriction = Upper (own or inherited):
+                  fix sets Text Case = Upper (p_attribute_03 UPPER; 2026-12-10)
   disabled(text)  (form, block, name) editable on the page but Enabled = false in Forms (own or inherited, CGSO$*_DO)
-                  with no SET_ITEM_PROPERTY enabling it and no read-only condition / LOCK DA: fix gives them
-                  readonly tabindex="-1" style="pointer-events:none" (still submitted, CLAUDE.md 3a)
+                  with no SET_ITEM_PROPERTY enabling it and no LOCK DA: fix gives them readonly tabindex="-1"
+                  style="pointer-events:none" (still submitted, CLAUDE.md 3a) and removes a read-only condition (a
+                  condition written by the conversion does not open an item that Forms never enables; 2026-12-10)
 """
 import glob, os, re
 import xml.etree.ElementTree as ET
@@ -51,12 +54,13 @@ def _props(form):
                                              r"UPDATE_ALLOWED|NAVIGABLE)" % (b.get('Name'), n), text))
                     database = forms_digest.prop(it, 'DatabaseItem') != 'false'   # display copy / name: never required
                     out.setdefault(b.get('Name'), {})[n] = (database and forms_digest.prop(it, 'Required') == 'true',
-                                                            forms_digest.prop(it, 'Enabled') != 'false', enables)
+                                                            forms_digest.prop(it, 'Enabled') != 'false', enables,
+                                                            forms_digest.prop(it, 'CaseRestriction') == 'Upper')
         _forms[form] = out
     return _forms[form]
 
 
-def _forms_item(kind, body, regions, editable, last):
+def _forms_item(kind, body, regions, editable, last, any_region=False):
     """(form, block, item name, required, enabled, enables) of an entered column / item of a saving region, else None"""
     if kind == 'create_region_column':
         if qo._value(body, 'p_source_type') != 'DB_COLUMN':
@@ -79,9 +83,9 @@ def _forms_item(kind, body, regions, editable, last):
             return None
     if re.search(r"readonly|apex_disabled", body):     # readonly Text Field / locked: the page sets the value
         return None
-    if not rid or rid not in regions or rid not in editable:
+    if not rid or rid not in regions or rid not in editable and not any_region:
         return None
-    if re.search(r"\n,p_is_primary_key=>true", body):
+    if re.search(r"\n,p_is_primary_key=>true", body) and not any_region:
         return None
     form, block, named = regions[rid]
     props = _props(form)
@@ -109,10 +113,10 @@ def _walk(text, edit, want):
             return m.group(0)
         if m.group(2) not in ('create_region_column', 'create_page_item'):
             return m.group(0)
-        t = _forms_item(m.group(2), body, regions, editable, last[0])
+        t = _forms_item(m.group(2), body, regions, editable, last[0], want == 'upper')   # Upper: search fields too
         if not t:
             return m.group(0)
-        form, block, name, required, enabled, enables = t
+        form, block, name, required, enabled, enables, upper = t
         if want == 'required' and required and enabled or want == 'required' and required and enables:
             short = re.sub(r'^P\d+_', '', qo._value(body, 'p_name') or '')
             if short in validated and LABEL_OPT not in body:
@@ -124,8 +128,16 @@ def _walk(text, edit, want):
                     if '\n,p_is_required=>true' not in body:
                         body = re.sub(r"(\n,p_name=>'[^']*')", r"\1\n,p_is_required=>true", body, count=1)
                     body = body.replace(LABEL_OPT, LABEL_REQ)
-        elif want == 'disabled' and not enabled and not enables and qo._value(body, 'p_name') not in locked \
-                and 'p_read_only_when' not in body:
+        elif want == 'upper' and upper and qo._value(body, m.group(2) == 'create_page_item' and 'p_display_as' or 'p_item_type') == 'NATIVE_TEXT_FIELD' \
+                and "p_attribute_03=>'UPPER'" not in body:
+            # Forms Case Restriction = Upper (own or inherited, CGSO$CHAR_EN_CAP / CHAR_EN_UP / CHAR_CNTNR_MRK) = Text Case Upper
+            found.append((form, block, qo._value(body, 'p_name')))
+            if edit:
+                body = re.sub(r"\n,p_attribute_03=>'[^']*'", "", body)
+                body = re.sub(r"(\n,p_attribute_02=>'[^']*')", r"\1\n,p_attribute_03=>'UPPER'", body, count=1)
+        elif want == 'disabled' and not enabled and not enables and qo._value(body, 'p_name') not in locked:
+            # a read-only condition does not make a Forms Enabled = false item enterable (SPSS2110 MFST_DT, 2026-12-10):
+            # nothing in Forms enables it, so it is locked and the condition removed (a read-only item is not submitted)
             found.append((form, block, qo._value(body, 'p_name')))
             if edit:
                 body = _lock(m.group(2), body)
@@ -140,6 +152,7 @@ LOCK_ATTRIBUTES = 'readonly tabindex="-1" style="pointer-events:none"'
 def _lock(kind, body):
     """locked as lock_items.py (CLAUDE.md 3a / 3b): sent on submit, not typeable, no click (select list / LOV button)"""
     attr = 'p_item_attributes' if kind == 'create_region_column' else 'p_tag_attributes'
+    body = re.sub(r"\n,p_read_only_when(?:2|_type)?=>(?:'(?:[^']|'')*'|[^\n]*)", "", body)
     old = qo._value(body, attr)
     if old is not None:
         return body.replace("\n,%s=>'%s'" % (attr, old), "\n,%s=>'%s'" % (attr, (old + ' ' + LOCK_ATTRIBUTES).strip()), 1)
@@ -234,7 +247,8 @@ def value_required(text):
 def fix(text):
     """Required items / columns, then the Forms Enabled = false items locked, then Value Required = Yes for the items of a
     plain REQUIRED validation"""
-    return _value_required(_walk(_walk(text, True, 'required')[0], True, 'disabled')[0], True)[0]
+    text = _walk(_walk(text, True, 'required')[0], True, 'disabled')[0]
+    return _value_required(_walk(text, True, 'upper')[0], True)[0]
 
 
 def changes(text):
@@ -242,8 +256,12 @@ def changes(text):
 
 
 def check(text):
-    return ['%s.%s: REQUIRED validation but Value Required = No (inherited_required.fix)' % t for t in value_required(text)] + ['%s.%s %s: Enabled = false in Forms but editable (inherited_required.fix)' % t for t in disabled(text)] + ['%s.%s %s: Required in Forms (own or inherited from CIC_OLB) but not Required (inherited_required.fix)' % t
+    return ['%s.%s %s: Case Restriction Upper in Forms but Text Case not Upper (inherited_required.fix)' % t for t in upper(text)] + ['%s.%s: REQUIRED validation but Value Required = No (inherited_required.fix)' % t for t in value_required(text)] + ['%s.%s %s: Enabled = false in Forms but editable (inherited_required.fix)' % t for t in disabled(text)] + ['%s.%s %s: Required in Forms (own or inherited from CIC_OLB) but not Required (inherited_required.fix)' % t
             for t in changes(text)]
+
+
+def upper(text):
+    return _walk(text, False, 'upper')[1]
 
 
 def disabled(text):

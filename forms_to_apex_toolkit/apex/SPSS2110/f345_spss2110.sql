@@ -2824,22 +2824,18 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
-,p_tag_css_classes=>'hijri-date-default'
 ,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_read_only_when=>'SPSS2110.ITEM_IS_READ_ONLY(P_ITEM_NAME => ''MFST_DT'', P_PAGE_PK => :P0_PAGE_PK, P_HEADER_LOCKED => :P2110_HEADER_LOCKED, P_CHOSEN_FUN => :P2110_CHOSEN_FUN, P_CHANGE_ACTIVITY => :P2110_CHANGE_ACTIVITY, P_MFST_TYPE => :P2110_MFST_TYPE, P_EDI_ACCOUNT_ID => :P2110_EDI_ACCOUNT_ID, P_CURR_PORT_CD => :P_CURR_PORT_CD, V_USR_TYPE => :V_USR_TYPE)'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621984380233869750)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
-,p_tag_attributes=>unistr('placeholder="\0633\0646\0629-\0634\0647\0631-\064A\0648\0645"')
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
-,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB_DO Required, Hijri, Update Allowed = false; SET_DFLTS := today)'
+,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB_DO Required, Hijri, inherited Enabled = false, never enabled: locked, no calendar - filled by SET_DFLTS := today and by the MFST_NBR Popup LOV output; review 2026-12-10)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(82110004000070)
@@ -2847,6 +2843,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(82110001000020)
 ,p_prompt=>unistr('\0628\0627\0644\0645\064A\0644\0627\062F\064A')
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
@@ -2857,7 +2854,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_02=>'VALUE'
 ,p_attribute_04=>'N'
 ,p_attribute_05=>'PLAIN'
-,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS.MFST_G_DT (non-database CGSO$GDATE_ARB_DO; MFST_DT.POST-CHANGE HIJDATE.TO_GREG)'
+,p_item_comment=>'Source: SPSS2110.VSSL_MFSTS.MFST_G_DT (non-database CGSO$GDATE_ARB_DO, mask DD-MM-RRRR = &GREGORIAN_DATE_FORMAT.; MFST_DT.POST-CHANGE HIJDATE.TO_GREG)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(82110004000080)
@@ -3195,7 +3192,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(82110001000040)
 ,p_item_source_plug_id=>wwv_flow_api.id(82110001000020)
 ,p_prompt=>unistr('\0648\0642\062A \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'UNLD_TIME'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -3338,7 +3335,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(82110001000050)
 ,p_item_source_plug_id=>wwv_flow_api.id(82110001000020)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'DD-MM-YYYY'
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_source=>'AGNT_MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -3690,7 +3687,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>1090
 ,p_item_plug_id=>wwv_flow_api.id(82110001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
+,p_is_persistent=>'Y'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2110 - VSSL_MFSTS.CHOSEN_FUN (non-database CGSO$CHAR_MD; support function waiting for SAVE)'
 );
@@ -3700,7 +3697,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>1100
 ,p_item_plug_id=>wwv_flow_api.id(82110001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
+,p_is_persistent=>'Y'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2110 - :GLOBAL.ADD_UNLD_CHNG_ACTVTY / ADD_DPTR_CHNG_ACTVTY (UNLD / DPTR: CD25_CRCT_UNLD_DT / UPDT_DPTR_DT waiting for SAVE)'
 );

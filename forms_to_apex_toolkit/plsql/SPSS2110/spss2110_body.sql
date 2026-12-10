@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2110   (matches spss2110_spec.sql - f345 standard)
--- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 005 (phases 1 and 2, review 2026-12-03, fix 2026-12-06)
+-- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 006 (phases 1 and 2, review 2026-12-03, fix 2026-12-06, review 2026-12-10)
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -26,7 +26,6 @@ AS
     -- session format of PRE-FORM (NLS_DATE_FORMAT = 'YYYY/MM/DD HH24:MI:SS'); the same format keeps the activity
     -- keys equal to the Forms ones (POST-QUERY / ADJ_FUNS look them up in ACTIVITY_TRANSACTIONS).
     c_key_date_format  CONSTANT VARCHAR2(30) := 'YYYY/MM/DD HH24:MI:SS';
-    c_gregorian_format CONSTANT VARCHAR2(30) := 'DD-MM-YYYY';   -- MFST_G_DT / AGNT_MFST_DT (date picker)
 
     -- Forms texts (verbatim)
     c_msg_port_invalid      CONSTANT VARCHAR2(200) := 'رمز الجمرك غير صحيح';
@@ -407,7 +406,7 @@ AS
                 FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_penalty_bl);
             END IF;
             v_ret := v_ret || CHR(10) || i.seq || ' - ' || ' غرامه رقم ' || p_penalty_nbr || ' بتاريخ : '
-                     || TO_CHAR(p_penalty_date, 'MI-MM-YYYY') || ' قيمة الغرامه ' || v_amt || ' لوكيل الشحن '
+                     || FORMS_APX.HIJRI_TEXT(p_penalty_date) || ' قيمة الغرامه ' || v_amt || ' لوكيل الشحن '
                      || v_agnt_name || ' رقم بوليصه ' || v_bl_seq || '.' || CHR(10);
         END LOOP;
         RETURN v_ret;
@@ -577,7 +576,7 @@ AS
     BEGIN
         v_key := manifest_key(P_PORT_CD, P_MFST_TYPE, P_MFST_NBR, v_mfst_dt);
         P_PORT_NAME := port_name(P_PORT_CD);
-        P_MFST_G_DT := TO_CHAR(hijdate_db.to_greg(v_mfst_dt), c_gregorian_format);
+        P_MFST_G_DT := TO_CHAR(hijdate_db.to_greg(v_mfst_dt), FORMS_APX.GREGORIAN_DATE_FORMAT);
         P_AGNT_ARBC_NAME := agent_name(P_SHPG_AGNT_NBR);
         P_TRNFR_PORT_NAME := port_name(P_TRNFR_SRCE_PORT_CD);
         SHIP_CD_WHEN_VALIDATE_ITEM(P_PORT_CD, P_SHIP_CD, P_VSSL_ARBC_NAME2, v_vssl, P_SHP_VSSL_ENG_NAME,
@@ -632,7 +631,7 @@ AS
             P_AGNT_ARBC_NAME := agent_name(APP_P_SHPG_AGNT_NBR);
         END IF;
         P_MFST_DT := FORMS_APX.HIJRI_TEXT(v_today);
-        P_MFST_G_DT := TO_CHAR(SYSDATE, c_gregorian_format);
+        P_MFST_G_DT := TO_CHAR(SYSDATE, FORMS_APX.GREGORIAN_DATE_FORMAT);
         P_MFST_YEAR := CASE WHEN P_MFST_TYPE IN (2, 3, 5) THEN TO_NUMBER(TO_CHAR(SYSDATE, 'YYYY'))
                             ELSE TO_NUMBER(TO_CHAR(v_today, 'YYYY')) END;
         -- item default 1; VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE: export manifests start with the agent (2)
@@ -799,8 +798,6 @@ AS
         IF v_item = 'PORT_CD' THEN
             -- WHEN-NEW-FORM-INSTANCE: PORT_CD enterable only in ports 99 / 34; Update Allowed = false
             RETURN P_PAGE_PK IS NOT NULL OR P_CURR_PORT_CD NOT IN (99, 34);
-        ELSIF v_item IN ('MFST_DT') THEN
-            RETURN P_PAGE_PK IS NOT NULL;                  -- Update Allowed = false
         ELSIF v_item = 'SHPG_AGNT_NBR' THEN
             -- SET_DFLTS (agent user: not entrable), EDI manifests: not updatable, CHK_USER_ALWD_OPRTNS
             RETURN V_USR_TYPE = 3 OR (P_PAGE_PK IS NOT NULL AND P_EDI_ACCOUNT_ID IS NOT NULL);
@@ -856,7 +853,7 @@ AS
             RETURN;
         END IF;
         v_greg := hijdate_db.to_greg(hdate(P_MFST_DT));             -- MFST_DT.POST-CHANGE (HIJDATE.TO_GREG)
-        P_MFST_G_DT := TO_CHAR(v_greg, c_gregorian_format);
+        P_MFST_G_DT := TO_CHAR(v_greg, FORMS_APX.GREGORIAN_DATE_FORMAT);
         P_MFST_YEAR := CASE WHEN P_MFST_TYPE IN (2, 3, 5) THEN TO_NUMBER(TO_CHAR(v_greg, 'YYYY'))
                             ELSE TO_NUMBER(TO_CHAR(hdate(P_MFST_DT), 'YYYY')) END;
     END MFST_DT_WHEN_VALIDATE_ITEM;
@@ -1203,8 +1200,8 @@ AS
                    AND v_tmp_dt > vm.dptr_dt AND TO_CHAR(lp.permit_dt, 'RRRR-MM-MI') > v_start
                    AND ROWNUM = 1;
                 FORMS_APX.FORM_TRIGGER_FAILURE('يوجد تصريح تحميل برقم ' || v_lp_nbr || ' وتاريخ '
-                    || TO_CHAR(v_lp_dt, 'MI-MM-RRRR') || ' على مانفيست ' || v_mfst_nbr || ' بتاريخ '
-                    || TO_CHAR(v_mfst_dt, 'MI-MM-RRRR') || 'لنفس وكيل الشحن لم يتم اعتماده');
+                    || FORMS_APX.HIJRI_TEXT(v_lp_dt) || ' على مانفيست ' || v_mfst_nbr || ' بتاريخ '
+                    || FORMS_APX.HIJRI_TEXT(v_mfst_dt) || 'لنفس وكيل الشحن لم يتم اعتماده');
             EXCEPTION
                 WHEN NO_DATA_FOUND THEN
                     NULL;
@@ -1224,8 +1221,8 @@ AS
                    AND v_tmp_dt > vm.dptr_dt AND TO_CHAR(lp.permit_dt, 'RRRR-MM-MI') > v_start
                    AND ROWNUM = 1;
                 FORMS_APX.FORM_TRIGGER_FAILURE('يوجد تصريح تحميل برقم ' || v_lp_nbr || ' وتاريخ '
-                    || TO_CHAR(v_lp_dt, 'MI-MM-RRRR') || ' على مانفيست ' || v_mfst_nbr || ' بتاريخ '
-                    || TO_CHAR(v_mfst_dt, 'MI-MM-RRRR') || 'لنفس وكيل الشحن لم يتم تسديد الأرضيات المستحقة عليه');
+                    || FORMS_APX.HIJRI_TEXT(v_lp_dt) || ' على مانفيست ' || v_mfst_nbr || ' بتاريخ '
+                    || FORMS_APX.HIJRI_TEXT(v_mfst_dt) || 'لنفس وكيل الشحن لم يتم تسديد الأرضيات المستحقة عليه');
             EXCEPTION
                 WHEN NO_DATA_FOUND THEN
                     NULL;
@@ -1239,7 +1236,7 @@ AS
                    AND vm.mfst_stg_cd < 5 AND v_tmp_dt >= vm.dptr_dt
                    AND TO_CHAR(vm.mfst_dt, 'RRRR-MM-MI') > v_start AND ROWNUM = 1;
                 FORMS_APX.FORM_TRIGGER_FAILURE('يوجد مانفيست مسافنة صادر مباشر برقم ' || v_lp_nbr || ' وتاريخ '
-                    || TO_CHAR(v_lp_dt, 'MI-MM-RRRR') || 'لنفس وكيل الشحن لم يتم قبوله');
+                    || FORMS_APX.HIJRI_TEXT(v_lp_dt) || 'لنفس وكيل الشحن لم يتم قبوله');
             EXCEPTION
                 WHEN NO_DATA_FOUND THEN
                     NULL;
@@ -1943,7 +1940,7 @@ AS
                                       AND tri.permit_dt = lp.permit_dt)
                    AND ROWNUM = 1;
                 FORMS_APX.FORM_TRIGGER_FAILURE('يوجد تصريح تحميل برقم ' || v_lp_nbr || ' وتاريخ '
-                    || TO_CHAR(v_lp_dt, 'MI-MM-RRRR') || 'على المانفيست ولا يوجد أصناف مسافنة عليه');
+                    || FORMS_APX.HIJRI_TEXT(v_lp_dt) || 'على المانفيست ولا يوجد أصناف مسافنة عليه');
             EXCEPTION
                 WHEN NO_DATA_FOUND THEN
                     NULL;
@@ -2109,7 +2106,7 @@ AS
                            AND ROWNUM = 1;
                         -- Forms shows this text, then 18-327
                         FORMS_APX.FORM_TRIGGER_FAILURE('يوجد تصريح تحميل برقم  ' || v_lp_nbr || ' وتاريخ '
-                            || TO_CHAR(v_lp_dt, 'MI-MM-RRRR') || 'على المانفيست وغير مسدد'
+                            || FORMS_APX.HIJRI_TEXT(v_lp_dt) || 'على المانفيست وغير مسدد'
                             || CHR(10) || FORMS_APX.ARABIC_MESSAGE(18, 327));
                     EXCEPTION
                         WHEN NO_DATA_FOUND THEN

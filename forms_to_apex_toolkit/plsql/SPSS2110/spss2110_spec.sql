@@ -64,13 +64,17 @@
 --               2026-12-06 Claude Code 005 Fix: compile error PLS-00201 FRGN_PORT_WHEN_VALIDATE_ITEM must be declared
 --                          (004 removed it, ROUTES_FRGN_PORT_VALIDATION still called it): the active sea port check
 --                          is now inline in ROUTES_FRGN_PORT_VALIDATION. Rollback: rollback/SPSS2110/v004/.
+--               2026-12-10 Claude Code 006 Review (rule 3m): MFST_G_DT by FORMS_APX.GREGORIAN_DATE_FORMAT (no
+--                          literal mask), dates in messages by FORMS_APX.HIJRI_TEXT; ITEM_IS_READ_ONLY no longer opens MFST_DT
+--                          (CGSO$HDATE_ARB_DO, Enabled = false in Forms: always locked on the page).
+--                          Rollback: rollback/SPSS2110/v005/.
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

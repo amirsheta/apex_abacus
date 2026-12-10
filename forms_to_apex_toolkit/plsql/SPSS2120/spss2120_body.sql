@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2120   (matches spss2120_spec.sql - f345 standard)
--- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 004 (phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID)
+-- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 005 (phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID; 005: review 2026-12-10)
 -- Author      : Claude Code     Created: 2026-11-30   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -2097,7 +2097,7 @@ AS
                      AND pd.sea_mfst_nbr = v_mfst.mfst_nbr AND pd.sea_mfst_dt = v_mfst.mfst_dt
                      AND pd.sea_bl_seq = VSSL_BLS_PRE_DELETE.P_BL_SEQ) LOOP
             v_list := v_list || 'رقم الغرامة : ' || r.penalty_nbr || '    تاربخها : '
-                      || TO_CHAR(r.penalty_date, 'MI-MM-YYYY') || CHR(10) || CHR(13);
+                      || FORMS_APX.HIJRI_TEXT(r.penalty_date) || CHR(10) || CHR(13);
         END LOOP;
         IF v_list IS NOT NULL THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_penalties || CHR(10) || CHR(13) || v_list);   -- + TERMINATE_FUN

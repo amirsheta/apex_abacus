@@ -69,7 +69,11 @@ F345 = dict(
 ITEM_OPTS = '#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 HIJRI_PLACEHOLDER = 'placeholder="%s"' % 'سنة-شهر-يوم'   # FORMS_APX.HIJRI_DATE_FORMAT default YYYY-MM-MI
 HIJRI_MASK = '&P2110_HIJRI_DATE_FORMAT.'
-DATE_MASK = 'DD-MM-YYYY'
+DATE_MASK = '&GREGORIAN_DATE_FORMAT.'                 # rule 3m: one application-wide format
+# set by EXECUTE-FUNCTION (EXEC_FUNS) and read after the redirect (ITEM_IS_READ_ONLY / ADJ_FUNS): Per Session, cleared by
+# EXECUTE-QUERY / POST-UPDATE, by the search link (clear cache 2110) and by the screen entry reset (review 2026-12-10)
+LOCK_ATTRIBUTES = 'readonly tabindex="-1" style="pointer-events:none"'   # CLAUDE.md 3a / 3l
+PER_SESSION = {'CHOSEN_FUN', 'CHANGE_ACTIVITY'}
 
 # ============================================================================= design data (spec sections 4-10)
 # application items created by this export (none of them is in 203530 yet - spec 13): the SUPPORT_ENTRY globals
@@ -129,10 +133,12 @@ ITEMS = [
     (R_FORM, 'MFST_YEAR', 'MFST_YEAR', 'NATIVE_DISPLAY_ONLY', 'لسنة', 'NUMBER', False, 2,
      dict(send=True, src='VSSL_MFSTS.MFST_YEAR (CGSO$CHAR_ARB_DO Required; SET_DFLTS)')),
     (R_FORM, 'MFST_DT', 'MFST_DT', 'NATIVE_TEXT_FIELD', 'تاريخ المانفيست', 'DATE', True, 2,
-     dict(req=True, hijri=True, mask=HIJRI_MASK, maxlen=10, read_only=ro('MFST_DT'),
-          src='VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB_DO Required, Hijri, Update Allowed = false; SET_DFLTS := today)')),
+     dict(req=True, mask=HIJRI_MASK, maxlen=10, tag=LOCK_ATTRIBUTES,
+          src='VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB_DO Required, Hijri, inherited Enabled = false, never enabled: locked, '
+              'no calendar - filled by SET_DFLTS := today and by the MFST_NBR Popup LOV output; review 2026-12-10)')),
     (R_FORM, 'MFST_G_DT', None, 'NATIVE_DISPLAY_ONLY', 'بالميلادي', None, False, 2,
-     dict(src='VSSL_MFSTS.MFST_G_DT (non-database CGSO$GDATE_ARB_DO; MFST_DT.POST-CHANGE HIJDATE.TO_GREG)')),
+     dict(mask=DATE_MASK, src='VSSL_MFSTS.MFST_G_DT (non-database CGSO$GDATE_ARB_DO, mask DD-MM-RRRR = '
+              '&GREGORIAN_DATE_FORMAT.; MFST_DT.POST-CHANGE HIJDATE.TO_GREG)')),
     (R_FORM, 'SHPG_AGNT_NBR', 'SHPG_AGNT_NBR', 'NATIVE_POPUP_LOV', 'الوكيل الملاحي', 'NUMBER', False, 2,
      dict(req=True, lov='LOV_SHPG_AGNTS', maxlen=5, read_only=ro('SHPG_AGNT_NBR'),
           src='VSSL_MFSTS.SHPG_AGNT_NBR (CGSO$NUMBER Required; KEY-LISTVAL / button SHPG_AGNT_NBR2 -> PU CALL_AGNTS_LOV, '
@@ -173,7 +179,7 @@ ITEMS = [
           src='VSSL_MFSTS.DPTR_DT (CGSO$HDATE_ARB, Hijri; visible for export manifests; prompt تاريخ التحميل for type 5, '
               'تاريخ المغادرة for a transferred manifest)')),
     (R_TAB1, 'UNLD_TIME', 'UNLD_TIME', 'NATIVE_DISPLAY_ONLY', 'وقت التفريغ', 'DATE', False, 3,
-     dict(send=True, mask='DD-MM-YYYY HH24:MI:SS',
+     dict(send=True, mask='&GREGORIAN_DATETIME_FORMAT.',
           display_when=":P2110_CNTNR_TIME = '1' AND :P2110_MFST_TYPE = 1",
           src='VSSL_MFSTS.UNLD_TIME (CGSO$GDATE_ARB, Insert / Update Allowed = false; visible when CNTNR_TIME = 1 for import)')),
     (R_TAB1, 'VYG_NBR', 'VYG_NBR', 'NATIVE_TEXT_FIELD', '&P2110_VYG_NBR_LABEL.', 'VARCHAR2', True, 2,
@@ -1016,9 +1022,11 @@ def page_item(page, plug_key, seq, it, form_region=False):
         UNCERTAIN.add('p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)')
     if k != 'NATIVE_HIDDEN':
         p += [('p_field_template', fid('LABEL_REQ' if it.get('req') else 'LABEL_OPT')), ('p_item_template_options', q(ITEM_OPTS))]
-    if it.get('hijri'):
+    if it.get('tag'):
+        p.append(('p_tag_attributes', q(it['tag'])))
+    elif it.get('hijri'):
         p.append(('p_tag_attributes', q(HIJRI_PLACEHOLDER)))
-    p.append(('p_is_persistent', q('N')))
+    p.append(('p_is_persistent', q(it.get('persistent', 'N'))))
     if it.get('protect'):
         p.append(('p_protection_level', q(it['protect'])))
     if k == 'NATIVE_TEXT_FIELD':
@@ -1544,7 +1552,7 @@ end;
     for name, col, dt, vp, default, s in HIDDEN:
         seq += 10
         it = dict(name=PI + name, kind='NATIVE_HIDDEN', column=col, data_type=dt, value_protected=vp,
-                  pk=(name == 'ROW_ID'), default=default,
+                  pk=(name == 'ROW_ID'), default=default, persistent='Y' if name in PER_SESSION else 'N',
                   protect='S' if name in URL_ITEMS else None, comment='Source: %s - %s' % (FORM, s))
         A(page_item(PG, R_FORM, seq, it, form_region=True))
     # computations (spec 9)

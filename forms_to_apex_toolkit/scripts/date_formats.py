@@ -109,7 +109,9 @@ def _masks(text, edit):
             last[0] = re.search(r"p_id=>wwv_flow_api\.id\((\d+)\)", body).group(1)
             return m.group(0)
         if m.group(2) == 'create_page_item':
-            rid = re.search(r"\n,p_item_plug_id=>wwv_flow_api\.id\((\d+)\)", body)
+            # a Form item shown in a tab sub-region: p_item_plug_id = the tab page, the block is the source region
+            rid = re.search(r"\n,p_item_source_plug_id=>wwv_flow_api\.id\((\d+)\)", body) \
+                or re.search(r"\n,p_item_plug_id=>wwv_flow_api\.id\((\d+)\)", body)
             rid = rid.group(1) if rid else None
             name, dt = re.sub(r'^P\d+_', '', qo._value(body, 'p_name') or ''), qo._value(body, 'p_source_data_type')
         elif m.group(2) == 'create_region_column':
@@ -124,6 +126,9 @@ def _masks(text, edit):
             if edit:
                 body = body.replace("\n,p_format_mask=>'%s'" % old, "\n,p_format_mask=>'%s'" % HIJRI, 1)
             return m.group(1) + body + m.group(4)
+        # a non-database page item has no source data type (MFST_G_DT of SPSS2110): the Forms Date item decides
+        if m.group(2) == 'create_page_item' and dt is None and not qo._value(body, 'p_source'):
+            dt = 'DATE'
         if dt not in ('DATE', 'TIMESTAMP') or rid not in regions or (old and 'HIJRI_DATE_FORMAT' in old):
             return m.group(0)                                  # a Hijri column stays Hijri
         form, block, named = regions[rid]

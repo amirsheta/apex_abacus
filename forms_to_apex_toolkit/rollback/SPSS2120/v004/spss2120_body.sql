@@ -21,7 +21,7 @@ AS
     c_subject_item     CONSTANT NUMBER := 25;     -- VSSL_BL_ITEMS (support functions of the items)
     -- the Forms key text uses the explicit mask of SPSS2120: TO_CHAR(:VSSL_MFSTS.MFST_DT, 'YYYY-MM-MI')
     c_key_date_format  CONSTANT VARCHAR2(30) := 'YYYY-MM-MI';
-    c_datetime_format  CONSTANT VARCHAR2(30) := 'DD-MM-YYYY HH24:MI:SS';   -- OPERATION_YARD_IN / _OUT (display)
+    c_datetime_format CONSTANT VARCHAR2(30) := FORMS_APX.GREGORIAN_DATETIME_FORMAT;   -- common format of the application (FORMS_APX 008, user 2026-12-10)   -- OPERATION_YARD_IN / _OUT (display)
     c_split_remark     CONSTANT VARCHAR2(100) := 'بوليصه ناتجه عن الفرز';   -- BL_RMRKS of a BL made by DECOMP_BLS
 
     -- Forms texts (verbatim)

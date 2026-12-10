@@ -87,7 +87,7 @@ wwv_flow_api.create_flow(
  p_id=>wwv_flow.g_flow_id
 ,p_owner=>nvl(wwv_flow_application_install.get_schema,'CUSTOMS')
 ,p_name=>nvl(wwv_flow_application_install.get_application_name,'IMPR')
-,p_alias=>nvl(wwv_flow_application_install.get_application_alias,'MOAYEEN-REACT-202530')
+,p_alias=>nvl(wwv_flow_application_install.get_application_alias,'IMPR')
 ,p_page_view_logging=>'YES'
 ,p_page_protection_enabled_y_n=>'Y'
 ,p_checksum_salt=>'69BE37AE351CDEE7FC29F6CAF5643D294EED581D8F5E501A13F91DEC5B14BCB3'
@@ -59878,7 +59878,8 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (1120) then ''05-12-2026 18:14''',
 '    when :APP_PAGE_ID in (2110, 2120, 2130, 2140, 2170, 2210, 2220, 2230) then ''09-12-2026 15:22''',
 '    when :APP_PAGE_ID in (1140) then ''10-12-2026 13:17''',
-'    when :APP_PAGE_ID in (1110, 9001, 1130, 1150, 1160, 1170, 1210, 2310, 3100) then ''10-12-2026 14:07''',
+'    when :APP_PAGE_ID in (9001, 1150, 1170, 1210, 2310, 3100) then ''10-12-2026 14:07''',
+'    when :APP_PAGE_ID in (1110, 1130, 1160) then ''10-12-2026 15:21''',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 );
@@ -94892,6 +94893,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(460632572721563930)
 ,p_name=>'P1110_BUS_ID_TYPE_CD'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'NUMBER'
 ,p_is_required=>true
 ,p_item_sequence=>100
@@ -94908,9 +94910,6 @@ wwv_flow_api.create_page_item(
 ,p_ajax_optimize_refresh=>'Y'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_read_only_when=>'IMPR1110.BUS_ID_TYPE_CD_IS_READ_ONLY(P_IMPR_NBR => :P1110_IMPR_NBR)'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -106656,6 +106655,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(460632574721563930)
 ,p_name=>'P1130_BUS_ID_TYPE_CD'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'NUMBER'
 ,p_is_required=>true
 ,p_item_sequence=>100
@@ -106672,9 +106672,6 @@ wwv_flow_api.create_page_item(
 ,p_ajax_optimize_refresh=>'Y'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_read_only_when=>'IMPR1130.BUS_ID_TYPE_CD_IS_READ_ONLY(P_ROW_ID => :P1130_ROW_ID)'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
@@ -114896,6 +114893,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(460632577721563940)
 ,p_name=>'P1160_NO_OF_CARS'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>110
 ,p_item_plug_id=>wwv_flow_api.id(460632577718563850)
@@ -114910,9 +114908,6 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
-,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
-,p_read_only_when2=>'PLSQL'
-,p_read_only_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'

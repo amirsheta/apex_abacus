@@ -7,7 +7,7 @@
 --               page 8190 (SPSS8190) - report page: no search page, no DML
 -- Author      : Claude Code
 -- Created     : 2026-12-09
--- Version     : 001
+-- Version     : 002
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> FORM LEVEL -> BLOCK CALLING_PARAMETERS (items in navigation order)
 --               -> BLOCK TOOLBAR (PRINT) -> PROGRAM UNITS (PRINT_SPSS8190_ARD).
@@ -27,13 +27,15 @@
 -- Status      : NOT COMPILED.
 -- History     : 2026-12-09 Claude Code 001 Initial migration (report = new ARD package SPSS8190_ARD 001,
 --                          ARD_URL / ARD_DSNAME from SC_PORT_SETTING 999 / 99, as SPSS8110)
+--               2026-12-10 Claude Code 002 Review (rule 3m): START_DT_G / END_DT_G by FORMS_APX.GREGORIAN_DATE_FORMAT
+--                          (no literal mask; page items use &GREGORIAN_DATE_FORMAT.). Rollback: rollback/SPSS8190/v001/.
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8190 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS8190';
@@ -86,7 +88,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8190 AS
        RETURN VARCHAR2;
 
     -- Source: START_DT / END_DT POST-CHANGE + WHEN-VALIDATE-ITEM (HIJDATE.VALID_HIJ_DATE, HIJDATE.TO_GREG ->
-    --         START_DT_G / END_DT_G). Returns the Gregorian date text 'DD-MM-YYYY' of a Hijri page date (NULL -> NULL;
+    --         START_DT_G / END_DT_G). Returns the Gregorian date text (FORMS_APX.GREGORIAN_DATE_FORMAT) of a Hijri page date (NULL -> NULL;
     --         a wrong Hijri text stops with the FORMS_APX date message).
     -- APEX  : DA "START_DT WHEN-VALIDATE-ITEM" / "END_DT WHEN-VALIDATE-ITEM" (FOS, Items to Return *_G).
     FUNCTION GREGORIAN_DATE_TEXT (P_HIJRI_DATE IN VARCHAR2)

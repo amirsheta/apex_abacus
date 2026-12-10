@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 044
+-- Version     : 045
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -206,11 +206,14 @@
 --                          functions unchanged. Previous version: rollback/LOV_APX/v042/
 --               2026-12-10 Claude Code 044 SPSS8193: LOV_BROKER_DECLARATIONS gets a DCLTN_ISN column (Additional
 --                          Output, :GLOBAL.DCLTN_ISN); R = D = DCLTN_NBR unchanged. Other functions unchanged. Previous version: rollback/LOV_APX/v043/
+--               2026-12-10 Claude Code 045 SPSS8415: new LOV_ALL_PORT_CONTRACTORS (LOV form LOV_PORT_CONTR: every
+--                          PORT_CONTRACTORS row, no status / port filter; R = D = PORT_CNTRCTR_CD, PORT_CNTRCTR_ANAME =
+--                          Additional Output). Existing functions unchanged. Previous version: rollback/LOV_APX/v044/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '044';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '045';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -397,6 +400,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Columns: D = R = PORT_CNTRCTR_CD, PORT_CNTRCTR_ANAME, PORT_CNTRCTR_ENAME.  Active contractors with a discharge
     -- area in the port of item P_PORT_ITEM (every port when it is empty).
     FUNCTION LOV_PORT_CONTRACTORS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+    -- Source: SPSS8415 CALLING_PARAMETERS.PORT_CNTRCTR_CD.KEY-LISTVAL -> LOV form LOV_PORT_CONTR (block PORT_CONTRACTORS,
+    -- no WHERE). Columns: D = R = PORT_CNTRCTR_CD, PORT_CNTRCTR_ANAME, PORT_CNTRCTR_ENAME. Every port contractor.
+    FUNCTION LOV_ALL_PORT_CONTRACTORS
        RETURN VARCHAR2;
     -- =========================================================================
     -- SEA MANIFESTS (SPSS2120, version 009)
@@ -1087,6 +1094,15 @@ AS
               || ' AND (pcda.port_cd = ' || v_port || ' OR ' || v_port || ' IS NULL))'
               || ' ORDER BY pc.port_cntrctr_cd';
     END LOV_PORT_CONTRACTORS;
+
+    FUNCTION LOV_ALL_PORT_CONTRACTORS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'pc.port_cntrctr_cd d, pc.port_cntrctr_cd r, pc.port_cntrctr_aname, pc.port_cntrctr_ename'
+              || ' FROM port_contractors pc'
+              || ' ORDER BY pc.port_cntrctr_cd';
+    END LOV_ALL_PORT_CONTRACTORS;
 
     -- =========================================================================
     -- SEA MANIFESTS (SPSS2120, version 009)

@@ -6332,7 +6332,1013 @@ SPSS6610 = dict(
 """)
 
 
-REPORTS = [SPSS8115, SPSS8116, SPSS8680, SPSS8809, SPSS8110, SPSS8120, SPSS8130, SPSS8140, SPSS8150, SPSS8160, SPSS8170, SPSS8180, SPSS8190, SPSS8191, SPSS8192, SPSS8193, SPSS8194, SPSS8195, SPSS8196, SPSS8198, SPSS8220, SPSS8230, SPSS8280, SPSS8240, SPSS8250, SPSS8260, SPSS8270, SPSS8304, SPSS8305, SPSS8306, SPSS8307, SPSS8308, SPSS8309, SPSS8311, SPSS8312, SPSS8313, SPSS6610]
+# ----------------------------------------------------------------------------- spss8411 (report screen SPSS8411)
+# Manifest -> BL -> items of an owner / shipping agent by BL status (RDF groups CG$G_MAS_G / G_BL_SEQ2 / CG$G_DET_G).
+SPSS8411_ITEM_HEADINGS = ('مسلسل', 'وصف الصنف', 'م.الحاوية', 'علامة الحاوية', 'نوع الحاوية', 'نوع الطرد', 'الكمية',
+                          'الوزن', 'موقع التخزين', 'العلامة /الشاسيه')
+SPSS8411 = dict(
+    name='SPSS8411', folder='SPSS8411', file='SPSS8411.xml', date='2026-12-10',
+    query='CG$Q_VSSL_BL_ITEMS (VSSL_BL_ITEMS, VSSL_BLS, VSSL_MFSTS, SHIPS, SHPG_AGNTS, BL_OWNERS (+), FORIEGN_PORTS, '
+          'COUNTRIES, PKG_TYPES, VSSL_CNTNRS (+), CNTNR_TYPES (+), CG_REF_CODES (+) x2)',
+    title='تقرير بوالص تخص وكيل الشحن / مالك على رحلة',
+    caller='page 8411 through SPSS8411.PRINT_SPSS8411_ARD (ardpdf link; plsql/SPSS8411/spss8411_body.sql).',
+    params=[('P_CURR_PORT_CD', 'الجمرك (NVL(P_PORT_CD, P_CURR_PORT_CD) في الشاشة)'),
+            ('P_STA_CD', 'البوالص المطلوبة: 1 مفتحات / 2 متروكات / 3 الاتنين'),
+            ('P_OWNER_NAME', 'اسم المالك (LIKE زي ما اتكتب، من غير % زيادة)'),
+            ('P_SHPG_AGNT_NBR', 'رقم وكيل الشحن (الوكيل الملاحي للمانفيست)'),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['الفلتر زي الـ RDF بالحرف، ومعاه الشرط الثابت VB.MFST_TYPE = 1 AND VB.BL_STA_CD IN (0,1): اختيار «متروكات» '
+           '(2) مش بيرجع حاجة و«الاتنين» (3) = «مفتحات» (spec D2، محتاج قرار).',
+           'OWNER_NAME LIKE من غير % (مطابقة كاملة إلا لو المستخدم كتب %) - زي الـ RDF (spec D3).',
+           'وكيل الشحن = L_SHAG (الوكيل الملاحي للمانفيست VM.SHPG_AGNT_NBR) زي الـ RDF، مش VB.SHPG_AGNT_NBR.',
+           'الترتيب: الـ RDF ORDER BY ITEM_SEQ بس والمجموعات بتتكسر على المانفيست والبوليصة؛ هنا المانفيست ثم BL_SEQ '
+           'ثم ITEM_SEQ (spec D6).',
+           'BeforeReport (ALTER SESSION NLS_DATE_FORMAT) مش لازم: التواريخ بتتكتب بـ TO_CHAR صريح.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL,
+    layout=['Layout of SPSS8411.rdf (main section, right to left):',
+            '  margin : المملكة العربية السعودية / وزارة المالية / مصلحة الجمارك / port name (V_PORT_NAME_SEC1), التاريخ /',
+            '           المرفقات / الرقم, title P_MODULE_NAME, footer رقم التقرير / تاريخه هـ / م + page',
+            '  CG$G_MAS_G (per manifest): رقم المانفيست, لسنة, تاريخ المانفيست, الباخرة, رقم الرحلة, الوكيل الملاحي,',
+            '           تاريخ الوصول للميناء, تاريخ انتهاء التفريغ',
+            '  G_BL_SEQ2 (per BL): مسلسل البوليصة, رقم البوليصة, اسم مالك البوليصة, العنوان, عدد الأصناف, الوزن الأجمالي,',
+            '           تصنيف الشحنة, بلد الشحن, الميناء',
+            '  CG$G_DET_G: ' + ', '.join(SPSS8411_ITEM_HEADINGS)],
+    formulas=impr.PORT_NAME_TRIGGER,
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_sta_cd             VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_p_owner_name         VARCHAR2 (4000) := P_PARAMETER3;
+        v_p_shpg_agnt_nbr      VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER5;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER6;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
+        v_prev_mfst            VARCHAR2 (4000);  -- CG$G_MAS_G اللي فات (break)
+        v_prev_bl              VARCHAR2 (4000);  -- G_BL_SEQ2 اللي فات (break)
+""",
+    init="\n        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);\n",
+    header=impr.standard_header(),
+    data=r"""
+        -- CG$Q_VSSL_BL_ITEMS من الـ RDF (أعمدة الـ layout)، نفس الـ FROM / WHERE
+        FOR q IN (SELECT VB.MFST_NBR MFST_NBR2,
+                         VM.MFST_YEAR VM_MFST_YEAR,
+                         VB.MFST_DT MFST_DT2,
+                         VB.PORT_CD PORT_CD2,
+                         VB.MFST_TYPE MFST_TYPE2,
+                         ' '||L_SHP.VSSL_ARBC_NAME L_SHP_VSSL_ARBC_NAME,
+                         VM.VYG_NBR VYG_NBR,
+                         ' '||L_SHAG.AGNT_ARBC_NAME L_SHAG_AGNT_ARBC_NAME,
+                         VM.ARRVL_DT ARRVL_DT,
+                         VM.UNLD_DT VM_UNLD_DT,
+                         VB.BL_SEQ BL_SEQ2,
+                         VB.BL_NBR BL_NBR,
+                         ' '||BO.OWNER_NAME OWNER_NAME,
+                         ' '||BO.OWNER_ADRS OWNER_ADRS,
+                         VB.BL_TOT_ITEMS BL_TOT_ITEMS,
+                         VB.BL_TOT_KG_WGT BL_TOT_KG_WGT,
+                         ' '||CG.RV_MEANING SHPMT_TYPE_CDM,
+                         ' '||L_CTRY.CRTY_ARBC_NAME L_CTRY_CRTY_ARBC_NAME,
+                         ' '||L_FP.PORT_ENG_NAME L_FP_PORT_ENG_NAME,
+                         VBI.ITEM_SEQ ITEM_SEQ,
+                         ' '||VBI.ITEM_GDS_DESC ITEM_GDS_DESC,
+                         VC.CNTNR_SEQ CNTNR_SEQ,
+                         VC.CNTNR_MRK CNTNR_MRK,
+                         L_CNTT.CNTNR_TYPE L_CNTT_CNTNR_TYPE,
+                         ' '||L_PT.PKG_TYPE_DESC L_PT_PKG_TYPE_DESC,
+                         VBI.ACTL_QTY ACTL_QTY,
+                         VBI.ACTL_WGT ACTL_WGT,
+                         ' '||CG1.RV_MEANING STRG_LOC_CDM,
+                         VBI.ITEM_MARK ITEM_MARK
+                    FROM CG_REF_CODES CG1,
+                         CG_REF_CODES CG,
+                         SHPG_AGNTS L_SHAG,
+                         SHIPS L_SHP,
+                         VSSL_MFSTS VM,
+                         BL_OWNERS BO,
+                         COUNTRIES L_CTRY,
+                         FORIEGN_PORTS L_FP,
+                         VSSL_BLS VB,
+                         PKG_TYPES L_PT,
+                         CNTNR_TYPES L_CNTT,
+                         VSSL_CNTNRS VC,
+                         VSSL_BL_ITEMS VBI
+                   WHERE (VBI.PORT_CD = v_p_curr_port_cd OR v_p_curr_port_cd IS NULL) AND
+                         (L_SHAG.SHPG_AGNT_NBR = v_p_shpg_agnt_nbr OR v_p_shpg_agnt_nbr IS NULL) AND
+                         (BO.OWNER_NAME LIKE v_p_owner_name OR v_p_owner_name IS NULL) AND
+                         (   (v_p_sta_cd = '1' AND VB.BL_STA_CD IN (0, 1))
+                          OR (v_p_sta_cd = '2' AND VB.BL_STA_CD = 2)
+                          OR (v_p_sta_cd = '3' AND VB.BL_STA_CD IN (0, 1, 2))) AND
+                         VBI.PORT_CD = VC.PORT_CD (+) AND
+                         VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+                         VBI.MFST_NBR = VC.MFST_NBR (+) AND
+                         VBI.MFST_DT = VC.MFST_DT (+) AND
+                         VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND
+                         VC.CNTNR_TYPE_CD = L_CNTT.CNTNR_TYPE_CD (+) AND
+                         VBI.PKG_TYPE_CD = L_PT.PKG_TYPE_CD AND
+                         VB.MFST_TYPE = 1 AND VB.BL_STA_CD IN (0, 1) AND
+                         VBI.PORT_CD = VB.PORT_CD AND
+                         VBI.MFST_TYPE = VB.MFST_TYPE AND
+                         VBI.MFST_NBR = VB.MFST_NBR AND
+                         VBI.MFST_DT = VB.MFST_DT AND
+                         VBI.BL_SEQ = VB.BL_SEQ AND
+                         VB.FRGN_PORT_CD = L_FP.PORT_CD AND
+                         VB.CTRY_CD = L_FP.CTRY_CD AND
+                         VB.FRGN_PORT_TYPE_CD = L_FP.PORT_TYPE_CD AND
+                         L_FP.CTRY_CD = L_CTRY.CTRY_CD AND
+                         VB.PORT_CD = BO.PORT_CD (+) AND
+                         VB.MFST_TYPE = BO.MFST_TYPE (+) AND
+                         VB.MFST_NBR = BO.MFST_NBR (+) AND
+                         VB.MFST_DT = BO.MFST_DT (+) AND
+                         VB.OWNER_NBR = BO.OWNER_NBR (+) AND
+                         VB.PORT_CD = VM.PORT_CD AND
+                         VB.MFST_TYPE = VM.MFST_TYPE AND
+                         VB.MFST_NBR = VM.MFST_NBR AND
+                         VB.MFST_DT = VM.MFST_DT AND
+                         VM.PORT_CD = L_SHP.PORT_CD AND
+                         VM.SHIP_CD = L_SHP.SHIP_CD AND
+                         VM.SHPG_AGNT_NBR = L_SHAG.SHPG_AGNT_NBR AND
+                         CG.RV_DOMAIN (+) = 'SHPMT_TYPE' AND CG.RV_LOW_VALUE (+) = VB.SHPMT_TYPE_CD AND
+                         CG1.RV_DOMAIN (+) = 'STRG_LOC' AND CG1.RV_LOW_VALUE (+) = VBI.STRG_LOC_CD
+                   ORDER BY VB.PORT_CD, VB.MFST_DT, VB.MFST_NBR, VB.BL_SEQ, VBI.ITEM_SEQ)
+        LOOP
+            -- CG$G_MAS_G: break on the manifest
+            IF v_prev_mfst IS NULL OR v_prev_mfst <> q.PORT_CD2 || '|' || q.MFST_TYPE2 || '|' || q.MFST_NBR2 || '|'
+                                                     || TO_CHAR (q.MFST_DT2, 'YYYYMMDDHH24MISS') THEN
+                IF v_prev_bl IS NOT NULL THEN
+                    dbms_lob.append (retVal, '</tbody></table>');
+                END IF;
+                v_prev_mfst := q.PORT_CD2 || '|' || q.MFST_TYPE2 || '|' || q.MFST_NBR2 || '|'
+                               || TO_CHAR (q.MFST_DT2, 'YYYYMMDDHH24MISS');
+                v_prev_bl := NULL;
+                dbms_lob.append (retVal, '<table class="grp" dir="rtl" style="border-bottom:1px solid #0e0f50;"><tbody><tr><td>'
+                                         || LABEL_VALUE ('رقم المانفيست :', q.MFST_NBR2) || '</td><td>'
+                                         || LABEL_VALUE ('لسنة :', q.VM_MFST_YEAR) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ المانفيست :', TO_CHAR (q.MFST_DT2, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('الباخرة :', q.L_SHP_VSSL_ARBC_NAME) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('رقـــم الـرحـلـة :', q.VYG_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('الوكيل الملاحي :', q.L_SHAG_AGNT_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ الوصول للميناء :', TO_CHAR (q.ARRVL_DT, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ انتهاء التفريغ :', TO_CHAR (q.VM_UNLD_DT, 'MI-MM-YYYY'))
+                                         || '</td></tr></tbody></table>');
+            END IF;
+            -- G_BL_SEQ2: break on the BL
+            IF v_prev_bl IS NULL OR v_prev_bl <> TO_CHAR (q.BL_SEQ2) THEN
+                IF v_prev_bl IS NOT NULL THEN
+                    dbms_lob.append (retVal, '</tbody></table>');
+                END IF;
+                v_prev_bl := TO_CHAR (q.BL_SEQ2);
+                dbms_lob.append (retVal, '<table class="grp" dir="rtl"><tbody><tr><td>'
+                                         || LABEL_VALUE ('مسلسل البوليصة :', q.BL_SEQ2) || '</td><td>'
+                                         || LABEL_VALUE ('رقم البوليصة :', q.BL_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('اسم مالك البوليصة :', q.OWNER_NAME) || '</td></tr><tr><td colspan="3">'
+                                         || LABEL_VALUE ('الـعـنــوان :', q.OWNER_ADRS) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('عـــدد الأصـنـــاف :', q.BL_TOT_ITEMS) || '</td><td>'
+                                         || LABEL_VALUE ('الوزن الأجمالي :', q.BL_TOT_KG_WGT) || '</td><td>'
+                                         || LABEL_VALUE ('تـصـنـيـف الـشـحنـة :', q.SHPMT_TYPE_CDM) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('بلد الشحن :', q.L_CTRY_CRTY_ARBC_NAME) || '</td><td colspan="2">'
+                                         || LABEL_VALUE ('الميناء :', q.L_FP_PORT_ENG_NAME) || '</td></tr></tbody></table>');
+                dbms_lob.append (retVal, '<table class="data" dir="rtl"><thead><tr><th>""" + '</th><th>'.join(SPSS8411_ITEM_HEADINGS) + r"""</th></tr></thead><tbody>');
+            END IF;
+            -- CG$G_DET_G: one item
+            dbms_lob.append (retVal, '<tr>' || HTML_CELL (q.ITEM_SEQ) || HTML_CELL (q.ITEM_GDS_DESC, 'text-align:right;')
+                                     || HTML_CELL (q.CNTNR_SEQ) || HTML_CELL (q.CNTNR_MRK) || HTML_CELL (q.L_CNTT_CNTNR_TYPE)
+                                     || HTML_CELL (q.L_PT_PKG_TYPE_DESC, 'text-align:right;') || HTML_CELL (q.ACTL_QTY)
+                                     || HTML_CELL (q.ACTL_WGT) || HTML_CELL (q.STRG_LOC_CDM, 'text-align:right;')
+                                     || HTML_CELL (q.ITEM_MARK) || '</tr>');
+        END LOOP;
+        IF v_prev_bl IS NOT NULL THEN
+            dbms_lob.append (retVal, '</tbody></table>');
+        END IF;
+""")
+
+# ----------------------------------------------------------------------------- spss8412 (report screen SPSS8412)
+# Manifest -> BL -> items of BLs unloaded more than N days ago (RDF groups CG$G_MAS_G / G_OWNER_NBR / CG$G_DET_G) with the
+# delivery order / declaration of each item (formula CF_CG$G_DET_G, placeholders DO_NBR .. DCLTN_DT).
+SPSS8412_ITEM_HEADINGS = ('م', 'وصف الصنف', 'م.الحاوية', 'علامة الحاوية', 'نوع الحاوية', 'اذن التسليم', 'تاريخ الأذن',
+                          'رقم البيان', 'رخصة المخلص', 'حالة البيان', 'تاريخ البيان', 'موقع التخزين', 'العلامة /الشاسيه')
+SPSS8412 = dict(
+    name='SPSS8412', folder='SPSS8412', file='SPSS8412.xml', date='2026-12-10',
+    query='CG$Q_DLVRD_ITEMS (VSSL_BL_ITEMS, VSSL_BLS, VSSL_MFSTS, SHIPS, SHPG_AGNTS, BL_OWNERS (+), FORIEGN_PORTS, '
+          'COUNTRIES, VSSL_CNTNRS (+), CNTNR_TYPES (+), CG_REF_CODES x3) + CF_CG$G_DET_G (SEA_DLVY_ITEMS, '
+          'SEA_DLVY_ORDERS, DECLARATIONS, DCLTN_STATUS)',
+    title='تقرير البوالص التي مر على تفريغها أكثر من عدد أيام',
+    caller='page 8412 through SPSS8412.PRINT_SPSS8412_ARD (ardpdf link; plsql/SPSS8412/spss8412_body.sql).',
+    params=[('P_CURR_PORT_CD', 'الجمرك (NVL(P_PORT_CD, P_CURR_PORT_CD) في الشاشة)'),
+            ('P_STA_CD', 'البوالص المطلوبة 1..6 (بدل الـ lexicals P_STA_CD1 / P_ADD_WHERE)'),
+            ('P_COUNT_NUM', 'عدد الأيام (للعنوان الفرعي V_TIT)'),
+            ('P_MFST_NBR', 'رقم المانفيست (اختياري)'),
+            ('P_MFST_DT', 'تاريخ المانفيست هجري YYYY-MM-MI (اختياري)'),
+            ('P_UNLD_DT', 'تاريخ اليوم الهجري ناقص عدد الأيام YYYY-MM-MI'),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['الـ lexical &P_STA_CD1 و &P_ADD_WHERE اتحولوا لفروع P_STA_CD بـ binds (من غير SQL ديناميكي)، نفس الشروط اللي '
+           'كانت الشاشة بتبعتها.',
+           'فلتر التاريخ والموقع زي الـ RDF بالحرف: TO_CHAR(BL_UNLD_DT) <= TO_CHAR(P_UNLD_DT) و STRG_LOC_CD NOT IN (3,4,5)؛ '
+           'العدّ في الشاشة اتوحّد عليه (spec D2 / D3، قرار 2026-12-10).',
+           'CF_CG$G_DET_G (إذن التسليم / البيان لكل صنف لما BL_STA_CD = 4) اتنفذ جوه اللوب بنفس الـ SELECT والـ '
+           'EXCEPTION WHEN OTHERS (صنف ليه أكتر من إذن = خانات فاضية زي الـ RDF).',
+           'الترتيب: الـ RDF من غير ORDER BY؛ هنا المانفيست ثم BL_SEQ ثم ITEM_SEQ (spec D6).',
+           'BeforeReport (ALTER SESSION NLS_DATE_FORMAT) مش لازم: التواريخ بتتكتب بـ TO_CHAR صريح.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL,
+    layout=['Layout of SPSS8412.rdf (main section landscape, right to left):',
+            '  margin : port name, title P_MODULE_NAME, subtitle V_TIT (التي مر على تفريغها أكثر من N يوم),',
+            '           footer رقم التقرير / تاريخه هـ / م + page',
+            '  CG$G_MAS_G (per manifest): رقم المانفيست, لسنة, تاريخ المانفيست, الباخرة, رقم الرحلة, الوكيل الملاحي,',
+            '           تاريخ الوصول, تاريخ التفريغ',
+            '  G_OWNER_NBR (per BL): مسلسل بوليصة, الرقم الأصلي, المالك, عدد الأصناف, عدد الحاويات, وزن البوليصة,',
+            '           تصنيف الشحنة, بلد الشحن, ميناء الشحن, مرحلة البوليصة',
+            '  CG$G_DET_G: ' + ', '.join(SPSS8412_ITEM_HEADINGS)],
+    formulas=impr.PORT_NAME_TRIGGER,
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_sta_cd             VARCHAR2 (100) := NVL (TRIM (P_PARAMETER2), '1');
+        v_p_count_num          VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_p_mfst_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_p_mfst_dt            DATE := TO_DATE (TRIM (P_PARAMETER5), 'YYYY-MM-MI');
+        v_p_unld_dt            DATE := TO_DATE (TRIM (P_PARAMETER6), 'YYYY-MM-MI');
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER7;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER8;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
+        v_prev_mfst            VARCHAR2 (4000);  -- CG$G_MAS_G اللي فات (break)
+        v_prev_bl              VARCHAR2 (4000);  -- G_OWNER_NBR اللي فات (break)
+        v_do_nbr               VARCHAR2 (100);   -- placeholders of CF_CG$G_DET_G
+        v_do_iss_dt            DATE;
+        v_dcltn_isn            VARCHAR2 (100);
+        v_lic_nbr              VARCHAR2 (100);
+        v_dcltn_status         VARCHAR2 (4000);
+        v_dcltn_dt             DATE;
+""",
+    init="\n        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);\n",
+    header=impr.standard_header(subtitle="' التي مر على تفريغها أكثر من ' || v_p_count_num || '  يوم '"),
+    data=r"""
+        -- CG$Q_DLVRD_ITEMS من الـ RDF، نفس الـ FROM / WHERE؛ &P_STA_CD1 / &P_ADD_WHERE = فروع v_p_sta_cd
+        FOR q IN (SELECT VB.MFST_NBR MFST_NBR22,
+                         VM.MFST_YEAR VM_MFST_YEAR,
+                         VB.MFST_DT MFST_DT22,
+                         VB.PORT_CD PORT_CD22,
+                         ' '||L_SHP.VSSL_ARBC_NAME L_SHP_VSSL_ARBC_NAME,
+                         ' '||L_SHAG.AGNT_ARBC_NAME L_SHAG_AGNT_ARBC_NAME,
+                         VM.VYG_NBR VYG_NBR,
+                         VM.ARRVL_DT ARRVL_DT,
+                         VM.UNLD_DT VM_UNLD_DT,
+                         VB.BL_SEQ BL_SEQ22,
+                         VB.BL_NBR BL_NBR,
+                         ' '||BO.OWNER_NAME OWNER_NAME,
+                         VB.BL_TOT_ITEMS BL_TOT_ITEMS,
+                         VB.BL_CNTNRS_QTY BL_CNTNRS_QTY,
+                         VB.BL_TOT_KG_WGT BL_TOT_KG_WGT,
+                         ' '||CG1.RV_MEANING SHPMT_TYPE_CDM,
+                         ' '||L_CTRY.CRTY_ARBC_NAME L_CTRY_CRTY_ARBC_NAME,
+                         ' '||L_FP.PORT_ENG_NAME L_FP_PORT_ENG_NAME,
+                         ' '||CG12.RV_MEANING BL_STG_CDM,
+                         VBI.ITEM_SEQ ITEM_SEQ2,
+                         ' '||VBI.ITEM_GDS_DESC ITEM_GDS_DESC,
+                         VBI.CNTNR_SEQ CNTNR_SEQ2,
+                         VC.CNTNR_MRK CNTNR_MRK,
+                         L_CNTT.CNTNR_TYPE L_CNTT_CNTNR_TYPE,
+                         ' '||CG.RV_MEANING STRG_LOC_CDM,
+                         VBI.ITEM_MARK ITEM_MARK,
+                         VB.BL_STA_CD BL_STA_CD
+                    FROM CG_REF_CODES CG12,
+                         CG_REF_CODES CG1,
+                         CG_REF_CODES CG,
+                         COUNTRIES L_CTRY,
+                         FORIEGN_PORTS L_FP,
+                         BL_OWNERS BO,
+                         SHIPS L_SHP,
+                         SHPG_AGNTS L_SHAG,
+                         VSSL_MFSTS VM,
+                         VSSL_BLS VB,
+                         CNTNR_TYPES L_CNTT,
+                         VSSL_CNTNRS VC,
+                         VSSL_BL_ITEMS VBI
+                   WHERE VB.PORT_CD = v_p_curr_port_cd AND
+                         VB.MFST_TYPE = 1 AND
+                         TO_CHAR (VB.BL_UNLD_DT, 'RRRR-MM-MI') <= TO_CHAR (v_p_unld_dt, 'RRRR-MM-MI') AND
+                         VB.STRG_LOC_CD NOT IN (3, 4, 5) AND
+                         (   (v_p_sta_cd = '1' AND VB.BL_STA_CD IN (0, 1, 4))
+                          OR (v_p_sta_cd = '2' AND VB.BL_STA_CD = 2)
+                          OR (v_p_sta_cd = '3' AND VB.BL_STA_CD IN (0, 1, 2, 4))
+                          OR (v_p_sta_cd = '4' AND VB.BL_STA_CD IN (0, 1))
+                          OR (v_p_sta_cd = '5' AND VB.BL_STA_CD = 4
+                              AND EXISTS (SELECT 1 FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO
+                                           WHERE SDI.MFST_PORT_CD = VB.PORT_CD AND SDI.MFST_TYPE = VB.MFST_TYPE
+                                             AND SDI.MFST_NBR = VB.MFST_NBR AND SDI.MFST_DT = VB.MFST_DT
+                                             AND SDI.BL_SEQ = VB.BL_SEQ AND SDO.PORT_CD = SDI.PORT_CD
+                                             AND SDO.SHPG_AGNT_NBR = SDI.SHPG_AGNT_NBR AND SDO.DO_NBR = SDI.DO_NBR
+                                             AND SDO.DO_ISS_DT = SDI.DO_ISS_DT AND SDO.DCLTN_ISN IS NULL))
+                          OR (v_p_sta_cd = '6' AND VB.BL_STA_CD = 4
+                              AND EXISTS (SELECT 1 FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO, DECLARATIONS DC
+                                           WHERE SDI.MFST_PORT_CD = VB.PORT_CD AND SDI.MFST_TYPE = VB.MFST_TYPE
+                                             AND SDI.MFST_NBR = VB.MFST_NBR AND SDI.MFST_DT = VB.MFST_DT
+                                             AND SDI.BL_SEQ = VB.BL_SEQ AND SDO.PORT_CD = SDI.PORT_CD
+                                             AND SDO.SHPG_AGNT_NBR = SDI.SHPG_AGNT_NBR AND SDO.DO_NBR = SDI.DO_NBR
+                                             AND SDO.DO_ISS_DT = SDI.DO_ISS_DT AND SDO.PORT_CD = DC.PORT_CD
+                                             AND SDO.DCLTN_ISN = DC.DCLTN_ISN AND DC.DCLTN_STA_CD <> 9))) AND
+                         (VB.MFST_NBR = v_p_mfst_nbr OR v_p_mfst_nbr IS NULL) AND
+                         (TO_CHAR (VB.MFST_DT, 'YYYY-MM-MI') = TO_CHAR (v_p_mfst_dt, 'YYYY-MM-MI') OR v_p_mfst_dt IS NULL) AND
+                         VB.PORT_CD = VBI.PORT_CD AND
+                         VB.MFST_TYPE = VBI.MFST_TYPE AND
+                         VB.MFST_NBR = VBI.MFST_NBR AND
+                         VB.MFST_DT = VBI.MFST_DT AND
+                         VB.BL_SEQ = VBI.BL_SEQ AND
+                         VB.PORT_CD = VM.PORT_CD AND
+                         VB.MFST_TYPE = VM.MFST_TYPE AND
+                         VB.MFST_NBR = VM.MFST_NBR AND
+                         VB.MFST_DT = VM.MFST_DT AND
+                         VB.PORT_CD = BO.PORT_CD (+) AND
+                         VB.MFST_TYPE = BO.MFST_TYPE (+) AND
+                         VB.MFST_NBR = BO.MFST_NBR (+) AND
+                         VB.MFST_DT = BO.MFST_DT (+) AND
+                         VB.OWNER_NBR = BO.OWNER_NBR (+) AND
+                         VB.CTRY_CD = L_FP.CTRY_CD AND
+                         VB.FRGN_PORT_CD = L_FP.PORT_CD AND
+                         VB.FRGN_PORT_TYPE_CD = L_FP.PORT_TYPE_CD AND
+                         VBI.PORT_CD = VC.PORT_CD (+) AND
+                         VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+                         VBI.MFST_NBR = VC.MFST_NBR (+) AND
+                         VBI.MFST_DT = VC.MFST_DT (+) AND
+                         VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND
+                         VC.CNTNR_TYPE_CD = L_CNTT.CNTNR_TYPE_CD (+) AND
+                         VM.SHPG_AGNT_NBR = L_SHAG.SHPG_AGNT_NBR AND
+                         VM.PORT_CD = L_SHP.PORT_CD AND
+                         VM.SHIP_CD = L_SHP.SHIP_CD AND
+                         L_FP.CTRY_CD = L_CTRY.CTRY_CD AND
+                         CG.RV_DOMAIN (+) = 'STRG_LOC' AND CG.RV_LOW_VALUE (+) = VBI.STRG_LOC_CD AND
+                         CG1.RV_DOMAIN (+) = 'SHPMT_TYPE' AND CG1.RV_LOW_VALUE (+) = VB.SHPMT_TYPE_CD AND
+                         CG12.RV_DOMAIN = 'BL_STAGES' AND CG12.RV_LOW_VALUE = VB.BL_STG_CD
+                   ORDER BY VB.MFST_DT, VB.MFST_NBR, VB.BL_SEQ, VBI.ITEM_SEQ)
+        LOOP
+            -- CG$G_MAS_G: break on the manifest
+            IF v_prev_mfst IS NULL OR v_prev_mfst <> q.MFST_NBR22 || '|' || TO_CHAR (q.MFST_DT22, 'YYYYMMDDHH24MISS') THEN
+                IF v_prev_bl IS NOT NULL THEN
+                    dbms_lob.append (retVal, '</tbody></table>');
+                END IF;
+                v_prev_mfst := q.MFST_NBR22 || '|' || TO_CHAR (q.MFST_DT22, 'YYYYMMDDHH24MISS');
+                v_prev_bl := NULL;
+                dbms_lob.append (retVal, '<table class="grp" dir="rtl" style="border-bottom:1px solid #0e0f50;"><tbody><tr><td>'
+                                         || LABEL_VALUE ('رقم المانفيست :', q.MFST_NBR22) || '</td><td>'
+                                         || LABEL_VALUE ('لسنة :', q.VM_MFST_YEAR) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ المانفيست :', TO_CHAR (q.MFST_DT22, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('الباخرة :', q.L_SHP_VSSL_ARBC_NAME) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('رقــم الـرحـلـــة:', q.VYG_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('الوكيل الملاحي :', q.L_SHAG_AGNT_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ الوصول :', TO_CHAR (q.ARRVL_DT, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('تـاريـخ الـتـفـريـغ :', TO_CHAR (q.VM_UNLD_DT, 'MI-MM-YYYY'))
+                                         || '</td></tr></tbody></table>');
+            END IF;
+            -- G_OWNER_NBR: break on the BL
+            IF v_prev_bl IS NULL OR v_prev_bl <> TO_CHAR (q.BL_SEQ22) THEN
+                IF v_prev_bl IS NOT NULL THEN
+                    dbms_lob.append (retVal, '</tbody></table>');
+                END IF;
+                v_prev_bl := TO_CHAR (q.BL_SEQ22);
+                dbms_lob.append (retVal, '<table class="grp" dir="rtl"><tbody><tr><td>'
+                                         || LABEL_VALUE ('مسلسل بوليصة :', q.BL_SEQ22) || '</td><td>'
+                                         || LABEL_VALUE ('الـرقـم الأصـلي :', q.BL_NBR) || '</td><td colspan="2">'
+                                         || LABEL_VALUE ('المالك :', q.OWNER_NAME) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('عدد الأصناف :', q.BL_TOT_ITEMS) || '</td><td>'
+                                         || LABEL_VALUE ('عدد الحاويات :', q.BL_CNTNRS_QTY) || '</td><td>'
+                                         || LABEL_VALUE ('وزن البوليصة :', q.BL_TOT_KG_WGT) || '</td><td>'
+                                         || LABEL_VALUE ('تصنيف الشحنـة:', q.SHPMT_TYPE_CDM) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('بلد الشحن :', q.L_CTRY_CRTY_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('ميناء الشحن :', q.L_FP_PORT_ENG_NAME) || '</td><td colspan="2">'
+                                         || LABEL_VALUE ('مرحلة البوليصة :', q.BL_STG_CDM) || '</td></tr></tbody></table>');
+                dbms_lob.append (retVal, '<table class="data" dir="rtl"><thead><tr><th>""" + '</th><th>'.join(SPSS8412_ITEM_HEADINGS) + r"""</th></tr></thead><tbody>');
+            END IF;
+            -- CF_CG$G_DET_G: delivery order / declaration of the item (BL_STA_CD 4 only)
+            v_do_nbr := NULL; v_do_iss_dt := NULL; v_dcltn_isn := NULL;
+            v_lic_nbr := NULL; v_dcltn_status := NULL; v_dcltn_dt := NULL;
+            IF q.BL_STA_CD = 4 THEN
+                BEGIN
+                    IF v_p_sta_cd = '5' THEN
+                        SELECT SDI.DO_NBR, SDI.DO_ISS_DT
+                          INTO v_do_nbr, v_do_iss_dt
+                          FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO
+                         WHERE SDI.MFST_PORT_CD = v_p_curr_port_cd AND SDI.MFST_TYPE = 1
+                           AND SDI.MFST_NBR = q.MFST_NBR22 AND SDI.MFST_DT = q.MFST_DT22
+                           AND SDI.BL_SEQ = q.BL_SEQ22 AND SDI.ITEM_SEQ = q.ITEM_SEQ2
+                           AND SDI.PORT_CD = SDO.PORT_CD AND SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR
+                           AND SDI.DO_NBR = SDO.DO_NBR AND SDI.DO_ISS_DT = SDO.DO_ISS_DT;
+                    ELSIF v_p_sta_cd = '6' THEN
+                        SELECT SDI.DO_NBR, SDI.DO_ISS_DT, DC.DCLTN_ISN, DC.LIC_NBR, DS.DCLTN_STA_DESC, DC.DCLTN_DT
+                          INTO v_do_nbr, v_do_iss_dt, v_dcltn_isn, v_lic_nbr, v_dcltn_status, v_dcltn_dt
+                          FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO, DECLARATIONS DC, DCLTN_STATUS DS
+                         WHERE SDI.MFST_PORT_CD = v_p_curr_port_cd AND SDI.MFST_TYPE = 1
+                           AND SDI.MFST_NBR = q.MFST_NBR22 AND SDI.MFST_DT = q.MFST_DT22
+                           AND SDI.BL_SEQ = q.BL_SEQ22 AND SDI.ITEM_SEQ = q.ITEM_SEQ2
+                           AND SDI.PORT_CD = SDO.PORT_CD AND SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR
+                           AND SDI.DO_NBR = SDO.DO_NBR AND SDI.DO_ISS_DT = SDO.DO_ISS_DT
+                           AND SDO.PORT_CD = DC.PORT_CD AND SDO.DCLTN_ISN = DC.DCLTN_ISN
+                           AND DC.DCLTN_TYPE_CD = DS.DCLTN_TYPE_CD AND DC.DCLTN_STA_CD = DS.DCLTN_STA_CD;
+                    ELSE
+                        SELECT SDI.DO_NBR, SDI.DO_ISS_DT, DC.DCLTN_ISN, DC.LIC_NBR, DS.DCLTN_STA_DESC, DC.DCLTN_DT
+                          INTO v_do_nbr, v_do_iss_dt, v_dcltn_isn, v_lic_nbr, v_dcltn_status, v_dcltn_dt
+                          FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO, DECLARATIONS DC, DCLTN_STATUS DS
+                         WHERE SDI.MFST_PORT_CD = v_p_curr_port_cd AND SDI.MFST_TYPE = 1
+                           AND SDI.MFST_NBR = q.MFST_NBR22 AND SDI.MFST_DT = q.MFST_DT22
+                           AND SDI.BL_SEQ = q.BL_SEQ22 AND SDI.ITEM_SEQ = q.ITEM_SEQ2
+                           AND SDI.PORT_CD = SDO.PORT_CD AND SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR
+                           AND SDI.DO_NBR = SDO.DO_NBR AND SDI.DO_ISS_DT = SDO.DO_ISS_DT
+                           AND SDO.PORT_CD = DC.PORT_CD (+) AND SDO.DCLTN_ISN = DC.DCLTN_ISN (+)
+                           AND DC.DCLTN_TYPE_CD = DS.DCLTN_TYPE_CD (+) AND DC.DCLTN_STA_CD = DS.DCLTN_STA_CD (+);
+                    END IF;
+                EXCEPTION
+                    WHEN OTHERS THEN   -- RDF: WHEN OTHERS THEN return(1) - the cells stay empty
+                        v_do_nbr := NULL; v_do_iss_dt := NULL; v_dcltn_isn := NULL;
+                        v_lic_nbr := NULL; v_dcltn_status := NULL; v_dcltn_dt := NULL;
+                END;
+            END IF;
+            -- CG$G_DET_G: one item
+            dbms_lob.append (retVal, '<tr>' || HTML_CELL (q.ITEM_SEQ2) || HTML_CELL (q.ITEM_GDS_DESC, 'text-align:right;')
+                                     || HTML_CELL (q.CNTNR_SEQ2) || HTML_CELL (q.CNTNR_MRK) || HTML_CELL (q.L_CNTT_CNTNR_TYPE)
+                                     || HTML_CELL (v_do_nbr) || HTML_CELL (TO_CHAR (v_do_iss_dt, 'MI-MM-YYYY'))
+                                     || HTML_CELL (v_dcltn_isn) || HTML_CELL (v_lic_nbr)
+                                     || HTML_CELL (v_dcltn_status, 'text-align:right;')
+                                     || HTML_CELL (TO_CHAR (v_dcltn_dt, 'MI-MM-YYYY'))
+                                     || HTML_CELL (q.STRG_LOC_CDM, 'text-align:right;') || HTML_CELL (q.ITEM_MARK) || '</tr>');
+        END LOOP;
+        IF v_prev_bl IS NOT NULL THEN
+            dbms_lob.append (retVal, '</tbody></table>');
+        END IF;
+""")
+
+
+# ----------------------------------------------------------------------------- spss8413 (report screen SPSS8413)
+# Notice to the owner of one unclaimed BL (إخطار بمضي المدة النظامية): RDF groups CG$G_MAS_G (manifest + BL letter
+# head) / G_BL_SEQ2 / CG$G_DET_G (items), letter text, signature of the customs director, copies.
+SPSS8413_ITEM_HEADINGS = ('مسلسل', 'وصف الصنف', 'م.الحاوية', 'علامة الحاوية', 'نوع الحاوية', 'الكمية', 'نوع الطرد',
+                          'العلامة /الشاسيه', 'ملاحظات')
+SPSS8413_LETTER_TEXT = ('نظرا لمضي المدة النظامية على الرسالة الموضحة بعالية دون ان يتقدم أحد لإستلامها , نأمل مراجعة '
+                        'الجمرك لإتمام الإجراءات الجمركية عليها وإستلامها فى خلال خمسة عشر يوما من تاريخ هذا الإخطار '
+                        'وإلا سيضطر الجمرك الى البدء فى إجراءات بيعها بالمزاد العلني طبقا للمادة ( 135 ) من نظام الجمارك '
+                        '...........................')
+SPSS8413 = dict(
+    name='SPSS8413', folder='SPSS8413', file='SPSS8413.xml', date='2026-12-10',
+    query='CG$Q_VSSL_BL_ITEMS (VSSL_BL_ITEMS, VSSL_BLS, VSSL_MFSTS, SHIPS, SHPG_AGNTS, BL_OWNERS (+), FORIEGN_PORTS, '
+          'COUNTRIES, PKG_TYPES, VSSL_CNTNRS (+), CNTNR_TYPES (+), CG_REF_CODES (+) x2)',
+    title='طباعة إشعار لمالك بوليصة مفتحة بالجمرك',
+    caller='page 8413 through SPSS8413.PRINT_SPSS8413_ARD (ardpdf link; plsql/SPSS8413/spss8413_body.sql).',
+    params=[('P_CURR_PORT_CD', 'جمرك المستخدم (اسم الجمرك في الهيدر وفي «مدير عام جمرك»)'),
+            ('P_MFST_PORT_CD', 'جمرك المانفيست (P_PORT_CD في الشاشة)'),
+            ('P_MFST_NBR', 'رقم المانفيست'),
+            ('P_MFST_DT', 'تاريخ المانفيست هجري YYYY-MM-MI'),
+            ('P_BL_SEQ', 'مسلسل البوليصة'),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['الـ FROM / WHERE زي CG$Q_VSSL_BL_ITEMS بالحرف (VB.MFST_TYPE = 1 ثابت، P_MFST_TYPE متعلق في الـ RDF)؛ '
+           'تاريخ المانفيست بيتقارن باليوم والـ BL_SEQ كنص (TO_CHAR) عشان القيمة المكتوبة باليد.',
+           'الخطاب: الهيدر والبيانات والأصناف والـ «المكرم / العنوان» والنص ثابت والتوقيع والصور زي ترتيب الـ RDF؛ '
+           'عمود «ملاحظات» فاضي زي الـ RDF.',
+           'BeforeReport (ALTER SESSION NLS_DATE_FORMAT) مش لازم: التواريخ بتتكتب بـ TO_CHAR صريح.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL,
+    layout=['Layout of SPSS8413.rdf (main section, letter, right to left):',
+            '  margin : المملكة العربية السعودية / وزارة المالية / مصلحة الجمارك / port name (V_PORT_NAME_SEC1), الرقم /',
+            '           التاريخ / المرفقات, (قسم المنافست) (إخطار بمضي المدة النظامية), title P_MODULE_NAME, footer',
+            '  CG$G_MAS_G: إسم واسطة النقل, تاريخ الورود هـ, جهة الورود, ميناء / بوليصة الشحن رقم, التاريخ (VM_UNLD_DT),',
+            '           رقم الطريق (MFST_NBR2 / MFST_YEAR / MFST_DT2), رقم الرحلة',
+            '  G_BL_SEQ2: مسلسل البوليصة, الوكيل الملاحي, عدد الأصناف, عدد الحاويات (BL_CNTNRS_QTY)',
+            '  CG$G_DET_G: ' + ', '.join(SPSS8413_ITEM_HEADINGS),
+            '  letter : المكرم OWNER_NAME, العنوان OWNER_ADRS, بعد التحيه, text, ولكم تحياتنا, مدير عام جمرك',
+            '           (V_PORT_NAME_SEC1_SEC3), صورة لصادر العام / لقسم المتروكات / للمنافيست'],
+    formulas=impr.PORT_NAME_TRIGGER,
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_mfst_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_p_mfst_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_p_mfst_dt            DATE := TO_DATE (P_PARAMETER4, 'YYYY-MM-MI');
+        v_p_bl_seq             VARCHAR2 (100) := TRIM (P_PARAMETER5);
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER6;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER7;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
+        v_director_port        VARCHAR2 (100);   -- V_PORT_NAME_SEC1_SEC3
+        v_first                BOOLEAN := TRUE;
+        v_owner_name           VARCHAR2 (4000);
+        v_owner_adrs           VARCHAR2 (4000);
+""",
+    init=r"""
+        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);
+        -- V_PORT_NAME_SEC1_SEC3FormatTrigger: port name of P_CURR_PORT_CD also at head office (NO_DATA_FOUND = empty)
+        SELECT MAX (PORT_NAME) INTO v_director_port FROM SD_PORTS WHERE PORT_CD = v_p_curr_port_cd;
+""",
+    header=impr.standard_header(subtitle="'( قسم المنافست )   ( إخطار بمضي المدة النظامية )'"),
+    data=r"""
+        -- CG$Q_VSSL_BL_ITEMS من الـ RDF (أعمدة الـ layout)، نفس الـ FROM / WHERE
+        FOR q IN (SELECT VB.MFST_NBR MFST_NBR2,
+                         VM.MFST_YEAR VM_MFST_YEAR,
+                         VB.MFST_DT MFST_DT2,
+                         ' '||L_SHP.VSSL_ARBC_NAME L_SHP_VSSL_ARBC_NAME,
+                         VM.VYG_NBR VYG_NBR,
+                         ' '||L_SHAG.AGNT_ARBC_NAME L_SHAG_AGNT_ARBC_NAME,
+                         VM.ARRVL_DT ARRVL_DT,
+                         VM.UNLD_DT VM_UNLD_DT,
+                         VB.BL_SEQ BL_SEQ2,
+                         VB.BL_NBR BL_NBR,
+                         ' '||BO.OWNER_NAME OWNER_NAME,
+                         ' '||BO.OWNER_ADRS OWNER_ADRS,
+                         VB.BL_TOT_ITEMS BL_TOT_ITEMS,
+                         VB.BL_CNTNRS_QTY BL_CNTNRS_QTY,
+                         ' '||L_CTRY.CRTY_ARBC_NAME L_CTRY_CRTY_ARBC_NAME,
+                         ' '||L_FP.PORT_ENG_NAME L_FP_PORT_ENG_NAME,
+                         VBI.ITEM_SEQ ITEM_SEQ,
+                         ' '||VBI.ITEM_GDS_DESC ITEM_GDS_DESC,
+                         VC.CNTNR_SEQ CNTNR_SEQ,
+                         VC.CNTNR_MRK CNTNR_MRK,
+                         L_CNTT.CNTNR_TYPE L_CNTT_CNTNR_TYPE,
+                         ' '||L_PT.PKG_TYPE_DESC L_PT_PKG_TYPE_DESC,
+                         VBI.ACTL_QTY ACTL_QTY,
+                         VBI.ITEM_MARK ITEM_MARK
+                    FROM CG_REF_CODES CG1,
+                         CG_REF_CODES CG,
+                         SHPG_AGNTS L_SHAG,
+                         SHIPS L_SHP,
+                         VSSL_MFSTS VM,
+                         BL_OWNERS BO,
+                         COUNTRIES L_CTRY,
+                         FORIEGN_PORTS L_FP,
+                         VSSL_BLS VB,
+                         PKG_TYPES L_PT,
+                         CNTNR_TYPES L_CNTT,
+                         VSSL_CNTNRS VC,
+                         VSSL_BL_ITEMS VBI
+                   WHERE (VB.PORT_CD = v_p_mfst_port_cd) AND
+                         (TO_CHAR (VB.BL_SEQ) = v_p_bl_seq) AND
+                         (VB.MFST_NBR = v_p_mfst_nbr) AND
+                         (TO_CHAR (VB.MFST_DT, 'YYYY-MM-MI') = TO_CHAR (v_p_mfst_dt, 'YYYY-MM-MI')) AND
+                         VB.MFST_TYPE = 1 AND
+                         VBI.PORT_CD = VC.PORT_CD (+) AND
+                         VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+                         VBI.MFST_NBR = VC.MFST_NBR (+) AND
+                         VBI.MFST_DT = VC.MFST_DT (+) AND
+                         VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND
+                         VC.CNTNR_TYPE_CD = L_CNTT.CNTNR_TYPE_CD (+) AND
+                         VBI.PKG_TYPE_CD = L_PT.PKG_TYPE_CD AND
+                         VBI.PORT_CD = VB.PORT_CD AND
+                         VBI.MFST_TYPE = VB.MFST_TYPE AND
+                         VBI.MFST_NBR = VB.MFST_NBR AND
+                         VBI.MFST_DT = VB.MFST_DT AND
+                         VBI.BL_SEQ = VB.BL_SEQ AND
+                         VB.FRGN_PORT_CD = L_FP.PORT_CD AND
+                         VB.CTRY_CD = L_FP.CTRY_CD AND
+                         VB.FRGN_PORT_TYPE_CD = L_FP.PORT_TYPE_CD AND
+                         L_FP.CTRY_CD = L_CTRY.CTRY_CD AND
+                         VB.PORT_CD = BO.PORT_CD (+) AND
+                         VB.MFST_TYPE = BO.MFST_TYPE (+) AND
+                         VB.MFST_NBR = BO.MFST_NBR (+) AND
+                         VB.MFST_DT = BO.MFST_DT (+) AND
+                         VB.OWNER_NBR = BO.OWNER_NBR (+) AND
+                         VB.PORT_CD = VM.PORT_CD AND
+                         VB.MFST_TYPE = VM.MFST_TYPE AND
+                         VB.MFST_NBR = VM.MFST_NBR AND
+                         VB.MFST_DT = VM.MFST_DT AND
+                         VM.PORT_CD = L_SHP.PORT_CD AND
+                         VM.SHIP_CD = L_SHP.SHIP_CD AND
+                         VM.SHPG_AGNT_NBR = L_SHAG.SHPG_AGNT_NBR AND
+                         CG.RV_DOMAIN (+) = 'SHPMT_TYPE' AND CG.RV_LOW_VALUE (+) = VB.SHPMT_TYPE_CD AND
+                         CG1.RV_DOMAIN (+) = 'STRG_LOC' AND CG1.RV_LOW_VALUE (+) = VBI.STRG_LOC_CD
+                   ORDER BY VBI.ITEM_SEQ)
+        LOOP
+            -- CG$G_MAS_G / G_BL_SEQ2: one manifest and one BL (the filter is the whole key) = the letter head
+            IF v_first THEN
+                v_first := FALSE;
+                v_owner_name := q.OWNER_NAME;
+                v_owner_adrs := q.OWNER_ADRS;
+                dbms_lob.append (retVal, '<table class="grp" dir="rtl"><tbody><tr><td>'
+                                         || LABEL_VALUE ('إســم واسـطــة الـنـقــل :', q.L_SHP_VSSL_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('تـاريـخ الــورود :', TO_CHAR (q.ARRVL_DT, 'MI-MM-YYYY') || ' هــ') || '</td><td>'
+                                         || LABEL_VALUE ('جـهــة الــورود :', q.L_CTRY_CRTY_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('ميناء :', q.L_FP_PORT_ENG_NAME) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('بـولـيصة الشحـن رقـم :', q.BL_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('الــتـــاريـــــــــخ :', TO_CHAR (q.VM_UNLD_DT, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('رقــم الـطـريــق :', q.MFST_NBR2 || ' / ' || q.VM_MFST_YEAR || '   '
+                                                         || TO_CHAR (q.MFST_DT2, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('رقـــم الـرحـلـة :', q.VYG_NBR) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('مسلسل البوليصة :', q.BL_SEQ2) || '</td><td>'
+                                         || LABEL_VALUE ('الوكيل الملاحي :', q.L_SHAG_AGNT_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('عـدد الأصنـاف :', q.BL_TOT_ITEMS) || '</td><td>'
+                                         || LABEL_VALUE ('عدد الحاويات :', q.BL_CNTNRS_QTY) || '</td></tr></tbody></table>');
+                dbms_lob.append (retVal, '<table class="data" dir="rtl"><thead><tr><th>""" + '</th><th>'.join(SPSS8413_ITEM_HEADINGS) + r"""</th></tr></thead><tbody>');
+            END IF;
+            -- CG$G_DET_G: one item (ملاحظات فاضي زي الـ RDF)
+            dbms_lob.append (retVal, '<tr>' || HTML_CELL (q.ITEM_SEQ) || HTML_CELL (q.ITEM_GDS_DESC, 'text-align:right;')
+                                     || HTML_CELL (q.CNTNR_SEQ) || HTML_CELL (q.CNTNR_MRK) || HTML_CELL (q.L_CNTT_CNTNR_TYPE)
+                                     || HTML_CELL (q.ACTL_QTY) || HTML_CELL (q.L_PT_PKG_TYPE_DESC, 'text-align:right;')
+                                     || HTML_CELL (q.ITEM_MARK) || HTML_CELL (NULL) || '</tr>');
+        END LOOP;
+        IF NOT v_first THEN
+            dbms_lob.append (retVal, '</tbody></table>');
+            -- the letter: addressee, fixed text, signature, copies (B_MFST_NBR2 .. B_MFST_NBR17)
+            dbms_lob.append (retVal, '<table class="grp" dir="rtl"><tbody><tr><td>'
+                                     || LABEL_VALUE ('الــمــكـــــرم :', v_owner_name) || '</td><td>'
+                                     || LABEL_VALUE ('الـعـنــوان :', v_owner_adrs) || '</td></tr>'
+                                     || '<tr><td colspan="2" style="font-weight:bold;">بعد التحيه :</td></tr>'
+                                     || '<tr><td colspan="2" style="text-align:justify;line-height:1.8;">"""
+         + SPSS8413_LETTER_TEXT + r"""</td></tr>'
+                                     || '<tr><td colspan="2" style="text-align:center;">ولــكـــم تــحــيــاتــنــــــا   ,,,</td></tr>'
+                                     || '<tr><td></td><td>' || LABEL_VALUE ('مـديــر عـــام جـمــرك :', v_director_port) || '</td></tr>'
+                                     || '<tr><td colspan="2">صورة :- لـصـادر الـعـــام</td></tr>'
+                                     || '<tr><td colspan="2">صورة :- لقسم المتروكات</td></tr>'
+                                     || '<tr><td colspan="2">صورة :- لـلـمـنـافــيـســـت</td></tr></tbody></table>');
+        END IF;
+""")
+
+
+# ----------------------------------------------------------------------------- spss8414 (report screen SPSS8414)
+# Unclaimed import BLs closed by one action in a period: CG$Q_BL_ACTNS, groups CG$G_G1 (manifest, label block) ->
+# CG$G_G2 (BL rows), CS_BL_CNT (BL count of the report), title P_MODULE_NAME + V_TIT, Landscape.
+SPSS8414_BL_HEADINGS = ('م.البوليصة', 'الرقم الأصلي', 'المالك', 'عدد الأصناف', 'عدد الحاويات', 'وزن البوليصة',
+                        'تصنيف الشحنة', 'بلد الشحن', 'ميناء الشحن')
+SPSS8414 = dict(
+    name='SPSS8414', folder='SPSS8414', file='SPSS8414.xml', date='2026-12-10',
+    query='CG$Q_BL_ACTNS (SEA_BL_ACTNS, VSSL_BLS, VSSL_MFSTS, SHIPS, SHPG_AGNTS, FORIEGN_PORTS, COUNTRIES, '
+          'BL_OWNERS (+), CG_REF_CODES (+) SHPMT_TYPE) + V_TIT / CS_BL_CNT',
+    title='تقرير البوالص المتروكة و المسددة بطريقة محددة خلال فترة',
+    caller='page 8414 through SPSS8414.PRINT_SPSS8414_ARD (ardpdf link; plsql/SPSS8414/spss8414_body.sql).',
+    params=[('P_CURR_PORT_CD', 'الجمرك (P_PORT_CD في الشاشة؛ فاضي = كل الجمارك - spec D3)'),
+            ('P_ACTN_CD', 'طريقة السداد (SEA_BL_ACTNS.ACTN_CD)'),
+            ('START_DT', "بداية الفترة ميلادي 'YYYY-MM-DD' (HIJDATE.TO_GREG في الفورم)"),
+            ('END_DT', "نهاية الفترة ميلادي 'YYYY-MM-DD'"),
+            ('HIJ_START_DT', "بداية الفترة هجري 'YYYY-MM-MI' (V_TIT)"),
+            ('HIJ_END_DT', "نهاية الفترة هجري 'YYYY-MM-MI' (V_TIT)"),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['الـ FROM / WHERE زي CG$Q_BL_ACTNS بالحرف، إلا الجمرك: فاضي = كل الجمارك زي عدّاد الفورم (الـ RDF كان هيرجع '
+           'صفر سطور - spec D3). ACTN_DT BETWEEN تاريخين ميلادي من غير وقت زي الـ RDF (spec D5).',
+           'CG$G_G1 = المانفيست (break على PORT_CD / MFST_TYPE / MFST_NBR / MFST_DT)، CG$G_G2 = البوالص؛ '
+           'CS_BL_CNT = عدد البوالص في آخر التقرير (عــدد البــــوالـــص).',
+           'BeforeReport (ALTER SESSION NLS_DATE_FORMAT) مش لازم: التواريخ بتتكتب بـ TO_CHAR صريح.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL,
+    layout=['Layout of SPSS8414.rdf (Landscape, right to left):',
+            '  margin : المملكة العربية السعودية / وزارة المالية / مصلحة الجمارك / port name (V_PORT_NAME_SEC1), الرقم /',
+            '           التاريخ / المرفقات, title P_MODULE_NAME + V_TIT (من تاريخ .. الى تاريخ), footer رقم التقرير / تاريخه',
+            '  CG$G_G1 (manifest): رقم المانفيست / لسنة / تاريخ المانفيست / الباخرة / رقم الرحلة / الوكيل الملاحي /',
+            '           تاريخ الوصول للميناء / تاريخ انتهاء التفريغ',
+            '  CG$G_G2 (BL): ' + ', '.join(SPSS8414_BL_HEADINGS),
+            '  end    : عــدد البــــوالـــص : CS_BL_CNT'],
+    formulas=impr.PORT_NAME_TRIGGER,
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_actn_cd            VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_start_dt             DATE := TO_DATE (P_PARAMETER3, 'YYYY-MM-DD');
+        v_end_dt               DATE := TO_DATE (P_PARAMETER4, 'YYYY-MM-DD');
+        v_hij_start_dt         DATE := TO_DATE (P_PARAMETER5, 'YYYY-MM-MI');
+        v_hij_end_dt           DATE := TO_DATE (P_PARAMETER6, 'YYYY-MM-MI');
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER7;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER8;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
+        v_tit                  VARCHAR2 (200);   -- V_TIT
+        v_bl_cnt               NUMBER := 0;      -- CS_BL_CNT
+        v_prev_mfst            VARCHAR2 (4000);  -- CG$G_G1 اللي فات (break)
+""",
+    init=r"""
+        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);
+        -- V_TIT
+        IF v_start_dt IS NOT NULL THEN
+            v_tit := ' من تاريخ ' || TO_CHAR (v_hij_start_dt, 'MI-MM-YYYY') || ' الى تاريخ  ' || TO_CHAR (v_hij_end_dt, 'MI-MM-YYYY');
+        END IF;
+""",
+    header=impr.standard_header(subtitle='v_tit'),
+    data=r"""
+        -- CG$Q_BL_ACTNS من الـ RDF (أعمدة الـ layout)، نفس الـ FROM / WHERE
+        FOR q IN (SELECT SBA.PORT_CD PORT_CD,
+                         SBA.MFST_TYPE MFST_TYPE,
+                         SBA.MFST_NBR MFST_NBR,
+                         VM.MFST_YEAR VM_MFST_YEAR,
+                         SBA.MFST_DT MFST_DT,
+                         ' ' || L_SHP.VSSL_ARBC_NAME L_SHP_VSSL_ARBC_NAME,
+                         VM.VYG_NBR VYG_NBR,
+                         ' ' || L_SHAG.AGNT_ARBC_NAME L_SHAG_AGNT_ARBC_NAME,
+                         VM.ARRVL_DT ARRVL_DT,
+                         VM.UNLD_DT VM_UNLD_DT,
+                         SBA.BL_SEQ BL_SEQ,
+                         VB.BL_NBR BL_NBR,
+                         ' ' || BO.OWNER_NAME OWNER_NAME,
+                         VB.BL_TOT_ITEMS BL_TOT_ITEMS,
+                         VB.BL_CNTNRS_QTY BL_CNTNRS_QTY,
+                         VB.BL_TOT_KG_WGT BL_TOT_KG_WGT,
+                         CG.RV_MEANING SHPMT_TYPE_CDM,
+                         ' ' || L_CTRY.CRTY_ARBC_NAME L_CTRY_CRTY_ARBC_NAME,
+                         ' ' || L_FP.PORT_ENG_NAME L_FP_PORT_ENG_NAME
+                    FROM CG_REF_CODES CG,
+                         SHPG_AGNTS L_SHAG,
+                         SHIPS L_SHP,
+                         VSSL_MFSTS VM,
+                         COUNTRIES L_CTRY,
+                         FORIEGN_PORTS L_FP,
+                         BL_OWNERS BO,
+                         VSSL_BLS VB,
+                         SEA_BL_ACTNS SBA
+                   WHERE SBA.ACTN_CD = v_p_actn_cd AND
+                         (SBA.ACTN_DT BETWEEN v_start_dt AND v_end_dt) AND
+                         (v_p_curr_port_cd IS NULL OR SBA.PORT_CD = v_p_curr_port_cd) AND
+                         VB.MFST_TYPE = 1 AND VB.BL_STA_CD = 3 AND
+                         SBA.PORT_CD = VB.PORT_CD AND
+                         SBA.MFST_TYPE = VB.MFST_TYPE AND
+                         SBA.MFST_NBR = VB.MFST_NBR AND
+                         SBA.MFST_DT = VB.MFST_DT AND
+                         SBA.BL_SEQ = VB.BL_SEQ AND
+                         VB.PORT_CD = BO.PORT_CD (+) AND
+                         VB.MFST_TYPE = BO.MFST_TYPE (+) AND
+                         VB.MFST_NBR = BO.MFST_NBR (+) AND
+                         VB.MFST_DT = BO.MFST_DT (+) AND
+                         VB.OWNER_NBR = BO.OWNER_NBR (+) AND
+                         VB.FRGN_PORT_CD = L_FP.PORT_CD AND
+                         VB.CTRY_CD = L_FP.CTRY_CD AND
+                         VB.FRGN_PORT_TYPE_CD = L_FP.PORT_TYPE_CD AND
+                         L_FP.CTRY_CD = L_CTRY.CTRY_CD AND
+                         VB.PORT_CD = VM.PORT_CD AND
+                         VB.MFST_TYPE = VM.MFST_TYPE AND
+                         VB.MFST_NBR = VM.MFST_NBR AND
+                         VB.MFST_DT = VM.MFST_DT AND
+                         VM.PORT_CD = L_SHP.PORT_CD AND
+                         VM.SHIP_CD = L_SHP.SHIP_CD AND
+                         VM.SHPG_AGNT_NBR = L_SHAG.SHPG_AGNT_NBR AND
+                         CG.RV_DOMAIN (+) = 'SHPMT_TYPE' AND CG.RV_LOW_VALUE (+) = VB.SHPMT_TYPE_CD
+                   ORDER BY SBA.MFST_NBR, SBA.PORT_CD, SBA.MFST_TYPE, SBA.MFST_DT, SBA.BL_SEQ)
+        LOOP
+            -- CG$G_G1: break on the manifest
+            IF v_prev_mfst IS NULL OR v_prev_mfst <> q.PORT_CD || '|' || q.MFST_TYPE || '|' || q.MFST_NBR || '|'
+                                                     || TO_CHAR (q.MFST_DT, 'YYYYMMDDHH24MISS') THEN
+                IF v_prev_mfst IS NOT NULL THEN
+                    dbms_lob.append (retVal, '</tbody></table>');
+                END IF;
+                v_prev_mfst := q.PORT_CD || '|' || q.MFST_TYPE || '|' || q.MFST_NBR || '|' || TO_CHAR (q.MFST_DT, 'YYYYMMDDHH24MISS');
+                dbms_lob.append (retVal, '<table class="grp" dir="rtl"><tbody><tr><td>'
+                                         || LABEL_VALUE ('رقم المانفيست :', q.MFST_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('لسنة :', q.VM_MFST_YEAR) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ المانفيست :', TO_CHAR (q.MFST_DT, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('الباخرة :', q.L_SHP_VSSL_ARBC_NAME) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('رقـم الــرحـلــة :', q.VYG_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('الوكيل الملاحي :', q.L_SHAG_AGNT_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ الوصول للميناء :', TO_CHAR (q.ARRVL_DT, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ انتهاء التفريغ :', TO_CHAR (q.VM_UNLD_DT, 'MI-MM-YYYY'))
+                                         || '</td></tr></tbody></table>');
+                dbms_lob.append (retVal, '<table class="data" dir="rtl"><thead><tr><th>""" + '</th><th>'.join(SPSS8414_BL_HEADINGS) + r"""</th></tr></thead><tbody>');
+            END IF;
+            -- CG$G_G2: one BL
+            v_bl_cnt := v_bl_cnt + 1;
+            dbms_lob.append (retVal, '<tr>' || HTML_CELL (q.BL_SEQ) || HTML_CELL (q.BL_NBR)
+                                     || HTML_CELL (q.OWNER_NAME, 'text-align:right;') || HTML_CELL (q.BL_TOT_ITEMS)
+                                     || HTML_CELL (q.BL_CNTNRS_QTY) || HTML_CELL (q.BL_TOT_KG_WGT)
+                                     || HTML_CELL (q.SHPMT_TYPE_CDM) || HTML_CELL (q.L_CTRY_CRTY_ARBC_NAME, 'text-align:right;')
+                                     || HTML_CELL (q.L_FP_PORT_ENG_NAME) || '</tr>');
+        END LOOP;
+        IF v_prev_mfst IS NOT NULL THEN
+            dbms_lob.append (retVal, '</tbody></table>');
+        END IF;
+        -- B_4 / F_1: CS_BL_CNT
+        dbms_lob.append (retVal, '<table class="grp" dir="rtl"><tbody><tr><td>'
+                                 || LABEL_VALUE ('عــدد البــــوالـــص :', v_bl_cnt) || '</td></tr></tbody></table>');
+""")
+
+# ----------------------------------------------------------------------------- spss8415 (report screen SPSS8415)
+# Short report of the open BLs at customs in a period: RDF groups G_L_SHP_VSSL_ARBC_NAME (manifest) / CG$G_MAS_G
+# (one line per item, with the delivery order / declaration of formula CF_CG$G_DET_G and the contractor of the DO).
+SPSS8415_ITEM_HEADINGS = ('رقم الحاوية', 'نوع البضاعة', 'عدد الطرود', 'نوع الطرد', 'المالك', 'الوزن', 'رقم البوليصة',
+                          'اسم الوكيل', 'اذن التسليم', 'تاريخ الأذن', 'رقم البيان', 'تاريخ البيان', 'حالة البيان',
+                          'شركة التفريغ')
+SPSS8415_STA_FILTER = r"""(   (v_p_sta_cd = '1' AND VB.BL_STA_CD IN (0, 1, 4))
+                          OR (v_p_sta_cd = '2' AND VB.BL_STA_CD = 2)
+                          OR (v_p_sta_cd = '3' AND VB.BL_STA_CD IN (0, 1, 2, 4))
+                          OR (v_p_sta_cd = '4' AND VB.BL_STA_CD IN (0, 1))
+                          OR (v_p_sta_cd = '5' AND VB.BL_STA_CD = 4
+                              AND EXISTS (SELECT 1 FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO
+                                           WHERE SDI.MFST_PORT_CD = VB.PORT_CD AND SDI.MFST_TYPE = VB.MFST_TYPE
+                                             AND SDI.MFST_NBR = VB.MFST_NBR AND SDI.MFST_DT = VB.MFST_DT
+                                             AND SDI.BL_SEQ = VB.BL_SEQ AND SDO.PORT_CD = SDI.PORT_CD
+                                             AND SDO.SHPG_AGNT_NBR = SDI.SHPG_AGNT_NBR AND SDO.DO_NBR = SDI.DO_NBR
+                                             AND SDO.DO_ISS_DT = SDI.DO_ISS_DT AND SDO.DCLTN_ISN IS NULL))
+                          OR (v_p_sta_cd = '6' AND VB.BL_STA_CD = 4
+                              AND EXISTS (SELECT 1 FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO, DECLARATIONS DC
+                                           WHERE SDI.MFST_PORT_CD = VB.PORT_CD AND SDI.MFST_TYPE = VB.MFST_TYPE
+                                             AND SDI.MFST_NBR = VB.MFST_NBR AND SDI.MFST_DT = VB.MFST_DT
+                                             AND SDI.BL_SEQ = VB.BL_SEQ AND SDO.PORT_CD = SDI.PORT_CD
+                                             AND SDO.SHPG_AGNT_NBR = SDI.SHPG_AGNT_NBR AND SDO.DO_NBR = SDI.DO_NBR
+                                             AND SDO.DO_ISS_DT = SDI.DO_ISS_DT AND SDO.PORT_CD = DC.PORT_CD
+                                             AND SDO.DCLTN_ISN = DC.DCLTN_ISN AND DC.DCLTN_STA_CD <> 9)))"""
+SPSS8415_COMMON_WHERE = r"""VB.PORT_CD = v_p_curr_port_cd AND
+                         VB.MFST_TYPE = 1 AND
+                         TO_CHAR (VB.BL_UNLD_DT, 'RRRR-MM-MI') >= TO_CHAR (v_start_dt, 'RRRR-MM-MI') AND
+                         TO_CHAR (VB.BL_UNLD_DT, 'RRRR-MM-MI') <= TO_CHAR (v_end_dt, 'RRRR-MM-MI') AND
+                         VB.STRG_LOC_CD NOT IN (3, 4, 5) AND
+                         (v_p_port_contractors IS NULL OR
+                          EXISTS (SELECT 1 FROM PORT_CONTRACTORS PC, MFST_PCS
+                                   WHERE MFST_PCS.PORT_CD = VM.PORT_CD AND PC.PORT_CNTRCTR_CD = v_p_port_contractors
+                                     AND MFST_PCS.MFST_TYPE = VM.MFST_TYPE AND MFST_PCS.MFST_NBR = VM.MFST_NBR
+                                     AND MFST_PCS.MFST_DT = VM.MFST_DT AND PC.PORT_CNTRCTR_CD = MFST_PCS.PORT_CNTRCTR_CD)) AND
+                         """ + SPSS8415_STA_FILTER + r""" AND
+                         (VB.MFST_NBR = v_p_mfst_nbr OR v_p_mfst_nbr IS NULL) AND
+                         (TO_CHAR (VB.MFST_DT, 'YYYY-MM-MI') = TO_CHAR (v_p_mfst_dt, 'YYYY-MM-MI') OR v_p_mfst_dt IS NULL) AND
+                         (VB.SHPG_AGNT_NBR = v_p_ship_agent_nbr OR v_p_ship_agent_nbr IS NULL) AND
+                         VB.PORT_CD = VBI.PORT_CD AND VB.MFST_TYPE = VBI.MFST_TYPE AND VB.MFST_NBR = VBI.MFST_NBR AND
+                         VB.MFST_DT = VBI.MFST_DT AND VB.BL_SEQ = VBI.BL_SEQ AND
+                         VB.PORT_CD = VM.PORT_CD AND VB.MFST_TYPE = VM.MFST_TYPE AND VB.MFST_NBR = VM.MFST_NBR AND
+                         VB.MFST_DT = VM.MFST_DT AND
+                         VB.PORT_CD = BO.PORT_CD (+) AND VB.MFST_TYPE = BO.MFST_TYPE (+) AND VB.MFST_NBR = BO.MFST_NBR (+) AND
+                         VB.MFST_DT = BO.MFST_DT (+) AND VB.OWNER_NBR = BO.OWNER_NBR (+) AND
+                         VBI.PORT_CD = VC.PORT_CD (+) AND VBI.MFST_TYPE = VC.MFST_TYPE (+) AND VBI.MFST_NBR = VC.MFST_NBR (+) AND
+                         VBI.MFST_DT = VC.MFST_DT (+) AND VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND
+                         VBI.PKG_TYPE_CD = L_PT.PKG_TYPE_CD AND
+                         VBI.GDS_TYPE_CD = SGT.GDS_TYPE_CD AND
+                         VM.SHPG_AGNT_NBR = L_SHAG.SHPG_AGNT_NBR AND
+                         VM.PORT_CD = L_SHP.PORT_CD AND
+                         VM.SHIP_CD = L_SHP.SHIP_CD"""
+SPSS8415_COLUMNS = r"""VM.PORT_CD VM_PORT_CD, VM.MFST_TYPE VM_MFST_TYPE, VM.MFST_NBR VM_MFST_NBR, VM.MFST_DT VM_MFST_DT,
+                         VB.BL_SEQ BL_SEQ22, VB.BL_NBR BL_NBR, VB.BL_STA_CD BL_STA_CD,
+                         ' '||L_SHP.VSSL_ARBC_NAME L_SHP_VSSL_ARBC_NAME, L_SHP.NTLY_CTRY_CD NTLY_CTRY_CD,
+                         ' '||L_SHAG.AGNT_ARBC_NAME L_SHAG_AGNT_ARBC_NAME, ' '||L_PT.PKG_TYPE_DESC L_PT_PKG_TYPE_DESC,
+                         VC.CNTNR_MRK CNTNR_MRK, SGT.MARK_REQ MARK_REQ, VM.VYG_NBR VYG_NBR, VM.ARRVL_DT ARRVL_DT,
+                         VM.UNLD_DT VM_UNLD_DT, ' '||BO.OWNER_NAME OWNER_NAME, VBI.ITEM_SEQ ITEM_SEQ2,
+                         ' '||VBI.ITEM_GDS_DESC ITEM_GDS_DESC, VBI.ITEM_MARK ITEM_MARK, VBI.ACTL_QTY ACTL_QTY,
+                         VBI.ACTL_WGT ACTL_WGT"""
+SPSS8415_FROM = r"""BL_OWNERS BO, PKG_TYPES L_PT, SHIPS L_SHP, SHPG_AGNTS L_SHAG, VSSL_MFSTS VM, VSSL_BLS VB,
+                         VSSL_CNTNRS VC, VSSL_BL_ITEMS VBI, SEA_GOODS_TYPES SGT"""
+SPSS8415_DO_SELECT = r"""
+                        SELECT SDI.PORT_CD, SDI.SHPG_AGNT_NBR, SDI.DO_NBR, SDI.DO_ISS_DT%s
+                          INTO v_do_port_cd, v_do_shpg_agnt_nbr, v_do_nbr, v_do_iss_dt%s
+                          FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO%s
+                         WHERE SDI.MFST_PORT_CD = v_p_curr_port_cd AND SDI.MFST_TYPE = 1
+                           AND SDI.MFST_NBR = q.VM_MFST_NBR AND SDI.MFST_DT = q.VM_MFST_DT
+                           AND SDI.BL_SEQ = q.BL_SEQ22 AND SDI.ITEM_SEQ = q.ITEM_SEQ2
+                           AND SDI.PORT_CD = SDO.PORT_CD AND SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR
+                           AND SDI.DO_NBR = SDO.DO_NBR AND SDI.DO_ISS_DT = SDO.DO_ISS_DT%s;"""
+SPSS8415_DCLTN_COLS = (', DC.DCLTN_NBR, DC.LIC_NBR, DS.DCLTN_STA_DESC, DC.DCLTN_DT',
+                       ', v_dcltn_isn, v_lic_nbr, v_dcltn_status, v_dcltn_dt', ', DECLARATIONS DC, DCLTN_STATUS DS')
+SPSS8415 = dict(
+    name='SPSS8415', folder='SPSS8415', file='SPSS8415.xml', date='2026-12-10',
+    query='Q_1 (VSSL_BL_ITEMS, VSSL_BLS, VSSL_MFSTS, SHIPS, SHPG_AGNTS, BL_OWNERS (+), PKG_TYPES, SEA_GOODS_TYPES, '
+          'VSSL_CNTNRS (+); UNION ALL branch BL_STA_CD 4 with SEA_DLVY_ITEMS / SEA_DLVY_ORDERS) + CF_CG$G_DET_G, '
+          'CF_PORT_CNTRCTR_NM, CF_MAF_PORT_CNTRCTR_NM, CF_SHIP_CTRY_NM',
+    title='تقرير مختصر عن البوالص المفتحات بالجمرك',
+    caller='page 8415 through SPSS8415.PRINT_SPSS8415_ARD (ardpdf link; plsql/SPSS8415/spss8415_body.sql).',
+    params=[('P_CURR_PORT_CD', 'الجمرك (NVL(P_PORT_CD, P_CURR_PORT_CD) في الشاشة)'),
+            ('P_STA_CD', 'البوالص المطلوبة 1..6 (بدل الـ lexicals P_STA_CD1 / P_ADD_WHERE)'),
+            ('START_DT', "بداية الفترة هجري 'YYYY-MM-MI'"),
+            ('END_DT', "نهاية الفترة هجري 'YYYY-MM-MI'"),
+            ('P_MFST_NBR', 'رقم المانفيست (اختياري)'),
+            ('P_MFST_DT', "تاريخ المانفيست هجري 'YYYY-MM-MI' (اختياري)"),
+            ('P_SHIP_AGENT_NBR', 'وكيل الشحن (اختياري)'),
+            ('P_PORT_CONTRACTORS', 'شركة التفريغ (اختياري)'),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['الـ lexical &P_STA_CD1 و &P_ADD_WHERE اتحولوا لفروع P_STA_CD بـ binds (من غير SQL ديناميكي)، نفس الشروط اللي '
+           'كانت الشاشة بتبعتها؛ الـ UNION ALL بتاع الـ RDF زي ما هو (فرع BL_STA_CD 0/1/2 + فرع 4 مع أذونات التسليم).',
+           'فرع 4 في الـ RDF: SEA_DLVY_ORDERS.DCLTN_ISN NOT IN (...) يستبعد الأذن اللي من غير بيان (NULL)، فاختيار 5 '
+           'مبيطلعش سطور؛ متساب زي الـ RDF والعدّ في الشاشة متوحّد عليه (spec D3 محتاج قرار).',
+           'CF_CG$G_DET_G (إذن التسليم / البيان لكل صنف لما BL_STA_CD = 4) و CF_PORT_CNTRCTR_NM اتنفذوا جوه اللوب بنفس '
+           'الـ SELECT والـ EXCEPTION WHEN OTHERS؛ CF_MAF_PORT_CNTRCTR_NM و CF_SHIP_CTRY_NM مرة لكل مانفيست.',
+           'F_CNTNR_MRK: لما MARK_REQ = 1 بيتكتب ITEM_MARK بدل علامة الحاوية (format trigger).',
+           'الترتيب: الـ RDF ORDER BY BL_SEQ22, VM_UNLD_DT, ITEM_SEQ2 مع break على المانفيست؛ هنا المانفيست أولاً.',
+           'BeforeReport (ALTER SESSION NLS_DATE_FORMAT) مش لازم: التواريخ بتتكتب بـ TO_CHAR صريح.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL,
+    layout=['Layout of SPSS8415.rdf (main section landscape, right to left):',
+            '  margin : المملكة العربية السعودية / وزارة المالية / مصلحة الجمارك / port name, title P_MODULE_NAME,',
+            '           subtitle V_TIT (فى خلال الفترة من تاريخ .. الى تاريخ), footer رقم التقرير / تاريخه هـ / م + page',
+            '  G_L_SHP_VSSL_ARBC_NAME (manifest): رقم المانفيست, تاريخها, جنسية الباخرة, تاريخ الوصول, تاريخ التفريغ,',
+            '           اسم الباخرة, رقم الرحلة, الوكيل الملاحي, متعهد التفريغ',
+            '  CG$G_MAS_G: ' + ', '.join(SPSS8415_ITEM_HEADINGS)],
+    formulas=impr.PORT_NAME_TRIGGER,
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_sta_cd             VARCHAR2 (100) := NVL (TRIM (P_PARAMETER2), '1');
+        v_start_dt             DATE := TO_DATE (TRIM (P_PARAMETER3), 'YYYY-MM-MI');
+        v_end_dt               DATE := TO_DATE (TRIM (P_PARAMETER4), 'YYYY-MM-MI');
+        v_p_mfst_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER5);
+        v_p_mfst_dt            DATE := TO_DATE (TRIM (P_PARAMETER6), 'YYYY-MM-MI');
+        v_p_ship_agent_nbr     VARCHAR2 (100) := TRIM (P_PARAMETER7);
+        v_p_port_contractors   VARCHAR2 (100) := TRIM (P_PARAMETER8);
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER9;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER10;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
+        v_tit                  VARCHAR2 (200);   -- V_TIT
+        v_prev_mfst            VARCHAR2 (4000);  -- G_L_SHP_VSSL_ARBC_NAME اللي فات (break)
+        v_ctry_name            VARCHAR2 (100);   -- CF_SHIP_CTRY_NM
+        v_mfst_contractors     VARCHAR2 (2000);  -- CF_MAF_PORT_CNTRCTR_NM
+        v_do_port_cd           VARCHAR2 (100);   -- placeholders of CF_CG$G_DET_G
+        v_do_shpg_agnt_nbr     VARCHAR2 (100);
+        v_do_nbr               VARCHAR2 (100);
+        v_do_iss_dt            DATE;
+        v_dcltn_isn            VARCHAR2 (100);
+        v_lic_nbr              VARCHAR2 (100);
+        v_dcltn_status         VARCHAR2 (4000);
+        v_dcltn_dt             DATE;
+        v_do_contractor        VARCHAR2 (100);   -- CF_PORT_CNTRCTR_NM
+""",
+    init=r"""
+        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);
+        -- V_TIT
+        IF v_start_dt IS NOT NULL THEN
+            v_tit := ' فى خلال الفترة من تاريخ ' || TO_CHAR (v_start_dt, 'MI-MM-YYYY') || ' الى تاريخ ' || TO_CHAR (v_end_dt, 'MI-MM-YYYY');
+        END IF;
+""",
+    header=impr.standard_header(subtitle='v_tit'),
+    data=r"""
+        -- Q_1 من الـ RDF، نفس الـ FROM / WHERE والـ UNION ALL؛ &P_STA_CD1 / &P_ADD_WHERE = فروع v_p_sta_cd
+        FOR q IN (SELECT """ + SPSS8415_COLUMNS + r"""
+                    FROM """ + SPSS8415_FROM + r"""
+                   WHERE VB.BL_STA_CD IN (0, 1, 2) AND
+                         """ + SPSS8415_COMMON_WHERE + r"""
+                  UNION ALL
+                  SELECT """ + SPSS8415_COLUMNS + r"""
+                    FROM """ + SPSS8415_FROM + r""", SEA_DLVY_ITEMS, SEA_DLVY_ORDERS
+                   WHERE """ + SPSS8415_COMMON_WHERE + r""" AND
+                         SEA_DLVY_ITEMS.PORT_CD = SEA_DLVY_ORDERS.PORT_CD AND
+                         SEA_DLVY_ITEMS.SHPG_AGNT_NBR = SEA_DLVY_ORDERS.SHPG_AGNT_NBR AND
+                         SEA_DLVY_ITEMS.DO_NBR = SEA_DLVY_ORDERS.DO_NBR AND
+                         SEA_DLVY_ITEMS.DO_ISS_DT = SEA_DLVY_ORDERS.DO_ISS_DT AND
+                         SEA_DLVY_ITEMS.MFST_PORT_CD = VBI.PORT_CD AND
+                         SEA_DLVY_ITEMS.MFST_TYPE = VBI.MFST_TYPE AND
+                         SEA_DLVY_ITEMS.MFST_NBR = VBI.MFST_NBR AND
+                         SEA_DLVY_ITEMS.MFST_DT = VBI.MFST_DT AND
+                         SEA_DLVY_ITEMS.BL_SEQ = VBI.BL_SEQ AND
+                         SEA_DLVY_ITEMS.ITEM_SEQ = VBI.ITEM_SEQ AND
+                         SEA_DLVY_ORDERS.DCLTN_ISN NOT IN (SELECT DECLARATIONS.DCLTN_ISN FROM DECLARATIONS
+                                                            WHERE DCLTN_STA_CD = 9) AND   -- as the RDF (spec D3)
+                         VB.BL_STA_CD IN (4)
+                   ORDER BY 4, 3, 5, 18)
+        LOOP
+            -- G_L_SHP_VSSL_ARBC_NAME: break on the manifest
+            IF v_prev_mfst IS NULL OR v_prev_mfst <> q.VM_MFST_NBR || '|' || TO_CHAR (q.VM_MFST_DT, 'YYYYMMDDHH24MISS') THEN
+                IF v_prev_mfst IS NOT NULL THEN
+                    dbms_lob.append (retVal, '</tbody></table>');
+                END IF;
+                v_prev_mfst := q.VM_MFST_NBR || '|' || TO_CHAR (q.VM_MFST_DT, 'YYYYMMDDHH24MISS');
+                -- CF_SHIP_CTRY_NM
+                BEGIN
+                    SELECT CRTY_ARBC_NAME INTO v_ctry_name FROM COUNTRIES WHERE CTRY_CD = q.NTLY_CTRY_CD;
+                EXCEPTION
+                    WHEN OTHERS THEN v_ctry_name := NULL;
+                END;
+                -- CF_MAF_PORT_CNTRCTR_NM: contractors of the manifest joined by '- '
+                v_mfst_contractors := NULL;
+                FOR c IN (SELECT PC.PORT_CNTRCTR_ANAME
+                            FROM PORT_CONTRACTORS PC, MFST_PCS
+                           WHERE MFST_PCS.PORT_CD = q.VM_PORT_CD AND MFST_PCS.MFST_TYPE = q.VM_MFST_TYPE
+                             AND MFST_PCS.MFST_NBR = q.VM_MFST_NBR AND MFST_PCS.MFST_DT = q.VM_MFST_DT
+                             AND PC.PORT_CNTRCTR_CD = MFST_PCS.PORT_CNTRCTR_CD)
+                LOOP
+                    v_mfst_contractors := CASE WHEN v_mfst_contractors IS NULL THEN c.PORT_CNTRCTR_ANAME
+                                               ELSE v_mfst_contractors || '- ' || c.PORT_CNTRCTR_ANAME END;
+                END LOOP;
+                dbms_lob.append (retVal, '<table class="grp" dir="rtl" style="border-bottom:1px solid #0e0f50;"><tbody><tr><td>'
+                                         || LABEL_VALUE ('رقم المانفيست :', q.VM_MFST_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخها :', TO_CHAR (q.VM_MFST_DT, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('جنسية الباخرة :', v_ctry_name) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ الوصول :', TO_CHAR (q.ARRVL_DT, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ التفريغ :', TO_CHAR (q.VM_UNLD_DT, 'MI-MM-YYYY')) || '</td></tr><tr><td colspan="2">'
+                                         || LABEL_VALUE ('اسم الباخرة :', q.L_SHP_VSSL_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('رقم الرحلة :', q.VYG_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('الوكيل الملاحي :', q.L_SHAG_AGNT_ARBC_NAME) || '</td><td>'
+                                         || LABEL_VALUE ('متعهد التفريغ :', v_mfst_contractors)
+                                         || '</td></tr></tbody></table>');
+                dbms_lob.append (retVal, '<table class="data" dir="rtl"><thead><tr><th>""" + '</th><th>'.join(SPSS8415_ITEM_HEADINGS) + r"""</th></tr></thead><tbody>');
+            END IF;
+            -- CF_CG$G_DET_G: delivery order / declaration of the item (BL_STA_CD 4 only)
+            v_do_port_cd := NULL; v_do_shpg_agnt_nbr := NULL; v_do_nbr := NULL; v_do_iss_dt := NULL;
+            v_dcltn_isn := NULL; v_lic_nbr := NULL; v_dcltn_status := NULL; v_dcltn_dt := NULL;
+            IF q.BL_STA_CD = 4 THEN
+                BEGIN
+                    IF v_p_sta_cd = '5' THEN""" + SPSS8415_DO_SELECT % ('', '', '', '') + r"""
+                    ELSIF v_p_sta_cd = '6' THEN""" + SPSS8415_DO_SELECT % (SPSS8415_DCLTN_COLS + (
+        '\n                           AND SDO.PORT_CD = DC.PORT_CD AND SDO.DCLTN_ISN = DC.DCLTN_ISN'
+        '\n                           AND DC.DCLTN_TYPE_CD = DS.DCLTN_TYPE_CD AND DC.DCLTN_STA_CD = DS.DCLTN_STA_CD',)) + r"""
+                    ELSE""" + SPSS8415_DO_SELECT % (SPSS8415_DCLTN_COLS + (
+        '\n                           AND SDO.PORT_CD = DC.PORT_CD (+) AND SDO.DCLTN_ISN = DC.DCLTN_ISN (+)'
+        '\n                           AND DC.DCLTN_TYPE_CD = DS.DCLTN_TYPE_CD (+) AND DC.DCLTN_STA_CD = DS.DCLTN_STA_CD (+)',)) + r"""
+                    END IF;
+                EXCEPTION
+                    WHEN OTHERS THEN   -- RDF: WHEN OTHERS THEN return(1) - the cells stay empty
+                        v_do_port_cd := NULL; v_do_shpg_agnt_nbr := NULL; v_do_nbr := NULL; v_do_iss_dt := NULL;
+                        v_dcltn_isn := NULL; v_lic_nbr := NULL; v_dcltn_status := NULL; v_dcltn_dt := NULL;
+                END;
+            END IF;
+            -- CF_PORT_CNTRCTR_NM: contractor of the delivery order
+            v_do_contractor := NULL;
+            IF v_do_nbr IS NOT NULL THEN
+                BEGIN
+                    SELECT PC.PORT_CNTRCTR_ANAME
+                      INTO v_do_contractor
+                      FROM PORT_CONTRACTORS PC, SEA_DLVY_ORDERS SDO
+                     WHERE SDO.PORT_CD = v_do_port_cd AND SDO.SHPG_AGNT_NBR = v_do_shpg_agnt_nbr
+                       AND SDO.DO_NBR = v_do_nbr AND SDO.DO_ISS_DT = v_do_iss_dt
+                       AND PC.PORT_CNTRCTR_CD = SDO.PORT_CNTRCTR_CD;
+                EXCEPTION
+                    WHEN NO_DATA_FOUND THEN v_do_contractor := NULL;
+                END;
+            END IF;
+            -- CG$G_MAS_G: one item (F_CNTNR_MRK shows ITEM_MARK when MARK_REQ = 1)
+            dbms_lob.append (retVal, '<tr>' || HTML_CELL (CASE WHEN q.MARK_REQ = 1 THEN q.ITEM_MARK ELSE q.CNTNR_MRK END)
+                                     || HTML_CELL (q.ITEM_GDS_DESC, 'text-align:right;') || HTML_CELL (q.ACTL_QTY)
+                                     || HTML_CELL (q.L_PT_PKG_TYPE_DESC, 'text-align:right;')
+                                     || HTML_CELL (q.OWNER_NAME, 'text-align:right;') || HTML_CELL (q.ACTL_WGT)
+                                     || HTML_CELL (q.BL_NBR) || HTML_CELL (q.L_SHAG_AGNT_ARBC_NAME, 'text-align:right;')
+                                     || HTML_CELL (v_do_nbr) || HTML_CELL (TO_CHAR (v_do_iss_dt, 'MI-MM-YYYY'))
+                                     || HTML_CELL (v_dcltn_isn) || HTML_CELL (TO_CHAR (v_dcltn_dt, 'MI-MM-YYYY'))
+                                     || HTML_CELL (v_dcltn_status, 'text-align:right;')
+                                     || HTML_CELL (v_do_contractor, 'text-align:right;') || '</tr>');
+        END LOOP;
+        IF v_prev_mfst IS NOT NULL THEN
+            dbms_lob.append (retVal, '</tbody></table>');
+        END IF;
+""")
+
+
+REPORTS = [SPSS8115, SPSS8116, SPSS8680, SPSS8809, SPSS8110, SPSS8120, SPSS8130, SPSS8140, SPSS8150, SPSS8160, SPSS8170, SPSS8180, SPSS8190, SPSS8191, SPSS8192, SPSS8193, SPSS8194, SPSS8195, SPSS8196, SPSS8198, SPSS8220, SPSS8230, SPSS8280, SPSS8240, SPSS8250, SPSS8260, SPSS8270, SPSS8304, SPSS8305, SPSS8306, SPSS8307, SPSS8308, SPSS8309, SPSS8311, SPSS8312, SPSS8313, SPSS8411, SPSS8412, SPSS8413, SPSS8414, SPSS8415, SPSS6610]
 
 
 def fix_header(text, r):

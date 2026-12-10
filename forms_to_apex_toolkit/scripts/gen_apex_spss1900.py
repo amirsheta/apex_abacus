@@ -72,10 +72,10 @@ F345 = dict(
     BUTTON='11621986167597869752', P0_ACTIONS='73488102084440079322')
 ITEM_OPTS = '#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 HIJRI_PLACEHOLDER = 'placeholder="%s"' % 'سنة-شهر-يوم'   # no Hijri item in this form (helper kept from IMPR1210)
-DATE_MASK = 'DD-MM-YYYY'            # Forms format mask dd-mm-yyyy of START_DATE / END_DATE (CGSO$GDATE_ARB)
+DATE_MASK = '&GREGORIAN_DATE_FORMAT.'  # common Gregorian date format (FORMS_APX 008); Forms format mask dd-mm-yyyy of START_DATE / END_DATE (CGSO$GDATE_ARB)
 def D(item):
     """a Date Picker item passed to a DATE parameter of SPSS1900"""
-    return "TO_DATE(:%s%s, '%s')" % (PI, item, DATE_MASK)
+    return "TO_DATE(:%s%s, :GREGORIAN_DATE_FORMAT)" % (PI, item)
 
 # ============================================================================= design data (spec sections 4-10)
 RECORD = ':P0_PAGE_PK IS NOT NULL'   # a queried record
@@ -230,7 +230,7 @@ SEARCH_SQL = '\n'.join([
     'SELECT x.*',
     "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(sfs.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
     '               sfs.port_cd, sdp.port_name, sfs.setting_name, sfs.setting_description,',
-    "               TO_CHAR(sfs.start_date, 'DD-MM-YYYY') AS start_date, TO_CHAR(sfs.end_date, 'DD-MM-YYYY') AS end_date,",
+    "               TO_CHAR(sfs.start_date, :GREGORIAN_DATE_FORMAT) AS start_date, TO_CHAR(sfs.end_date, :GREGORIAN_DATE_FORMAT) AS end_date,",
     '               dt.rv_meaning AS setting_datatype_name, sfs.setting_value, st.rv_meaning AS rec_status_name',
     '          FROM strg_fees_settings sfs, sd_ports sdp, cg_ref_codes dt, cg_ref_codes st',
     '         WHERE sdp.port_cd (+) = sfs.port_cd',

@@ -102,7 +102,7 @@ wwv_flow_api.create_page_plug(
 '-- OPERATION_YARD_IN as text in the Forms mask DD-MM-RRRR HH24:MI:SS (SPSS2130.VSSL_BLS_SAVE_ROW converts it back).',
 'SELECT ROWIDTOCHAR(x.ROWID) AS row_id, x.bl_seq, x.bl_nbr, x.owner_nbr AS owner_nbr2, bo.owner_name,',
 '       x.bl_shpmt_gnrl_desc, x.bl_tot_items, x.bl_cntnrs_qty, x.bl_sta_cd,',
-'       TO_CHAR(x.operation_yard_in, ''DD-MM-YYYY HH24:MI:SS'') AS operation_yard_in',
+'       TO_CHAR(x.operation_yard_in, :GREGORIAN_DATETIME_FORMAT) AS operation_yard_in',
 '  FROM vssl_bls x, bl_owners bo',
 ' WHERE x.port_cd = :P2130_PORT_CD AND x.mfst_type = :P2130_MFST_TYPE AND x.mfst_nbr = :P2130_MFST_NBR',
 '   AND x.mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(:P2130_MFST_DT)',

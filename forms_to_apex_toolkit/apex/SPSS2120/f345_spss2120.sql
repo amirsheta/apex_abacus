@@ -7541,7 +7541,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(8212002001000030)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212002001000030)
 ,p_prompt=>unistr('\0648\0642\062A \062A\0641\0631\064A\063A \0627\0644\0628\0648\0644\064A\0635\0629')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_IN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -7567,7 +7567,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(8212002001000030)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212002001000030)
 ,p_prompt=>unistr('\0648\0642\062A \0627\0644\062E\0631\0648\062C \0645\0646 \0633\0627\062D\0629 \0627\0644\0645\0634\063A\0644')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_OUT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -11079,7 +11079,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(8212003001000030)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212003001000030)
 ,p_prompt=>unistr('\0648\0642\062A \062A\0641\0631\064A\063A \0627\0644\062D\0627\0648\064A\0629')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_IN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -11105,7 +11105,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(8212003001000030)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212003001000030)
 ,p_prompt=>unistr('\0648\0642\062A \062E\0631\0648\062C\0647\0627 \0645\0646 \0633\0627\062D\0629 \0627\0644\0645\0634\063A\0644')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_OUT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -12450,7 +12450,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(8212004001000030)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212004001000030)
 ,p_prompt=>unistr('\0648\0642\062A \062A\0641\0631\064A\063A \0627\0644\0635\0646\0641')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_IN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -12476,7 +12476,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(8212004001000030)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212004001000030)
 ,p_prompt=>unistr('\0648\0642\062A \062E\0631\0648\062C \0627\0644\062D\0627\0648\064A\0629')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_OUT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'

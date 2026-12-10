@@ -381,8 +381,16 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    `HIJRI_DATE_ERROR`), never a Date Picker. An item / grid column the user enters is a Text Field with class
    `hijri-date-default` (f345 Hijri calendar) + the `سنة-شهر-يوم` placeholder; readonly / locked / Display Only items
    only show the text. `scripts/hijri_items.py`, applied to every page of both apps by `build_full_app.py` (`fix` +
-   `check`, after rule 3l so locked items keep no calendar). Rule 3l locks non-database items too (no source column:
-   matched by their region).
+   `check`, after rule 3l so locked items keep no calendar). **One date format for the whole application (user request 2026-12-10), never one per page:** a
+   Forms Gregorian date is an item with parent `CGSO$GDATE*` / mask `DD-MM-RRRR` (any non-Hijri Date / Datetime). Format
+   masks: Hijri `&HIJRI_DATE_FORMAT.`, Gregorian `&GREGORIAN_DATE_FORMAT.`, with time (Forms mask with `HH`, or
+   `date_formats.KEEP_TIME`) `&GREGORIAN_DATETIME_FORMAT.` - application items set by the application process
+   `DATE FORMATS` from `FORMS_APX.HIJRI_DATE_FORMAT` / `GREGORIAN_DATE_FORMAT` / `GREGORIAN_DATETIME_FORMAT` (FORMS_APX
+   008, APEX Application Settings of the same name). No page item `P<page>_HIJRI_DATE_FORMAT` / computation. A date
+   shown as text: `TO_CHAR(<date>, :GREGORIAN_DATE_FORMAT)` in the region SQL; packages convert with the FORMS_APX
+   functions (never a literal mask), so page and package agree. `scripts/date_formats.py` in `build_full_app.py`
+   (`patch` + `fix` + `check`, refuses a literal Gregorian mask / TO_CHAR). A column the conversion made Hijri while
+   Forms shows a Gregorian mask stays Hijri.
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

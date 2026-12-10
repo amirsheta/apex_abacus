@@ -22,6 +22,7 @@ import functions_drawer # page 0 region FUNCS: the functions side drawer of ever
 import report_toolbar   # page 0 buttons on report pages: PRINT, CLEAR, BACK only (user request 2026-11-25)
 import form_version     # current Forms version on every page (user request 2026-12-03)
 import page_updated     # date of the last change of each page in its footer (user request 2026-12-03)
+import date_formats   # one date format for the whole application (user request 2026-12-10)
 import hijri_items   # Forms Hijri dates = Hijri calendar Text Fields (user request 2026-12-10)
 import inherited_required   # Forms Required incl. inherited from CIC_OLB (user request 2026-12-10)
 import query_only       # Forms Database Item = No -> Query Only = Yes on every page (user request 2026-12-03)
@@ -91,6 +92,9 @@ def main(argv):
     ref = module_name.patch(ref)
     # user parameters of the Forms login passed by BUTTON_LAST to every form (scripts/user_parameters.py)
     ref = user_parameters.patch(ref)
+    # common date formats: application items HIJRI_DATE_FORMAT / GREGORIAN_DATE_FORMAT / GREGORIAN_DATETIME_FORMAT +
+    # application process DATE FORMATS (scripts/date_formats.py, FORMS_APX 008)
+    ref = date_formats.patch(ref)
     if report_toolbar.check(ref):
         sys.exit('; '.join(report_toolbar.check(ref)))
 
@@ -115,6 +119,11 @@ def main(argv):
         body = hijri_items.fix(body)
         if hijri_items.check(body):
             sys.exit('%s: %s' % (c, hijri_items.check(body)[0]))
+        # one date format for the application: &HIJRI_DATE_FORMAT. / &GREGORIAN_DATE_FORMAT. / &GREGORIAN_DATETIME_FORMAT.
+        # (no per-page P<page>_HIJRI_DATE_FORMAT; scripts/date_formats.py)
+        body = date_formats.fix(body)
+        if date_formats.check(body):
+            sys.exit('%s: %s' % (c, date_formats.check(body)[0]))
         # no server-side condition on an item other components depend on (CLAUDE.md 3k, scripts/conditional_parent_items.py)
         if conditional_parent_items.check(body):
             sys.exit('%s: %s' % (c, conditional_parent_items.check(body)[0]))

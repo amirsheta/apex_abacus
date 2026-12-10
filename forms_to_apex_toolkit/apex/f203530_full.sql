@@ -59871,31 +59871,23 @@ wwv_flow_api.create_flow_process(
 ,p_process_name=>'PAGE LAST UPDATE'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
 ':PAGE_LAST_UPDATE := case',
-'    when :APP_PAGE_ID in (212005) then ''01-12-2026 09:59''',
-'    when :APP_PAGE_ID in (221002, 221003) then ''01-12-2026 10:10''',
 '    when :APP_PAGE_ID in (9002, 9003, 9004, 9005) then ''03-12-2026 13:29''',
 '    when :APP_PAGE_ID in (211001) then ''03-12-2026 14:05''',
-'    when :APP_PAGE_ID in (110001, 120001, 130001, 140001, 160001, 170001, 180001, 190001, 212001, 9006, 9007, 9008, 213001, 9009, 9010, 215001, 221001, 9011, 9012, 9013, 222001, 240001, 241001, 312001, 9014, 313001, 314001, 314101, 314201, 412001) then ''03-12-2026 14:17''',
-'    when :APP_PAGE_ID in (1100, 1200, 1300, 1400, 1700, 1800, 2110, 2120, 2150, 2151, 2210, 2220, 2400, 2410, 3130, 3140, 3141, 3142) then ''03-12-2026 15:18''',
-'    when :APP_PAGE_ID in (3120) then ''05-12-2026 18:14''',
-'    when :APP_PAGE_ID in (4121, 4140) then ''05-12-2026 18:17''',
+'    when :APP_PAGE_ID in (110001, 120001, 130001, 140001, 160001, 170001, 180001, 212001, 9006, 9007, 9008, 213001, 9009, 9010, 215001, 221001, 9011, 9012, 9013, 222001, 240001, 241001, 312001, 9014, 313001, 314001, 412001) then ''03-12-2026 14:17''',
+'    when :APP_PAGE_ID in (1100, 1200, 1300, 1400, 1700, 1800) then ''03-12-2026 15:18''',
 '    when :APP_PAGE_ID in (420001) then ''05-12-2026 18:46''',
 '    when :APP_PAGE_ID in (430001) then ''05-12-2026 23:55''',
-'    when :APP_PAGE_ID in (6100, 610001) then ''08-12-2026 16:10''',
-'    when :APP_PAGE_ID in (6200, 620001) then ''08-12-2026 16:46''',
-'    when :APP_PAGE_ID in (6300, 630001) then ''08-12-2026 17:06''',
-'    when :APP_PAGE_ID in (6400, 640001) then ''08-12-2026 17:14''',
+'    when :APP_PAGE_ID in (610001) then ''08-12-2026 16:10''',
+'    when :APP_PAGE_ID in (620001) then ''08-12-2026 16:46''',
+'    when :APP_PAGE_ID in (630001) then ''08-12-2026 17:06''',
+'    when :APP_PAGE_ID in (640001) then ''08-12-2026 17:14''',
 '    when :APP_PAGE_ID in (651001) then ''08-12-2026 17:32''',
 '    when :APP_PAGE_ID in (652001) then ''08-12-2026 17:45''',
 '    when :APP_PAGE_ID in (720001) then ''08-12-2026 18:12''',
-'    when :APP_PAGE_ID in (7501) then ''09-12-2026 01:37''',
-'    when :APP_PAGE_ID in (7502) then ''09-12-2026 01:56''',
 '    when :APP_PAGE_ID in (7503) then ''09-12-2026 02:04''',
-'    when :APP_PAGE_ID in (7504) then ''09-12-2026 02:20''',
-'    when :APP_PAGE_ID in (7505, 7506) then ''09-12-2026 10:19''',
+'    when :APP_PAGE_ID in (7506) then ''09-12-2026 10:19''',
 '    when :APP_PAGE_ID in (7507) then ''09-12-2026 10:30''',
 '    when :APP_PAGE_ID in (7508, 750801) then ''09-12-2026 10:35''',
-'    when :APP_PAGE_ID in (7610, 761001) then ''09-12-2026 10:44''',
 '    when :APP_PAGE_ID in (8115) then ''09-12-2026 11:00''',
 '    when :APP_PAGE_ID in (8116) then ''09-12-2026 11:04''',
 '    when :APP_PAGE_ID in (8110, 8120, 8130, 8140, 8150, 8160, 8180) then ''09-12-2026 15:19''',
@@ -59906,7 +59898,7 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (8195) then ''09-12-2026 17:12''',
 '    when :APP_PAGE_ID in (8196) then ''09-12-2026 17:20''',
 '    when :APP_PAGE_ID in (8198) then ''09-12-2026 21:30''',
-'    when :APP_PAGE_ID in (8200, 820001) then ''09-12-2026 21:38''',
+'    when :APP_PAGE_ID in (820001) then ''09-12-2026 21:38''',
 '    when :APP_PAGE_ID in (8220) then ''09-12-2026 21:45''',
 '    when :APP_PAGE_ID in (8230) then ''09-12-2026 21:52''',
 '    when :APP_PAGE_ID in (8240) then ''10-12-2026 00:43''',
@@ -59924,11 +59916,9 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (8193) then ''10-12-2026 11:07''',
 '    when :APP_PAGE_ID in (8312) then ''10-12-2026 12:00''',
 '    when :APP_PAGE_ID in (8313) then ''10-12-2026 12:06''',
-'    when :APP_PAGE_ID in (1900, 212002, 212003, 212004, 2130, 221004) then ''10-12-2026 13:17''',
-'    when :APP_PAGE_ID in (1600, 2140, 4120, 4130, 4200, 4300, 6520) then ''10-12-2026 13:20''',
+'    when :APP_PAGE_ID in (1600) then ''10-12-2026 13:20''',
 '    when :APP_PAGE_ID in (750301) then ''10-12-2026 13:22''',
-'    when :APP_PAGE_ID in (6510) then ''10-12-2026 13:33''',
-'    when :APP_PAGE_ID in (7200) then ''10-12-2026 13:35''',
+'    when :APP_PAGE_ID in (1900, 190001, 2110, 2120, 212002, 212003, 212004, 212005, 2130, 2140, 2150, 2151, 2210, 221002, 221003, 221004, 2220, 2400, 2410, 3120, 3130, 3140, 3141, 314101, 3142, 314201, 4120, 4121, 4130, 4140, 4200, 4300, 6100, 6200, 6300, 6400, 6510, 6520, 7200, 7501, 7502, 7504, 7505, 7610, 761001, 8200) then ''10-12-2026 14:07''',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 );
@@ -60025,6 +60015,25 @@ unistr('    when :APP_PAGE_ID in (8312) then ''SPSS8312 \00B7 1'''),
 unistr('    when :APP_PAGE_ID in (8313) then ''SPSS8313 \00B7 1'''),
 'end;'))
 ,p_process_clob_language=>'PLSQL'
+);
+end;
+/
+prompt --application/shared_components/logic/application_processes/date_formats
+begin
+wwv_flow_api.create_flow_process(
+ p_id=>wwv_flow_api.id(921265823456127710)
+,p_process_sequence=>1
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'DATE FORMATS'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'IF :HIJRI_DATE_FORMAT IS NULL OR :GREGORIAN_DATE_FORMAT IS NULL OR :GREGORIAN_DATETIME_FORMAT IS NULL THEN',
+'    :HIJRI_DATE_FORMAT         := FORMS_APX.HIJRI_DATE_FORMAT;',
+'    :GREGORIAN_DATE_FORMAT     := FORMS_APX.GREGORIAN_DATE_FORMAT;',
+'    :GREGORIAN_DATETIME_FORMAT := FORMS_APX.GREGORIAN_DATETIME_FORMAT;',
+'END IF;'))
+,p_process_clob_language=>'PLSQL'
+,p_process_comment=>'Common date formats of the application (user request 2026-12-10): format masks &HIJRI_DATE_FORMAT. / &GREGORIAN_DATE_FORMAT. / &GREGORIAN_DATETIME_FORMAT. (scripts/date_formats.py)'
 );
 end;
 /
@@ -60390,6 +60399,28 @@ wwv_flow_api.create_flow_item(
  p_id=>wwv_flow_api.id(921265823455127670)
 ,p_name=>'FORM_VERSION'
 ,p_protection_level=>'I'
+);
+end;
+/
+prompt --application/shared_components/logic/application_items/date_formats
+begin
+wwv_flow_api.create_flow_item(
+ p_id=>wwv_flow_api.id(921265823455127720)
+,p_name=>'HIJRI_DATE_FORMAT'
+,p_protection_level=>'I'
+,p_item_comment=>'Source: FORMS_APX.HIJRI_DATE_FORMAT (common date format, scripts/date_formats.py)'
+);
+wwv_flow_api.create_flow_item(
+ p_id=>wwv_flow_api.id(921265823455127730)
+,p_name=>'GREGORIAN_DATE_FORMAT'
+,p_protection_level=>'I'
+,p_item_comment=>'Source: FORMS_APX.GREGORIAN_DATE_FORMAT (common date format, scripts/date_formats.py)'
+);
+wwv_flow_api.create_flow_item(
+ p_id=>wwv_flow_api.id(921265823455127740)
+,p_name=>'GREGORIAN_DATETIME_FORMAT'
+,p_protection_level=>'I'
+,p_item_comment=>'Source: FORMS_APX.GREGORIAN_DATETIME_FORMAT (common date format, scripts/date_formats.py)'
 );
 end;
 /
@@ -101864,7 +101895,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921265113436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921265113436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0628\062F\0627\064A\0629(\0645)')
-,p_format_mask=>'DD-MM-YYYY'
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_source=>'START_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -101887,7 +101918,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921265113436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921265113436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0646\0647\0627\064A\0629(\0645)')
-,p_format_mask=>'DD-MM-YYYY'
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_source=>'END_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -102043,7 +102074,7 @@ wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921265113441127680)
 ,p_validation_name=>'END_DATE VALIDATION'
 ,p_validation_sequence=>20
-,p_validation=>'RETURN SPSS1900.END_DATE_VALIDATION(P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_END_DATE => TO_DATE(:P1900_END_DATE, ''DD-MM-YYYY''));'
+,p_validation=>'RETURN SPSS1900.END_DATE_VALIDATION(P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_END_DATE => TO_DATE(:P1900_END_DATE, :GREGORIAN_DATE_FORMAT));'
 ,p_validation2=>'PLSQL'
 ,p_validation_type=>'FUNC_BODY_RETURNING_ERR_TEXT'
 ,p_validation_condition=>':REQUEST IN (''CREATE'', ''SAVE'')'
@@ -102144,7 +102175,7 @@ wwv_flow_api.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'PRE-UPDATE'
-,p_process_sql_clob=>'SPSS1900.PRE_UPDATE(P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_SETTING_NAME => :P1900_SETTING_NAME);'
+,p_process_sql_clob=>'SPSS1900.PRE_UPDATE(P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_SETTING_NAME => :P1900_SETTING_NAME);'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>':P0_PAGE_PK IS NOT NULL AND :REQUEST = ''SAVE'''
@@ -102260,7 +102291,7 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SPSS1900.SETTING_NAME_VALIDATE_ITEM(P_SETTING_NAME => :P1900_SETTING_NAME, P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_PORT_CD => :P1900_PORT_CD, P_PAGE_PK => :P0_PAGE_PK);'
+,p_attribute_01=>'SPSS1900.SETTING_NAME_VALIDATE_ITEM(P_SETTING_NAME => :P1900_SETTING_NAME, P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_PORT_CD => :P1900_PORT_CD, P_PAGE_PK => :P0_PAGE_PK);'
 ,p_attribute_02=>'P1900_SETTING_NAME,P1900_START_DATE,P1900_PORT_CD'
 ,p_attribute_03=>'P1900_SETTING_NAME'
 ,p_attribute_05=>'#SQLERRM#'
@@ -102287,7 +102318,7 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SPSS1900.START_DATE_WHEN_VALIDATE_ITEM(P_SETTING_NAME => :P1900_SETTING_NAME, P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_END_DATE => TO_DATE(:P1900_END_DATE, ''DD-MM-YYYY''), P_PORT_CD => :P1900_PORT_CD, P_PAGE_PK => :P0_PAGE_PK);'
+,p_attribute_01=>'SPSS1900.START_DATE_WHEN_VALIDATE_ITEM(P_SETTING_NAME => :P1900_SETTING_NAME, P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_END_DATE => TO_DATE(:P1900_END_DATE, :GREGORIAN_DATE_FORMAT), P_PORT_CD => :P1900_PORT_CD, P_PAGE_PK => :P0_PAGE_PK);'
 ,p_attribute_02=>'P1900_SETTING_NAME,P1900_START_DATE,P1900_PORT_CD,P1900_END_DATE'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
@@ -102313,7 +102344,7 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SPSS1900.END_DATE_VALIDATION(P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_END_DATE => TO_DATE(:P1900_END_DATE, ''DD-MM-YYYY'')));'
+,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SPSS1900.END_DATE_VALIDATION(P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_END_DATE => TO_DATE(:P1900_END_DATE, :GREGORIAN_DATE_FORMAT)));'
 ,p_attribute_02=>'P1900_START_DATE,P1900_END_DATE'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
@@ -102422,7 +102453,7 @@ wwv_flow_api.create_page_plug(
 'SELECT x.*',
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(sfs.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               sfs.port_cd, sdp.port_name, sfs.setting_name, sfs.setting_description,',
-'               TO_CHAR(sfs.start_date, ''DD-MM-YYYY'') AS start_date, TO_CHAR(sfs.end_date, ''DD-MM-YYYY'') AS end_date,',
+'               TO_CHAR(sfs.start_date, :GREGORIAN_DATE_FORMAT) AS start_date, TO_CHAR(sfs.end_date, :GREGORIAN_DATE_FORMAT) AS end_date,',
 '               dt.rv_meaning AS setting_datatype_name, sfs.setting_value, st.rv_meaning AS rec_status_name',
 '          FROM strg_fees_settings sfs, sd_ports sdp, cg_ref_codes dt, cg_ref_codes st',
 '         WHERE sdp.port_cd (+) = sfs.port_cd',
@@ -105810,7 +105841,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P2110_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -106088,7 +106119,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
-,p_format_mask=>'&P2110_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'ARRVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -106119,7 +106150,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P2110_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -106153,7 +106184,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347033436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347033436127680)
 ,p_prompt=>'&P2110_DPTR_DT_LABEL.'
-,p_format_mask=>'&P2110_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'DPTR_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -106788,16 +106819,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2110 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347033439128220)
-,p_name=>'P2110_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1200
-,p_item_plug_id=>wwv_flow_api.id(921347033436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2110 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921347033439128230)
 ,p_name=>'P2110_ALLOW_PSNGRS'
 ,p_item_sequence=>1210
@@ -106897,16 +106918,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2110 - text of STR.DISPARBMSG(18,372,''CONFIRM'') of UPDT_MFST_HDR / CHNG_ALL_MFST_DATA (computation FORMS_APX.ARABIC_MESSAGE)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347033440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2110_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2110 format of the Hijri items (Application Setting HIJRI_DATE_FORMAT, default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(921347033440127680)
@@ -114705,7 +114716,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347043436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347043436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P2120_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -115031,26 +115042,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2120 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347043439127970)
-,p_name=>'P2120_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1220
-,p_item_plug_id=>wwv_flow_api.id(921347043436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2120 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347043440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2120_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2120 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(921347043440127680)
@@ -118468,7 +118459,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476925436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476925436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P212002_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -118852,7 +118843,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476925436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476925436127690)
 ,p_prompt=>unistr('\0648\0642\062A \062A\0641\0631\064A\063A \0627\0644\0628\0648\0644\064A\0635\0629')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_IN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -118878,7 +118869,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476925436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476925436127690)
 ,p_prompt=>unistr('\0648\0642\062A \0627\0644\062E\0631\0648\062C \0645\0646 \0633\0627\062D\0629 \0627\0644\0645\0634\063A\0644')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_OUT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -119322,7 +119313,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476925436127740)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476925436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P212002_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'BL_UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -119991,16 +119982,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2120 - ROWID of the row (Form region primary key; URL-safe in the grid link)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(929476925439128310)
-,p_name=>'P212002_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1020
-,p_item_plug_id=>wwv_flow_api.id(929476925436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2120 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929476925439128320)
 ,p_name=>'P212002_DELETE_CONFIRM'
 ,p_item_sequence=>1030
@@ -120371,16 +120352,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: SPSS2120 - WHEN-NEW-RECORD-INSTANCE flag (Y / N) - Read Only / button conditions'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(929476925440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P212002_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2120 format of the Hijri items / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(929476925440127680)
@@ -121937,7 +121908,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476926436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476926436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P212003_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -122399,7 +122370,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476926436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476926436127690)
 ,p_prompt=>unistr('\0648\0642\062A \062A\0641\0631\064A\063A \0627\0644\062D\0627\0648\064A\0629')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_IN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -122425,7 +122396,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476926436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476926436127690)
 ,p_prompt=>unistr('\0648\0642\062A \062E\0631\0648\062C\0647\0627 \0645\0646 \0633\0627\062D\0629 \0627\0644\0645\0634\063A\0644')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_OUT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -122457,16 +122428,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2120 - ROWID of the row (Form region primary key; URL-safe in the grid link)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(929476926439127910)
-,p_name=>'P212003_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1020
-,p_item_plug_id=>wwv_flow_api.id(929476926436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2120 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929476926439127920)
@@ -122677,16 +122638,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2120 - WHEN-NEW-RECORD-INSTANCE flag (Y / N) - Read Only / button conditions'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(929476926440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P212003_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2120 format of the Hijri items / spec 9'
 );
 wwv_flow_api.create_page_button(
  p_id=>wwv_flow_api.id(929476926437127670)
@@ -123531,7 +123482,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476927436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476927436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P212004_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -123772,7 +123723,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476927436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476927436127690)
 ,p_prompt=>unistr('\0648\0642\062A \062A\0641\0631\064A\063A \0627\0644\0635\0646\0641')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_IN'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -123798,7 +123749,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476927436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476927436127690)
 ,p_prompt=>unistr('\0648\0642\062A \062E\0631\0648\062C \0627\0644\062D\0627\0648\064A\0629')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'OPERATION_YARD_OUT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -124185,16 +124136,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2120 - ROWID of the row (Form region primary key; URL-safe in the grid link)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(929476927439127970)
-,p_name=>'P212004_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1020
-,p_item_plug_id=>wwv_flow_api.id(929476927436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2120 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929476927439127980)
 ,p_name=>'P212004_DELETE_CONFIRM'
 ,p_item_sequence=>1030
@@ -124434,16 +124375,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: SPSS2120 - WHEN-NEW-RECORD-INSTANCE flag (Y / N) - Read Only / button conditions'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(929476927440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P212004_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2120 format of the Hijri items / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(929476927440127680)
@@ -125479,7 +125410,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929476928436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476928436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P212005_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -125954,16 +125885,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2120 - ROWID of the row (Form region primary key; URL-safe in the grid link)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(929476928439127890)
-,p_name=>'P212005_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1020
-,p_item_plug_id=>wwv_flow_api.id(929476928436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2120 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929476928439127900)
 ,p_name=>'P212005_DELETE_CONFIRM'
 ,p_item_sequence=>1030
@@ -126099,16 +126020,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2120 - WHEN-NEW-RECORD-INSTANCE flag (Y / N) - Read Only / button conditions'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(929476928440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P212005_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2120 format of the Hijri items / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(929476928440127680)
@@ -128013,7 +127924,7 @@ wwv_flow_api.create_page_plug(
 '-- OPERATION_YARD_IN as text in the Forms mask DD-MM-RRRR HH24:MI:SS (SPSS2130.VSSL_BLS_SAVE_ROW converts it back).',
 'SELECT ROWIDTOCHAR(x.ROWID) AS row_id, x.bl_seq, x.bl_nbr, x.owner_nbr AS owner_nbr2, bo.owner_name,',
 '       x.bl_shpmt_gnrl_desc, x.bl_tot_items, x.bl_cntnrs_qty, x.bl_sta_cd,',
-'       TO_CHAR(x.operation_yard_in, ''DD-MM-YYYY HH24:MI:SS'') AS operation_yard_in',
+'       TO_CHAR(x.operation_yard_in, :GREGORIAN_DATETIME_FORMAT) AS operation_yard_in',
 '  FROM vssl_bls x, bl_owners bo',
 ' WHERE x.port_cd = :P2130_PORT_CD AND x.mfst_type = :P2130_MFST_TYPE AND x.mfst_nbr = :P2130_MFST_NBR',
 '   AND x.mfst_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(:P2130_MFST_DT)',
@@ -129007,7 +128918,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347053436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P2130_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -129144,7 +129055,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347053436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
-,p_format_mask=>'&P2130_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'ARRVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -129170,7 +129081,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347053436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P2130_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -129274,26 +129185,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2130 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347053439127880)
-,p_name=>'P2130_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1090
-,p_item_plug_id=>wwv_flow_api.id(921347053436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2130 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347053440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2130_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2130 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921347053441127670)
@@ -131926,26 +131817,6 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2140 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
 );
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347063439127750)
-,p_name=>'P2140_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1030
-,p_item_plug_id=>wwv_flow_api.id(921347063436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2140 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347063440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2140_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2140 format of the Hijri items (default YYYY-MM-MI) / spec 9'
-);
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921347063441127670)
 ,p_validation_name=>'PORT_CD REQUIRED'
@@ -132520,7 +132391,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347073436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347073436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0637\0644\0628')
-,p_format_mask=>'&P2150_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'CNTNR_CLOSING_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -132805,26 +132676,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2150 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347073439127850)
-,p_name=>'P2150_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1060
-,p_item_plug_id=>wwv_flow_api.id(921347073436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2150 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347073440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2150_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2150 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921347073441127670)
@@ -133862,7 +133713,7 @@ wwv_flow_api.create_region_column(
 ,p_value_alignment=>'CENTER'
 ,p_attribute_02=>'VALUE'
 ,p_attribute_05=>'PLAIN'
-,p_format_mask=>'DD-MM-YYYY HH24:MI'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_enable_filter=>true
 ,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
 ,p_filter_is_required=>false
@@ -136412,7 +136263,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347133436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347133436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0631\062D\0644\0629')
-,p_format_mask=>'&P2210_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -136545,7 +136396,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347133436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347133436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \062E\0637\0627\0628')
-,p_format_mask=>'&P2210_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'TRNF_LETR_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -136577,7 +136428,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347133436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347133436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
-,p_format_mask=>'&P2210_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_ARVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -136609,7 +136460,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347133436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347133436127680)
 ,p_prompt=>unistr('\0627\0646\062A\0647\0627\0621 \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P2210_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -137029,26 +136880,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2210 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347133439128070)
-,p_name=>'P2210_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1220
-,p_item_plug_id=>wwv_flow_api.id(921347133436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2210 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347133440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2210_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2210 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921347133441127670)
@@ -139493,7 +139324,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929485925436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929485925436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0631\062D\0644\0629')
-,p_format_mask=>'&P221002_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -139547,7 +139378,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929485925436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929485925436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P221002_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -139629,7 +139460,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929485925436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929485925436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P221002_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VSSL_MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -139789,16 +139620,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - ROWID of the row (Form region primary key; URL-safe in the grid link)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(929485925439127830)
-,p_name=>'P221002_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1020
-,p_item_plug_id=>wwv_flow_api.id(929485925436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2210 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929485925439127840)
 ,p_name=>'P221002_DELETE_CONFIRM'
 ,p_item_sequence=>1030
@@ -139886,16 +139707,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2210 - WHEN-NEW-RECORD-INSTANCE flag (Y / N) - Read Only / button conditions'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(929485925440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P221002_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2210 format of the Hijri items / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(929485925440127680)
@@ -140396,7 +140207,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929485926436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929485926436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P221003_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -140447,7 +140258,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929485926436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929485926436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P221003_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VSSL_MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -140918,16 +140729,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - ROWID of the row (Form region primary key; URL-safe in the grid link)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(929485926439127940)
-,p_name=>'P221003_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1020
-,p_item_plug_id=>wwv_flow_api.id(929485926436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2210 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929485926439127950)
 ,p_name=>'P221003_DELETE_CONFIRM'
 ,p_item_sequence=>1030
@@ -141046,16 +140847,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2210 - WHEN-NEW-RECORD-INSTANCE flag (Y / N) - Read Only / button conditions'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(929485926440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P221003_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2210 format of the Hijri items / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(929485926440127680)
@@ -141477,7 +141268,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929485927436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929485927436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0631\062D\0644\0629')
-,p_format_mask=>'&P221004_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -141600,7 +141391,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(929485927436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(929485927436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062E\0637\0627\0628')
-,p_format_mask=>'&P221004_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'LETR_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -141712,16 +141503,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - ROWID of the row (Form region primary key; URL-safe in the grid link)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(929485927439127790)
-,p_name=>'P221004_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1020
-,p_item_plug_id=>wwv_flow_api.id(929485927436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2210 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(929485927439127800)
 ,p_name=>'P221004_DELETE_CONFIRM'
 ,p_item_sequence=>1030
@@ -141773,16 +141554,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2210 - WHEN-NEW-RECORD-INSTANCE flag (Y / N) - Read Only / button conditions'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(929485927440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P221004_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2210 format of the Hijri items / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(929485927440127680)
@@ -144420,7 +144191,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347143436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347143436127680)
 ,p_prompt=>unistr('\0628\062A\0627\0631\064A\062E')
-,p_format_mask=>'&P2220_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -144446,7 +144217,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347143436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347143436127680)
 ,p_prompt=>unistr('\0627\0644\0648\0635\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0648\0644')
-,p_format_mask=>'&P2220_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_ARVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -144472,7 +144243,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347143436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347143436127680)
 ,p_prompt=>unistr('\0627\0646\062A\0647\0627\0621 \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P2220_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -144586,26 +144357,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS2220 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347143439127820)
-,p_name=>'P2220_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1100
-,p_item_plug_id=>wwv_flow_api.id(921347143436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2220 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347143440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2220_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2220 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921347143441127670)
@@ -145947,7 +145698,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347323436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P2400_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -146259,7 +146010,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347323436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347323436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\062D\0636\0631')
-,p_format_mask=>'&P2400_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'RPT_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -146440,7 +146191,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347323436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347323436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0633\062F\0627\062F')
-,p_format_mask=>'&P2400_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'REV_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -146761,16 +146512,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2400 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347323439128120)
-,p_name=>'P2400_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1170
-,p_item_plug_id=>wwv_flow_api.id(921347323436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2400 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921347323439128130)
 ,p_name=>'P2400_P_MFST_PORT_CD'
 ,p_item_sequence=>1180
@@ -146819,16 +146560,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: SPSS2400 - caller parameter :PARAMETER.P_BL_SEQ (Add_Parameter of the calling function; page_url P2400_P_BL_SEQ; WHEN-NEW-FORM-INSTANCE)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347323440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2400_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2400 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921347323441127670)
@@ -148777,7 +148508,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921347333436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347333436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P2410_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -149298,16 +149029,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2410 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921347333439127990)
-,p_name=>'P2410_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1110
-,p_item_plug_id=>wwv_flow_api.id(921347333436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2410 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921347333439128000)
 ,p_name=>'P2410_P_MFST_PORT_CD'
 ,p_item_sequence=>1120
@@ -149356,16 +149077,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: SPSS2410 - caller parameter :PARAMETER.P_BL_SEQ (Add_Parameter of SPSS2400 OPEN_ITEMS_FRM; page_url P2410_P_BL_SEQ; PRE-QUERY / WHEN-NEW-RECORD-INSTANCE)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921347333440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P2410_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS2410 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921347333441127670)
@@ -151187,7 +150898,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921348043436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348043436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P3120_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -151927,26 +151638,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS3120 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921348043439128170)
-,p_name=>'P3120_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1240
-,p_item_plug_id=>wwv_flow_api.id(921348043436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS3120 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921348043440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P3120_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS3120 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921348043441127670)
@@ -155311,7 +155002,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921348053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348053436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P3130_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -155448,7 +155139,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921348053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348053436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
-,p_format_mask=>'&P3130_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'ARRVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -155474,7 +155165,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921348053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348053436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P3130_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -155598,26 +155289,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS3130 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921348053439127900)
-,p_name=>'P3130_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1110
-,p_item_plug_id=>wwv_flow_api.id(921348053436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS3130 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921348053440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P3130_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS3130 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921348053441127670)
@@ -157349,7 +157020,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921348063436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348063436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P3140_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -157783,26 +157454,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS3140 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921348063439128000)
-,p_name=>'P3140_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1210
-,p_item_plug_id=>wwv_flow_api.id(921348063436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS3140 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921348063440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P3140_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS3140 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921348063441127670)
@@ -159231,7 +158882,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921348064436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348064436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0637\0644\0628')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'REQ_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -159601,7 +159252,7 @@ wwv_flow_api.create_page_plug(
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(cir.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               cir.port_cd, sdp.port_name, cir.cntnr_in_out_req_isn, cir.rep_nbr, rep.rep_name, cir.cntnr_mrk,',
 '               cnt.cntnr_type AS cntnr_type_name, rt.rv_meaning AS cntnr_req_type_name,',
-'               TO_CHAR(cir.req_date, ''DD-MM-YYYY HH24:MI:SS'') AS req_date, st.rv_meaning AS req_status_name',
+'               TO_CHAR(cir.req_date, :GREGORIAN_DATETIME_FORMAT) AS req_date, st.rv_meaning AS req_status_name',
 '          FROM cntnrs_in_out_request cir, sd_ports sdp, reps rep, cntnr_types cnt, cg_ref_codes rt, cg_ref_codes st',
 '         WHERE cir.cntnr_req_type = 1',
 '           AND sdp.port_cd (+) = cir.port_cd',
@@ -160493,7 +160144,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921348065436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348065436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0637\0644\0628')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'REQ_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -160863,7 +160514,7 @@ wwv_flow_api.create_page_plug(
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(cir.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               cir.port_cd, sdp.port_name, cir.cntnr_in_out_req_isn, cir.rep_nbr, rep.rep_name, cir.cntnr_mrk,',
 '               cnt.cntnr_type AS cntnr_type_name, rt.rv_meaning AS cntnr_req_type_name,',
-'               TO_CHAR(cir.req_date, ''DD-MM-YYYY HH24:MI:SS'') AS req_date, st.rv_meaning AS req_status_name',
+'               TO_CHAR(cir.req_date, :GREGORIAN_DATETIME_FORMAT) AS req_date, st.rv_meaning AS req_status_name',
 '          FROM cntnrs_in_out_request cir, sd_ports sdp, reps rep, cntnr_types cnt, cg_ref_codes rt, cg_ref_codes st',
 '         WHERE cir.cntnr_req_type = 2',
 '           AND cir.port_cd = :P_CURR_PORT_CD',
@@ -162091,7 +161742,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349043436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349043436127680)
 ,p_prompt=>unistr('\0628\062A\0627\0631\064A\0640\0640\0640\0640\0640\0640\0640\0640\062E')
-,p_format_mask=>'&P4120_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'STRG_REQ_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -162229,7 +161880,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349043436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349043436127700)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0645\0644\0643 \0628\0627\0644\0627\064A\062F\0627\0639')
-,p_format_mask=>'&P4120_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'OWN_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -162642,7 +162293,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349043436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349043436127700)
 ,p_prompt=>unistr('\0628\062A\0640\0640\0640\0640\0627\0631\064A\0640\0640\0640\0640\0640\062E')
-,p_format_mask=>'&P4120_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'OWN_TRNFR_REF_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -162795,7 +162446,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349043436127710)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349043436127710)
 ,p_prompt=>unistr('\062A\0640\0627\0631\064A\062E\0640\0647')
-,p_format_mask=>'&P4120_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'ORIGINAL_MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -163107,26 +162758,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS4120 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921349043439128190)
-,p_name=>'P4120_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1170
-,p_item_plug_id=>wwv_flow_api.id(921349043436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS4120 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921349043440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P4120_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS4120 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921349043441127670)
@@ -165503,7 +165134,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349044436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349044436127680)
 ,p_prompt=>unistr('\0628\062A\0627\0631\064A\0640\0640\0640\0640\0640\0640\0640\0640\062E')
-,p_format_mask=>'&P4121_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'STRG_REQ_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -165635,26 +165266,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS4121 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921349044439127800)
-,p_name=>'P4121_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1070
-,p_item_plug_id=>wwv_flow_api.id(921349044436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS4121 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921349044440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P4121_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS4121 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921349044441127670)
@@ -167388,7 +166999,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349053436127680)
 ,p_prompt=>unistr('\0628\062A\0627\0631\064A\0640\0640\0640\062E')
-,p_format_mask=>'&P4130_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'STRG_REQ_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -167569,26 +167180,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS4130 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921349053439127820)
-,p_name=>'P4130_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1070
-,p_item_plug_id=>wwv_flow_api.id(921349053436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS4130 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921349053440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P4130_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS4130 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921349053441127670)
@@ -170481,7 +170072,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349063436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349063436127680)
 ,p_prompt=>unistr('\0628\062A\0627\0631\064A\0640\0640\0640\062E')
-,p_format_mask=>'&P4140_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'STRG_REQ_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -170701,16 +170292,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS4140 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921349063439127840)
-,p_name=>'P4140_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1080
-,p_item_plug_id=>wwv_flow_api.id(921349063436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS4140 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921349063439127850)
 ,p_name=>'P4140_DEFAULT_MFST_TYPE'
 ,p_item_sequence=>1090
@@ -170769,16 +170350,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'N'
 ,p_item_comment=>'Source: SPSS4140 - current record of BA_STRG_CNTNRS (STRD_CNTNR_SEQ; grid selection)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921349063440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P4140_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS4140 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(921349063440127680)
@@ -172332,7 +171903,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349123436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P4200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'REPKG_REQ_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -172399,7 +171970,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349123436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P4200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'STRG_REQ_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -172815,16 +172386,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS4200 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921349123439127960)
-,p_name=>'P4200_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1110
-,p_item_plug_id=>wwv_flow_api.id(921349123436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS4200 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921349123439127970)
 ,p_name=>'P4200_ITEM_ROW_ID'
 ,p_source_data_type=>'ROWID'
@@ -172848,16 +172409,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'Y'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS4200 - P0_PAGE_PK of the request P4200_STRD_ITEM_SEQ was chosen on (Per Session; another request = the chosen item is forgotten, as EXECUTE_QUERY resets :GLOBAL.STRD_ITEM_SEQ - review fix 1)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921349123440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P4200_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS4200 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921349123441127670)
@@ -175961,7 +175512,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349223436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349223436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P4300_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'OUT_REQ_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -176138,7 +175689,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349223436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349223436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P4300_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -176261,7 +175812,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921349223436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349223436127700)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0637\0644\0628')
-,p_format_mask=>'&P4300_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'STRG_REQ_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -176635,16 +176186,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS4300 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921349223439128030)
-,p_name=>'P4300_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1130
-,p_item_plug_id=>wwv_flow_api.id(921349223436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS4300 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921349223439128040)
 ,p_name=>'P4300_ITEM_ROW_ID'
 ,p_source_data_type=>'ROWID'
@@ -176688,16 +176229,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS4300 - BA_OUT_ITEMS.OUT_PKGS_QTY.WHEN-NEW-ITEM-INSTANCE default (PKGS_WGT_BALC of the item; SPSS4300.OUT_ITEM_DEFAULTS)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921349223440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P4300_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS4300 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921349223441127670)
@@ -179242,7 +178773,7 @@ wwv_flow_api.create_page_plug(
 '-- the current BL (relation SBA_VB_FK, spec D9). POST-QUERY: the action / report type names. No ORDER BY',
 '-- (read-only list; block ORDER BY ACTN_DT DESC not kept).',
 'SELECT ROWIDTOCHAR(sba.ROWID) AS row_id, sba.bl_seq, sba.actn_cd, sbact.actn_desc,',
-'       TO_CHAR(sba.actn_dt, ''DD-MM-YYYY HH24:MI'') AS actn_dt, sba.actn_rsn, sba.actn_note, srt.rpt_type_desc,',
+'       TO_CHAR(sba.actn_dt, :GREGORIAN_DATETIME_FORMAT) AS actn_dt, sba.actn_rsn, sba.actn_note, srt.rpt_type_desc,',
 '       sba.rpt_nbr, FORMS_APX.HIJRI_TEXT(sba.rpt_dt) AS rpt_dt, sba.actn_sta_cd',
 '  FROM sea_bl_actns sba, vssl_mfsts vm, sea_bl_actn_types sbact, sea_rpt_types srt',
 ' WHERE vm.ROWID = CHARTOROWID(:P0_PAGE_PK)',
@@ -179833,7 +179364,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351023436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351023436127680)
 ,p_prompt=>unistr('\062A\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P6100_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -179994,7 +179525,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351023436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351023436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
-,p_format_mask=>'&P6100_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'ARRVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -180020,7 +179551,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351023436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351023436127680)
 ,p_prompt=>unistr('\062A\0640\0640\0640\0640\0627\0631\064A\062E \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P6100_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -180183,7 +179714,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>210
 ,p_item_plug_id=>wwv_flow_api.id(921351023436127720)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P6100_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
@@ -180247,7 +179778,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>240
 ,p_item_plug_id=>wwv_flow_api.id(921351023436127720)
 ,p_prompt=>unistr('\062A\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P6100_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
@@ -180392,26 +179923,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS6100 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921351023439128020)
-,p_name=>'P6100_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1110
-,p_item_plug_id=>wwv_flow_api.id(921351023436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6100 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921351023440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P6100_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS6100 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921351023441127670)
@@ -182979,7 +182490,7 @@ wwv_flow_api.create_page_plug(
 '-- block SEA_BL_ACTNS of every BL of the voyage - Forms shows those of the current BL (PRE-QUERY, spec D5).',
 '-- POST-QUERY: the action / report type names. No ORDER BY (block ORDER BY ACTN_DT DESC not kept).',
 'SELECT ROWIDTOCHAR(sba.ROWID) AS row_id, sba.mfst_nbr, sba.bl_seq, sba.actn_cd, sbact.actn_desc,',
-'       TO_CHAR(sba.actn_dt, ''DD-MM-YYYY HH24:MI'') AS actn_dt, sba.actn_rsn, sba.actn_note, srt.rpt_type_desc,',
+'       TO_CHAR(sba.actn_dt, :GREGORIAN_DATETIME_FORMAT) AS actn_dt, sba.actn_rsn, sba.actn_note, srt.rpt_type_desc,',
 '       sba.rpt_nbr, FORMS_APX.HIJRI_TEXT(sba.rpt_dt) AS rpt_dt, sba.actn_sta_cd',
 '  FROM sea_bl_actns sba, sea_bl_actn_types sbact, sea_rpt_types srt',
 ' WHERE EXISTS (SELECT 1 FROM shpmts_trnfr_letrs stl, shpmts_trnfr_mfsts stm, shpmts_trnfr_items sti',
@@ -183586,7 +183097,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351123436127680)
 ,p_prompt=>unistr('\0628\062A\0627\0631\064A\062E')
-,p_format_mask=>'&P6200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -183612,7 +183123,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351123436127680)
 ,p_prompt=>unistr('\0627\0644\0648\0635\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0648\0644')
-,p_format_mask=>'&P6200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_ARVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -183638,7 +183149,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351123436127680)
 ,p_prompt=>unistr('\0627\0646\062A\0647\0627\0621 \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P6200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -183801,7 +183312,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>140
 ,p_item_plug_id=>wwv_flow_api.id(921351123436127730)
 ,p_prompt=>unistr('\062A\0640\0640\0640\0640\0640\0640\0640\0640\0640\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P6200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
@@ -183865,7 +183376,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>170
 ,p_item_plug_id=>wwv_flow_api.id(921351123436127730)
 ,p_prompt=>unistr('\062A\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0640\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P6200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
@@ -184010,26 +183521,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS6200 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921351123439127950)
-,p_name=>'P6200_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1110
-,p_item_plug_id=>wwv_flow_api.id(921351123436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6200 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921351123440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P6200_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS6200 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921351123441127670)
@@ -185862,7 +185353,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351223436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351223436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P6300_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -185992,7 +185483,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351223436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351223436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
-,p_format_mask=>'&P6300_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'ARRVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -186018,7 +185509,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351223436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351223436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P6300_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -186174,26 +185665,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS6300 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921351223439127920)
-,p_name=>'P6300_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1100
-,p_item_plug_id=>wwv_flow_api.id(921351223436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6300 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921351223440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P6300_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS6300 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921351223441127670)
@@ -187721,7 +187192,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0631\062D\0644\0629')
-,p_format_mask=>'&P6400_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -187797,7 +187268,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \062E\0637\0627\0628')
-,p_format_mask=>'&P6400_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'TRNF_LETR_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -187823,7 +187294,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
-,p_format_mask=>'&P6400_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_ARVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -187849,7 +187320,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_prompt=>unistr('\0627\0646\062A\0647\0627\0621 \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P6400_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -187927,26 +187398,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS6400 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921351323439127830)
-,p_name=>'P6400_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1040
-,p_item_plug_id=>wwv_flow_api.id(921351323436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6400 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921351323440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P6400_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS6400 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921351323441127670)
@@ -189655,7 +189106,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351433436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351433436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0635\0631\064A\062D')
-,p_format_mask=>'&P6510_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'PERMIT_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -189837,7 +189288,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351433436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351433436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P6510_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -190065,26 +189516,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS6510 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921351433439127930)
-,p_name=>'P6510_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1120
-,p_item_plug_id=>wwv_flow_api.id(921351433436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6510 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921351433440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P6510_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS6510 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921351433441127670)
@@ -191919,7 +191350,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351443436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351443436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0633\062C\064A\0644')
-,p_format_mask=>'&P6520_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'REG_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -192194,7 +191625,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921351443436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351443436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P6520_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'COLL_ORDR_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -192299,26 +191730,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS6520 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921351443439127880)
-,p_name=>'P6520_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1060
-,p_item_plug_id=>wwv_flow_api.id(921351443436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6520 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921351443440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P6520_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS6520 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921351443441127670)
@@ -195548,7 +194959,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921352123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921352123436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P7200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -195682,7 +195093,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921352123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921352123436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\0635\0631\064A\062D')
-,p_format_mask=>'&P7200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'PERMIT_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -196571,26 +195982,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS7200 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921352123439128270)
-,p_name=>'P7200_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1190
-,p_item_plug_id=>wwv_flow_api.id(921352123436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS7200 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921352123440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P7200_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS7200 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921352123441127670)
@@ -201694,7 +201085,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921352424436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921352424436127700)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P7501_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -202399,26 +201790,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS7501 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921352424439128190)
-,p_name=>'P7501_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1290
-,p_item_plug_id=>wwv_flow_api.id(921352424436127700)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS7501 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921352424440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P7501_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS7501 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921352424441127670)
@@ -205755,7 +205126,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921352425436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(921352425436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0628\064A\0627\0646')
-,p_format_mask=>'&P7502_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'DCLTN_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -206174,26 +205545,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS7502 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921352425439127990)
-,p_name=>'P7502_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1130
-,p_item_plug_id=>wwv_flow_api.id(921352425436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS7502 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921352425440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P7502_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS7502 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921352425441127670)
@@ -210417,7 +209768,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921352427436127690)
 ,p_item_source_plug_id=>wwv_flow_api.id(921352427436127690)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0628\064A\0627\0646')
-,p_format_mask=>'&P7504_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'DCLTN_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -210936,26 +210287,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS7504 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921352427439128050)
-,p_name=>'P7504_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1150
-,p_item_plug_id=>wwv_flow_api.id(921352427436127690)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS7504 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921352427440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P7504_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS7504 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921352427441127670)
@@ -213875,7 +213206,7 @@ wwv_flow_api.create_page_plug(
 '-- block XRAY_IMG_BLK: X-ray images of the container (relation CGFK$CINSPS_VCNTS_FK); POST-QUERY SHOW_IMAGE reads',
 '-- the file XRAY_IMAGE_PATH into the image item - the path is shown; the scan id opens SPSS7506 (SHOW_PIC).',
 'SELECT TRANSLATE(ROWIDTOCHAR(x.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
-'       TO_CHAR(x.entry_date_time, ''YYYY/MM/DD HH24:MI'') AS entry_date_time,',
+'       TO_CHAR(x.entry_date_time, :GREGORIAN_DATE_FORMAT) AS entry_date_time,',
 '       x.xray_scan_id, x.xray_image_file_name, x.xray_image_path',
 '  FROM vssl_cntnrs vc, xray_cntnr_inspcts x',
 ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',
@@ -214216,7 +213547,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921352428436127700)
 ,p_item_source_plug_id=>wwv_flow_api.id(921352428436127700)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
-,p_format_mask=>'&P7505_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -214520,26 +213851,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS7505 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921352428439127950)
-,p_name=>'P7505_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1200
-,p_item_plug_id=>wwv_flow_api.id(921352428436127700)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS7505 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921352428440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P7505_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS7505 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921352428441127670)
@@ -217521,7 +216832,7 @@ wwv_flow_api.create_page_plug(
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block PC_VSL_PIER_ASSIGNS of the record (relation CGFK$..._PVPR_FK: PORT_CD + DOC_REF_NO). No ORDER BY.',
-'SELECT ROWIDTOCHAR(pvpa.ROWID) AS row_id, pvpa.item_seq, pvpa.port_contractor, TO_CHAR(pvpa.estmt_dock_dt, ''YYYY/MM/DD HH24:MI'') AS estmt_dock_dt,',
+'SELECT ROWIDTOCHAR(pvpa.ROWID) AS row_id, pvpa.item_seq, pvpa.port_contractor, TO_CHAR(pvpa.estmt_dock_dt, :GREGORIAN_DATETIME_FORMAT) AS estmt_dock_dt,',
 '       pvpa.pier1, pvpa.pier2, pvpa.pier3, pvpa.pier4',
 '  FROM pc_vsl_pre_arvls pvpr, pc_vsl_pier_assigns pvpa',
 ' WHERE pvpr.ROWID = CHARTOROWID(:P0_PAGE_PK)',
@@ -217863,11 +217174,11 @@ wwv_flow_api.create_page_plug(
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block PC_VSL_ACTL_ARVLS of the record (relation CGFK$..._PVPR_FK: PORT_CD + DOC_REF_NO). No ORDER BY.',
-'SELECT ROWIDTOCHAR(pvaa.ROWID) AS row_id, TO_CHAR(pvaa.first_call_dt, ''YYYY/MM/DD HH24:MI'') AS first_call_dt,',
-'       TO_CHAR(pvaa.actl_arvl_dt, ''YYYY/MM/DD HH24:MI'') AS actl_arvl_dt,',
-'       TO_CHAR(pvaa.anchor_inr_dt, ''YYYY/MM/DD HH24:MI'') AS anchor_inr_dt,',
-'       TO_CHAR(pvaa.anchor_out_dt, ''YYYY/MM/DD HH24:MI'') AS anchor_out_dt, pvaa.pilot_name,',
-'       TO_CHAR(pvaa.pilot_dprt_dt, ''YYYY/MM/DD HH24:MI'') AS pilot_dprt_dt, TO_CHAR(pvaa.pilot_on_board_dt, ''YYYY/MM/DD HH24:MI'') AS pilot_on_board_dt, TO_CHAR(pvaa.vsl_on_pier_dt, ''YYYY/MM/DD HH24:MI'') AS vsl_on_pier_dt, TO_CHAR(pvaa.pilot_left_dt, ''YYYY/MM/DD HH24:MI'') AS pilot_left_dt',
+'SELECT ROWIDTOCHAR(pvaa.ROWID) AS row_id, TO_CHAR(pvaa.first_call_dt, :GREGORIAN_DATETIME_FORMAT) AS first_call_dt,',
+'       TO_CHAR(pvaa.actl_arvl_dt, :GREGORIAN_DATETIME_FORMAT) AS actl_arvl_dt,',
+'       TO_CHAR(pvaa.anchor_inr_dt, :GREGORIAN_DATETIME_FORMAT) AS anchor_inr_dt,',
+'       TO_CHAR(pvaa.anchor_out_dt, :GREGORIAN_DATETIME_FORMAT) AS anchor_out_dt, pvaa.pilot_name,',
+'       TO_CHAR(pvaa.pilot_dprt_dt, :GREGORIAN_DATETIME_FORMAT) AS pilot_dprt_dt, TO_CHAR(pvaa.pilot_on_board_dt, :GREGORIAN_DATETIME_FORMAT) AS pilot_on_board_dt, TO_CHAR(pvaa.vsl_on_pier_dt, :GREGORIAN_DATETIME_FORMAT) AS vsl_on_pier_dt, TO_CHAR(pvaa.pilot_left_dt, :GREGORIAN_DATETIME_FORMAT) AS pilot_left_dt',
 '  FROM pc_vsl_pre_arvls pvpr, pc_vsl_actl_arvls pvaa',
 ' WHERE pvpr.ROWID = CHARTOROWID(:P0_PAGE_PK)',
 '   AND pvaa.port_cd = pvpr.port_cd AND pvaa.doc_ref_no = pvpr.doc_ref_no'))
@@ -218441,7 +217752,7 @@ wwv_flow_api.create_page_plug(
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block PC_VSL_CMPLT_CRTFCTS of the record (relation CGFK$..._PVPR_FK: PORT_CD + DOC_REF_NO). No ORDER BY.',
-'SELECT ROWIDTOCHAR(pvcc.ROWID) AS row_id, TO_CHAR(pvcc.start_actn_dt, ''YYYY/MM/DD HH24:MI'') AS start_actn_dt, TO_CHAR(pvcc.end_actn_dt, ''YYYY/MM/DD HH24:MI'') AS end_actn_dt,',
+'SELECT ROWIDTOCHAR(pvcc.ROWID) AS row_id, TO_CHAR(pvcc.start_actn_dt, :GREGORIAN_DATETIME_FORMAT) AS start_actn_dt, TO_CHAR(pvcc.end_actn_dt, :GREGORIAN_DATETIME_FORMAT) AS end_actn_dt,',
 '       pvcc.file_path, pvcc.complt_crtfct_file',
 '  FROM pc_vsl_pre_arvls pvpr, pc_vsl_cmplt_crtfcts pvcc',
 ' WHERE pvpr.ROWID = CHARTOROWID(:P0_PAGE_PK)',
@@ -218837,11 +218148,11 @@ wwv_flow_api.create_page_plug(
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block PC_VSL_ACTL_DPRLS of the record (relation CGFK$..._PVPR_FK: PORT_CD + DOC_REF_NO). No ORDER BY.',
 'SELECT ROWIDTOCHAR(pcad.ROWID) AS row_id, pcad.pilot_name, pcad.no_of_tugs,',
-'       TO_CHAR(pcad.actl_dprl_dt, ''YYYY/MM/DD HH24:MI'') AS actl_dprl_dt,',
-'       TO_CHAR(pcad.last_call_dt, ''YYYY/MM/DD HH24:MI'') AS last_call_dt,',
-'       TO_CHAR(pcad.vsl_on_pier_dt, ''YYYY/MM/DD HH24:MI'') AS vsl_on_pier_dt,',
-'       TO_CHAR(pcad.anchor_out_dt, ''YYYY/MM/DD HH24:MI'') AS anchor_out_dt,',
-'       TO_CHAR(pcad.anchor_inr_dt, ''YYYY/MM/DD HH24:MI'') AS anchor_inr_dt',
+'       TO_CHAR(pcad.actl_dprl_dt, :GREGORIAN_DATETIME_FORMAT) AS actl_dprl_dt,',
+'       TO_CHAR(pcad.last_call_dt, :GREGORIAN_DATETIME_FORMAT) AS last_call_dt,',
+'       TO_CHAR(pcad.vsl_on_pier_dt, :GREGORIAN_DATETIME_FORMAT) AS vsl_on_pier_dt,',
+'       TO_CHAR(pcad.anchor_out_dt, :GREGORIAN_DATETIME_FORMAT) AS anchor_out_dt,',
+'       TO_CHAR(pcad.anchor_inr_dt, :GREGORIAN_DATETIME_FORMAT) AS anchor_inr_dt',
 '  FROM pc_vsl_pre_arvls pvpr, pc_vsl_actl_dprls pcad',
 ' WHERE pvpr.ROWID = CHARTOROWID(:P0_PAGE_PK)',
 '   AND pcad.port_cd = pvpr.port_cd AND pcad.doc_ref_no = pvpr.doc_ref_no'))
@@ -219970,7 +219281,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921352533436127720)
 ,p_item_source_plug_id=>wwv_flow_api.id(921352533436127690)
 ,p_prompt=>unistr('\0648\0642\062A \0627\0644\0648\0635\0648\0644 \0627\0644\0645\062A\0648\0642\0639')
-,p_format_mask=>'YYYY/MM/DD HH24:MI'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'ETA_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -219996,7 +219307,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921352533436127720)
 ,p_item_source_plug_id=>wwv_flow_api.id(921352533436127690)
 ,p_prompt=>unistr('\0648\0642\062A \0627\0644\0645\063A\0627\062F\0631\0629 \0627\0644\0645\062A\0648\0642\0639')
-,p_format_mask=>'YYYY/MM/DD HH24:MI'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'ETD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -220393,7 +219704,7 @@ wwv_flow_api.create_page_plug(
 'SELECT x.*',
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(pvpr.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               pvpr.doc_ref_no, pvpr.port_cd, sdp.port_name AS sdp_port_name, pvpr.call_sign, pvpr.vssl_imo_no,',
-'               TO_CHAR(pvpr.eta_dt, ''YYYY/MM/DD HH24:MI'') AS eta_dt, TO_CHAR(pvpr.etd_dt, ''YYYY/MM/DD HH24:MI'') AS etd_dt,',
+'               TO_CHAR(pvpr.eta_dt, :GREGORIAN_DATETIME_FORMAT) AS eta_dt, TO_CHAR(pvpr.etd_dt, :GREGORIAN_DATETIME_FORMAT) AS etd_dt',
 '               pvpr.marine_agent_name',
 '          FROM pc_vsl_pre_arvls pvpr, sd_ports sdp',
 '         WHERE sdp.port_cd (+) = pvpr.port_cd) x',
@@ -231363,7 +230674,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921353123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921353123436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0631\062D\0644\0629')
-,p_format_mask=>'&P8200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -231506,7 +230817,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921353123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921353123436127680)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
-,p_format_mask=>'&P8200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'TRNF_LETR_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -231532,7 +230843,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921353123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921353123436127680)
 ,p_prompt=>unistr('\0627\0644\0648\0635\0648\0644')
-,p_format_mask=>'&P8200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_ARVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -231558,7 +230869,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(921353123436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921353123436127680)
 ,p_prompt=>unistr('\0627\0646\062A\0647\0627\0621 \0627\0644\062A\0641\0631\064A\063A')
-,p_format_mask=>'&P8200_HIJRI_DATE_FORMAT.'
+,p_format_mask=>'&HIJRI_DATE_FORMAT.'
 ,p_source=>'VYG_UNLD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -231638,16 +230949,6 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8200 - header / report title, filled by the application process MODULE NAME (scripts/module_name.py)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(921353123439127830)
-,p_name=>'P8200_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1040
-,p_item_plug_id=>wwv_flow_api.id(921353123436127680)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS8200 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
-);
-wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921353123439127840)
 ,p_name=>'P8200_P_DEST_PORT'
 ,p_item_sequence=>1050
@@ -231656,16 +230957,6 @@ wwv_flow_api.create_page_item(
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: SPSS8200 - LOV_SEA_TRNFR_VYGS :PARAMETER.P_DEST_PORT (not passed by CALL_TRNFR_VYGS_LOV: always empty = every destination)'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(921353123440127670)
-,p_computation_sequence=>10
-,p_computation_item=>'P8200_HIJRI_DATE_FORMAT'
-,p_computation_point=>'BEFORE_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
-,p_computation_comment=>'Source: SPSS8200 format of the Hijri items (default YYYY-MM-MI) / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(921353123441127670)

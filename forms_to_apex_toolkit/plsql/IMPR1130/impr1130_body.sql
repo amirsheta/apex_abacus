@@ -24,7 +24,7 @@ AS
     -- =========================================================================
     -- 1 PRIVATE CONSTANTS
     -- =========================================================================
-    c_date_time_mask CONSTANT VARCHAR2(30) := 'YYYY/MM/DD HH24:MI:SS';   -- Forms PLSQL_DATE_FORMAT (PRE-FORM), LST_TRAN_DT
+    c_date_time_mask CONSTANT VARCHAR2(30) := FORMS_APX.GREGORIAN_DATETIME_FORMAT;   -- common format of the application (FORMS_APX 008, user 2026-12-10)   -- Forms PLSQL_DATE_FORMAT (PRE-FORM), LST_TRAN_DT
     c_service_mask   CONSTANT VARCHAR2(10) := 'MI-MM-YYYY';   -- date text of the web service and of CREATE_UNI_IMPR_NEBRAS (DB contract)
     c_functions      CONSTANT VARCHAR2(100) := 'IMPR_MCI_SERVICE';   -- functions switched by ADJ_FUNS
 

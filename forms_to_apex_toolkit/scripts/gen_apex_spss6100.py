@@ -228,7 +228,7 @@ HIST_SQL = '\n'.join([
     '-- the current BL (relation SBA_VB_FK, spec D9). POST-QUERY: the action / report type names. No ORDER BY',
     '-- (read-only list; block ORDER BY ACTN_DT DESC not kept).',
     'SELECT ROWIDTOCHAR(sba.ROWID) AS row_id, sba.bl_seq, sba.actn_cd, sbact.actn_desc,',
-    "       TO_CHAR(sba.actn_dt, 'DD-MM-YYYY HH24:MI') AS actn_dt, sba.actn_rsn, sba.actn_note, srt.rpt_type_desc,",
+    "       TO_CHAR(sba.actn_dt, :GREGORIAN_DATETIME_FORMAT) AS actn_dt, sba.actn_rsn, sba.actn_note, srt.rpt_type_desc,",
     '       sba.rpt_nbr, FORMS_APX.HIJRI_TEXT(sba.rpt_dt) AS rpt_dt, sba.actn_sta_cd',
     '  FROM sea_bl_actns sba, vssl_mfsts vm, sea_bl_actn_types sbact, sea_rpt_types srt',
     ' WHERE vm.ROWID = CHARTOROWID(:P0_PAGE_PK)',

@@ -35,13 +35,13 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'FORMS_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '03-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '10-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -164,6 +164,14 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
     --         P<page>_HIJRI_DATE_FORMAT = FORMS_APX.HIJRI_DATE_FORMAT (format mask &P<page>_HIJRI_DATE_FORMAT.)
     FUNCTION  HIJRI_DATE_FORMAT RETURN VARCHAR2;
 
+    -- Gregorian date formats of the application (version 008, user request 2026-12-10): APEX Application Settings
+    -- GREGORIAN_DATE_FORMAT (default DD-MM-YYYY) / GREGORIAN_DATETIME_FORMAT (default DD-MM-YYYY HH24:MI:SS).
+    -- Forms: item subclass CGSO$GDATE* / mask DD-MM-RRRR (date), a mask with HH24 (date + time).
+    -- APEX  : application items of the same name (application process DATE FORMATS), format mask
+    --         &GREGORIAN_DATE_FORMAT. / &GREGORIAN_DATETIME_FORMAT.; region SQL TO_CHAR(<date>, :GREGORIAN_DATE_FORMAT)
+    FUNCTION  GREGORIAN_DATE_FORMAT RETURN VARCHAR2;
+    FUNCTION  GREGORIAN_DATETIME_FORMAT RETURN VARCHAR2;
+
     -- Forms FRM-50026 "Date must be entered in a format like <mask>", in the format of the setting
     -- (YYYY-MM-MI -> سنة-شهر-يوم). TODO: confirm the Arabic text.
     FUNCTION  DATE_FORMAT_MESSAGE RETURN VARCHAR2;
@@ -207,6 +215,8 @@ AS
     g_globals t_globals;
     c_err_check         CONSTANT PLS_INTEGER  := -20001;        -- CHECK_ERROR (as the form packages)
     c_hijri_date_format CONSTANT VARCHAR2(30) := 'YYYY-MM-MI';  -- default of the setting HIJRI_DATE_FORMAT
+    c_gregorian_date_format     CONSTANT VARCHAR2(30) := 'DD-MM-YYYY';           -- setting GREGORIAN_DATE_FORMAT
+    c_gregorian_datetime_format CONSTANT VARCHAR2(30) := 'DD-MM-YYYY HH24:MI:SS';  -- setting GREGORIAN_DATETIME_FORMAT
 
     FUNCTION in_apex RETURN BOOLEAN
     IS
@@ -504,6 +514,26 @@ AS
         WHEN OTHERS THEN               -- no APEX session / setting missing: the default format
             RETURN c_hijri_date_format;
     END HIJRI_DATE_FORMAT;
+
+    -- Source: user request 2026-12-10 (one Gregorian date format for the whole application)
+    FUNCTION GREGORIAN_DATE_FORMAT RETURN VARCHAR2
+    IS
+    BEGIN
+        RETURN NVL(APEX_APP_SETTING.GET_VALUE(p_name => 'GREGORIAN_DATE_FORMAT'), c_gregorian_date_format);
+    EXCEPTION
+        WHEN OTHERS THEN               -- no APEX session / setting missing: the default format
+            RETURN c_gregorian_date_format;
+    END GREGORIAN_DATE_FORMAT;
+
+    -- Source: user request 2026-12-10 (one Gregorian date + time format for the whole application)
+    FUNCTION GREGORIAN_DATETIME_FORMAT RETURN VARCHAR2
+    IS
+    BEGIN
+        RETURN NVL(APEX_APP_SETTING.GET_VALUE(p_name => 'GREGORIAN_DATETIME_FORMAT'), c_gregorian_datetime_format);
+    EXCEPTION
+        WHEN OTHERS THEN
+            RETURN c_gregorian_datetime_format;
+    END GREGORIAN_DATETIME_FORMAT;
 
     FUNCTION DATE_FORMAT_MESSAGE RETURN VARCHAR2
     IS

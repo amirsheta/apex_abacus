@@ -24,7 +24,7 @@ AS
     c_status_inactive      CONSTANT NUMBER := 0;         -- STATUS 0 = غير فعال
     c_sequence_name        CONSTANT VARCHAR2(30) := 'IMPR_CAR_EXPTN_SEQ';
     -- ENTRY_DT: Forms item class CGSO$DATETIME; the page item uses this mask (spec §4)
-    c_entry_dt_format      CONSTANT VARCHAR2(30) := 'YYYY/MM/DD HH24:MI:SS';
+    c_entry_dt_format CONSTANT VARCHAR2(30) := FORMS_APX.GREGORIAN_DATETIME_FORMAT;   -- common format of the application (FORMS_APX 008, user 2026-12-10)
 
     -- Forms texts (STR.DispAlert)
     c_msg_suspended        CONSTANT VARCHAR2(200) := 'هذا المستورد موقوف ';

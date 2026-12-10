@@ -210,7 +210,7 @@ XRAY_SQL = '\n'.join([
     '-- block XRAY_IMG_BLK: X-ray images of the container (relation CGFK$CINSPS_VCNTS_FK); POST-QUERY SHOW_IMAGE reads',
     '-- the file XRAY_IMAGE_PATH into the image item - the path is shown; the scan id opens SPSS7506 (SHOW_PIC).',
     "SELECT TRANSLATE(ROWIDTOCHAR(x.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
-    "       TO_CHAR(x.entry_date_time, 'YYYY/MM/DD HH24:MI') AS entry_date_time,",
+    "       TO_CHAR(x.entry_date_time, :GREGORIAN_DATE_FORMAT) AS entry_date_time,",
     '       x.xray_scan_id, x.xray_image_file_name, x.xray_image_path',
     '  FROM vssl_cntnrs vc, xray_cntnr_inspcts x',
     ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',

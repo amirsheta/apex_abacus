@@ -10,7 +10,9 @@ enters is a Text Field with class hijri-date-default (the f345 Hijri calendar, p
 input.hijri-date-default, grid cells too) and the placeholder of FORMS_APX.HIJRI_DATE_FORMAT; a readonly / locked /
 Display Only item only shows the text.
 
-  fix(text)     the export with those Text Fields given the class + placeholder (build_full_app.py, every page)
+The format masks of all date items (Hijri and Gregorian) are the common application formats: scripts/date_formats.py.
+
+  fix(text)     the export with those Text Fields given the class + placeholder and the date masks (build_full_app.py)
   check(text)   problems: an entered Hijri item without the class, or a Hijri item shown as a Date Picker
 """
 import glob, os, re
@@ -44,6 +46,65 @@ def _hijri(form):
                         out.setdefault(b.get('Name'), set()).add(it.get('Name'))
         _forms[form] = out
     return _forms[form]
+
+
+_greg = {}
+
+
+def _gregorian(form):
+    """{block: {item: APEX mask}} of the Forms Gregorian date items (Date / Datetime, not Hijri) with a format mask"""
+    if form not in _greg:
+        out = {}
+        x = glob.glob(os.path.join(ROOT, 'forms', '*', '%s_fmb.xml' % form)) or \
+            glob.glob(os.path.join(ROOT, 'forms', '*', '%s_fmb.xml' % form.lower()))
+        if x:
+            for b in ET.parse(x[0]).getroot().iter(forms_digest.NS + 'Block'):
+                for it in b.findall(forms_digest.NS + 'Item'):
+                    mask = forms_digest.prop(it, 'FormatMask')
+                    if mask and (forms_digest.prop(it, 'DataType') or '').lower().startswith('date') and not is_hijri(it):
+                        out.setdefault(b.get('Name'), {})[it.get('Name')] = apex_mask(mask)
+        _greg[form] = out
+    return _greg[form]
+
+
+def apex_mask(mask):
+    """Forms mask as APEX shows it: upper case, RRRR / RR shown as YYYY / YY"""
+    return mask.upper().replace('RRRR', 'YYYY')
+
+
+def _masks(text, edit):
+    """DATE page items / grid columns of a Gregorian Forms date: p_format_mask = the Forms mask"""
+    regions, found, last = qo._region_blocks(text), [], [None]
+
+    def one(m):
+        body = m.group(3)
+        if m.group(2) == 'create_page_plug':
+            last[0] = re.search(r"p_id=>wwv_flow_api\.id\((\d+)\)", body).group(1)
+            return m.group(0)
+        if m.group(2) == 'create_page_item':
+            rid = re.search(r"\n,p_item_plug_id=>wwv_flow_api\.id\((\d+)\)", body)
+            rid = rid.group(1) if rid else None
+            name, dt = re.sub(r'^P\d+_', '', qo._value(body, 'p_name') or ''), qo._value(body, 'p_source_data_type')
+        elif m.group(2) == 'create_region_column':
+            rid = re.search(r"\n,p_region_id=>wwv_flow_api\.id\((\d+)\)", body)
+            rid = rid.group(1) if rid else last[0]
+            name, dt = qo._value(body, 'p_name') or '', qo._value(body, 'p_data_type')
+        else:
+            return m.group(0)
+        if dt not in ('DATE', 'TIMESTAMP') or rid not in regions:
+            return m.group(0)
+        form, block, named = regions[rid]
+        g = _gregorian(form)
+        want = next((g[b][name] for b in [block] + sorted(named - {block}) if name in g.get(b, {})), None)
+        old = qo._value(body, 'p_format_mask')
+        if not want or old == want or 'HIJRI_DATE_FORMAT' in (old or ''):   # a Hijri column (Forms shows it Gregorian)
+            return m.group(0)
+        found.append((form, qo._value(body, 'p_name'), 'date mask %s, Forms %s' % (old, want)))
+        if edit:
+            body = body.replace("\n,p_format_mask=>'%s'" % old, "\n,p_format_mask=>'%s'" % want, 1) if old is not None \
+                else re.sub(r"(\n,p_name=>'[^']*')", r"\1\n,p_format_mask=>'%s'" % want, body, count=1)
+        return m.group(1) + body + m.group(4)
+    return qo.CALL.sub(one, text), found
 
 
 def _walk(text, edit):

@@ -144,7 +144,7 @@ BLS_SQL = '\n'.join([
     '-- OPERATION_YARD_IN as text in the Forms mask DD-MM-RRRR HH24:MI:SS (SPSS2130.VSSL_BLS_SAVE_ROW converts it back).',
     'SELECT ROWIDTOCHAR(x.ROWID) AS row_id, x.bl_seq, x.bl_nbr, x.owner_nbr AS owner_nbr2, bo.owner_name,',
     '       x.bl_shpmt_gnrl_desc, x.bl_tot_items, x.bl_cntnrs_qty, x.bl_sta_cd,',
-    "       TO_CHAR(x.operation_yard_in, '%s') AS operation_yard_in" % DATETIME_MASK,
+    "       TO_CHAR(x.operation_yard_in, :GREGORIAN_DATETIME_FORMAT) AS operation_yard_in",
     '  FROM vssl_bls x, bl_owners bo',
     ' WHERE ' + MASTER,
     '   AND bo.port_cd (+) = x.port_cd AND bo.mfst_nbr (+) = x.mfst_nbr AND bo.mfst_dt (+) = x.mfst_dt',

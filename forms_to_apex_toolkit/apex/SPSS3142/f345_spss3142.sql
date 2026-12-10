@@ -327,7 +327,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(83142001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(83142001000020)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0637\0644\0628')
-,p_format_mask=>'DD-MM-YYYY HH24:MI:SS'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'REQ_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -708,7 +708,7 @@ wwv_flow_api.create_page_plug(
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(cir.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               cir.port_cd, sdp.port_name, cir.cntnr_in_out_req_isn, cir.rep_nbr, rep.rep_name, cir.cntnr_mrk,',
 '               cnt.cntnr_type AS cntnr_type_name, rt.rv_meaning AS cntnr_req_type_name,',
-'               TO_CHAR(cir.req_date, ''DD-MM-YYYY HH24:MI:SS'') AS req_date, st.rv_meaning AS req_status_name',
+'               TO_CHAR(cir.req_date, :GREGORIAN_DATETIME_FORMAT) AS req_date, st.rv_meaning AS req_status_name',
 '          FROM cntnrs_in_out_request cir, sd_ports sdp, reps rep, cntnr_types cnt, cg_ref_codes rt, cg_ref_codes st',
 '         WHERE cir.cntnr_req_type = 2',
 '           AND cir.port_cd = :P_CURR_PORT_CD',

@@ -73,7 +73,7 @@ ITEM_OPTS = '#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 # Tabs Container: simple tabs, as SPSS2110 (user report 2026-12-03 "tabs not work", rule 4c.3i)
 TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
 HIJRI_PLACEHOLDER = 'placeholder="%s"' % 'سنة-شهر-يوم'   # FORMS_APX.HIJRI_DATE_FORMAT default YYYY-MM-MI
-DATETIME_MASK = 'DD-MM-YYYY HH24:MI:SS'
+DATETIME_MASK = '&GREGORIAN_DATETIME_FORMAT.'   # common format (FORMS_APX 008, user 2026-12-10)
 SAVED = 'تم الحفظ بنجاح'
 DELETE_CONFIRM = 'هل أنت متأكد من عملية الحذف'     # FORM.KEY-DELREC STR.DispAlert(..., 'WARNING')
 

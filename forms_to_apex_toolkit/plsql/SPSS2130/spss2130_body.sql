@@ -13,7 +13,7 @@ SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE BODY LIB_APX_USR.SPSS2130
 AS
-    c_datetime_format  CONSTANT VARCHAR2(30) := 'DD-MM-YYYY HH24:MI:SS';   -- OPERATION_YARD_IN (Forms DD-MM-RRRR HH24:MI:SS)
+    c_datetime_format CONSTANT VARCHAR2(30) := FORMS_APX.GREGORIAN_DATETIME_FORMAT;   -- common format of the application (FORMS_APX 008, user 2026-12-10)   -- OPERATION_YARD_IN (Forms DD-MM-RRRR HH24:MI:SS)
     c_page_bl_cntnrs   CONSTANT NUMBER := 9007;   -- LOV_BL_CNTNRS (SPSS2120 export)
     c_page_bl_items    CONSTANT NUMBER := 9009;   -- LOV_VSSL_BL_ITEMS (this export)
     c_page_bl_dlvry    CONSTANT NUMBER := 9010;   -- LOV_BL_DLVRY (this export)

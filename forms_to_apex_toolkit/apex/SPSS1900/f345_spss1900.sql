@@ -278,7 +278,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(190001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(190001000020)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0628\062F\0627\064A\0629(\0645)')
-,p_format_mask=>'DD-MM-YYYY'
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_source=>'START_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -301,7 +301,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(190001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(190001000020)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0646\0647\0627\064A\0629(\0645)')
-,p_format_mask=>'DD-MM-YYYY'
+,p_format_mask=>'&GREGORIAN_DATE_FORMAT.'
 ,p_source=>'END_DATE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_DATE_PICKER_JET'
@@ -456,7 +456,7 @@ wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(190006000020)
 ,p_validation_name=>'END_DATE VALIDATION'
 ,p_validation_sequence=>20
-,p_validation=>'RETURN SPSS1900.END_DATE_VALIDATION(P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_END_DATE => TO_DATE(:P1900_END_DATE, ''DD-MM-YYYY''));'
+,p_validation=>'RETURN SPSS1900.END_DATE_VALIDATION(P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_END_DATE => TO_DATE(:P1900_END_DATE, :GREGORIAN_DATE_FORMAT));'
 ,p_validation2=>'PLSQL'
 ,p_validation_type=>'FUNC_BODY_RETURNING_ERR_TEXT'
 ,p_validation_condition=>':REQUEST IN (''CREATE'', ''SAVE'')'
@@ -568,7 +568,7 @@ wwv_flow_api.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'PRE-UPDATE'
-,p_process_sql_clob=>'SPSS1900.PRE_UPDATE(P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_SETTING_NAME => :P1900_SETTING_NAME);'
+,p_process_sql_clob=>'SPSS1900.PRE_UPDATE(P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_SETTING_NAME => :P1900_SETTING_NAME);'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>':P0_PAGE_PK IS NOT NULL AND :REQUEST = ''SAVE'''
@@ -684,7 +684,7 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SPSS1900.SETTING_NAME_VALIDATE_ITEM(P_SETTING_NAME => :P1900_SETTING_NAME, P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_PORT_CD => :P1900_PORT_CD, P_PAGE_PK => :P0_PAGE_PK);'
+,p_attribute_01=>'SPSS1900.SETTING_NAME_VALIDATE_ITEM(P_SETTING_NAME => :P1900_SETTING_NAME, P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_PORT_CD => :P1900_PORT_CD, P_PAGE_PK => :P0_PAGE_PK);'
 ,p_attribute_02=>'P1900_SETTING_NAME,P1900_START_DATE,P1900_PORT_CD'
 ,p_attribute_03=>'P1900_SETTING_NAME'
 ,p_attribute_05=>'#SQLERRM#'
@@ -711,7 +711,7 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SPSS1900.START_DATE_WHEN_VALIDATE_ITEM(P_SETTING_NAME => :P1900_SETTING_NAME, P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_END_DATE => TO_DATE(:P1900_END_DATE, ''DD-MM-YYYY''), P_PORT_CD => :P1900_PORT_CD, P_PAGE_PK => :P0_PAGE_PK);'
+,p_attribute_01=>'SPSS1900.START_DATE_WHEN_VALIDATE_ITEM(P_SETTING_NAME => :P1900_SETTING_NAME, P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_END_DATE => TO_DATE(:P1900_END_DATE, :GREGORIAN_DATE_FORMAT), P_PORT_CD => :P1900_PORT_CD, P_PAGE_PK => :P0_PAGE_PK);'
 ,p_attribute_02=>'P1900_SETTING_NAME,P1900_START_DATE,P1900_PORT_CD,P1900_END_DATE'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
@@ -737,7 +737,7 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SPSS1900.END_DATE_VALIDATION(P_START_DATE => TO_DATE(:P1900_START_DATE, ''DD-MM-YYYY''), P_END_DATE => TO_DATE(:P1900_END_DATE, ''DD-MM-YYYY'')));'
+,p_attribute_01=>'FORMS_APX.CHECK_ERROR(SPSS1900.END_DATE_VALIDATION(P_START_DATE => TO_DATE(:P1900_START_DATE, :GREGORIAN_DATE_FORMAT), P_END_DATE => TO_DATE(:P1900_END_DATE, :GREGORIAN_DATE_FORMAT)));'
 ,p_attribute_02=>'P1900_START_DATE,P1900_END_DATE'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
@@ -846,7 +846,7 @@ wwv_flow_api.create_page_plug(
 'SELECT x.*',
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(sfs.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               sfs.port_cd, sdp.port_name, sfs.setting_name, sfs.setting_description,',
-'               TO_CHAR(sfs.start_date, ''DD-MM-YYYY'') AS start_date, TO_CHAR(sfs.end_date, ''DD-MM-YYYY'') AS end_date,',
+'               TO_CHAR(sfs.start_date, :GREGORIAN_DATE_FORMAT) AS start_date, TO_CHAR(sfs.end_date, :GREGORIAN_DATE_FORMAT) AS end_date,',
 '               dt.rv_meaning AS setting_datatype_name, sfs.setting_value, st.rv_meaning AS rec_status_name',
 '          FROM strg_fees_settings sfs, sd_ports sdp, cg_ref_codes dt, cg_ref_codes st',
 '         WHERE sdp.port_cd (+) = sfs.port_cd',

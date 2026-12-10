@@ -73,7 +73,7 @@ F345 = dict(
     BUTTON='11621986167597869752', P0_ACTIONS='73488102084440079322')
 ITEM_OPTS = '#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 HIJRI_PLACEHOLDER = 'placeholder="%s"' % 'سنة-شهر-يوم'   # no Hijri item in this form (helper kept)
-DATE_MASK = 'DD-MM-YYYY HH24:MI:SS'   # Forms format mask of REQ_DATE (CGSO$GDATE_ARB)
+DATE_MASK = '&GREGORIAN_DATETIME_FORMAT.'   # common format (FORMS_APX 008); Forms format mask of REQ_DATE (CGSO$GDATE_ARB)
 
 # ============================================================================= design data (spec sections 4-10)
 RECORD = ':P0_PAGE_PK IS NOT NULL'   # a queried record: every item but REQ_STATUS has Update Allowed = false
@@ -213,7 +213,7 @@ SEARCH_SQL = '\n'.join([
     "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(cir.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
     '               cir.port_cd, sdp.port_name, cir.cntnr_in_out_req_isn, cir.rep_nbr, rep.rep_name, cir.cntnr_mrk,',
     '               cnt.cntnr_type AS cntnr_type_name, rt.rv_meaning AS cntnr_req_type_name,',
-    "               TO_CHAR(cir.req_date, 'DD-MM-YYYY HH24:MI:SS') AS req_date, st.rv_meaning AS req_status_name",
+    "               TO_CHAR(cir.req_date, :GREGORIAN_DATETIME_FORMAT) AS req_date, st.rv_meaning AS req_status_name",
     '          FROM cntnrs_in_out_request cir, sd_ports sdp, reps rep, cntnr_types cnt, cg_ref_codes rt, cg_ref_codes st',
     '         WHERE cir.cntnr_req_type = 2',
     '           AND cir.port_cd = :P_CURR_PORT_CD',

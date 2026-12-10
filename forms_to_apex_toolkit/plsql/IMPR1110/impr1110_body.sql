@@ -115,7 +115,7 @@ AS
         brkr_nbr      NUMBER           -- :PARAMETER.P_BRKR_NBR
     );
 
-    c_date_time_mask CONSTANT VARCHAR2(30) := 'YYYY/MM/DD HH24:MI:SS';   -- Forms PLSQL_DATE_FORMAT (PRE-FORM), LST_TRAN_DT
+    c_date_time_mask CONSTANT VARCHAR2(30) := FORMS_APX.GREGORIAN_DATETIME_FORMAT;   -- common format of the application (FORMS_APX 008, user 2026-12-10)   -- Forms PLSQL_DATE_FORMAT (PRE-FORM), LST_TRAN_DT
     TYPE t_vc_tab IS TABLE OF VARCHAR2(4000) INDEX BY PLS_INTEGER;
     g_fun_cd     t_vc_tab;     -- function codes switched by ADJ_FUNS (TMPLT.ENABLE_FUN / DISABLE_FUN)
     g_fun_on     t_vc_tab;     -- Y / N

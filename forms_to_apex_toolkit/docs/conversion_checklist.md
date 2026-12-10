@@ -46,3 +46,4 @@ memory note, just keep the call in the generator.
 - Reviews and findings are written in Arabic.
 - **Required / Enabled are inherited from CIC_OLB (CLAUDE.md 3l):** read them in the digest (`req=Y`, `!e`), not only the XML attribute; `build_full_app.py` enforces it (`scripts/inherited_required.py`).
 - **Hijri dates (CLAUDE.md 3m):** `CGSO$HDATE*` parent or mask `MI-MM-RRRR` = Hijri text + class `hijri-date-default` when entered; `build_full_app.py` enforces it (`scripts/hijri_items.py`).
+- **Date formats (CLAUDE.md 3m):** masks only `&HIJRI_DATE_FORMAT.` / `&GREGORIAN_DATE_FORMAT.` / `&GREGORIAN_DATETIME_FORMAT.`, SQL `TO_CHAR(x, :GREGORIAN_DATE_FORMAT)`, packages `FORMS_APX.GREGORIAN_*_FORMAT`; no per-page format item (`scripts/date_formats.py`).

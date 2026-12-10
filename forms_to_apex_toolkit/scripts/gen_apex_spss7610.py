@@ -53,7 +53,7 @@ R_M, R_T1, R_T1P1, R_T1P2 = '7610:plug:PC_VSL_PRE_ARVLS', '7610:plug:CG_TAB_1', 
 R_TABS = '7610:plug:CG_M_TAB_1'
 R_MSG = '7610:plug:PAGE_MESSAGE'
 R_APRVLS = '7610:plug:PC_VSL_APRVLS'
-DATE_MASK = 'YYYY/MM/DD HH24:MI'       # PRE-FORM NLS_DATE_FORMAT YYYY/MM/DD HH24:MI:SS (Gregorian)
+DATE_MASK = '&GREGORIAN_DATETIME_FORMAT.'   # common Gregorian date + time format (FORMS_APX 008, user 2026-12-10)
 EDITABLE = "NVL(:P7610_APPROVAL_MODE, 'N') = 'Y'"
 
 S_ = 'PC_VSL_PRE_ARVLS.'
@@ -115,7 +115,7 @@ def detail(table, alias, cols):
         '   AND %s.port_cd = pvpr.port_cd AND %s.doc_ref_no = pvpr.doc_ref_no' % (alias, alias)])
 
 def dt(alias, c):
-    return "TO_CHAR(%s.%s, '%s') AS %s" % (alias, c, DATE_MASK, c)
+    return "TO_CHAR(%s.%s, :GREGORIAN_DATETIME_FORMAT) AS %s" % (alias, c, c)
 
 DOCS_SQL = detail('pc_vsl_docs', 'pvd',
                   'pvd.item_seq,\n       (SELECT rc.rv_meaning FROM cg_ref_codes rc WHERE rc.rv_domain = \'PC_VSL_DOC_TYPES\''
@@ -263,7 +263,7 @@ SEARCH_SQL = '\n'.join([
     'SELECT x.*',
     "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(pvpr.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
     '               pvpr.doc_ref_no, pvpr.port_cd, sdp.port_name AS sdp_port_name, pvpr.call_sign, pvpr.vssl_imo_no,',
-    "               TO_CHAR(pvpr.eta_dt, '%s') AS eta_dt, TO_CHAR(pvpr.etd_dt, '%s') AS etd_dt," % (DATE_MASK, DATE_MASK),
+    "               TO_CHAR(pvpr.eta_dt, :GREGORIAN_DATETIME_FORMAT) AS eta_dt, TO_CHAR(pvpr.etd_dt, :GREGORIAN_DATETIME_FORMAT) AS etd_dt",
     '               pvpr.marine_agent_name',
     '          FROM pc_vsl_pre_arvls pvpr, sd_ports sdp',
     '         WHERE sdp.port_cd (+) = pvpr.port_cd) x',

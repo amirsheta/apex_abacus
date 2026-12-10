@@ -864,7 +864,7 @@ wwv_flow_api.create_page_plug(
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block PC_VSL_PIER_ASSIGNS of the record (relation CGFK$..._PVPR_FK: PORT_CD + DOC_REF_NO). No ORDER BY.',
-'SELECT ROWIDTOCHAR(pvpa.ROWID) AS row_id, pvpa.item_seq, pvpa.port_contractor, TO_CHAR(pvpa.estmt_dock_dt, ''YYYY/MM/DD HH24:MI'') AS estmt_dock_dt,',
+'SELECT ROWIDTOCHAR(pvpa.ROWID) AS row_id, pvpa.item_seq, pvpa.port_contractor, TO_CHAR(pvpa.estmt_dock_dt, :GREGORIAN_DATETIME_FORMAT) AS estmt_dock_dt,',
 '       pvpa.pier1, pvpa.pier2, pvpa.pier3, pvpa.pier4',
 '  FROM pc_vsl_pre_arvls pvpr, pc_vsl_pier_assigns pvpa',
 ' WHERE pvpr.ROWID = CHARTOROWID(:P0_PAGE_PK)',
@@ -1206,11 +1206,11 @@ wwv_flow_api.create_page_plug(
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block PC_VSL_ACTL_ARVLS of the record (relation CGFK$..._PVPR_FK: PORT_CD + DOC_REF_NO). No ORDER BY.',
-'SELECT ROWIDTOCHAR(pvaa.ROWID) AS row_id, TO_CHAR(pvaa.first_call_dt, ''YYYY/MM/DD HH24:MI'') AS first_call_dt,',
-'       TO_CHAR(pvaa.actl_arvl_dt, ''YYYY/MM/DD HH24:MI'') AS actl_arvl_dt,',
-'       TO_CHAR(pvaa.anchor_inr_dt, ''YYYY/MM/DD HH24:MI'') AS anchor_inr_dt,',
-'       TO_CHAR(pvaa.anchor_out_dt, ''YYYY/MM/DD HH24:MI'') AS anchor_out_dt, pvaa.pilot_name,',
-'       TO_CHAR(pvaa.pilot_dprt_dt, ''YYYY/MM/DD HH24:MI'') AS pilot_dprt_dt, TO_CHAR(pvaa.pilot_on_board_dt, ''YYYY/MM/DD HH24:MI'') AS pilot_on_board_dt, TO_CHAR(pvaa.vsl_on_pier_dt, ''YYYY/MM/DD HH24:MI'') AS vsl_on_pier_dt, TO_CHAR(pvaa.pilot_left_dt, ''YYYY/MM/DD HH24:MI'') AS pilot_left_dt',
+'SELECT ROWIDTOCHAR(pvaa.ROWID) AS row_id, TO_CHAR(pvaa.first_call_dt, :GREGORIAN_DATETIME_FORMAT) AS first_call_dt,',
+'       TO_CHAR(pvaa.actl_arvl_dt, :GREGORIAN_DATETIME_FORMAT) AS actl_arvl_dt,',
+'       TO_CHAR(pvaa.anchor_inr_dt, :GREGORIAN_DATETIME_FORMAT) AS anchor_inr_dt,',
+'       TO_CHAR(pvaa.anchor_out_dt, :GREGORIAN_DATETIME_FORMAT) AS anchor_out_dt, pvaa.pilot_name,',
+'       TO_CHAR(pvaa.pilot_dprt_dt, :GREGORIAN_DATETIME_FORMAT) AS pilot_dprt_dt, TO_CHAR(pvaa.pilot_on_board_dt, :GREGORIAN_DATETIME_FORMAT) AS pilot_on_board_dt, TO_CHAR(pvaa.vsl_on_pier_dt, :GREGORIAN_DATETIME_FORMAT) AS vsl_on_pier_dt, TO_CHAR(pvaa.pilot_left_dt, :GREGORIAN_DATETIME_FORMAT) AS pilot_left_dt',
 '  FROM pc_vsl_pre_arvls pvpr, pc_vsl_actl_arvls pvaa',
 ' WHERE pvpr.ROWID = CHARTOROWID(:P0_PAGE_PK)',
 '   AND pvaa.port_cd = pvpr.port_cd AND pvaa.doc_ref_no = pvpr.doc_ref_no'))
@@ -1784,7 +1784,7 @@ wwv_flow_api.create_page_plug(
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block PC_VSL_CMPLT_CRTFCTS of the record (relation CGFK$..._PVPR_FK: PORT_CD + DOC_REF_NO). No ORDER BY.',
-'SELECT ROWIDTOCHAR(pvcc.ROWID) AS row_id, TO_CHAR(pvcc.start_actn_dt, ''YYYY/MM/DD HH24:MI'') AS start_actn_dt, TO_CHAR(pvcc.end_actn_dt, ''YYYY/MM/DD HH24:MI'') AS end_actn_dt,',
+'SELECT ROWIDTOCHAR(pvcc.ROWID) AS row_id, TO_CHAR(pvcc.start_actn_dt, :GREGORIAN_DATETIME_FORMAT) AS start_actn_dt, TO_CHAR(pvcc.end_actn_dt, :GREGORIAN_DATETIME_FORMAT) AS end_actn_dt,',
 '       pvcc.file_path, pvcc.complt_crtfct_file',
 '  FROM pc_vsl_pre_arvls pvpr, pc_vsl_cmplt_crtfcts pvcc',
 ' WHERE pvpr.ROWID = CHARTOROWID(:P0_PAGE_PK)',
@@ -2180,11 +2180,11 @@ wwv_flow_api.create_page_plug(
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '-- block PC_VSL_ACTL_DPRLS of the record (relation CGFK$..._PVPR_FK: PORT_CD + DOC_REF_NO). No ORDER BY.',
 'SELECT ROWIDTOCHAR(pcad.ROWID) AS row_id, pcad.pilot_name, pcad.no_of_tugs,',
-'       TO_CHAR(pcad.actl_dprl_dt, ''YYYY/MM/DD HH24:MI'') AS actl_dprl_dt,',
-'       TO_CHAR(pcad.last_call_dt, ''YYYY/MM/DD HH24:MI'') AS last_call_dt,',
-'       TO_CHAR(pcad.vsl_on_pier_dt, ''YYYY/MM/DD HH24:MI'') AS vsl_on_pier_dt,',
-'       TO_CHAR(pcad.anchor_out_dt, ''YYYY/MM/DD HH24:MI'') AS anchor_out_dt,',
-'       TO_CHAR(pcad.anchor_inr_dt, ''YYYY/MM/DD HH24:MI'') AS anchor_inr_dt',
+'       TO_CHAR(pcad.actl_dprl_dt, :GREGORIAN_DATETIME_FORMAT) AS actl_dprl_dt,',
+'       TO_CHAR(pcad.last_call_dt, :GREGORIAN_DATETIME_FORMAT) AS last_call_dt,',
+'       TO_CHAR(pcad.vsl_on_pier_dt, :GREGORIAN_DATETIME_FORMAT) AS vsl_on_pier_dt,',
+'       TO_CHAR(pcad.anchor_out_dt, :GREGORIAN_DATETIME_FORMAT) AS anchor_out_dt,',
+'       TO_CHAR(pcad.anchor_inr_dt, :GREGORIAN_DATETIME_FORMAT) AS anchor_inr_dt',
 '  FROM pc_vsl_pre_arvls pvpr, pc_vsl_actl_dprls pcad',
 ' WHERE pvpr.ROWID = CHARTOROWID(:P0_PAGE_PK)',
 '   AND pcad.port_cd = pvpr.port_cd AND pcad.doc_ref_no = pvpr.doc_ref_no'))
@@ -3313,7 +3313,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(87610001000060)
 ,p_item_source_plug_id=>wwv_flow_api.id(87610001000030)
 ,p_prompt=>unistr('\0648\0642\062A \0627\0644\0648\0635\0648\0644 \0627\0644\0645\062A\0648\0642\0639')
-,p_format_mask=>'YYYY/MM/DD HH24:MI'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'ETA_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -3339,7 +3339,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(87610001000060)
 ,p_item_source_plug_id=>wwv_flow_api.id(87610001000030)
 ,p_prompt=>unistr('\0648\0642\062A \0627\0644\0645\063A\0627\062F\0631\0629 \0627\0644\0645\062A\0648\0642\0639')
-,p_format_mask=>'YYYY/MM/DD HH24:MI'
+,p_format_mask=>'&GREGORIAN_DATETIME_FORMAT.'
 ,p_source=>'ETD_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -3747,7 +3747,7 @@ wwv_flow_api.create_page_plug(
 'SELECT x.*',
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(pvpr.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               pvpr.doc_ref_no, pvpr.port_cd, sdp.port_name AS sdp_port_name, pvpr.call_sign, pvpr.vssl_imo_no,',
-'               TO_CHAR(pvpr.eta_dt, ''YYYY/MM/DD HH24:MI'') AS eta_dt, TO_CHAR(pvpr.etd_dt, ''YYYY/MM/DD HH24:MI'') AS etd_dt,',
+'               TO_CHAR(pvpr.eta_dt, :GREGORIAN_DATETIME_FORMAT) AS eta_dt, TO_CHAR(pvpr.etd_dt, :GREGORIAN_DATETIME_FORMAT) AS etd_dt',
 '               pvpr.marine_agent_name',
 '          FROM pc_vsl_pre_arvls pvpr, sd_ports sdp',
 '         WHERE sdp.port_cd (+) = pvpr.port_cd) x',

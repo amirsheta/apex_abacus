@@ -113,7 +113,7 @@ GRID_COLUMNS = [
          comment='Source: SPSS2151.CNTNRS_MOVMENTS.CNTNR_MRK (Char 25)'),
     dict(name='CNTNR_TYPE_CD', kind='DISPLAY', data_type='NUMBER', heading='نوع الحاوية',
          comment='Source: SPSS2151.CNTNRS_MOVMENTS.CNTNR_TYPE_CD (Number 3; LOV CGFK$CNTNRS_MOVMENTS_CNTNR_TYP = code only)'),
-    dict(name='MOVING_TIME', kind='DISPLAY', data_type='DATE', heading='التاريخ', mask='DD-MM-YYYY HH24:MI',
+    dict(name='MOVING_TIME', kind='DISPLAY', data_type='DATE', heading='التاريخ', mask='&GREGORIAN_DATETIME_FORMAT.',
          comment='Source: SPSS2151.CNTNRS_MOVMENTS.MOVING_TIME (Datetime, CGSO$GDATE_ARB, mask DD-MM-YYYY HH24:MI; ORDER BY 2 DESC)'),
     dict(name='CNTNR_LOC', kind='SELECT', data_type='NUMBER', heading='موقع الحاوية', lov='LOV_CNTNR_LOC',
          comment='Source: SPSS2151.CNTNRS_MOVMENTS.CNTNR_LOC (List Item, CG_REF_CODES CNTNR_LOC; meaning shown)'),

@@ -43,3 +43,9 @@
 
 ## الحالة
 NOT COMPILED / NOT IMPORTED. مفيش commit.
+
+## تصحيح 2026-12-10 (ORA-00904 "D"."SHIP_CD")
+- قائمة SPSS8170_MANIFESTS كانت معرّفة بعمود SHIP_CD ومخرج إضافي لـ P8170_SHIP_CD، والدالة LOV_APX.LOV_MANIFEST_NUMBERS
+  مالهاش عمود ship_cd، فـ APEX لما بيلف الاستعلام (SELECT ... FROM (...) "D") بيطلع ORA-00904. اتشال العمود والمخرج
+  والحقل المخفي P8170_SHIP_CD (التقرير مش بيستخدمه)، واتحط مكانه عمود رقم الرحلة VYG_NBR الموجود في الدالة.
+  LOV_APX من غير تغيير. باقي قوائم LOV_MANIFEST_NUMBERS في التطبيق (21 قائمة) اتراجعت: أعمدتها كلها موجودة.

@@ -31,7 +31,7 @@
 | CD_REJECT | 2 | STA_CD := 3 |
 | CD_ACCEPT | 1، 2 | يتحقق أن عدد الحاويات = CNTNR_COUNTS، ثم BL_STA_CD := 42 وCNTNR_STA_CD := 1 وحركة الحاوية (إعداد CNTNR_MOVMENT_DM364)، ثم STA_CD := 4 |
 | CD_CANCEL ACCEPTANCE | 4 | STA_CD := 2 |
-| CD_PRINT | عند وجود رقم تصريح | تقرير SPSS6610 (رابط ARD، **غير محوَّل**) |
+| CD_PRINT | عند وجود رقم تصريح | تقرير SPSS6610 (`SPSS6610_ARD`) |
 
 ## 4. الانحرافات D1..D14
 | # | Forms | APEX | الحالة |
@@ -45,14 +45,14 @@
 | D7 | تحقق رقم الحاوية / ENTRY_DT / الوكيل عند مغادرة الحقل | تحقق عند الحفظ (تحقق المانفيست فقط عند التغيير) | مُطبَّق |
 | D8 | CD_ACCEPT يعمل COMMIT بعد كل حركة حاوية | معاملة واحدة مع commit الصفحة | مُطبَّق |
 | D9 | رمز الوظيفة `CD_CANCEL ACCEPTANCE` يحتوي مسافة | اسم حدث jQuery بمسافة = حدثان، فالـ DA غالباً لن يعمل | **يحتاج قراراً** |
-| D10 | CALL_REP → التقرير SPSS6610 | رابط ARD، والتقرير غير محوَّل | معلَّق |
-| D11 | الإصدار 3 داخل PU SET_VERSION | `form_version.py` لا يتتبع الإجراءات المستدعاة، فيظهر 1 | معلَّق |
+| D10 | CALL_REP → التقرير SPSS6610 | `SPSS6610_ARD` (`plsql/SPSS6510/`)، التاريخ 'YYYY-MM-MI'، رقم التقرير `FORMS_APX.REPORT_NUMBER` (الحزمة 002) | تم 2026-12-10 |
+| D11 | الإصدار 3 داخل PU SET_VERSION | `form_version.py` صار يتتبع الإجراء المستدعى، فتظهر 3 (وSPSS2150 تظهر 2) | تم 2026-12-10 |
 | D12 | الكتلة قابلة للتعديل في كل الحالات (حتى بعد الاعتماد) | كما هو | يحتاج قراراً |
 | D13 | ADJ_FUNS: الحالة 1 لا تسمح بـ CD_TRNFR2REVIEW (الاعتماد مباشرة) | كما هو | يحتاج قراراً |
 | D14 | مسلسل الحاويات MAX على PERMIT_NBR/DT دون PORT_CD | كما هو | مُطبَّق |
 
 ## 5. الصلاحيات المطلوبة (LIB_APX_USR)
-- SELECT: SD_PORTS, SHPG_AGNTS, VSSL_MFSTS, VSSL_BL_ITEMS, CNTNR_TYPES, CG_REF_CODES, SC_SYSTEM_OBJECTS, SC_PORT_SETTING
+- SELECT: SD_PORTS, (التقرير أيضاً: EXIT_CNTNR_PERMITS / EXIT_CNTNR_DETAILS / VSSL_MFSTS / CG_REF_CODES) SHPG_AGNTS, VSSL_MFSTS, VSSL_BL_ITEMS, CNTNR_TYPES, CG_REF_CODES, SC_SYSTEM_OBJECTS, SC_PORT_SETTING
 - DML: EXIT_CNTNR_PERMITS, EXIT_CNTNR_DETAILS
 - SELECT, UPDATE: VSSL_BLS, VSSL_CNTNRS
 - EXECUTE: REVENUE, GNRL, SEA_SHPMT, FORMS_APX

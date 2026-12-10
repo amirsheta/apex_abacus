@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 043
+-- Version     : 044
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -204,11 +204,13 @@
 --                          CHPT_CODE, CHPT_ARBC_DESC) and LOV_CHAPTER_HARMONIZED_TARIFF (LOV form LOV_HARM_TARIFF with
 --                          P_CHPT_CODE: tariff items of the chapter item, every item when it is empty). Existing
 --                          functions unchanged. Previous version: rollback/LOV_APX/v042/
+--               2026-12-10 Claude Code 044 SPSS8193: LOV_BROKER_DECLARATIONS gets a DCLTN_ISN column (Additional
+--                          Output, :GLOBAL.DCLTN_ISN); R = D = DCLTN_NBR unchanged. Other functions unchanged. Previous version: rollback/LOV_APX/v043/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '043';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '044';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -688,9 +690,9 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Source: SPSS8193 PU CHECK_LIST_VAL (D_DCLTN_NBR KEY-LISTVAL / LOV_DECLT_NBR) -> LOV form LOV_BRKR_DCLTNS (PORT_CD,
     --         DCLTN_TYPE_CD; DCLTN_NBR = the Popup LOV search; P_SELECT / P_LIC_TYPE / DCLTN_STA_CD not sent, so the
     --         WHERE is (NVL(DEC_DHL, 0) = 1 OR DCLTN_STA_CD = DCLTN_STA_CD); ORDER BY DCLTN_DT DESC, DCLTN_NBR DESC).
-    --         R = D = DCLTN_NBR (the number repeats: no manual entry), DCLTN_DT Hijri text = :GLOBAL.DCLTN_DT
-    --         (Additional Output), TYPE_NAME, DCLTN_STA_DESC, importer / exporter name (POST-QUERY of the LOV form:
-    --         IMPR_NBR for an import declaration (types 1, 2), AGENT_NBR otherwise). Version 038.
+    --         R = D = DCLTN_NBR (the number repeats: no manual entry), columns DCLTN_ISN / DCLTN_DT Hijri text =
+    --         :GLOBAL.DCLTN_ISN / DCLTN_DT (Additional Outputs), TYPE_NAME, DCLTN_STA_DESC, importer / exporter name (POST-QUERY of the LOV form:
+    --         IMPR_NBR for an import declaration (types 1, 2), AGENT_NBR otherwise). Version 038, DCLTN_ISN column since 044.
     FUNCTION LOV_BROKER_DECLARATIONS (P_PORT_ITEM       IN VARCHAR2,
                                       P_DCLTN_TYPE_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
@@ -1706,7 +1708,7 @@ AS
        RETURN VARCHAR2
     IS
     BEGIN
-       RETURN    c_lov_select || 'd.dcltn_nbr d, d.dcltn_nbr r, d.dcltn_nbr, '
+       RETURN    c_lov_select || 'd.dcltn_nbr d, d.dcltn_nbr r, d.dcltn_isn, '
               || HIJRI_TEXT_SQL ('d.dcltn_dt') || ' dcltn_dt, dt.type_name, ds.dcltn_sta_desc,'
               || ' NVL(imp.arbc_impr_name, ''غير معروف'') impr_name'
               || ' FROM declarations d, dcltn_types dt, dcltn_status ds, importers imp'

@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS6510   (matches spss6510_spec.sql - f345 standard)
--- Source form : SPSS6510.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS6510.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-08
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -107,11 +107,11 @@ AS
 
     -- the report module of a function (FUN_MODULE of SC_SYSTEM_OBJECTS, as SPSS4200.called_module)
     PROCEDURE called_module (p_code IN VARCHAR2, p_module_id IN NUMBER, p_file OUT VARCHAR2, p_name OUT VARCHAR2,
-                             p_seq_no OUT NUMBER)
+                             p_sysobj_id OUT NUMBER)
     IS
     BEGIN
-        SELECT UPPER(REGEXP_REPLACE(TRIM(t.sys_os_file_name), '\..*$', '')), t.sys_aname, t.seq_no
-          INTO p_file, p_name, p_seq_no
+        SELECT UPPER(REGEXP_REPLACE(TRIM(t.sys_os_file_name), '\..*$', '')), t.sys_aname, t.sysobj_id
+          INTO p_file, p_name, p_sysobj_id
           FROM sc_system_objects f, sc_system_objects t
          WHERE UPPER(TRIM(f.sys_os_file_name)) = p_code AND f.mainsysobj_id = p_module_id AND f.sys_status = 1
            AND t.sysobj_id = f.fun_module AND t.sys_type IN (5, 6) AND t.sys_status = 1 AND ROWNUM = 1;
@@ -464,19 +464,21 @@ AS
         v_confirm VARCHAR2(4000);
         v_file    VARCHAR2(200);
         v_name    sc_system_objects.sys_aname%TYPE;
-        v_seq     NUMBER;
+        v_report  NUMBER;
     BEGIN
         CHECK_FUNCTION(v_code, P_PAGE_PK, v_confirm);
         P_CALL_TARGET := 'NONE';
         IF v_code IN ('CD_TRNFR2REVIEW', 'CD_REJECT', 'CD_ACCEPT', 'CD_CANCEL ACCEPTANCE') THEN
             P_CALL_TARGET := 'SUBMIT';                          -- EXEC_FUNS on submit (request EXECUTE_FUNCTION)
         ELSIF v_code = 'CD_PRINT' THEN
-            -- PU CALL_REP: P_PORT_CD, P_PERMIT_NBR, P_PERMIT_DT (MI-MM-YYYY) of report SPSS6610 (FUN_MODULE 8682)
-            -- TODO: MISSING SOURCE report SPSS6610 is not converted yet: SPSS6610_ARD expected
-            called_module(v_code, P_MODULE_ID, v_file, v_name, v_seq);
+            -- PU CALL_REP: P_PORT_CD, P_PERMIT_NBR, P_PERMIT_DT of report SPSS6610 (FUN_MODULE 8682) ->
+            -- SPSS6610_ARD.ARD_SPSS6610 (plsql/SPSS6510/SPSS6610_ARD_*.sql; dates 'YYYY-MM-MI' as every ARD package,
+            -- the RDF had TO_DATE(:P_PERMIT_DT, 'MI-MM-YYYY')); report number = FORMS_APX.REPORT_NUMBER (version 002)
+            called_module(v_code, P_MODULE_ID, v_file, v_name, v_report);
             P_CALL_URL := ard_link(v_file, apex_t_varchar2(TO_CHAR(v_ec.port_cd), TO_CHAR(v_ec.permit_nbr),
-                                                           TO_CHAR(v_ec.permit_dt, 'MI-MM-YYYY'),
-                                                           TO_CHAR(P_CURR_PORT_CD), v_name, '0-' || v_seq));
+                                                           TO_CHAR(v_ec.permit_dt, 'YYYY-MM-MI'),
+                                                           TO_CHAR(P_CURR_PORT_CD), v_name,
+                                                           FORMS_APX.REPORT_NUMBER(TO_CHAR(v_report))));
             P_CALL_TARGET := '_blank';
         ELSE
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_unknown_fun);  -- TMPLT EXECUTE_FUNCTION: code not found

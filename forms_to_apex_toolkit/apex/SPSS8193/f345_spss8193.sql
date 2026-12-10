@@ -35,7 +35,7 @@ end;
 
 prompt --application/shared_components/user_interface/lovs/lov_broker_declarations
 begin
--- Source: SPSS8193 PA.D_DCLTN_NBR KEY-LISTVAL / LOV_DECLT_NBR -> PU CHECK_LIST_VAL (LOV form LOV_BRKR_DCLTNS: PORT_CD, DCLTN_TYPE_CD; :GLOBAL.DCLTN_DT = Additional Output; bound to P8193_PORT_CD / P8193_DCLTN_TYPE - LOV_APX 038) / spec 6
+-- Source: SPSS8193 PA.D_DCLTN_NBR KEY-LISTVAL / LOV_DECLT_NBR -> PU CHECK_LIST_VAL (LOV form LOV_BRKR_DCLTNS: PORT_CD, DCLTN_TYPE_CD; :GLOBAL.DCLTN_ISN / DCLTN_DT = Additional Outputs; bound to P8193_PORT_CD / P8193_DCLTN_TYPE - LOV_APX 038, DCLTN_ISN column since 044) / spec 6
 wwv_flow_api.create_list_of_values(
  p_id=>wwv_flow_api.id(8819305000010)
 ,p_lov_name=>'LOV_BROKER_DECLARATIONS'
@@ -88,9 +88,18 @@ wwv_flow_api.create_list_of_values_cols(
 wwv_flow_api.create_list_of_values_cols(
  p_id=>wwv_flow_api.id(8819306000060)
 ,p_lov_id=>wwv_flow_api.id(8819305000010)
+,p_query_column_name=>'DCLTN_ISN'
+,p_heading=>unistr('\0627\0644\0631\0642\0645 \0627\0644\0645\0628\062F\0626\064A')
+,p_display_sequence=>60
+,p_data_type=>'NUMBER'
+,p_is_visible=>'N'
+);
+wwv_flow_api.create_list_of_values_cols(
+ p_id=>wwv_flow_api.id(8819306000070)
+,p_lov_id=>wwv_flow_api.id(8819305000010)
 ,p_query_column_name=>'R'
 ,p_heading=>unistr('\0631\0642\0645 \0627\0644\0628\064A\0627\0646')
-,p_display_sequence=>60
+,p_display_sequence=>70
 ,p_data_type=>'NUMBER'
 ,p_is_visible=>'N'
 );
@@ -250,14 +259,24 @@ wwv_flow_api.create_page_item(
 ,p_attribute_03=>'N'
 ,p_attribute_04=>'N'
 ,p_attribute_05=>'Y'
-,p_attribute_10=>'DCLTN_DT:P8193_START_DT'
+,p_attribute_10=>'DCLTN_ISN:P8193_P_DCLTN_ISN,DCLTN_DT:P8193_START_DT'
 ,p_item_comment=>'Source: SPSS8193.PA.D_DCLTN_NBR (Number, Required; KEY-LISTVAL / LOV_DECLT_NBR -> LOV form LOV_BRKR_DCLTNS = Popup LOV; the number repeats every year: no manual entry - spec D2)'
 ,p_ajax_items_to_submit=>'P8193_DCLTN_TYPE,P8193_PORT_CD'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(88193004000050)
-,p_name=>'P8193_START_DT'
+,p_name=>'P8193_P_DCLTN_ISN'
 ,p_item_sequence=>50
+,p_item_plug_id=>wwv_flow_api.id(88193001000020)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_is_persistent=>'N'
+,p_attribute_01=>'N'
+,p_item_comment=>'Source: SPSS8193.PA.P_DCLTN_ISN (hidden Forms item; :GLOBAL.DCLTN_ISN of the LOV form = Additional Output of P8193_D_DCLTN_NBR)'
+);
+wwv_flow_api.create_page_item(
+ p_id=>wwv_flow_api.id(88193004000060)
+,p_name=>'P8193_START_DT'
+,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(88193001000020)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0628\064A\0627\0646')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -276,7 +295,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8193.PA.START_DT (Datetime, Required, non-database; :GLOBAL.DCLTN_DT of the LOV form, Hijri text = Additional Output, read-only - spec D2)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88193004000060)
+ p_id=>wwv_flow_api.id(88193004000070)
 ,p_name=>'P8193_REPORT'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(88193001000010)
@@ -287,7 +306,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8193 report screen - the f345 report-page flag: page 0 shows only REPORT_PRINT, CLEAR, BACK when P<page>_REPORT exists (scripts/report_toolbar.py, DEC-018); no Forms item'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88193004000070)
+ p_id=>wwv_flow_api.id(88193004000080)
 ,p_name=>'P8193_HERO_TITLE'
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(88193001000010)
@@ -297,7 +316,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8193.TITLE.SCREEN_NAME (:PARAMETER.P_MODULE_NAME) - hero, sent to the report as P_MODULE_NAME'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88193004000080)
+ p_id=>wwv_flow_api.id(88193004000090)
 ,p_name=>'P8193_MODULE_ID'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(88193001000010)
@@ -308,7 +327,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8193 :PARAMETER.P_MODULE_ID (f345, kept by SCREEN ENTRY RESET)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88193004000090)
+ p_id=>wwv_flow_api.id(88193004000100)
 ,p_name=>'P8193_REPORT_NO'
 ,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(88193001000010)
@@ -318,7 +337,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8193.REPORT_NO (P_SYS_ID - P_REP_NO, WHEN-NEW-FORM-INSTANCE) - report parameter P_REPORT_NO'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88193004000100)
+ p_id=>wwv_flow_api.id(88193004000110)
 ,p_name=>'P8193_P_CURR_PORT_NAME'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(88193001000010)
@@ -328,7 +347,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8193 :P_CURR_PORT_NAME (port name of the user, WHEN-NEW-FORM-INSTANCE) - hero'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88193004000110)
+ p_id=>wwv_flow_api.id(88193004000120)
 ,p_name=>'P8193_REPORT_URL'
 ,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(88193001000010)
@@ -431,8 +450,8 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'
 ,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SPSS8193.PRINT_CHECK_VAL(P_PORT_CD => :P8193_PORT_CD, P_DCLTN_TYPE => :P8193_DCLTN_TYPE, P_D_DCLTN_NBR => :P8193_D_DCLTN_NBR, P_START_DT => :P8193_START_DT, P_REPORT_NO => :P8193_REPORT_NO, P_HERO_TITLE => :P8193_HERO_TITLE, P_CURR_PORT_CD => :P_CURR_PORT_CD, P_REPORT_URL => :P8193_REPORT_URL);'
-,p_attribute_02=>'P8193_PORT_CD,P8193_DCLTN_TYPE,P8193_D_DCLTN_NBR,P8193_START_DT,P8193_REPORT_NO,P8193_HERO_TITLE,P8193_REPORT_URL'
+,p_attribute_01=>'SPSS8193.PRINT_CHECK_VAL(P_PORT_CD => :P8193_PORT_CD, P_DCLTN_TYPE => :P8193_DCLTN_TYPE, P_D_DCLTN_NBR => :P8193_D_DCLTN_NBR, P_P_DCLTN_ISN => :P8193_P_DCLTN_ISN, P_START_DT => :P8193_START_DT, P_REPORT_NO => :P8193_REPORT_NO, P_HERO_TITLE => :P8193_HERO_TITLE, P_CURR_PORT_CD => :P_CURR_PORT_CD, P_REPORT_URL => :P8193_REPORT_URL);'
+,p_attribute_02=>'P8193_PORT_CD,P8193_DCLTN_TYPE,P8193_D_DCLTN_NBR,P8193_P_DCLTN_ISN,P8193_START_DT,P8193_REPORT_NO,P8193_HERO_TITLE,P8193_REPORT_URL'
 ,p_attribute_03=>'P8193_REPORT_URL'
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'

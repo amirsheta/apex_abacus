@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS8193   (matches spss8193_spec.sql - f345 standard)
--- Source form : SPSS8193.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS8193.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-09   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK, no V('...'),
 --        parameters named after their binds without I_ / IO_ / O_; inside SQL every parameter is qualified with its
@@ -161,6 +161,7 @@ AS
     PROCEDURE PRINT_CHECK_VAL (P_PORT_CD          IN  VARCHAR2,
                                P_DCLTN_TYPE       IN  VARCHAR2,
                                P_D_DCLTN_NBR      IN  VARCHAR2,
+                               P_P_DCLTN_ISN      IN  VARCHAR2,
                                P_START_DT         IN  VARCHAR2,
                                P_REPORT_NO        IN  VARCHAR2,
                                P_HERO_TITLE       IN  VARCHAR2,
@@ -175,7 +176,8 @@ AS
         v_dcltn_nbr   VARCHAR2(100) := page_value(P_D_DCLTN_NBR);
         v_dcltn_dt    DATE;
         v_dcltn_mode  NUMBER;
-        v_dcltn_isn   NUMBER;
+        v_dcltn_isn   NUMBER := number_or_null(P_P_DCLTN_ISN);
+        v_found       NUMBER;
     BEGIN
         IF v_dcltn_nbr IS NULL THEN
             FORMS_APX.CHECK_ERROR(c_msg_number);
@@ -190,18 +192,18 @@ AS
         v_dcltn_dt := FORMS_APX.HIJRI_TEXT_TO_DATE(P_START_DT);
         -- if :DCLTN_TYPE in (1,2) then v_dcltn_mode := 1; if in (3,4) then 2 (other types: NULL = import branch)
         v_dcltn_mode := CASE WHEN v_dcltn_type IN (1, 2) THEN 1 WHEN v_dcltn_type IN (3, 4) THEN 2 END;
-        BEGIN
-            SELECT d.dcltn_isn
-              INTO v_dcltn_isn
-              FROM declarations d
-             WHERE d.dcltn_nbr = v_dcltn_nbr
-               AND d.dcltn_type_cd = v_dcltn_type
-               AND TO_CHAR(d.dcltn_dt, c_ard_date_format) = TO_CHAR(v_dcltn_dt, c_ard_date_format)
-               AND (d.port_cd = v_port_cd OR v_port_cd IS NULL);   -- spec D3
-        EXCEPTION
-            WHEN NO_DATA_FOUND THEN
-                FORMS_APX.CHECK_ERROR(c_msg_no_dcltn);
-        END;
+        -- the declaration chosen in the Popup LOV (R = DCLTN_ISN); it must still match the page values (spec D3)
+        SELECT COUNT(1)
+          INTO v_found
+          FROM declarations d
+         WHERE d.dcltn_isn = v_dcltn_isn
+           AND d.dcltn_nbr = v_dcltn_nbr
+           AND d.dcltn_type_cd = v_dcltn_type
+           AND TO_CHAR(d.dcltn_dt, c_ard_date_format) = TO_CHAR(v_dcltn_dt, c_ard_date_format)
+           AND (d.port_cd = v_port_cd OR v_port_cd IS NULL);
+        IF v_found = 0 THEN
+            FORMS_APX.CHECK_ERROR(c_msg_no_dcltn);
+        END IF;
         IF unloading_count(v_port_cd, v_dcltn_isn, v_dcltn_mode) = 0 THEN
             FORMS_APX.CHECK_ERROR(c_msg_no_rows);
         END IF;

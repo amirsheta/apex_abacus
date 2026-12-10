@@ -1,0 +1,523 @@
+# DIGEST SPSS8313 (scripts/forms_digest.py; source = the XML)
+PARAMETERS: P_DEC_INS_REP_USR, P_CURR_PORT_CD=30, P_REPORT_PATH=D:\PROD\SEA_SHPMT\REP\, P_REPORT_FILE=SPSS8313.REP, P_REP_NO, P_SYS_ID, P_INST_TYPE, P_INST_ISN, P_MODULE_ID=1143, P_APPLICATION_NAME=إسم النظام, P_CLASS_CD=26, P_JOB_ID=5, P_CURRENT_ITEM, P_GROUP_CD=1, P_USER_TYPE=2, P_PORT_TYPE=4, P_USER_ID=SYSADMIN, P_WS_ID=TRMFETO_01, P_REPORT_NO=21-9, CG$STARTUP_MODE=NORMAL, ST=0, PORT_SELECT=00, P_MODULE_FILE_NAME=m:\Messages, P_MODULE_CODE, P_USER_NAME=اسم المستخدم, P_MODULE_NAME=تقرير بيان الاستيراد لمستورد / مخلص, P_SHPG_AGNT_NBR, P_CTRL_LAST_EXEC_CD, P_BANK_CD, P_BANK_BRNCH_CD, P_BRKR_PORT_CD=99, P_LIC_TYPE=2, P_BRKR_NBR=1365
+CANVASES: CG$PAGE_1
+
+# BLOCKS  (flags I/U/D/Q = insert / update / delete / query allowed; items: type db req flags canvas lov)
+BLOCK ZATCA_LOGOS src=(control) rows=1 IUDQ where=- order=-
+  ZATCA_LOGO | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  ZATCA_COMPANY | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+BLOCK CALLING_PARAMETERS src=(control) rows=1 IUD where=- order=-
+  START_DT | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | مــــن تــــاريـــــخ
+  END_DT | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | البوالص المفتحة حتى تاريخ
+  P_IMPR_NBR | Text Item(Number) | db=N req=N iu | -/- | lov=- | رقم المستورد/المصدر
+  IMPR_NBR_B | Push Button | db=Y req=N iuq | -/- | lov=- | PUSH_BUTTON469
+  P_IMPR_NAME | Text Item(100) | db=N req=N iuq | -/- | lov=- | 
+  CHPT_CODE | Text Item(2) | db=Y req=N iuq | -/- | lov=- | رقم الفصل
+  CHPT_CODE2 | Push Button | db=Y req=N iuq | -/- | lov=- | 
+  CHPT_ARBC_DESC | Text Item(1000) | db=N req=N  | -/- | lov=- | 
+  HRMNZD_CODE | Text Item(Char8) | db=N req=N iuq | -/- | lov=- | بند التعرفة 
+  SECT_LOV | Push Button | db=Y req=N iuq | -/- | lov=- | 
+  ITEM_ARBC_DESC | Text Item(1000) | db=N req=N  | -/- | lov=- | 
+  P_PORT_CD | Text Item() | db=Y req=N iuq | -/- | lov=- | رمـــز الـجـمـــرك
+  P_LOV_PORT | Push Button | db=Y req=N iuq | -/- | lov=- | 
+  P_PORT_NAME | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  P_CTRY_CD | Text Item() | db=Y req=N iuq | -/- | lov=- | رمــــز الــدولـــــة
+  P_CTRY_DESC | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  ITEM298 | Push Button | db=Y req=N iuq | -/- | lov=- | 
+  CHECK_BOX475 | Check Box | db=Y req=N iuq | CG$PAGE_1/- | lov=- | استخدام من تاريخ init=0
+
+# LOVS / RECORD GROUPS
+
+# ALERTS
+ALERT CFG_SYSTEM_ERROR [موافق/]: 
+ALERT CFG_ERROR [موافق/]: 
+ALERT CFG_INFORMATION [موافق/]: 
+ALERT CFG_WARNING_A [موافق/]: 
+ALERT USR_WARNING_B [موافق/إلغاء]: 
+ALERT USR_CONFIRM [نعم/لا]: 
+
+# CODE  (FORM triggers, block / item triggers, program units)
+## FORM.WHEN-NEW-FORM-INSTANCE
+SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW,WINDOW_STATE,MAXIMIZE);
+SET_WINDOW_PROPERTY('CGSO$WINDOW_1',WINDOW_STATE,MAXIMIZE);
+:title.user_name := :PARAMETER.P_USER_NAME;
+:title.SCREEN_NAME := :PARAMETER.P_MODULE_NAME;
+:title.SYSTEM_DATE := HIJDATE.Cur_Hij_Date;
+LOAD_ZATCA_LOGOS;
+SELECT TO_CHAR(SYSDATE,'rrrr-mm-dd') INTO :title.SYSTEM_G_DATE FROM DUAL;
+SELECT PORT_NAME INTO :PORT_TITLE FROM SD_PORTS WHERE PORT_CD=:PARAMETER.P_CURR_PORT_CD;
+:REPORT_NO := :PARAMETER.P_SYS_ID ||'-'||:PARAMETER.P_REP_NO ;
+:GLOBAL.CHPT_CODE := NULL ;
+:GLOBAL.CHPT_ARB := NULL ;
+:GLOBAL.SEC_CODE := null ;
+:GLOBAL.SEC_ARB := null ;
+DECLARE
+V_NAME VARCHAR2 (200);
+GET_SET NUMBER;
+BEGIN
+SELECT PORT_NAME
+INTO :P_PORT_NAME
+FROM SD_PORTS
+WHERE PORT_CD = :PARAMETER.P_CURR_PORT_CD ;
+END;
+## FORM.PRE-FORM
+declare
+ix pls_integer ;
+BEGIN
+ix := win_api_utility.get_active_window;
+win_api_session.change_mdi_icon(ix,'gamarek.ico',0);
+END;
+BEGIN
+set_window_property('CGSO$WINDOW_1',TITLE,'');
+set_window_property(FORMS_MDI_WINDOW,TITLE,' [ ] - بسم الله الرحمن الرحيم');
+END;
+BEGIN
+set_application_property(DATE_FORMAT_COMPATIBILITY_MODE, '5.0');
+set_application_property(PLSQL_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+set_application_property(BUILTIN_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+forms_ddl('ALTER SESSION SET NLS_DATE_FORMAT = ''YYYY/MM/DD HH24:MI:SS''');
+END;
+## FORM.WHEN-WINDOW-ACTIVATED
+declare
+x number := 0.0;
+y number := 4.96;
+begin
+SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW,WINDOW_STATE,MAXIMIZE);
+SET_WINDOW_PROPERTY('CGSO$WINDOW_1',WINDOW_STATE,MAXIMIZE);
+end;
+## FORM.KEY-PRINT
+CHECK_VAL;
+## FORM.KEY-F4 = SAME AS FORM.KEY-PRINT
+## FORM.KEY-F5 = SAME AS FORM.KEY-PRINT
+## CALLING_PARAMETERS.START_DT.KEY-LISTVAL
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+## CALLING_PARAMETERS.START_DT.KEY-F4
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+## CALLING_PARAMETERS.START_DT.WHEN-VALIDATE-ITEM
+DECLARE
+HDATE DATE;
+BEGIN
+IF :System.TRIGGER_ITEM = :System.CURSOR_ITEM THEN
+IF :System.Cursor_Value IS NOT NULL THEN
+HDATE := TO_DATE(:System.Cursor_Value);
+IF NOT HIJDATE.VALID_HIJ_DATE(HDATE) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+END IF;
+END;
+## CALLING_PARAMETERS.END_DT.KEY-LISTVAL = SAME AS CALLING_PARAMETERS.START_DT.KEY-LISTVAL
+## CALLING_PARAMETERS.END_DT.KEY-F4 = SAME AS CALLING_PARAMETERS.START_DT.KEY-F4
+## CALLING_PARAMETERS.END_DT.WHEN-VALIDATE-ITEM = SAME AS CALLING_PARAMETERS.START_DT.WHEN-VALIDATE-ITEM
+## CALLING_PARAMETERS.P_IMPR_NBR.WHEN-VALIDATE-ITEM
+IF :P_IMPR_NBR IS NOT NULL THEN
+DECLARE
+RET NUMBER;
+BEGIN
+SELECT ARBC_IMPR_NAME INTO :P_IMPR_NAME FROM IMPORTERS WHERE
+PORT_CD=nvl(:P_PORT_CD,:PARAMETER.P_CURR_PORT_CD) AND
+IMPR_NBR=:P_IMPR_NBR;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+RET := STR.DispArbMsg(1, 130,'ERROR');
+:P_IMPR_NAME:=NULL;
+RAISE FORM_TRIGGER_FAILURE;
+END;
+ELSE
+:P_IMPR_NAME:=NULL;
+END IF;
+## CALLING_PARAMETERS.P_IMPR_NBR.KEY-LISTVAL
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'LOV_BRKR_IMPR';
+RET NUMBER;
+D DATE;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة اختيار مستورد محدد ');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 7.5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+IF :PARAMETER.P_CURR_PORT_CD != 99 THEN
+Add_Parameter(pl_id, 'PORT_CD', TEXT_PARAMETER,:PARAMETER.P_CURR_PORT_CD);
+ELSE
+Add_Parameter(pl_id, 'PORT_CD', TEXT_PARAMETER,nvl(:P_PORT_CD,:PARAMETER.P_CURR_PORT_CD));
+END IF;
+CALL_FORM('LOV_IMPR.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.IMPR_NBR IS NOT NULL THEN
+:P_IMPR_NBR:=:GLOBAL.IMPR_NBR ;
+:P_IMPR_NAME:=:GLOBAL.IMPR_NAME ;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already exists!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## CALLING_PARAMETERS.IMPR_NBR_B.WHEN-BUTTON-PRESSED
+GO_ITEM('P_IMPR_NBR');
+DO_KEY('LIST_VALUES');
+## CALLING_PARAMETERS.CHPT_CODE.KEY-LISTVAL
+-- [Designer KEY-LISTVAL guard cut]
+BEGIN
+CALL_CHPT_LOV;
+END;
+## CALLING_PARAMETERS.CHPT_CODE.WHEN-VALIDATE-ITEM
+IF :CHPT_CODE IS NOT NULL THEN
+BEGIN
+SELECT CHPT_ARBC_DESC INTO :CHPT_ARBC_DESC FROM TARIFF_CHAPTERS
+WHERE CHPT_CODE=:CHPT_CODE;
+EXCEPTION WHEN OTHERS THEN
+STR.DISPALERT('هذا الرقم غير صحيح','ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END;
+ELSE
+:CHPT_ARBC_DESC:=NULL;
+END IF;
+## CALLING_PARAMETERS.CHPT_CODE2.WHEN-BUTTON-PRESSED
+BEGIN
+go_item('CHPT_CODE');
+do_key('List_values');
+END;
+## CALLING_PARAMETERS.CHPT_ARBC_DESC.KEY-LISTVAL
+-- [Designer KEY-LISTVAL guard cut]
+## CALLING_PARAMETERS.HRMNZD_CODE.KEY-LISTVAL
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة إختيار بنود التعريفة');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 7.5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'P_CHPT_CODE', TEXT_PARAMETER, :CHPT_CODE);
+CALL_FORM('LOV_HARM_TARIFF.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.HRMNZD_CODE IS NOT NULL THEN
+:HRMNZD_CODE := :GLOBAL.HRMNZD_CODE ;
+:ITEM_ARBC_DESC := :GLOBAL.ITEM_ARBC_DESC ;
+NULL;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already exists!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## CALLING_PARAMETERS.HRMNZD_CODE.WHEN-VALIDATE-ITEM
+IF :HRMNZD_CODE IS NOT NULL THEN
+BEGIN
+SELECT ITEM_ARBC_DESC INTO :ITEM_ARBC_DESC FROM HARMONIZED_TARIFF
+WHERE HRMNZD_CODE=:HRMNZD_CODE AND CHPT_CODE=NVL(:CHPT_CODE,CHPT_CODE);
+EXCEPTION WHEN OTHERS THEN
+STR.DISPALERT('هذا الرقم غير صحيح','ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END;
+ELSE
+:ITEM_ARBC_DESC:=NULL;
+END IF;
+## CALLING_PARAMETERS.SECT_LOV.WHEN-BUTTON-PRESSED = SAME AS CALLING_PARAMETERS.HRMNZD_CODE.KEY-LISTVAL
+## CALLING_PARAMETERS.ITEM_ARBC_DESC.KEY-LISTVAL = SAME AS CALLING_PARAMETERS.CHPT_ARBC_DESC.KEY-LISTVAL
+## CALLING_PARAMETERS.P_PORT_CD.KEY-LISTVAL
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة إختيار المنافذ السعودية ');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 5.5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+IF :PARAMETER.P_CURR_PORT_CD != 99 THEN
+Add_Parameter(pl_id, 'P_CURR_PORT_CD', TEXT_PARAMETER,:PARAMETER.P_CURR_PORT_CD);
+ELSE
+NULL;
+END IF;
+CALL_FORM('REP_LOV_SD_PORTS.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.PORT_CD IS NOT NULL THEN
+:P_PORT_CD := :GLOBAL.PORT_CD ;
+:P_PORT_NAME := :GLOBAL.PORT_NAME ;
+NULL;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already exists!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## CALLING_PARAMETERS.P_PORT_CD.WHEN-VALIDATE-ITEM
+SELECT PORT_NAME
+INTO :P_PORT_NAME
+FROM SD_PORTS
+WHERE PORT_CD = :P_PORT_CD ;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+:P_PORT_NAME:=NULL ;
+## CALLING_PARAMETERS.P_LOV_PORT.WHEN-BUTTON-PRESSED = SAME AS CALLING_PARAMETERS.P_PORT_CD.KEY-LISTVAL
+## CALLING_PARAMETERS.P_CTRY_CD.KEY-LISTVAL
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة إختيار الدول');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'AGR_CON_TYPE', TEXT_PARAMETER,2);
+Add_Parameter(pl_id, 'V_VIS', TEXT_PARAMETER,1);
+CALL_FORM('REP_LOV_COUNTRIES_GULF.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.CHPT_CODE IS NOT NULL THEN
+:P_CTRY_CD := :GLOBAL.CHPT_CODE ;
+:P_CTRY_DESC := :GLOBAL.CHPT_ARB ;
+NULL;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already exists!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## CALLING_PARAMETERS.ITEM298.WHEN-BUTTON-PRESSED
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة إختيار الدول');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+CALL_FORM('LOV_COUNTRIES.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.CTRY_CD IS NOT NULL THEN
+:P_CTRY_CD := :GLOBAL.CTRY_CD ;
+:P_CTRY_DESC := :GLOBAL.CRTY_ARBC_NAME ;
+NULL;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already exists!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## CALLING_PARAMETERS.CHECK_BOX475.WHEN-CHECKBOX-CHANGED
+IF :CHECK_BOX475 = 1 THEN
+SET_ITEM_PROPERTY('START_DT',VISIBLE,PROPERTY_TRUE);
+SET_ITEM_PROPERTY('START_DT',ENABLED,PROPERTY_TRUE);
+SET_ITEM_PROPERTY('END_DT',PROMPT_TEXT,'إلى');
+ELSE
+:START_DT:=NULL;
+SET_ITEM_PROPERTY('START_DT',VISIBLE,PROPERTY_FALSE);
+SET_ITEM_PROPERTY('END_DT',PROMPT_TEXT,'البوالص المفتحة حتى تاريخ');
+END IF;
+## PU PORTS
+PROCEDURE PORTS IS
+V_RG_ID RECORDGROUP;
+V_STR VARCHAR2(1000);
+BEGIN
+V_RG_ID := FIND_GROUP('GROUP_TYPE5');
+IF ID_NULL (V_RG_ID) THEN
+V_STR := 'SELECT PORT_NAME,TO_CHAR(PORT_CD) FROM SD_PORTS';
+V_RG_ID := CREATE_GROUP_FROM_QUERY ('GROUP_TYPE5', V_STR);
+END IF;
+IF POPULATE_GROUP (V_RG_ID) = 0 THEN
+POPULATE_LIST ('PORT',V_RG_ID);
+END IF;
+END;
+## PU CHECK_VAL
+PROCEDURE CHECK_VAL IS
+pl_id ParamList;
+V_REPORT_FILE VARCHAR2(100);
+V_COUNT NUMBER:=1 ;
+P_CURR_PORT_CD NUMBER ;
+P_TRF_CD VARCHAR2(10);
+RET NUMBER;
+BEGIN
+IF V_COUNT > 0 THEN
+pl_id := Get_Parameter_List('tmpdata');
+IF NOT Id_Null(pl_id) THEN
+Destroy_Parameter_List( pl_id );
+END IF;
+pl_id := Create_Parameter_List('tmpdata');
+Add_Parameter(pl_id,'DESTYPE',TEXT_PARAMETER,'SCREEN');
+Add_Parameter(pl_id,'PARAMFORM',TEXT_PARAMETER,'NO');
+Add_Parameter(pl_id,'PRINTJOB',TEXT_PARAMETER,'YES');
+Add_Parameter(pl_id,'START_DT',TEXT_PARAMETER,TO_CHAR(:START_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'END_DT',TEXT_PARAMETER,TO_CHAR(:END_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'P_FINAL_TARIFF_CD',TEXT_PARAMETER,:HRMNZD_CODE);
+Add_Parameter(pl_id, 'P_CHPT_CODE', TEXT_PARAMETER, :CHPT_CODE);
+Add_Parameter(pl_id, 'P_DETAILS', TEXT_PARAMETER, :P_DETAILS);
+Add_Parameter(pl_id, 'P_OWNER_NAME', TEXT_PARAMETER, :P_OWNER_NAME);
+Add_Parameter(pl_id,'P_IMPR_NBR',TEXT_PARAMETER,:P_IMPR_NBR);
+Add_Parameter(pl_id,'P_MODULE_NAME',TEXT_PARAMETER, :PARAMETER.P_MODULE_NAME);
+Add_Parameter(pl_id,'P_CURR_PORT_CD',TEXT_PARAMETER,:PARAMETER.P_CURR_PORT_CD);
+Add_Parameter(pl_id,'P_REPORT_NO',TEXT_PARAMETER, :PARAMETER.p_REPORT_NO);
+ADD_PARAMETER(pl_id,'MAXIMIZE',TEXT_PARAMETER,'YES');
+ADD_PARAMETER(pl_id,'ORACLE_SHUTDOWN',TEXT_PARAMETER,'YES');
+V_REPORT_FILE := :PARAMETER.P_REPORT_PATH||:PARAMETER.P_REPORT_FILE;
+rep.Run_Product( REPORTS , V_REPORT_FILE , SYNCHRONOUS, RUNTIME , FILESYSTEM , pl_id , NULL);
+ELSE
+RET := STR.DispArbMsg(1, 100,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+RET := STR.DispArbMsg(1, 100,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END ;
+## PU PRINT_CHECK_VAL
+PROCEDURE PRINT_CHECK_VAL IS
+pl_id ParamList;
+V_REPORT_FILE VARCHAR2(100);
+V_COUNT NUMBER ;
+P_CURR_PORT_CD NUMBER ;
+P_TRF_CD VARCHAR2(10);
+RET NUMBER;
+BEGIN
+IF V_COUNT > 0 THEN
+pl_id := Get_Parameter_List('tmpdata');
+IF NOT Id_Null(pl_id) THEN
+Destroy_Parameter_List( pl_id );
+END IF;
+pl_id := Create_Parameter_List('tmpdata');
+Add_Parameter(pl_id,'DESTYPE',TEXT_PARAMETER,'SCREEN');
+Add_Parameter(pl_id,'PARAMFORM',TEXT_PARAMETER,'NO');
+Add_Parameter(pl_id,'PRINTJOB',TEXT_PARAMETER,'YES');
+Add_Parameter(pl_id,'START_DT',TEXT_PARAMETER,TO_CHAR(:START_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'END_DT',TEXT_PARAMETER,TO_CHAR(:END_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'P_FINAL_TARIFF_CD',TEXT_PARAMETER,:HRMNZD_CODE);
+Add_Parameter(pl_id, 'P_CHPT_CODE', TEXT_PARAMETER, :CHPT_CODE);
+Add_Parameter(pl_id, 'P_DETAILS', TEXT_PARAMETER, :P_DETAILS);
+Add_Parameter(pl_id, 'P_OWNER_NAME', TEXT_PARAMETER, :P_OWNER_NAME);
+Add_Parameter(pl_id,'P_IMPR_NBR',TEXT_PARAMETER,:P_IMPR_NBR);
+Add_Parameter(pl_id,'P_MODULE_NAME',TEXT_PARAMETER, :PARAMETER.P_MODULE_NAME);
+Add_Parameter(pl_id,'P_CURR_PORT_CD',TEXT_PARAMETER,:PARAMETER.P_CURR_PORT_CD);
+Add_Parameter(pl_id,'P_REPORT_NO',TEXT_PARAMETER, :PARAMETER.p_REPORT_NO);
+ADD_PARAMETER(pl_id,'MAXIMIZE',TEXT_PARAMETER,'YES');
+ADD_PARAMETER(pl_id,'ORACLE_SHUTDOWN',TEXT_PARAMETER,'YES');
+V_REPORT_FILE := :PARAMETER.P_REPORT_PATH||:PARAMETER.P_REPORT_FILE;
+rep.Run_Product( REPORTS , V_REPORT_FILE , SYNCHRONOUS, RUNTIME , FILESYSTEM , pl_id , NULL);
+ELSE
+RET := STR.DispArbMsg(1, 100,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+RET := STR.DispArbMsg(1, 100,'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END ;
+## PU CALL_CHPT_LOV
+PROCEDURE CALL_CHPT_LOV IS
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CHPT_LOV';
+RET NUMBER;
+BEGIN
+IF (:system.mode = 'ENTER-QUERY' ) OR (:SYSTEM.MODE = 'NORMAL' ) THEN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_WIDTH ', TEXT_PARAMETER, 7);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, 1.5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .8);
+Add_Parameter(pl_id, 'ROW_COUNT', TEXT_PARAMETER,12);
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER,'قائمة فصول التعرفة الجمركية');
+CALL_FORM('LOV_TARRIF_CHAPTER.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.CHPT_CODE IS NOT NULL THEN
+:CHPT_CODE := :GLOBAL.CHPT_CODE;
+:CHPT_ARBC_DESC := :GLOBAL.CHPT_ARBC_DESC;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already EXISTS!','Error');
+RAISE Form_Trigger_Failure;
+END IF;
+ELSE
+NULL;
+END IF;
+END;

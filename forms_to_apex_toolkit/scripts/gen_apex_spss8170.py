@@ -44,9 +44,9 @@ LOVS = [   # name, LOV_APX call, list columns (Popup LOV), source
     ('SPSS8170_MANIFESTS', lov_apx.call('LOV_MANIFEST_NUMBERS', P_PORT_ITEM='P8170_P_PORT_CD',
                                         P_MFST_TYPE_ITEM='P8170_MFST_TYPE'),
      [('D', 'رقم المانفيست', 'NUMBER'), ('MFST_YEAR', 'السنة', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
-      ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('SHIP_CD', 'رمز الباخرة', 'NUMBER')],
+      ('VSSL_ARBC_NAME', 'اسم الباخرة', 'VARCHAR2'), ('VYG_NBR', 'رقم الرحلة', 'VARCHAR2')],
      'CALLING_PARAMETERS.LOV_MFST_NBR.WHEN-BUTTON-PRESSED -> PU CHECK_LIST_VAL (LOV form LOV_VSSL_MFSTS; '
-     ':GLOBAL.MFST_NBR / MFST_DT / VSSL_ARBC_NAME / SHIP_CD = Additional Outputs; bound to P8170_P_PORT_CD / '
+     ':GLOBAL.MFST_NBR / MFST_DT / VSSL_ARBC_NAME = Additional Outputs (:GLOBAL.SHIP_CD not used, LOV_MANIFEST_NUMBERS has no SHIP_CD - ORA-00904 fix 2026-12-10); bound to P8170_P_PORT_CD / '
      'P8170_MFST_TYPE - own LOV)'),
 ]
 
@@ -87,15 +87,13 @@ PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
          comment=S + 'END_DT (Datetime10, non-database)'),
     dict(name='P8170_MFST_NBR', kind='NATIVE_POPUP_LOV', label='رقم المانفيست', lov='SPSS8170_MANIFESTS', maxlen=7,
          span=3, cascade='P8170_P_PORT_CD,P8170_MFST_TYPE',
-         outputs='MFST_DT:P8170_MFST_DT,VSSL_ARBC_NAME:P8170_L_SHP_VSSL_ARBC_NAME,SHIP_CD:P8170_SHIP_CD',
+         outputs='MFST_DT:P8170_MFST_DT,VSSL_ARBC_NAME:P8170_L_SHP_VSSL_ARBC_NAME',
          comment=S + 'MFST_NBR (Number60 + LOV_MFST_NBR -> PU CHECK_LIST_VAL / LOV form LOV_VSSL_MFSTS = Popup LOV; '
                      'optional - spec D2)'),
     dict(name='P8170_MFST_DT', kind='NATIVE_DISPLAY_ONLY', label='تاريخ المانفيست', span=3, newline=False,
          comment=S + 'MFST_DT (Datetime, non-database; :GLOBAL.MFST_DT; shown only: the report gets no manifest date)'),
     dict(name='P8170_L_SHP_VSSL_ARBC_NAME', kind='NATIVE_DISPLAY_ONLY', label='اسم الباخرة', span=6, newline=False,
          comment=S + 'L_SHP_VSSL_ARBC_NAME (Display Item; :GLOBAL.VSSL_ARBC_NAME)'),
-    dict(name='P8170_SHIP_CD', kind='NATIVE_HIDDEN', value_protected='N',
-         comment=S + 'SHIP_CD (:GLOBAL.SHIP_CD of the manifest LOV; not used by the report)'),
 ]
 HERO_ITEMS = [
     dict(name='P8170_REPORT', kind='NATIVE_HIDDEN', value_protected='Y', default='Y',
@@ -135,7 +133,7 @@ def FOS(code, submit, ret=()):
 def CLEAR(items):
     return dict(action='NATIVE_CLEAR', items=','.join(items))
 
-MFST_OUTPUTS = ['P8170_MFST_DT', 'P8170_L_SHP_VSSL_ARBC_NAME', 'P8170_SHIP_CD']
+MFST_OUTPUTS = ['P8170_MFST_DT', 'P8170_L_SHP_VSSL_ARBC_NAME']
 PRINT_ARGS = ('P_PORT_CD => :P8170_P_PORT_CD, P_MFST_TYPE => :P8170_MFST_TYPE, P_TXT_CTRY_NBR => :P8170_TXT_CTRY_NBR, '
               'P_TXT_FRGN_NBR => :P8170_TXT_FRGN_NBR, P_START_DT => :P8170_START_DT, P_END_DT => :P8170_END_DT, '
               'P_MFST_NBR => :P8170_MFST_NBR, P_REPORT_NO => :P8170_REPORT_NO, P_HERO_TITLE => :P8170_HERO_TITLE, '

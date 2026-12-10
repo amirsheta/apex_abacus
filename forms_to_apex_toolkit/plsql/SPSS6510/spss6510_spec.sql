@@ -11,7 +11,7 @@
 --               search page 651001 (query on entry of the form)
 -- Author      : Claude Code
 -- Created     : 2026-12-08
--- Version     : 001
+-- Version     : 002
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> BLOCK EXIT_CNTNR_PERMITS -> BLOCK EXIT_CNTNR_DETAILS -> FUNCTIONS
 --               (docs/f345_reference_standard.md §10). No session-state reads: every value comes in as a parameter.
@@ -26,21 +26,23 @@
 -- Status      : NOT COMPILED. Needs SELECT on SD_PORTS, SHPG_AGNTS, VSSL_MFSTS, CNTNR_TYPES, SC_SYSTEM_OBJECTS,
 --               SC_PORT_SETTING, APEX_APPLICATION_PAGES; SELECT, INSERT, UPDATE, DELETE on EXIT_CNTNR_PERMITS,
 --               EXIT_CNTNR_DETAILS; SELECT, UPDATE on VSSL_BLS, VSSL_CNTNRS; SELECT on VSSL_BL_ITEMS; EXECUTE on
---               REVENUE, GNRL, SEA_SHPMT, FORMS_APX.
+--               REVENUE, GNRL, SEA_SHPMT, FORMS_APX, UTL_URL.
 -- History     : 2026-12-08 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-10 Claude Code 002 CD_PRINT: report SPSS6610 converted (SPSS6610_ARD); date sent as
+--                          'YYYY-MM-MI', report number FORMS_APX.REPORT_NUMBER. Previous version: rollback/SPSS6510/v001/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS6510 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS6510';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '08-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '10-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

@@ -83,7 +83,7 @@ end;
 
 prompt --application/shared_components/user_interface/lovs/spss8170_manifests
 begin
--- Source: SPSS8170 CALLING_PARAMETERS.LOV_MFST_NBR.WHEN-BUTTON-PRESSED -> PU CHECK_LIST_VAL (LOV form LOV_VSSL_MFSTS; :GLOBAL.MFST_NBR / MFST_DT / VSSL_ARBC_NAME / SHIP_CD = Additional Outputs; bound to P8170_P_PORT_CD / P8170_MFST_TYPE - own LOV) / spec 6
+-- Source: SPSS8170 CALLING_PARAMETERS.LOV_MFST_NBR.WHEN-BUTTON-PRESSED -> PU CHECK_LIST_VAL (LOV form LOV_VSSL_MFSTS; :GLOBAL.MFST_NBR / MFST_DT / VSSL_ARBC_NAME = Additional Outputs (:GLOBAL.SHIP_CD not used, LOV_MANIFEST_NUMBERS has no SHIP_CD - ORA-00904 fix 2026-12-10); bound to P8170_P_PORT_CD / P8170_MFST_TYPE - own LOV) / spec 6
 wwv_flow_api.create_list_of_values(
  p_id=>wwv_flow_api.id(8817005000020)
 ,p_lov_name=>'SPSS8170_MANIFESTS'
@@ -128,10 +128,10 @@ wwv_flow_api.create_list_of_values_cols(
 wwv_flow_api.create_list_of_values_cols(
  p_id=>wwv_flow_api.id(8817006000090)
 ,p_lov_id=>wwv_flow_api.id(8817005000020)
-,p_query_column_name=>'SHIP_CD'
-,p_heading=>unistr('\0631\0645\0632 \0627\0644\0628\0627\062E\0631\0629')
+,p_query_column_name=>'VYG_NBR'
+,p_heading=>unistr('\0631\0642\0645 \0627\0644\0631\062D\0644\0629')
 ,p_display_sequence=>50
-,p_data_type=>'NUMBER'
+,p_data_type=>'VARCHAR2'
 );
 wwv_flow_api.create_list_of_values_cols(
  p_id=>wwv_flow_api.id(8817006000100)
@@ -422,7 +422,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_03=>'N'
 ,p_attribute_04=>'N'
 ,p_attribute_05=>'Y'
-,p_attribute_10=>'MFST_DT:P8170_MFST_DT,VSSL_ARBC_NAME:P8170_L_SHP_VSSL_ARBC_NAME,SHIP_CD:P8170_SHIP_CD'
+,p_attribute_10=>'MFST_DT:P8170_MFST_DT,VSSL_ARBC_NAME:P8170_L_SHP_VSSL_ARBC_NAME'
 ,p_item_comment=>'Source: SPSS8170.CALLING_PARAMETERS.MFST_NBR (Number60 + LOV_MFST_NBR -> PU CHECK_LIST_VAL / LOV form LOV_VSSL_MFSTS = Popup LOV; optional - spec D2)'
 ,p_ajax_items_to_submit=>'P8170_MFST_TYPE,P8170_P_PORT_CD'
 );
@@ -470,16 +470,6 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(88170004000130)
-,p_name=>'P8170_SHIP_CD'
-,p_item_sequence=>130
-,p_item_plug_id=>wwv_flow_api.id(88170001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'N'
-,p_item_comment=>'Source: SPSS8170.CALLING_PARAMETERS.SHIP_CD (:GLOBAL.SHIP_CD of the manifest LOV; not used by the report)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88170004000140)
 ,p_name=>'P8170_REPORT'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(88170001000010)
@@ -490,7 +480,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8170 report screen - the f345 report-page flag: page 0 shows only REPORT_PRINT, CLEAR, BACK when P<page>_REPORT exists (scripts/report_toolbar.py, DEC-018); no Forms item'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88170004000150)
+ p_id=>wwv_flow_api.id(88170004000140)
 ,p_name=>'P8170_HERO_TITLE'
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(88170001000010)
@@ -500,7 +490,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8170.TITLE.SCREEN_NAME (:PARAMETER.P_MODULE_NAME) - hero, sent to the report as P_MODULE_NAME'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88170004000160)
+ p_id=>wwv_flow_api.id(88170004000150)
 ,p_name=>'P8170_MODULE_ID'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(88170001000010)
@@ -511,7 +501,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8170 :PARAMETER.P_MODULE_ID (f345, kept by SCREEN ENTRY RESET)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88170004000170)
+ p_id=>wwv_flow_api.id(88170004000160)
 ,p_name=>'P8170_REPORT_NO'
 ,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(88170001000010)
@@ -521,7 +511,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8170.REPORT_NO (P_SYS_ID - P_REP_NO, WHEN-NEW-FORM-INSTANCE) - report parameter P_REPORT_NO'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88170004000180)
+ p_id=>wwv_flow_api.id(88170004000170)
 ,p_name=>'P8170_P_CURR_PORT_NAME'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(88170001000010)
@@ -531,7 +521,7 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8170 :P_CURR_PORT_NAME (port name of the user, WHEN-NEW-FORM-INSTANCE) - hero'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88170004000190)
+ p_id=>wwv_flow_api.id(88170004000180)
 ,p_name=>'P8170_REPORT_URL'
 ,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(88170001000010)
@@ -769,7 +759,7 @@ wwv_flow_api.create_page_da_action(
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_CLEAR'
 ,p_affected_elements_type=>'ITEM'
-,p_affected_elements=>'P8170_MFST_DT,P8170_L_SHP_VSSL_ARBC_NAME,P8170_SHIP_CD'
+,p_affected_elements=>'P8170_MFST_DT,P8170_L_SHP_VSSL_ARBC_NAME'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(88170008000080)

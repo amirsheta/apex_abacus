@@ -99,7 +99,7 @@ PERMIT_ITEMS = [
     (R_EC, 'CNTNR_COUNTS', 'CNTNR_COUNTS', 'NATIVE_NUMBER_FIELD', 'عدد الحاويات', 'NUMBER', True, 2,
      dict(maxlen=5, src='EXIT_CNTNR_PERMITS.CNTNR_COUNTS (checked by CD_ACCEPT)')),
     (R_EC, 'SHPG_AGNT_NBR', 'SHPG_AGNT_NBR', 'NATIVE_POPUP_LOV', 'وكيل الشحن', 'NUMBER', False, 2,
-     dict(maxlen=5, lov='LOV_SHPG_AGNTS', manual=True, outputs='AGNT_ARBC_NAME:P6510_SHPG_AGNT_NAME',
+     dict(maxlen=5, lov='LOV_SHPG_AGNTS', manual=True, req_label=True, outputs='AGNT_ARBC_NAME:P6510_SHPG_AGNT_NAME',
           src='EXIT_CNTNR_PERMITS.SHPG_AGNT_NBR (KEY-LISTVAL / LOV_BUT_SHP -> PU CALL_AGNTS_LOV, LOV form LOV_SHPG_AGNTS '
               'P_AGENT_TYPE 9 / P_AGENT_STATUS 2; WHEN-VALIDATE-ITEM name = Additional Output)')),
     (R_EC, 'SHPG_AGNT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم وكيل الشحن', None, False, 6,
@@ -108,7 +108,7 @@ PERMIT_ITEMS = [
      dict(lov='LOV_MFST_TYPES', lov_null='NO', default='2', req_label=True,
           src='EXIT_CNTNR_PERMITS.MFST_TYPE (list item, Required, InitializeValue 2, CG_REF_CODES MFST_TYPES)')),
     (R_EC, 'MFST_NBR', 'MFST_NBR', 'NATIVE_POPUP_LOV', 'رقم المانفيست', 'NUMBER', False, 2,
-     dict(maxlen=7, lov='SPSS6510_MANIFEST_NUMBERS', cascade='P6510_PORT_CD,P6510_MFST_TYPE',
+     dict(maxlen=7, lov='SPSS6510_MANIFEST_NUMBERS', req_label=True, cascade='P6510_PORT_CD,P6510_MFST_TYPE',
           outputs='MFST_DT:P6510_MFST_DT,VSSL_ARBC_NAME:P6510_SHIP_NAME,DPTR_DT:P6510_DPTR_DT',
           src='EXIT_CNTNR_PERMITS.MFST_NBR (KEY-LISTVAL / LOV_MFST_BUT / KEY-NEXT-ITEM -> PU CALL_MFSTS_LOV = Popup LOV; the '
               'number repeats every year: no manual entry; WHEN-VALIDATE-ITEM CGFK check, KEY-NEXT-ITEM 18-570)')),
@@ -272,6 +272,8 @@ WRITE = ":REQUEST IN ('CREATE', 'SAVE')"
 
 VALIDATIONS = [   # name, item, code, condition, source
     required('MFST_TYPE', 'نوع المانفيست', WRITE, 'EXIT_CNTNR_PERMITS.MFST_TYPE (Required = true)'),
+    required('SHPG_AGNT_NBR', 'وكيل الشحن', WRITE, 'EXIT_CNTNR_PERMITS.SHPG_AGNT_NBR (Required inherited from CIC_OLB CGSO$NUMBER_MD)'),
+    required('MFST_NBR', 'رقم المانفيست', WRITE, 'EXIT_CNTNR_PERMITS.MFST_NBR (Required inherited from CIC_OLB CGSO$NUMBER_MD)'),
     ('PORT_CD VALIDATION', 'PORT_CD', 'RETURN SPSS6510.PORT_CD_VALIDATION(P_PORT_CD => :P6510_PORT_CD);', WRITE,
      'EXIT_CNTNR_PERMITS.POST-QUERY port lookup'),
     ('SHPG_AGNT_NBR VALIDATION', 'SHPG_AGNT_NBR',
@@ -327,6 +329,10 @@ DISPATCH_JS = ("var t = $v('P6510_CALL_TARGET'), u = $v('P6510_CALL_URL'); if (t
                "{ apex.navigation.redirect(u); }")
 
 DAS = [   # name, event, selection, client condition, fire on init, actions, source
+    ('MFST_TYPE LOCK', 'change', ('ITEM', 'P6510_MFST_TYPE'), None, True,
+     [dict(action='LOCK', items='P6510_MFST_TYPE')],
+     'EXIT_CNTNR_PERMITS.MFST_TYPE Enabled = false inherited from CIC_OLB CGSO$CHAR_ARB_DO (no trigger enables it): '
+     'the value stays the InitializeValue 2 / the saved value'),
     ('MFST_NBR WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P6510_MFST_NBR'), ('NOT_NULL', None), False,
      [chk('SPSS6510.MFST_NBR_VALIDATION(P_PORT_CD => :P6510_PORT_CD, P_MFST_TYPE => :P6510_MFST_TYPE, '
           'P_MFST_NBR => :P6510_MFST_NBR, P_MFST_DT => :P6510_MFST_DT)',

@@ -7,7 +7,7 @@
 --               page 8193 (SPSS8193) - report page: no search page, no DML
 -- Author      : Claude Code
 -- Created     : 2026-12-09
--- Version     : 001
+-- Version     : 002
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> FORM LEVEL -> BLOCK PA (items in navigation order) -> BLOCK TOOLBAR (PRINT)
 --               -> PROGRAM UNITS (PRINT_SPSS8193_ARD).
@@ -16,7 +16,8 @@
 --               link; the page opens it in a new tab (standard 13-b). Report page buttons: PRINT, CLEAR, BACK only.
 -- Decisions   : (spec D1) KEY-F4 = CHECK_VAL(1) runs the checks + count + report; KEY-PRINT / KEY-F5 call
 --               PRINT_CHECK_VAL whose body is NULL (nothing happens): the page PRINT follows CHECK_VAL.
---               (spec D3) the declaration lookup of CHECK_VAL also filters the port (Forms: number + type + date only).
+--               (spec D3) the declaration is the chosen DCLTN_ISN (Forms: CHECK_VAL looked it up by number + type +
+--               date); it must still match the number, type, date and port on the page.
 -- Parameters  : no I_ / IO_ / O_ prefix. Page item P8193_<ITEM> -> P_<ITEM>; application items keep their name
 --               (P_CURR_PORT_CD). Inside SQL a parameter is qualified with its member name. The declaration date
 --               arrives as Hijri text in FORMS_APX.HIJRI_DATE_FORMAT (Additional Output of the declaration Popup LOV).
@@ -26,17 +27,21 @@
 --               VSSL_BLS, VSSL_CNTNR_INSPCTS, SEA_DLVY_ITEMS, SEA_DLVY_ORDERS, SC_PORT_SETTING; EXECUTE on FORMS_APX.
 -- Status      : NOT COMPILED.
 -- History     : 2026-12-09 Claude Code 001 Initial migration (report = new ARD package SPSS8193_ARD 001)
+--               2026-12-10 Claude Code 002 DCLTN_ISN = Additional Output of the declaration Popup LOV into
+--                          P8193_P_DCLTN_ISN (user 2026-12-10): PRINT_CHECK_VAL gets P_P_DCLTN_ISN and reads the
+--                          declaration by its ISN.
+--                          Previous version: rollback/SPSS8193/v001/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8193 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS8193';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '09-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '10-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -82,8 +87,9 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8193 AS
     -- Source: DCLTN_TYPE (list item, CG_REF_CODES domain DCLTN_TYPE). APEX: Select List on LOV_DCLTN_TYPE; no member.
     -- Source: D_DCLTN_NBR.KEY-LISTVAL / LOV_DECLT_NBR -> PU CHECK_LIST_VAL (LOV form LOV_BRKR_DCLTNS -> :GLOBAL.DCLTN_NBR
     --         / DCLTN_DT / DCLTN_ISN) and WHEN-VALIDATE-ITEM (typed number -> the latest declaration of the number).
-    --         APEX: Popup LOV P8193_D_DCLTN_NBR on LOV_BROKER_DECLARATIONS (cascade port + type, DCLTN_DT = Additional
-    --         Output to P8193_START_DT); the number repeats: no manual entry (spec D2); no member.
+    --         APEX: Popup LOV P8193_D_DCLTN_NBR on LOV_BROKER_DECLARATIONS (R = D = DCLTN_NBR; cascade port + type;
+    --         DCLTN_ISN / DCLTN_DT = Additional Outputs to P8193_P_DCLTN_ISN / P8193_START_DT); the number repeats: no
+    --         manual entry (spec D2); no member.
 
     -- =========================================================================
     -- BLOCK TOOLBAR  (PRINT -> page 0 button REPORT_PRINT)
@@ -97,6 +103,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8193 AS
     PROCEDURE PRINT_CHECK_VAL (P_PORT_CD          IN  VARCHAR2,
                                P_DCLTN_TYPE       IN  VARCHAR2,
                                P_D_DCLTN_NBR      IN  VARCHAR2,
+                               P_P_DCLTN_ISN      IN  VARCHAR2,
                                P_START_DT         IN  VARCHAR2,
                                P_REPORT_NO        IN  VARCHAR2,
                                P_HERO_TITLE       IN  VARCHAR2,

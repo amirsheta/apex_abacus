@@ -1,0 +1,10 @@
+[
+ "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
+ "DA on a custom event of document (REPORT_PRINT, as the IMPR report pages / real export f202604)",
+ "NATIVE_CLEAR with p_affected_elements_type ITEM (IMPR1120 uses it)",
+ "NATIVE_SHOW / NATIVE_HIDE / NATIVE_SET_FOCUS with p_affected_elements items (f345 hides a region only)",
+ "NATIVE_SINGLE_CHECKBOX page item p_attribute_01 N / 02 1 / 03 0 (as the grid column REC_STATUS of f202604; no checkbox page item in f345 / f202604)",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)",
+ "static content region (control block) with the Form-region template and classes zatca-forms cg-form cg-card (as the IMPR report pages)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

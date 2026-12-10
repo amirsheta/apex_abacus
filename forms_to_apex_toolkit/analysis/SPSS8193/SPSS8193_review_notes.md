@@ -51,3 +51,13 @@
   VSSL_MFSTS و SHIPS و DCLTN_TYPES.
 - تسجيل SPSS8193 (module 2816) في SC_SYSTEM_OBJECTS / القائمة.
 - Import لـ `apex/f203530_full.sql` بس (صفحة 8193، تاريخ آخر تحديث 09-12-2026 16:18).
+
+## تعديل 2026-12-10 (طلب المستخدم)
+- `LOV_BROKER_DECLARATIONS` في LOV_APX 044 (النسخة القديمة في `rollback/LOV_APX/v043/`): القيمة الراجعة والمعروضة لسه
+  `DCLTN_NBR`، واتضاف عمود مخفي `DCLTN_ISN`.
+- الـ Popup LOV لسه على `P8193_D_DCLTN_NBR`. الـ Additional Outputs بقت `DCLTN_ISN` → `P8193_P_DCLTN_ISN` (عنصر مخفي، ده
+  P_DCLTN_ISN في الفورم) و `DCLTN_DT` → `P8193_START_DT`.
+- باكدج `SPSS8193` إصدار 002 (النسخة القديمة في `rollback/SPSS8193/v001/`): `PRINT_CHECK_VAL` بتاخد `P_P_DCLTN_ISN` وما
+  بقتش تدوّر على البيان بالرقم. بتتأكد إنه لسه مطابق للرقم والنوع والتاريخ والجمرك، ولو مش مطابق بتطلع «لا يوجد بيان بهذه
+  البيانات». كده D3 اتقفلت.
+- تاريخ آخر تحديث لصفحة 8193 اتحدّث في الـ build الأخير.

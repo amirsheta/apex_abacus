@@ -5,6 +5,7 @@ Usage: python3 scripts/forms_digest.py forms/SPSS/SPSS4300_fmb.xml [work/SPSS430
 Read the digest instead of the XML: blocks, items, LOVs / record groups, alerts, parameters, canvases, and the code of
 every business trigger / program unit, with
   - comments, blank lines and the padding of Designer comments removed;
+  - item properties not set on the item are inherited from its CIC_OLB parent (forms/COMMON/olb);
   - the template blocks / units of the CIC_OLB toolbar (TITLE, LSIDE, EDI_MSG, TOOLBAR, CHECK_TIMEOUT, EDI_* ...) left out;
   - the standard Designer KEY-LISTVAL guard (V_DISP_LOV) cut;
   - identical code bodies written once ("= SAME AS <first>").
@@ -84,6 +85,31 @@ def flags(e, names):
     return ''.join(c for n, c in names if e.get(n) == 'true') or '-'
 
 
+OLB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'forms', 'COMMON', 'olb')
+_OLB = {}
+
+
+def olb_items(filename):
+    """items of a subclass library (cic_olb.olb -> forms/COMMON/olb/CIC_OLB_OLB.xml), by name"""
+    key = (filename or '').lower()
+    if key not in _OLB:
+        path = os.path.join(OLB_DIR, os.path.splitext(os.path.basename(key))[0].upper() + '_OLB.xml')
+        _OLB[key] = {}
+        if os.path.exists(path):
+            for e in ET.parse(path).getroot().iter(NS + 'Item'):
+                _OLB[key].setdefault(e.get('Name'), e)
+    return _OLB[key]
+
+
+def prop(it, name, depth=0):
+    """property of an item, inherited from its subclass parent (CIC_OLB CGSO$...) when not set on the item"""
+    v = it.get(name)
+    if v is not None or depth > 5 or not it.get('ParentName'):
+        return v
+    parent = olb_items(it.get('ParentFilename')).get(it.get('ParentName'))
+    return prop(parent, name, depth + 1) if parent is not None else None
+
+
 def main(xml_path, out_path=None):
     fm = ET.parse(xml_path).getroot().find(NS + 'FormModule')
     out = []
@@ -123,13 +149,14 @@ def main(xml_path, out_path=None):
                     if b.get(n) != 'false'),
             U(b.get('WhereClause')).replace('\n', ' ') or '-', U(b.get('OrderByClause')).replace('\n', ' ') or '-'))
         for it in b.findall(NS + 'Item'):
-            typ = it.get('ItemType') or 'Text Item'
-            if typ in ('Button',) and not it.findall(NS + 'Trigger'):
+            typ = prop(it, 'ItemType') or 'Text Item'
+            if typ in ('Button', 'Push Button') and not it.findall(NS + 'Trigger'):
                 continue
             w('  %s | %s%s | db=%s req=%s %s | %s/%s | lov=%s | %s%s' % (
-                it.get('Name'), typ, '(' + (it.get('DataType') or '') + (it.get('MaximumLength') or '') + ')' if typ == 'Text Item' else '',
-                'N' if it.get('DatabaseItem') == 'false' else 'Y', 'Y' if it.get('Required') == 'true' else 'N',
-                ''.join(c for n, c in (('InsertAllowed', 'i'), ('UpdateAllowed', 'u'), ('QueryAllowed', 'q')) if it.get(n) != 'false'),
+                it.get('Name'), typ, '(' + (prop(it, 'DataType') or '') + (prop(it, 'MaximumLength') or '') + ')' if typ == 'Text Item' else '',
+                'N' if prop(it, 'DatabaseItem') == 'false' else 'Y', 'Y' if prop(it, 'Required') == 'true' else 'N',
+                ''.join(c for n, c in (('InsertAllowed', 'i'), ('UpdateAllowed', 'u'), ('QueryAllowed', 'q')) if prop(it, n) != 'false')
+                + ('' if prop(it, 'Enabled') != 'false' else '!e'),
                 it.get('CanvasName') or '-', it.get('TabPageName') or '-', it.get('LovName') or '-',
                 U(it.get('Prompt') or it.get('Label') or ''), ' init=' + U(it.get('InitializeValue')) if it.get('InitializeValue') else ''))
             for el in it.findall(NS + 'ListItemElement'):

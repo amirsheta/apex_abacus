@@ -5904,7 +5904,435 @@ SPSS8311 = dict(
 """)
 
 
-REPORTS = [SPSS8115, SPSS8116, SPSS8680, SPSS8809, SPSS8110, SPSS8120, SPSS8130, SPSS8140, SPSS8150, SPSS8160, SPSS8170, SPSS8180, SPSS8190, SPSS8191, SPSS8192, SPSS8193, SPSS8194, SPSS8195, SPSS8196, SPSS8198, SPSS8220, SPSS8230, SPSS8280, SPSS8240, SPSS8250, SPSS8260, SPSS8270, SPSS8304, SPSS8305, SPSS8306, SPSS8307, SPSS8308, SPSS8309, SPSS8311]
+# ----------------------------------------------------------------------------- SPSS8312 (report screen SPSS8312)
+# Declarations of the user port (SPSS8311 clone, route through the BL entries) in a period whose goods left the storage area: Q_1 (DECLARATIONS, VSSL_BLS,
+# VSSL_BL_ITEMS, BL_ITEM_ENTRIES, BA_OUT_ITEMS, BA_STRG_REQ_ITEMS) group G_DCLTN_ISN1 (one record per row) > Q_2 G_ITEM (DCLTN_ITEMS of the
+# declaration, tariff item / chapter filter); a record without items is not printed (R_G_FINAL_TARIFF_CD1FormatTrig).
+SPSS8312_ITEM_HEADINGS = SPSS8311_ITEM_HEADINGS  # same layout
+SPSS8312 = dict(
+    name='SPSS8312', folder='SPSS8312', file='SPSS8312.xml', date='2026-12-10',
+    query='Q_1 (DECLARATIONS, VSSL_BLS, VSSL_BL_ITEMS, BL_ITEM_ENTRIES, BA_OUT_ITEMS, BA_STRG_REQ_ITEMS) > Q_2 (DCLTN_ITEMS, '
+          'HARMONIZED_TARIFF) + IMPR_NAME / GOODS_ORIGN / OWNER_NAME / CTRY_NAME / INV_MSR_NAME',
+    title='تفاصيل بيانات التصدير من منطقة الايداع',
+    caller='page 8312 through SPSS8312.PRINT_CHECK_VAL (ardpdf link; plsql/SPSS8312/spss8312_body.sql).',
+    params=[('START_DT', "من تاريخ هجري 'YYYY-MM-MI' (فاضي = مفيش صفوف زي BETWEEN في الـ RDF)"),
+            ('END_DT', "إلى تاريخ هجري 'YYYY-MM-MI'"),
+            ('P_FINAL_TARIFF_CD', 'بند التعرفة (بداية البند LIKE، فاضي = الكل)'),
+            ('P_CHPT_CODE', 'رقم الفصل (فاضي = الكل)'),
+            ('P_IMPR_NBR', 'رقم المستورد (فاضي = الكل)'),
+            ('P_CURR_PORT_CD', 'جمرك المستخدم (فلتر البيانات + اسم الجمرك في رأس التقرير)'),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['Q_1 و Q_2 بالـ FROM / WHERE بتاعتهم من الـ RDF؛ الـ link (PORT_CD, DCLTN_ISN) بقى شرط في Q_2.',
+           'الفترة: DCLTN_DT BETWEEN START_DT AND END_DT اتكتبت مقارنة نص YYYY-MM-MI (اليوم كله داخل - spec D4).',
+           'السجل اللي مالوش أصناف ما بيتطبعش (CS_COUNT = 0 -> R_G_FINAL_TARIFF_CD1FormatTrig FALSE).',
+           'الصيغ (IMPR_NAME, GOODS_ORIGN, OWNER_NAME, CTRY_NAME, INV_MSR_NAME) بالكود الأصلي + أي خطأ -> NULL.',
+           'ترتيب Q_1 زي الـ RDF (DCLTN_TYPE_CD, رقم البيان, التاريخ)؛ Q_2 من غير ORDER BY في الـ RDF -> FINAL_TARIFF_CD.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL
+          + "    FUNCTION IMPR_NAMEFormula (P_IMPR_NBR VARCHAR2, P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;\n"
+          + "    FUNCTION GOODS_ORIGNFormula (P_CURR_PORT_CD VARCHAR2, P_STRG_REQ_NBR NUMBER, P_STRG_REQ_DT DATE) RETURN VARCHAR2;\n"
+          + "    FUNCTION OWNER_NAMEFormula (P_CURR_PORT_CD VARCHAR2, P_STRG_REQ_NBR NUMBER, P_STRG_REQ_DT DATE) RETURN VARCHAR2;\n"
+          + "    FUNCTION CTRY_NAMEFormula (P_CTRY_CD VARCHAR2) RETURN VARCHAR2;\n"
+          + "    FUNCTION INV_MSR_NAMEFormula (P_INV_MSR_UNIT VARCHAR2) RETURN VARCHAR2;\n",
+    layout=['Layout of SPSS8312.rdf (right to left):',
+            '  margin : port name, title P_MODULE_NAME, footer رقم التقرير / التاريخ + page',
+            '  R_G_FINAL_TARIFF_CD1 (Q_1 row): رقم البيان, تاريخ البيان, اسم المستورد, رقم طلب (الإخراج), تاريخ طلب الأخراج, '
+            'رقم طلب التخزين, تاريخ طلب التخزين, مصدر البضاعة, مالك',
+            '  R_G_FINAL_TARIFF_CD (declaration item): ' + ', '.join(SPSS8312_ITEM_HEADINGS)],
+    formulas=impr.PORT_NAME_TRIGGER + r"""
+    -- IMPR_NAMEFormula من الـ RDF: اسم المستورد في جمرك المستخدم
+    FUNCTION IMPR_NAMEFormula (P_IMPR_NBR VARCHAR2, P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
+    X VARCHAR2 (200);
+    BEGIN
+     SELECT ARBC_IMPR_NAME INTO X FROM IMPORTERS WHERE IMPR_NBR = P_IMPR_NBR AND PORT_CD = P_CURR_PORT_CD;
+     RETURN X;
+    EXCEPTION WHEN OTHERS THEN RETURN NULL;
+    END IMPR_NAMEFormula;
+
+    -- GOODS_ORIGNFormula من الـ RDF: مصدر البضاعة لطلب التخزين
+    FUNCTION GOODS_ORIGNFormula (P_CURR_PORT_CD VARCHAR2, P_STRG_REQ_NBR NUMBER, P_STRG_REQ_DT DATE) RETURN VARCHAR2 IS
+    X VARCHAR2 (50);
+    BEGIN
+     SELECT RV_MEANING INTO X
+     FROM CG_REF_CODES
+     WHERE RV_DOMAIN = 'BA_GDS_ORIGINS' AND
+     RV_LOW_VALUE = (SELECT GOODS_ORIGIN_CD FROM BA_STRG_REQS
+      WHERE PORT_CD = P_CURR_PORT_CD AND STRG_REQ_NBR = P_STRG_REQ_NBR AND STRG_REQ_DT = P_STRG_REQ_DT);
+     RETURN X;
+    EXCEPTION WHEN OTHERS THEN RETURN NULL;
+    END GOODS_ORIGNFormula;
+
+    -- OWNER_NAMEFormula من الـ RDF: مالك طلب التخزين
+    FUNCTION OWNER_NAMEFormula (P_CURR_PORT_CD VARCHAR2, P_STRG_REQ_NBR NUMBER, P_STRG_REQ_DT DATE) RETURN VARCHAR2 IS
+    X VARCHAR2 (200);
+    BEGIN
+     SELECT OWNER_NAME INTO X FROM BA_STRG_REQS
+      WHERE PORT_CD = P_CURR_PORT_CD AND STRG_REQ_NBR = P_STRG_REQ_NBR AND STRG_REQ_DT = P_STRG_REQ_DT;
+     RETURN X;
+    EXCEPTION WHEN OTHERS THEN RETURN NULL;
+    END OWNER_NAMEFormula;
+
+    -- CTRY_NAMEFormula من الـ RDF: بلد المنشأ
+    FUNCTION CTRY_NAMEFormula (P_CTRY_CD VARCHAR2) RETURN VARCHAR2 IS
+    X VARCHAR2 (200);
+    BEGIN
+     SELECT CRTY_ARBC_NAME INTO X FROM COUNTRIES WHERE CTRY_CD = P_CTRY_CD;
+     RETURN X;
+    EXCEPTION WHEN OTHERS THEN RETURN NULL;
+    END CTRY_NAMEFormula;
+
+    -- INV_MSR_NAMEFormula من الـ RDF: الوحدة
+    FUNCTION INV_MSR_NAMEFormula (P_INV_MSR_UNIT VARCHAR2) RETURN VARCHAR2 IS
+    X VARCHAR2 (200);
+    BEGIN
+     SELECT MSR_ARBC_NAME INTO X FROM MEASURE_UNITS WHERE MSR_UNIT = P_INV_MSR_UNIT;
+     RETURN X;
+    EXCEPTION WHEN OTHERS THEN RETURN NULL;
+    END INV_MSR_NAMEFormula;
+""",
+    vars=r"""        v_start_dt             DATE := TO_DATE (P_PARAMETER1, 'YYYY-MM-MI');
+        v_end_dt               DATE := TO_DATE (P_PARAMETER2, 'YYYY-MM-MI');
+        v_final_tariff_cd      VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_chpt_code            VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_impr_nbr             VARCHAR2 (100) := TRIM (P_PARAMETER5);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER6);
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER7;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER8;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
+        v_items                CLOB;             -- G_ITEM rows of the current Q_1 record
+        v_item_count           PLS_INTEGER;      -- CS_COUNT
+""",
+    init=r"""
+        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);
+""",
+    header=impr.standard_header(),
+    data=r"""
+        -- Q_1 من الـ RDF (نفس الـ FROM / WHERE / ORDER BY)؛ الفترة نص YYYY-MM-MI (spec D4)
+        FOR q IN (SELECT DCLTN.PORT_CD PORT_CD2, DCLTN.IMPR_NBR IMPR_NBR, DCLTN.DCLTN_ISN DCLTN_ISN2,
+                         DCLTN.DCLTN_DT DCLTN_DCLTN_DT, DCLTN.DCLTN_NBR DCLTN_DCLTN_NBR,
+                         OTI.OUT_REQ_NBR OUT_REQ_NBR, OTI.OUT_REQ_DT OUT_REQ_DT,
+                         OTI.STRG_REQ_NBR STRG_REQ_NBR, OTI.STRG_REQ_DT STRG_REQ_DT
+                    FROM DECLARATIONS DCLTN,
+                         VSSL_BLS VBS,
+                         VSSL_BL_ITEMS VBI,
+                         BL_ITEM_ENTRIES BIE,
+                         BA_OUT_ITEMS OTI,
+                         BA_STRG_REQ_ITEMS SRI
+                   WHERE DCLTN.PORT_CD = v_p_curr_port_cd AND
+                         TO_CHAR (DCLTN.DCLTN_DT, 'YYYY-MM-MI') BETWEEN TO_CHAR (v_start_dt, 'YYYY-MM-MI') AND TO_CHAR (v_end_dt, 'YYYY-MM-MI') AND
+                         (DCLTN.IMPR_NBR = v_impr_nbr OR v_impr_nbr IS NULL) AND
+                         DCLTN.PORT_CD = VBS.PORT_CD AND DCLTN.DCLTN_ISN = VBS.DCLTN_ISN AND
+                         VBS.PORT_CD = VBI.PORT_CD AND VBS.MFST_TYPE = VBI.MFST_TYPE AND
+                         VBS.MFST_NBR = VBI.MFST_NBR AND VBS.MFST_DT = VBI.MFST_DT AND VBS.BL_SEQ = VBI.BL_SEQ AND
+                         VBI.PORT_CD = BIE.PORT_CD AND VBI.MFST_TYPE = BIE.MFST_TYPE AND
+                         VBI.MFST_NBR = BIE.MFST_NBR AND VBI.MFST_DT = BIE.MFST_DT AND VBI.BL_SEQ = BIE.BL_SEQ AND
+                         BIE.PORT_CD = OTI.PORT_CD AND BIE.EXIT_REQ_NBR = OTI.OUT_REQ_NBR AND
+                         BIE.EXIT_REQ_DT = OTI.OUT_REQ_DT AND BIE.OUT_ITEM_SEQ = OTI.OUT_ITEM_SEQ AND
+                         OTI.PORT_CD = SRI.PORT_CD AND OTI.STRG_REQ_NBR = SRI.STRG_REQ_NBR AND
+                         OTI.STRG_REQ_DT = SRI.STRG_REQ_DT AND OTI.STRD_ITEM_SEQ = SRI.STRD_ITEM_SEQ
+                   ORDER BY DCLTN.DCLTN_TYPE_CD, DCLTN_DCLTN_NBR, DCLTN_DCLTN_DT)
+        LOOP
+            -- Q_2 (G_ITEM) of the declaration: link PORT_CD / DCLTN_ISN + tariff item / chapter filter of the RDF
+            v_items := NULL;
+            v_item_count := 0;
+            FOR i IN (SELECT DCLTN_ITEMS.CTRY_CD, DCLTN_ITEMS.FINAL_TARIFF_CD, DCLTN_ITEMS.ITEM_DESC,
+                             DCLTN_ITEMS.INV_MSR_UNIT, DCLTN_ITEMS.INV_QTY, DCLTN_ITEMS.INV_COST, DCLTN_ITEMS.GROSS_WT
+                        FROM DCLTN_ITEMS
+                       WHERE DCLTN_ITEMS.PORT_CD = q.PORT_CD2 AND DCLTN_ITEMS.DCLTN_ISN = q.DCLTN_ISN2 AND
+                             (DCLTN_ITEMS.FINAL_TARIFF_CD LIKE v_final_tariff_cd || '%' OR v_final_tariff_cd IS NULL) AND
+                             DCLTN_ITEMS.FINAL_TARIFF_CD IN (SELECT HRMNZD_CODE FROM HARMONIZED_TARIFF
+                                                              WHERE HARMONIZED_TARIFF.CHPT_CODE = NVL (v_chpt_code, HARMONIZED_TARIFF.CHPT_CODE))
+                       ORDER BY DCLTN_ITEMS.FINAL_TARIFF_CD)
+            LOOP
+                v_item_count := v_item_count + 1;
+                v_items := v_items || '<tr>' || HTML_CELL (i.FINAL_TARIFF_CD) || HTML_CELL (i.ITEM_DESC, 'text-align:right;')
+                           || HTML_CELL (CTRY_NAMEFormula (i.CTRY_CD), 'text-align:right;') || HTML_CELL (i.INV_QTY)
+                           || HTML_CELL (i.GROSS_WT) || HTML_CELL (INV_MSR_NAMEFormula (i.INV_MSR_UNIT), 'text-align:right;')
+                           || HTML_CELL (i.INV_COST) || '</tr>';
+            END LOOP;
+            -- R_G_FINAL_TARIFF_CD1FormatTrig: CS_COUNT = 0 -> the record is not printed
+            IF v_item_count > 0 THEN
+                dbms_lob.append (retVal, '<table class="grp" dir="rtl" style="border-bottom:1px solid #0e0f50;"><tbody><tr><td>'
+                                         || LABEL_VALUE ('رقم البيان :', q.DCLTN_DCLTN_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ البيان :', TO_CHAR (q.DCLTN_DCLTN_DT, 'MI-MM-YYYY')) || '</td><td colspan="2">'
+                                         || LABEL_VALUE ('اسم المستورد :', IMPR_NAMEFormula (q.IMPR_NBR, v_p_curr_port_cd)) || '</td></tr><tr><td>'
+                                         || LABEL_VALUE ('رقم طلب الإخراج :', q.OUT_REQ_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ طلب الأخراج :', TO_CHAR (q.OUT_REQ_DT, 'MI-MM-YYYY')) || '</td><td>'
+                                         || LABEL_VALUE ('رقم طلب التخزين :', q.STRG_REQ_NBR) || '</td><td>'
+                                         || LABEL_VALUE ('تاريخ طلب التخزين :', TO_CHAR (q.STRG_REQ_DT, 'MI-MM-YYYY')) || '</td></tr><tr><td colspan="2">'
+                                         || LABEL_VALUE ('مصدر البضاعة :', GOODS_ORIGNFormula (v_p_curr_port_cd, q.STRG_REQ_NBR, q.STRG_REQ_DT)) || '</td><td colspan="2">'
+                                         || LABEL_VALUE ('مالك :', OWNER_NAMEFormula (v_p_curr_port_cd, q.STRG_REQ_NBR, q.STRG_REQ_DT))
+                                         || '</td></tr></tbody></table>');
+                dbms_lob.append (retVal, '<table class="data" dir="rtl"><thead><tr><th>""" + '</th><th>'.join(SPSS8312_ITEM_HEADINGS) + r"""</th></tr></thead><tbody>');
+                dbms_lob.append (retVal, v_items);
+                dbms_lob.append (retVal, '</tbody></table>');
+            END IF;
+        END LOOP;
+""")
+
+# ----------------------------------------------------------------------------- SPSS8313 (report screen SPSS8313)
+# Stored items with a remaining balance up to a date: Q_1 (BA_STRG_REQS x BA_STRG_REQ_ITEMS, outer BA_OUT_ITEMS) with
+# groups G_STRG_REQ_NBR (stored item row + GOODS_ORIGN / MARKING) > G_DCLTN_ISN1 (out item + IMPR_NAME, CS_1 count).
+# P_DETAILS = 0: item table only (M_G_FINAL_TARIFF_CD_GRPFR); else item rows + out items when CS_1 > 0 (GRPFR2 / GRPFR1).
+SPSS8313_ITEM_HEADINGS = ('اسم المالك', 'وصف البضاعة', 'الكمية', 'الوزن', 'الكمية المتبقية', 'الوزن المتبقى',
+                          'مصدر البضاعة', 'طلب التخزين', 'تاريخ  التخزين', 'رقم الحاوية/ رقم الشاسيه', 'مسلسل')
+SPSS8313_OUT_HEADINGS = ('طلب الأخراج', 'تاريخ  الأخراج', 'الكمية المخرجة', 'الوزن المخرج', 'اسم المستفيد')
+SPSS8313 = dict(
+    name='SPSS8313', folder='SPSS8313', file='SPSS8313.xml', date='2026-12-10',
+    query='Q_1 (BA_STRG_REQS, BA_STRG_REQ_ITEMS, BA_OUT_ITEMS) + GOODS_ORIGN / MARKING / IMPR_NAME / V_NAME / CS_1',
+    title='مفتحات منطقة الايداع',
+    caller='page 8313 through SPSS8313.PRINT_CHECK_VAL (ardpdf link; plsql/SPSS8313/spss8313_body.sql).',
+    params=[('START_DT', "من تاريخ هجري 'YYYY-MM-MI' (فاضي = من 01-01-1420 زي الـ RDF)"),
+            ('END_DT', "حتى تاريخ هجري 'YYYY-MM-MI'"),
+            ('P_DETAILS', "0 = الأصناف بس (الشاشة بتبعت 0)، غير كده = الأصناف + طلبات الإخراج"),
+            ('P_OWNER_NAME', 'جزء من اسم المالك (الشاشة بتبعته فاضي - spec D4)'),
+            ('P_CURR_PORT_CD', 'جمرك المستخدم (فلتر + اسم الجمرك في رأس التقرير)'),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['Q_1 بالـ FROM / WHERE / ORDER BY من الـ RDF بالحرف (OWNER_NAME LIKE بيستبعد المالك الفاضي زي الأصل - spec D4).',
+           'GOODS_ORIGN / MARKING / IMPR_NAME بالكود الأصلي (parameters بدل الـ binds)، V_NAME = عنوان الفترة.',
+           'الـ break على الطلب + التاريخ + مسلسل الصنف؛ CS_1 = عدد طلبات الإخراج للصنف.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL
+          + "    FUNCTION GOODS_ORIGNFormula (P_CURR_PORT_CD VARCHAR2, P_STRG_REQ_NBR NUMBER, P_STRG_REQ_DT DATE) RETURN VARCHAR2;\n"
+          + "    FUNCTION MARKINGFormula (P_CURR_PORT_CD VARCHAR2, P_STRG_REQ_NBR NUMBER, P_STRG_REQ_DT DATE, P_MARK VARCHAR2) RETURN VARCHAR2;\n"
+          + "    FUNCTION IMPR_NAMEFormula (P_CURR_PORT_CD VARCHAR2, P_OUT_REQ_NBR NUMBER, P_OUT_REQ_DT DATE) RETURN VARCHAR2;\n",
+    layout=['Layout of SPSS8313.rdf (right to left):',
+            '  margin : port name, title P_MODULE_NAME, V_NAME (period), footer رقم التقرير / التاريخ + page',
+            '  R_G_FINAL_TARIFF_CD (stored item): ' + ', '.join(SPSS8313_ITEM_HEADINGS),
+            '  R_G_FINAL_TARIFF_CD1 (out item, P_DETAILS <> 0): ' + ', '.join(SPSS8313_OUT_HEADINGS)],
+    formulas=impr.PORT_NAME_TRIGGER + r"""
+    -- GOODS_ORIGNFormula من الـ RDF: جهة ورود البضاعة لطلب التخزين
+    FUNCTION GOODS_ORIGNFormula (P_CURR_PORT_CD VARCHAR2, P_STRG_REQ_NBR NUMBER, P_STRG_REQ_DT DATE) RETURN VARCHAR2 IS
+    X VARCHAR2 (255);
+    BEGIN
+     SELECT RV_MEANING INTO X
+     FROM CG_REF_CODES
+     WHERE RV_DOMAIN = 'BA_GDS_ORIGINS' AND
+     RV_LOW_VALUE = (SELECT GOODS_ORIGIN_CD FROM BA_STRG_REQS
+      WHERE PORT_CD = P_CURR_PORT_CD AND STRG_REQ_NBR = P_STRG_REQ_NBR AND STRG_REQ_DT = P_STRG_REQ_DT);
+     RETURN (X);
+    EXCEPTION
+     WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN
+      RETURN NULL;
+    END GOODS_ORIGNFormula;
+
+    -- MARKINGFormula من الـ RDF: علامة الحاوية المخزنة، وإلا الـ MARK نفسه
+    FUNCTION MARKINGFormula (P_CURR_PORT_CD VARCHAR2, P_STRG_REQ_NBR NUMBER, P_STRG_REQ_DT DATE, P_MARK VARCHAR2) RETURN VARCHAR2 IS
+    X VARCHAR2 (200);
+    BEGIN
+     SELECT CNTNR_MRK INTO X FROM BA_STRG_CNTNRS
+     WHERE PORT_CD = P_CURR_PORT_CD AND STRG_REQ_NBR = P_STRG_REQ_NBR AND STRG_REQ_DT = P_STRG_REQ_DT
+       AND STRD_CNTNR_SEQ = P_MARK;
+     RETURN X;
+    EXCEPTION WHEN OTHERS THEN
+     RETURN P_MARK;
+    END MARKINGFormula;
+
+    -- IMPR_NAMEFormula من الـ RDF: اسم المستفيد (مستورد طلب الإخراج)
+    FUNCTION IMPR_NAMEFormula (P_CURR_PORT_CD VARCHAR2, P_OUT_REQ_NBR NUMBER, P_OUT_REQ_DT DATE) RETURN VARCHAR2 IS
+    X VARCHAR2 (200);
+    BEGIN
+     SELECT ARBC_IMPR_NAME INTO X FROM IMPORTERS WHERE IMPR_NBR = (SELECT IMPR_NBR FROM BA_OUT_REQS
+      WHERE OUT_REQ_NBR = P_OUT_REQ_NBR AND OUT_REQ_DT = P_OUT_REQ_DT AND PORT_CD = P_CURR_PORT_CD) AND PORT_CD = P_CURR_PORT_CD;
+     RETURN X;
+    EXCEPTION WHEN OTHERS THEN
+     RETURN NULL;
+    END IMPR_NAMEFormula;
+""",
+    vars=r"""        v_start_dt             DATE := TO_DATE (P_PARAMETER1, 'YYYY-MM-MI');
+        v_end_dt               DATE := TO_DATE (P_PARAMETER2, 'YYYY-MM-MI');
+        v_details              VARCHAR2 (100) := NVL (TRIM (P_PARAMETER3), '0');
+        v_owner_name           VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER5);
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER6;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER7;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
+        v_title                VARCHAR2 (1000);  -- V_NAME
+        v_prev_item            VARCHAR2 (4000);  -- G_STRG_REQ_NBR اللي فات (break)
+        v_open_out             BOOLEAN := FALSE; -- جدول طلبات الإخراج مفتوح
+        v_open_items           BOOLEAN := FALSE; -- جدول الأصناف مفتوح
+""",
+    init=r"""
+        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);
+        -- V_NAMEFormula
+        IF v_start_dt IS NULL THEN
+            v_title := ' البوالص المفتحة حتى تاريخ ' || TO_CHAR (v_end_dt, 'MI-MM-YYYY');
+        ELSE
+            v_title := ' من تاريخ ' || TO_CHAR (v_start_dt, 'MI-MM-YYYY') || ' الى تاريخ ' || TO_CHAR (v_end_dt, 'MI-MM-YYYY');
+        END IF;
+""",
+    header=impr.standard_header(subtitle='v_title'),
+    data=r"""
+        -- Q_1 من الـ RDF (نفس الـ FROM / WHERE / ORDER BY) + CS_1 (عدد طلبات الإخراج للصنف)
+        FOR q IN (SELECT SR.OWNER_NAME, SRI.STRD_ITEM_SEQ, SRI.GDS_DESC GDS_DESC, SRI.STRG_REQ_NBR STRG_REQ_NBR,
+                         SRI.STRG_REQ_DT STRG_REQ_DT, SRI.ACTL_QTY ACTL_QTY, SRI.ACTL_WGT ACTL_WGT,
+                         SRI.PKGS_QTY_BALC, SRI.PKGS_WGT_BALC,
+                         OTI.OUT_REQ_NBR OUT_REQ_NBR, OTI.OUT_REQ_DT OUT_REQ_DT, OTI.OUT_PKGS_QTY, OTI.OUT_PKGS_WGT,
+                         NVL (TO_CHAR (STRD_CNTNR_SEQ), DECODE (GDS_TYPE_CD, 1, ITEM_MARK, NULL)) MARK,
+                         COUNT (OTI.OUT_REQ_NBR) OVER (PARTITION BY SRI.STRG_REQ_NBR, SRI.STRG_REQ_DT, SRI.STRD_ITEM_SEQ) CS_1
+                    FROM BA_STRG_REQS SR,
+                         BA_STRG_REQ_ITEMS SRI,
+                         BA_OUT_ITEMS OTI
+                   WHERE SRI.PORT_CD = v_p_curr_port_cd
+                     AND SRI.STRG_REQ_DT BETWEEN NVL (v_start_dt, TO_DATE ('01-01-1420', 'MI-MM-YYYY')) AND v_end_dt AND
+                         SR.PORT_CD = SRI.PORT_CD AND
+                         SR.STRG_REQ_NBR = SRI.STRG_REQ_NBR AND
+                         SR.STRG_REQ_DT = SRI.STRG_REQ_DT AND
+                         SRI.PORT_CD = OTI.PORT_CD (+) AND
+                         SRI.STRG_REQ_NBR = OTI.STRG_REQ_NBR (+) AND
+                         SRI.STRG_REQ_DT = OTI.STRG_REQ_DT (+) AND
+                         SRI.STRD_ITEM_SEQ = OTI.STRD_ITEM_SEQ (+) AND
+                         SR.OWNER_NAME LIKE '%' || v_owner_name || '%' AND
+                         (SRI.PKGS_QTY_BALC > 0 OR SRI.PKGS_WGT_BALC > 0)
+                   ORDER BY SRI.STRG_REQ_DT, SRI.STRG_REQ_NBR, SRI.STRD_ITEM_SEQ, OTI.OUT_REQ_DT, OTI.OUT_REQ_NBR)
+        LOOP
+            -- R_G_FINAL_TARIFF_CD: break on the stored item
+            IF v_prev_item IS NULL OR v_prev_item <> TO_CHAR (q.STRG_REQ_DT, 'YYYYMMDD') || '|' || q.STRG_REQ_NBR || '|' || q.STRD_ITEM_SEQ THEN
+                IF v_open_out THEN
+                    dbms_lob.append (retVal, '</tbody></table></td></tr>');
+                    v_open_out := FALSE;
+                END IF;
+                IF NOT v_open_items THEN
+                    dbms_lob.append (retVal, '<table class="data" dir="rtl"><thead><tr><th>""" + '</th><th>'.join(SPSS8313_ITEM_HEADINGS) + r"""</th></tr></thead><tbody>');
+                    v_open_items := TRUE;
+                END IF;
+                v_prev_item := TO_CHAR (q.STRG_REQ_DT, 'YYYYMMDD') || '|' || q.STRG_REQ_NBR || '|' || q.STRD_ITEM_SEQ;
+                dbms_lob.append (retVal, '<tr' || CASE WHEN v_details <> '0' THEN ' style="font-weight:bold;"' END || '>'
+                                         || HTML_CELL (q.OWNER_NAME, 'text-align:right;') || HTML_CELL (q.GDS_DESC, 'text-align:right;')
+                                         || HTML_CELL (q.ACTL_QTY) || HTML_CELL (q.ACTL_WGT)
+                                         || HTML_CELL (q.PKGS_QTY_BALC) || HTML_CELL (q.PKGS_WGT_BALC)
+                                         || HTML_CELL (GOODS_ORIGNFormula (v_p_curr_port_cd, q.STRG_REQ_NBR, q.STRG_REQ_DT), 'text-align:right;')
+                                         || HTML_CELL (q.STRG_REQ_NBR) || HTML_CELL (TO_CHAR (q.STRG_REQ_DT, 'MI-MM-YYYY'))
+                                         || HTML_CELL (MARKINGFormula (v_p_curr_port_cd, q.STRG_REQ_NBR, q.STRG_REQ_DT, q.MARK))
+                                         || HTML_CELL (q.STRD_ITEM_SEQ) || '</tr>');
+                -- M_G_FINAL_TARIFF_CD_GRPFR1: out items only with P_DETAILS <> 0 and CS_1 <> 0
+                IF v_details <> '0' AND q.CS_1 > 0 THEN
+                    dbms_lob.append (retVal, '<tr><td colspan="11" style="padding:2px 18px;"><table class="data" dir="rtl" style="background:#f6f7fb;"><thead><tr><th>""" + '</th><th>'.join(SPSS8313_OUT_HEADINGS) + r"""</th></tr></thead><tbody>');
+                    v_open_out := TRUE;
+                END IF;
+            END IF;
+            -- R_G_FINAL_TARIFF_CD1: one out item
+            IF v_open_out AND q.OUT_REQ_NBR IS NOT NULL THEN
+                dbms_lob.append (retVal, '<tr>' || HTML_CELL (q.OUT_REQ_NBR) || HTML_CELL (TO_CHAR (q.OUT_REQ_DT, 'MI-MM-YYYY'))
+                                         || HTML_CELL (q.OUT_PKGS_QTY) || HTML_CELL (q.OUT_PKGS_WGT)
+                                         || HTML_CELL (IMPR_NAMEFormula (v_p_curr_port_cd, q.OUT_REQ_NBR, q.OUT_REQ_DT), 'text-align:right;')
+                                         || '</tr>');
+            END IF;
+        END LOOP;
+        IF v_open_out THEN
+            dbms_lob.append (retVal, '</tbody></table></td></tr>');
+        END IF;
+        IF v_open_items THEN
+            dbms_lob.append (retVal, '</tbody></table>');
+        END IF;
+""")
+
+
+# ----------------------------------------------------------------------------- SPSS6610 (exit permit of empty containers)
+# Called by SPSS6510 function CD_PRINT (FUN_MODULE 8682) through SPSS6510.CALL_FUNCTION. Q_1 (EXIT_CNTNR_PERMITS joined
+# to EXIT_CNTNR_DETAILS) with groups G_PORT_CD (permit, label / value frame) > G_CNTNR_MRK (container marks).
+SPSS6610 = dict(
+    name='SPSS6610', folder='SPSS6510', file='SPSS6610.xml', date='2026-12-10',
+    query='Q_1 (EXIT_CNTNR_PERMITS, EXIT_CNTNR_DETAILS) + SHIP_NAME / DPTR_DT (VSSL_MFSTS) / CF_STATUS_CD (CG_REF_CODES)',
+    title='تصريح خروج حاويات فارغة',
+    caller='page 6510 (SPSS6510) function CD_PRINT through SPSS6510.CALL_FUNCTION (ardpdf link; plsql/SPSS6510/spss6510_body.sql).',
+    params=[('P_PORT_CD', 'جمرك التصريح'),
+            ('P_PERMIT_NBR', 'رقم التصريح'),
+            ('P_PERMIT_DT', "تاريخ التصريح 'YYYY-MM-MI' (الـ RDF: TO_DATE(:P_PERMIT_DT, 'MI-MM-YYYY'))"),
+            ('P_CURR_PORT_CD', 'جمرك المستخدم (اسم الجمرك في رأس التقرير)'),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['الكويري Q_1 زي الـ RDF بالحرف (inner join: تصريح من غير حاويات مش بيطبع خالص).',
+           'SHIP_NAMEFormula في الـ RDF بيقارن MFST_DT بـ to_char(:MFST_DT,\'yyyy-mm-mi\') (تحويل ضمني)، هنا مقارنة تاريخ '
+           'مباشرة زي DPTR_DTFormula؛ والاتنين بيشترطوا MFST_TYPE = 2 زي الأصل.',
+           'نوع المانفيست: DECODE(MFST_TYPE, 2, \'مانفيست صادر بضائع\', MFST_TYPE) زي الـ RDF.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL
+          + "    FUNCTION SHIP_NAMEFormula (P_PORT_CD NUMBER, P_MFST_NBR NUMBER, P_MFST_DT DATE) RETURN VARCHAR2;\n"
+          + "    FUNCTION DPTR_DTFormula (P_PORT_CD NUMBER, P_MFST_NBR NUMBER, P_MFST_DT DATE) RETURN DATE;\n"
+          + "    FUNCTION CF_STATUS_CDFormula (P_STA_CD NUMBER) RETURN VARCHAR2;\n",
+    layout=['Layout of SPSS6610.rdf (Portrait, right to left):',
+            '  R_G_PORT_CD (permit): رقم التصريح / تاريخ التصريح / وكيل الشحن / الحالة / نوع المنافيست / رقم المنافيست /',
+            '           تاريخ المنافيست / اسم الباخرة / تاريخ المغادرة / عدد الحاويات',
+            '  R_1 (G_CNTNR_MRK): الحاويات :- then one container mark per line'],
+    formulas=impr.PORT_NAME_TRIGGER + r"""
+    -- SHIP_NAMEFormula من الـ RDF
+    FUNCTION SHIP_NAMEFormula (P_PORT_CD NUMBER, P_MFST_NBR NUMBER, P_MFST_DT DATE) RETURN VARCHAR2 IS
+    X VARCHAR2(200);
+    BEGIN
+      SELECT VSSL_ARBC_NAME INTO X FROM VSSL_MFSTS
+       WHERE PORT_CD = P_PORT_CD AND MFST_NBR = P_MFST_NBR AND MFST_TYPE = 2 AND MFST_DT = P_MFST_DT;
+      RETURN X;
+    EXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL;
+    END SHIP_NAMEFormula;
+
+    -- DPTR_DTFormula من الـ RDF
+    FUNCTION DPTR_DTFormula (P_PORT_CD NUMBER, P_MFST_NBR NUMBER, P_MFST_DT DATE) RETURN DATE IS
+    X DATE;
+    BEGIN
+      SELECT DPTR_DT INTO X FROM VSSL_MFSTS
+       WHERE PORT_CD = P_PORT_CD AND MFST_NBR = P_MFST_NBR AND MFST_TYPE = 2 AND MFST_DT = P_MFST_DT;
+      RETURN X;
+    EXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL;
+    END DPTR_DTFormula;
+
+    -- CF_STATUS_CDFormula من الـ RDF
+    FUNCTION CF_STATUS_CDFormula (P_STA_CD NUMBER) RETURN VARCHAR2 IS
+    MY_STATUS VARCHAR2(50);
+    BEGIN
+      SELECT RV_MEANING INTO MY_STATUS FROM CG_REF_CODES
+       WHERE RV_DOMAIN = 'EXIT_CNTNR_PERMIT_STATUS' AND RV_LOW_VALUE = P_STA_CD;
+      RETURN MY_STATUS;
+    EXCEPTION WHEN OTHERS THEN RETURN TO_CHAR (P_STA_CD);
+    END CF_STATUS_CDFormula;
+""",
+    vars=r"""        v_p_port_cd            VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_permit_nbr         VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_p_permit_dt          DATE := TO_DATE (P_PARAMETER3, 'YYYY-MM-MI');
+        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER5;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER6;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1
+        v_first                BOOLEAN := TRUE;  -- G_PORT_CD printed once
+""",
+    init=r"""
+        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);
+""",
+    size='A4 portrait',
+    css=PERMIT_CSS,
+    header=impr.standard_header(),
+    data=r"""
+        FOR q IN (SELECT ALL EXIT_CNTNR_PERMITS.PORT_CD, EXIT_CNTNR_PERMITS.PERMIT_NBR, EXIT_CNTNR_PERMITS.PERMIT_DT,
+                         EXIT_CNTNR_PERMITS.SHPG_AGNT_NBR, EXIT_CNTNR_PERMITS.STA_CD,
+                         DECODE (EXIT_CNTNR_PERMITS.MFST_TYPE, 2, 'مانفيست صادر بضائع', EXIT_CNTNR_PERMITS.MFST_TYPE) MFST_TYPE,
+                         EXIT_CNTNR_PERMITS.MFST_NBR, EXIT_CNTNR_PERMITS.MFST_DT,
+                         EXIT_CNTNR_PERMITS.CNTNR_COUNTS, CNTNR_MRK, CNTNR_TYPE_CD
+                    FROM EXIT_CNTNR_PERMITS, EXIT_CNTNR_DETAILS
+                   WHERE EXIT_CNTNR_PERMITS.PORT_CD = EXIT_CNTNR_DETAILS.PORT_CD
+                     AND EXIT_CNTNR_PERMITS.PERMIT_NBR = EXIT_CNTNR_DETAILS.PERMIT_NBR
+                     AND EXIT_CNTNR_PERMITS.PERMIT_DT = EXIT_CNTNR_DETAILS.PERMIT_DT
+                     AND EXIT_CNTNR_PERMITS.PORT_CD = v_p_port_cd
+                     AND EXIT_CNTNR_PERMITS.PERMIT_NBR = v_p_permit_nbr
+                     AND EXIT_CNTNR_PERMITS.PERMIT_DT = v_p_permit_dt)
+        LOOP
+            IF v_first THEN
+                v_first := FALSE;
+                dbms_lob.append (retVal, '<table class="permit" dir="rtl"><tbody>');
+                dbms_lob.append (retVal, """ + row('رقم التصريح :', 'q.PERMIT_NBR', 'تاريخ التصريح :', "TO_CHAR (q.PERMIT_DT, 'MI-MM-YYYY')") + r""");
+                dbms_lob.append (retVal, """ + row('وكيل الشحن :', 'q.SHPG_AGNT_NBR', 'الحالة :', 'CF_STATUS_CDFormula (q.STA_CD)') + r""");
+                dbms_lob.append (retVal, """ + row('نوع المنافيست :', 'q.MFST_TYPE', 'رقم المنافيست :', 'q.MFST_NBR') + r""");
+                dbms_lob.append (retVal, """ + row('تاريخ المنافيست :', "TO_CHAR (q.MFST_DT, 'MI-MM-YYYY')", 'اسم الباخرة :', 'SHIP_NAMEFormula (q.PORT_CD, q.MFST_NBR, q.MFST_DT)') + r""");
+                dbms_lob.append (retVal, """ + row('تاريخ المغادرة :', "TO_CHAR (DPTR_DTFormula (q.PORT_CD, q.MFST_NBR, q.MFST_DT), 'MI-MM-YYYY')", 'عدد الحاويات :', 'q.CNTNR_COUNTS') + r""");
+                dbms_lob.append (retVal, '</tbody></table><table class="data" dir="rtl"><thead><tr><th>الحاويات :-</th></tr></thead><tbody>');
+            END IF;
+            dbms_lob.append (retVal, '<tr>' || HTML_CELL (q.CNTNR_MRK) || '</tr>');
+        END LOOP;
+        IF NOT v_first THEN
+            dbms_lob.append (retVal, '</tbody></table>');
+        END IF;
+""")
+
+
+REPORTS = [SPSS8115, SPSS8116, SPSS8680, SPSS8809, SPSS8110, SPSS8120, SPSS8130, SPSS8140, SPSS8150, SPSS8160, SPSS8170, SPSS8180, SPSS8190, SPSS8191, SPSS8192, SPSS8193, SPSS8194, SPSS8195, SPSS8196, SPSS8198, SPSS8220, SPSS8230, SPSS8280, SPSS8240, SPSS8250, SPSS8260, SPSS8270, SPSS8304, SPSS8305, SPSS8306, SPSS8307, SPSS8308, SPSS8309, SPSS8311, SPSS8312, SPSS8313, SPSS6610]
 
 
 def fix_header(text, r):

@@ -187,7 +187,7 @@ Rules:
    each function was shown once per screen (user report 2026-11-30).
    The current form version is on every page too (user request 2026-12-03, `scripts/form_version.py`, added by
    `build_full_app.py`): the Forms version `:GLOBAL.current_ver` read from the XML (last live assignment of PRE-FORM, then
-   WHEN-NEW-FORM-INSTANCE; none = 1, as WHEN-WINDOW-ACTIVATED; `OVERRIDES` for values the user gives, SPSS2120 = 6).
+   WHEN-NEW-FORM-INSTANCE, also through a program unit they call such as `set_version;` (2026-12-10); none = 1, as WHEN-WINDOW-ACTIVATED; `OVERRIDES` for values the user gives, SPSS2120 = 6).
    The application process `FORM VERSION` (Before Header, CASE on the page ids of each form) sets the application item
    `FORM_VERSION` = `<FORM> · <version>`; the page 0 region `FORM VERSION` shows it, moved into the hero row
    `.cg-hero-row` by the page 0 DA `FORM VERSION PLACE`. Not the package version. A new version = rebuild the full app.

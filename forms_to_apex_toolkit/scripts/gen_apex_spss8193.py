@@ -38,9 +38,11 @@ LOVS = [   # name, LOV_APX call, list columns (Popup LOV), source
     ('LOV_BROKER_DECLARATIONS', lov_apx.call('LOV_BROKER_DECLARATIONS', P_PORT_ITEM='P8193_PORT_CD',
                                              P_DCLTN_TYPE_ITEM='P8193_DCLTN_TYPE'),
      [('D', 'رقم البيان', 'NUMBER'), ('DCLTN_DT', 'تاريخ البيان', 'VARCHAR2'), ('TYPE_NAME', 'نوع البيان', 'VARCHAR2'),
-      ('DCLTN_STA_DESC', 'حالة البيان', 'VARCHAR2'), ('IMPR_NAME', 'المستورد/المصدر', 'VARCHAR2')],
+      ('DCLTN_STA_DESC', 'حالة البيان', 'VARCHAR2'), ('IMPR_NAME', 'المستورد/المصدر', 'VARCHAR2'),
+      ('DCLTN_ISN', 'الرقم المبدئي', 'NUMBER', False)],
      'PA.D_DCLTN_NBR KEY-LISTVAL / LOV_DECLT_NBR -> PU CHECK_LIST_VAL (LOV form LOV_BRKR_DCLTNS: PORT_CD, DCLTN_TYPE_CD; '
-     ':GLOBAL.DCLTN_DT = Additional Output; bound to P8193_PORT_CD / P8193_DCLTN_TYPE - LOV_APX 038)'),
+     ':GLOBAL.DCLTN_ISN / DCLTN_DT = Additional Outputs; bound to P8193_PORT_CD / P8193_DCLTN_TYPE - LOV_APX 038, '
+     'DCLTN_ISN column since 044)'),
     ('LOV_DCLTN_TYPE', lov_apx.call('REFERENCE_CODES', P_DOMAIN='DCLTN_TYPE'), None,
      'list item PA.DCLTN_TYPE (WHEN-NEW-FORM-INSTANCE: CG_REF_CODES RV_DOMAIN DCLTN_TYPE ORDER BY 2)'),
 ]
@@ -65,9 +67,12 @@ PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
          comment=S + 'DCLTN_TYPE (List Item, Required; CG_REF_CODES DCLTN_TYPE; := 1 outside head office - '
                      'WHEN-NEW-RECORD-INSTANCE)'),
     dict(name='P8193_D_DCLTN_NBR', kind='NATIVE_POPUP_LOV', label='رقم البيان الجمركى', lov='LOV_BROKER_DECLARATIONS',
-         maxlen=7, span=4, req=True, cascade='P8193_PORT_CD,P8193_DCLTN_TYPE', outputs='DCLTN_DT:P8193_START_DT',
+         maxlen=7, span=4, req=True, cascade='P8193_PORT_CD,P8193_DCLTN_TYPE',
+         outputs='DCLTN_ISN:P8193_P_DCLTN_ISN,DCLTN_DT:P8193_START_DT',
          comment=S + 'D_DCLTN_NBR (Number, Required; KEY-LISTVAL / LOV_DECLT_NBR -> LOV form LOV_BRKR_DCLTNS = Popup LOV; '
                      'the number repeats every year: no manual entry - spec D2)'),
+    dict(name='P8193_P_DCLTN_ISN', kind='NATIVE_HIDDEN', value_protected='N',
+         comment=S + 'P_DCLTN_ISN (hidden Forms item; :GLOBAL.DCLTN_ISN of the LOV form = Additional Output of P8193_D_DCLTN_NBR)'),
     dict(name='P8193_START_DT', kind='NATIVE_DISPLAY_ONLY', label='تاريخ البيان', span=3, newline=False, req_label=True,
          comment=S + 'START_DT (Datetime, Required, non-database; :GLOBAL.DCLTN_DT of the LOV form, Hijri text = '
                      'Additional Output, read-only - spec D2)'),
@@ -112,9 +117,10 @@ def CLEAR(items):
     return dict(action='NATIVE_CLEAR', items=','.join(items))
 
 PRINT_ARGS = ('P_PORT_CD => :P8193_PORT_CD, P_DCLTN_TYPE => :P8193_DCLTN_TYPE, P_D_DCLTN_NBR => :P8193_D_DCLTN_NBR, '
+              'P_P_DCLTN_ISN => :P8193_P_DCLTN_ISN, '
               'P_START_DT => :P8193_START_DT, P_REPORT_NO => :P8193_REPORT_NO, P_HERO_TITLE => :P8193_HERO_TITLE, '
               'P_CURR_PORT_CD => :P_CURR_PORT_CD, P_REPORT_URL => :P8193_REPORT_URL')
-PRINT_SUBMIT = ['P8193_PORT_CD', 'P8193_DCLTN_TYPE', 'P8193_D_DCLTN_NBR', 'P8193_START_DT', 'P8193_REPORT_NO',
+PRINT_SUBMIT = ['P8193_PORT_CD', 'P8193_DCLTN_TYPE', 'P8193_D_DCLTN_NBR', 'P8193_P_DCLTN_ISN', 'P8193_START_DT', 'P8193_REPORT_NO',
                 'P8193_HERO_TITLE', 'P8193_REPORT_URL']
 OPEN_URL = "var u = $v('P8193_REPORT_URL'); if (u) { window.open(u, '_blank'); }"
 

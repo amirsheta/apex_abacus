@@ -59,6 +59,14 @@ def forms_version(form):
     if not files:
         return None
     text = open(files[0], encoding='utf-8', errors='replace').read()
+    # program units that assign the version (SPSS6510 PU SET_VERSION, called from WHEN-NEW-FORM-INSTANCE): a call
+    # "<unit>;" in the trigger counts as the unit's last live assignment (2026-12-10)
+    units = {}
+    for m in re.finditer(r'<ProgramUnit [^>]*Name="([^"]+)"[^>]*ProgramUnitText="([^"]*)"', text):
+        for line in html.unescape(html.unescape(m.group(2))).split('\n'):
+            for v in ASSIGN.findall(line.split('--', 1)[0]):
+                units[m.group(1).upper()] = v
+    calls = re.compile(r'\b(%s)\s*;' % '|'.join(map(re.escape, units)), re.I) if units else None
     found = {}
     for m in re.finditer(r'<Trigger [^>]*Name="([^"]+)"[^>]*TriggerText="([^"]*)"', text):
         if m.group(1) not in TRIGGER_ORDER:
@@ -67,6 +75,9 @@ def forms_version(form):
             code = line.split('--', 1)[0]
             for v in ASSIGN.findall(code):
                 found[m.group(1)] = v
+            if calls:
+                for u in calls.findall(code):
+                    found[m.group(1)] = units[u.upper()]
     for trigger in reversed(TRIGGER_ORDER):
         if trigger in found:
             return found[trigger]

@@ -44,3 +44,5 @@ memory note, just keep the call in the generator.
 - Grid SAVE_ROW whose delete removes several rows (a whole BL): a later deleted row of the same save that no longer
   exists is skipped (`RETURN`), not an error.
 - Reviews and findings are written in Arabic.
+- **Required / Enabled are inherited from CIC_OLB (CLAUDE.md 3l):** read them in the digest (`req=Y`, `!e`), not only the XML attribute; `build_full_app.py` enforces it (`scripts/inherited_required.py`).
+- **Hijri dates (CLAUDE.md 3m):** `CGSO$HDATE*` parent or mask `MI-MM-RRRR` = Hijri text + class `hijri-date-default` when entered; `build_full_app.py` enforces it (`scripts/hijri_items.py`).

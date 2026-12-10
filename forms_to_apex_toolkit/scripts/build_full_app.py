@@ -22,6 +22,8 @@ import functions_drawer # page 0 region FUNCS: the functions side drawer of ever
 import report_toolbar   # page 0 buttons on report pages: PRINT, CLEAR, BACK only (user request 2026-11-25)
 import form_version     # current Forms version on every page (user request 2026-12-03)
 import page_updated     # date of the last change of each page in its footer (user request 2026-12-03)
+import hijri_items   # Forms Hijri dates = Hijri calendar Text Fields (user request 2026-12-10)
+import inherited_required   # Forms Required incl. inherited from CIC_OLB (user request 2026-12-10)
 import query_only       # Forms Database Item = No -> Query Only = Yes on every page (user request 2026-12-03)
 import conditional_parent_items   # no server condition on an item other components depend on (2026-12-09)
 import ig_popup_lov     # grid Popup LOV: column Static ID = name, settable Additional Output targets (user 2026-12-03)
@@ -105,6 +107,14 @@ def main(argv):
         body = query_only.fix(body)
         if query_only.check(body):
             sys.exit('%s: %s' % (c, query_only.check(body)[0]))
+        # Forms Required (own or inherited from CIC_OLB CGSO$*_MD) = Required item / grid column (scripts/inherited_required.py)
+        body = inherited_required.fix(body)
+        if inherited_required.check(body):
+            sys.exit('%s: %s' % (c, inherited_required.check(body)[0]))
+        # Forms Hijri date (CGSO$HDATE* / mask MI-MM-RRRR) entered = Text Field + Hijri calendar (scripts/hijri_items.py)
+        body = hijri_items.fix(body)
+        if hijri_items.check(body):
+            sys.exit('%s: %s' % (c, hijri_items.check(body)[0]))
         # no server-side condition on an item other components depend on (CLAUDE.md 3k, scripts/conditional_parent_items.py)
         if conditional_parent_items.check(body):
             sys.exit('%s: %s' % (c, conditional_parent_items.check(body)[0]))

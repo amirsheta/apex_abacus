@@ -362,6 +362,27 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    manifest in the list). Such an item is always rendered; a page-load DA (`ready`, NATIVE_HIDE) with the **server-side
    condition on the DA** (`gen_common.da` condition `('SERVER', 'NOT <FORM>.<ITEM>_IS_VISIBLE(...)')`) hides it, so it
    keeps its value and is submitted. Every generator runs `scripts/conditional_parent_items.py` (`check` in the self-check).
+3l. **Forms properties inherited from CIC_OLB (user request 2026-12-10, SPSS6510 SHPG_AGNT_NBR).** Every Forms item is a
+   subclass of a `cic_olb.olb` object (`ParentName CGSO$...`, `forms/COMMON/olb/CIC_OLB_OLB.xml`); a property not written
+   on the item is **inherited**: `CGSO$NUMBER_MD` / `CHAR_MD` / `POP_MD` → Required = true, `CGSO$*_DO` → Enabled = false,
+   `CGSO$LOV_BUT` = Push Button (its Required means nothing). Always read Required / Enabled with inheritance
+   (`forms_digest.prop()`; the digest shows `req=Y` and `!e` = disabled). In APEX: a Required database item (own or
+   inherited) that the user enters in the region saving its block is **Required** (page item `p_is_required` + label
+   *Required*, or its own `<ITEM> REQUIRED` validation; grid column `p_is_required`); an Enabled = false item that no
+   `SET_ITEM_PROPERTY` enables and that has no read-only condition / LOCK DA is **locked** (`readonly tabindex="-1"
+   style="pointer-events:none"`, still submitted). An item / grid column with its own `<ITEM> REQUIRED` (or `<BLOCK> <ITEM> REQUIRED`)
+   validation whose condition is only the save request / row status / `P0_PAGE_PK` also has **Value Required = Yes** +
+   label *Required* (user request 2026-12-10); a business condition (`<ITEM>_IS_REQUIRED`, an item value) or a search
+   request (`EXECUTE_QUERY`, `ADD_BL`) keeps only the validation (Value Required is checked on every submit). `scripts/inherited_required.py`, applied to every page of both
+   apps by `build_full_app.py` (`fix` + `check`), so new pages need nothing; generators should still set it themselves.
+3m. **Forms Hijri date = Hijri date in APEX (user request 2026-12-10, SPSS6510 ENTRY_DT).** A Forms item whose CIC_OLB
+   parent is `CGSO$HDATE*` or whose format mask has the day `MI` without `HH` (`MI-MM-RRRR`, `MI-MM-YYYY`, `YYYY-MM-MI`)
+   is a Hijri date: value = Hijri text (`FORMS_APX.HIJRI_TEXT` in the query, `HIJRI_TEXT_TO_DATE` on save, validation with
+   `HIJRI_DATE_ERROR`), never a Date Picker. An item / grid column the user enters is a Text Field with class
+   `hijri-date-default` (f345 Hijri calendar) + the `سنة-شهر-يوم` placeholder; readonly / locked / Display Only items
+   only show the text. `scripts/hijri_items.py`, applied to every page of both apps by `build_full_app.py` (`fix` +
+   `check`, after rule 3l so locked items keep no calendar). Rule 3l locks non-database items too (no source column:
+   matched by their region).
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

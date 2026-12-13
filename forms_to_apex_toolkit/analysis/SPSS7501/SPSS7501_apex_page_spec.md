@@ -122,6 +122,9 @@ Forms oddities are kept as they are and flagged with SUGGESTION comments in the 
 
 POST-INSERT CHECK_NEW_CNTNR is not converted, because Forms never uses its result.
 
+| D12 | SEARCH_BLK.MFST_ROUTES (button → LOV form LOV_MFST_ROUTES, routes of the BL of the current VBI row) | Read-only grid `MFST_ROUTES` "المسار" in tab page 1 under the items: the routes of **every** BL of the container, with the BL sequence, sorted by BL + ORDER_SEQ (no per-row button in a read-only grid). | accepted (user 2026-12-13) |
+| D13 | Forms Hint (status-bar help) of the items | Inline Help Text of the page item (`forms_hints()` / `inline_help()` in the generator, read from the XML with CIC_OLB inheritance; generic "Enter value for" hints and the LOV suffix dropped): 13 items. Grid columns keep the heading only. | done (user 2026-12-13) |
+
 ## 6. Administration (before import)
 
 - Compile `plsql/SPSS7501/spss7501_spec.sql` and `spss7501_body.sql` as LIB_APX_USR. Grant LIB_APX_USR direct access to:
@@ -139,3 +142,17 @@ POST-INSERT CHECK_NEW_CNTNR is not converted, because Forms never uses its resul
 ## LOV_CNTNRS_INSP (2026-12-13)
 
 Button SEARCH_BLK.INSP_LOV (LOV form LOV_CNTNRS_INSP) = Popup LOV item `P7501_SEARCH_INSP_CNTNR` "قائمة الحاويات" on shared LOV `LOV_CNTNRS_INSP` (`LOV_APX.LOV_CNTNRS_INSP(P_PORT_ITEM => 'P7501_P_PORT_CD', P_DCLTN_ISN_ITEM => 'P7501_P_DCLTN_ISN')`, LOV_APX 046, same WHERE as the LOV form block, R = D = CNTNR_MRK). Hidden by page-load DA `INSP_LOV HIDE` unless `P7501_INSP_LOV_VISIBLE = 'Y'` (WHEN-NEW-FORM-INSTANCE, more than one container). DA `SEARCH_INSP_CNTNR WHEN-BUTTON-PRESSED` (2-line JS): copies the mark into `P7501_SEARCH_CNTNR` and submits `EXECUTE_QUERY`, as `:SEARCH_CNTNR := :GLOBAL.CNTNR_MRK; EXECUTE_QUERY`. Removed from D4.
+
+## Parity re-conversion (2026-12-13)
+
+`scripts/forms_parity.py SPSS7501`: 69 visible Forms items, 1 explained difference (INSPCT_RESULT_CD: enabled by
+WHEN-NEW-RECORD-INSTANCE in the modes 3-7, locked by DA INSPCT_RESULT_CD LOCK otherwise).
+
+| Forms | Was | Now |
+|---|---|---|
+| VC_INSPCTS.INSPCT_ACTN_DATE / INSPCT_ACTN_TIME (new record) | only in the history grid | locked items of "عملية فحص جديدة", Before Header computations (Cur_Hij_Date as Hijri text, SYSDATE HH:MI, 12 hours as the Forms mask hh:mi - finding 4, user 2026-12-13) |
+| VC_INSPCTS.RESULT_COLOR (PU SET_COLOR) | missing | history grid column "لون النتيجة": colour dot per result (0 yellow / gray by status, 1 / 3 green, 2 red, 4 orange, 5 black), Display Only Format HTML |
+| SEARCH_BLK.MFST_ROUTES | missing | grid MFST_ROUTES (D12) |
+| SEARCH_BLK.INSP_LOV | not converted (D4) | Popup LOV P7501_SEARCH_INSP_CNTNR (LOV_APX 046) |
+| CNTNR_COUNT, CLEARED_CNTNRS, MEAN_SHPMT_TYPE_CD, L_CNTT_CNTNR_TYPE, ACTL_QTY, ACTL_WGT, EXPORT_IMPR_NAME, TRNST_NBR, TRNST_DT, TRNST_STATUS, GOODS_DES | typeable Text Fields | locked (`readonly tabindex="-1" style="pointer-events:none"`) |
+| SEARCH_BLK.SEARCH_CNTNR Maximum Length 200 | 25 | 200 |

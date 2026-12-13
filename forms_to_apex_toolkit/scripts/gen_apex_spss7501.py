@@ -77,7 +77,12 @@ R_NEW, R_MSG, R_RDS = '7501:plug:VC_INSPCTS_NEW', '7501:plug:PAGE_MESSAGE', '750
 
 HIJRI = '&HIJRI_DATE_FORMAT.'      # one application-wide format (CLAUDE.md 3m, process DATE FORMATS)
 LOCK_ATTRIBUTES = 'readonly tabindex="-1" style="pointer-events:none"'   # CLAUDE.md 3a / 3l
-LOCKED_ITEMS = ['INSPCT_ACTN_SEQ', 'INSPCT_ACTN_CD', 'MEAN_INSPCT_STA_CD', 'INSPCT_USER_ID']   # Forms CGSO$*_DO / not insertable
+LOCKED_ITEMS = ['INSPCT_ACTN_SEQ', 'INSPCT_ACTN_DATE', 'INSPCT_ACTN_TIME', 'INSPCT_ACTN_CD', 'MEAN_INSPCT_STA_CD',
+                'INSPCT_USER_ID',                                   # VC_INSPCTS: CGSO$*_DO / not insertable
+                'CNTNR_COUNT', 'CLEARED_CNTNRS',                    # SEARCH_BLK: Insert / Update / Query Allowed = false
+                'MEAN_SHPMT_TYPE_CD', 'L_CNTT_CNTNR_TYPE', 'ACTL_QTY', 'ACTL_WGT',   # VC: Enabled = false or not updatable
+                'EXPORT_IMPR_NAME',                                 # CNTRL_BLK: Insert / Update Allowed = false
+                'TRNST_NBR', 'TRNST_DT', 'TRNST_STATUS', 'GOODS_DES']   # CNTRL_BLK2: not insertable / updatable
 UPPER_ITEMS = ['SEARCH_CNTNR']     # CIC_OLB CGSO$CHAR_EN_CAP: Case Restriction Upper (CLAUDE.md 3l)
 AUTO = ':P7501_P_WORK_MODE = 1'
 IMPORT_ = 'NVL(:P7501_P_DCLTN_MODE, 1) <> 2'
@@ -88,7 +93,7 @@ NO_RESULT = ":P7501_RESULT_ENTERABLE <> 'Y'"
 # items in canvas order: region, name, column, type, label, data type, newline, span, extra
 SEARCH_ITEMS = [
     (R_SEARCH, 'SEARCH_CNTNR', None, 'NATIVE_TEXT_FIELD', 'رقم الحاوية', None, True, 3,
-     dict(maxlen=25, persistent=True,
+     dict(maxlen=200, persistent=True,
           src='SEARCH_BLK.SEARCH_CNTNR (Required; KEY-NEXT-ITEM finds the container; CGSO$CHAR_EN_CAP upper case; automatic '
               'work mode 1: the mark comes from the work station - CHECK_NEW_CNTNR, item locked by DA SEARCH_CNTNR LOCK)')),
     (R_SEARCH, 'SEARCH_INSP_CNTNR', None, 'NATIVE_POPUP_LOV', 'قائمة الحاويات', None, False, 3,
@@ -143,6 +148,12 @@ NEW_ITEMS = [
     (R_NEW, 'INSPCT_ACTN_SEQ', None, 'NATIVE_TEXT_FIELD', 'مسلسل', None, True, 1,
      dict(persistent=True, src='VC_INSPCTS.INSPCT_ACTN_SEQ (Required, CGSO$CHAR_ARB_DO: locked; next sequence - '
                                 'WHEN-CREATE-RECORD, recomputed by VC_INSPCTS PRE-INSERT)')),
+    (R_NEW, 'INSPCT_ACTN_DATE', None, 'NATIVE_TEXT_FIELD', 'التاريخ', None, False, 2,
+     dict(src='VC_INSPCTS.INSPCT_ACTN_DATE (Required, CGSO$HDATE_ARB_DO: locked Hijri text; WHEN-CREATE-RECORD '
+              'HIJDATE.Cur_Hij_Date - computation; saved by VC_INSPCTS INSERT as FORMS_APX.CUR_HIJ_DATE)')),
+    (R_NEW, 'INSPCT_ACTN_TIME', None, 'NATIVE_TEXT_FIELD', 'الوقت', None, False, 1,
+     dict(src='VC_INSPCTS.INSPCT_ACTN_TIME (Required, locked; WHEN-CREATE-RECORD SELECT SYSDATE - computation; saved by '
+              'VC_INSPCTS INSERT as SYSDATE)')),
     (R_NEW, 'INSPCT_ACTN_CD', None, 'NATIVE_SELECT_LIST', 'العملية', None, False, 3,
      dict(lov='LOV_INSPECTION_ACTIONS', lov_null='NO', persistent=True,
           src='VC_INSPCTS.INSPCT_ACTN_CD (list item, not insertable: locked; set by the operation mode - WHEN-CREATE-RECORD)')),
@@ -214,6 +225,20 @@ VBI_SQL = '\n'.join([
     '   AND fp.port_cd (+) = vb.frgn_port_cd AND fp.ctry_cd (+) = vb.ctry_cd AND fp.port_type_cd (+) = vb.frgn_port_type_cd',
     '   AND ctry.ctry_cd (+) = vb.ctry_cd'])
 
+ROUTES_SQL = '\n'.join([
+    '-- SEARCH_BLK.MFST_ROUTES (button) -> PU CALL_LOV_MFST_ROUTES -> LOV form LOV_MFST_ROUTES: MFST_ROUTES of the BL of',
+    '-- the current VBI row (P_PORT_CD / P_MFST_TYPE / P_MFST_NBR / P_MFST_DT / P_BL_SEQ), ORDER BY ORDER_SEQ; POST-QUERY',
+    '-- country name + CGFK$QRY_MFST_ROUTES_MR_FP_FK (port name). Here: the routes of every BL of the container (spec D12).',
+    'SELECT ROWIDTOCHAR(mr.ROWID) AS row_id, mr.bl_seq, mr.order_seq, mr.ctry_cd, c.crty_arbc_name AS ctry_name,',
+    '       mr.frgn_port_cd, fp.port_arbc_name AS l_fp_port_arbc_name',
+    '  FROM mfst_routes mr, countries c, foriegn_ports fp',
+    ' WHERE (mr.port_cd, mr.mfst_type, mr.mfst_nbr, mr.mfst_dt, mr.bl_seq) IN (',
+    '       SELECT vbi.port_cd, vbi.mfst_type, vbi.mfst_nbr, vbi.mfst_dt, vbi.bl_seq'] + ['       ' + l.strip() for l in CONTAINER] + [
+    '       )',
+    '   AND c.ctry_cd (+) = mr.ctry_cd',
+    '   AND fp.ctry_cd (+) = mr.ctry_cd AND fp.port_type_cd (+) = mr.port_type_cd AND fp.port_cd (+) = mr.frgn_port_cd',
+    ' ORDER BY mr.bl_seq, mr.order_seq'])
+
 SDI_SQL = '\n'.join([
     '-- block SEA_DLVY_ITEMS: delivery orders of the items of the container; POST-QUERY CGFK$SEA_DLVY_ITEMS_DCLTN_NBR.',
     '-- Block ORDER BY PRCSD_ITEM_SEQ (report column sorting).',
@@ -270,10 +295,16 @@ SI_SQL = '\n'.join([
     '   AND si.port_cd = vc.port_cd AND si.stats_isn = :P7501_SDO_DCLTN_ISN',
     '   AND ctry.ctry_cd (+) = si.item_ctry_cd AND mu.msr_unit (+) = si.msr_unit'])
 
+# PU SET_COLOR: visual attribute of RESULT_COLOR per result (VA_YELLOW / GRAY / GREEN / RED / ORANGE / BLACK); fixed HTML
+RESULT_COLOR_SQL = ("       '<span class=\"cg-result-color\" style=\"display:inline-block;width:1.2em;height:1.2em;"
+                    "border-radius:50%;background:' ||\n"
+                    "       CASE vci.inspct_result_cd WHEN 0 THEN CASE WHEN vci.inspct_sta_cd = 1 THEN 'yellow' ELSE 'gray' END\n"
+                    "            WHEN 1 THEN 'green' WHEN 2 THEN 'red' WHEN 3 THEN 'green' WHEN 4 THEN 'orange'\n"
+                    "            WHEN 5 THEN 'black' ELSE 'transparent' END || '\"></span>' AS result_color")
 VCI_SQL = '\n'.join([
     '-- block VC_INSPCTS: inspection history of the container; block ORDER BY INSPCT_ACTN_SEQ DESC (report sorting).',
     'SELECT ROWIDTOCHAR(vci.ROWID) AS row_id, vci.inspct_actn_seq, FORMS_APX.HIJRI_TEXT(vci.inspct_actn_date) AS inspct_actn_date,',
-    "       TO_CHAR(vci.inspct_actn_time, 'HH24:MI') AS inspct_actn_time,",
+    "       TO_CHAR(vci.inspct_actn_time, 'HH:MI') AS inspct_actn_time,",
     "       CASE vci.inspct_actn_cd WHEN 0 THEN 'ادخال الحاوية' WHEN 1 THEN 'فحص بالأشعة' WHEN 2 THEN 'معاينة يدوية'",
     "            WHEN 3 THEN 'تأكيد نتيجة الفحص بالأشعة' WHEN 4 THEN 'تأكيد المعاينة اليدوية'",
     "            WHEN 5 THEN 'إختيار الحاوية للفحص بالأشعة' WHEN 6 THEN 'فحص من باب الحاوية' WHEN 7 THEN 'معاينة وسائل حية'",
@@ -293,6 +324,7 @@ VCI_SQL = '\n'.join([
     '   AND vci.mfst_dt = vc.mfst_dt AND vci.cntnr_seq = vc.cntnr_seq',
     "   AND rc.rv_domain (+) = 'INSPCT_XRAY_STATUS' AND rc.rv_low_value (+) = TO_CHAR(vci.inspct_sta_cd)",
     ' ORDER BY vci.inspct_actn_seq DESC'])
+VCI_SQL = VCI_SQL.replace("vci.user_id\n", "vci.user_id,\n" + RESULT_COLOR_SQL + "\n", 1)
 
 T, PK = 'text', 'pk'
 GRIDS = [
@@ -303,6 +335,13 @@ GRIDS = [
                ('L_FP_PORT_ENG_NAME', 'ميناء الشحن', 'VARCHAR2', T), ('ITEM_GDS_DESC', 'وصف البضاعة حسب الشحن', 'VARCHAR2', T),
                ('L_VB_DLVRY_PORT_CD', 'مقصد', 'NUMBER', T)],
          src='SPSS7501.VBI (VSSL_BL_ITEMS of the container, query only, tab page 1)'),
+    dict(key='7501:plug:MFST_ROUTES', block='MFST_ROUTES', title='المسار', seq=15, parent=R_TAB1, uid='750100000250',
+         sql=ROUTES_SQL, items='', empty='لا يوجد مسار للبوليصة',
+         cols=[('ROW_ID', None, 'VARCHAR2', PK), ('BL_SEQ', 'ت. البوليصة', 'NUMBER', T),
+               ('ORDER_SEQ', 'الترتيب', 'NUMBER', T), ('CTRY_CD', 'الدوله', 'NUMBER', T),
+               ('CTRY_NAME', 'اسم الدولة', 'VARCHAR2', T), ('FRGN_PORT_CD', 'جمرك المسار', 'VARCHAR2', T),
+               ('L_FP_PORT_ARBC_NAME', 'اسم الجمرك', 'VARCHAR2', T)],
+         src='SPSS7501 SEARCH_BLK.MFST_ROUTES -> LOV form LOV_MFST_ROUTES (BL routes, query only, tab page 1 - spec D12)'),
     dict(key='7501:plug:SEA_DLVY_ITEMS', block='SEA_DLVY_ITEMS', title='أذونات التسليم', seq=20, parent=R_TAB1,
          uid='750100000310', sql=SDI_SQL, items='', empty='لا توجد أذونات تسليم',
          cols=[('ROW_ID', None, 'VARCHAR2', PK), ('PRCSD_ITEM_SEQ', 'مسلسل الصنف', 'NUMBER', T),
@@ -340,7 +379,8 @@ GRIDS = [
                ('INSPCT_ACTN_DATE', 'التاريخ', 'VARCHAR2', T), ('INSPCT_ACTN_TIME', 'الوقت', 'VARCHAR2', T),
                ('INSPCT_ACTN', 'العملية', 'VARCHAR2', T), ('INSPCT_RESULT', 'النتيجة', 'VARCHAR2', T),
                ('REINSPCT_RSN', 'سبب أعادة فحص', 'VARCHAR2', T), ('INSPCT_RMRKS', 'ملاحظات داخلية', 'VARCHAR2', T),
-               ('MEAN_INSPCT_STA_CD', 'الحالة', 'VARCHAR2', T), ('USER_ID', 'الموظف', 'VARCHAR2', T)],
+               ('MEAN_INSPCT_STA_CD', 'الحالة', 'VARCHAR2', T), ('USER_ID', 'الموظف', 'VARCHAR2', T),
+               ('RESULT_COLOR', 'لون النتيجة', 'VARCHAR2', T)],
          src='SPSS7501.VC_INSPCTS (VSSL_CNTNR_INSPCTS of the container: the saved records, query only; the new record '
              'is the region VC_INSPCTS_NEW)'),
 ]
@@ -463,7 +503,12 @@ VALIDATIONS = [   # name, item, code, condition, source
      'VC_INSPCTS.INSPCT_RESULT_CD.WHEN-VALIDATE-ITEM (results of the mode)'),
 ]
 
-COMPUTATIONS = []   # no page format item: the Hijri mask is the application item HIJRI_DATE_FORMAT (CLAUDE.md 3m)
+COMPUTATIONS = [   # item, expression, source (no page format item: Hijri mask = application item, CLAUDE.md 3m)
+    ('INSPCT_ACTN_DATE', 'FORMS_APX.HIJRI_TEXT(FORMS_APX.CUR_HIJ_DATE)',
+     'VC_INSPCTS.WHEN-CREATE-RECORD (:INSPCT_ACTN_DATE := HIJDATE.Cur_Hij_Date)'),
+    ('INSPCT_ACTN_TIME', "TO_CHAR(SYSDATE, 'HH:MI')",
+     'VC_INSPCTS.WHEN-CREATE-RECORD (SELECT SYSDATE INTO :INSPCT_ACTN_TIME; Forms mask hh:mi, 12 hours - review finding 4, user 2026-12-13)'),
+]
 
 def fos(code, submit, ret=()):
     return dict(action='FOS', code=code, submit=list(submit), ret=list(ret))
@@ -666,6 +711,7 @@ def main_page():
                   'Container (as SPSS6100)')
     for g in GRIDS:
         out = list_grid(PG, g, g['parent'], None)
+        out = [html_column(x, 'RESULT_COLOR') for x in out]
         if not g['parent']:
             out[0] = out[0].replace(",p_plug_template=>", ",p_include_in_reg_disp_sel_yn=>'Y'\n,p_plug_template=>", 1)
         P_.extend(out)
@@ -708,6 +754,46 @@ def main_page():
         A(da(PG, n, *d))
     return block('application/pages/page_07501', '\n'.join(P_))
 
+def html_column(text, name):
+    """read-only grid column whose SQL builds fixed HTML (PU SET_COLOR colour dot): Display Only Format HTML, not escaped"""
+    i = text.find("p_name=>'%s'" % name)
+    if i < 0:
+        return text
+    j = text.find("p_attribute_05=>'PLAIN'", i)
+    UNCERTAIN.add("IG Display Only column p_attribute_05 'HTML' (Format HTML, RESULT_COLOR; f345 / f202604 use PLAIN only)")
+    return text[:j] + "p_attribute_05=>'HTML'" + text[j + len("p_attribute_05=>'PLAIN'"):]
+
+
+def forms_hints():
+    """Forms Hint (status-bar help, with CIC_OLB inheritance) of every visible item -> Inline Help Text of its page item
+       (spec D13, user 2026-12-13). Generic hints ("Enter value for ...") and the "- list of values available" suffix are
+       dropped; the page item is P7501_<ITEM> or, for a renamed item, P7501_<prefix>_<ITEM> (USER_ID -> INSPCT_USER_ID)."""
+    import xml.etree.ElementTree as ET
+    import forms_digest as fd
+    fm = ET.parse(os.path.join(ROOT, 'forms', 'SPSS', FORM + '_fmb.xml')).getroot().find(fd.NS + 'FormModule')
+    hints = {}
+    for b in fm.findall(fd.NS + 'Block'):
+        for it in b.findall(fd.NS + 'Item'):
+            if not fd.prop(it, 'CanvasName') or fd.prop(it, 'Visible') == 'false':
+                continue
+            h = fd.U(fd.prop(it, 'Hint') or '').replace('- list of values available', '').strip(' -')
+            if h and not h.startswith('Enter value'):
+                hints.setdefault(it.get('Name'), h)
+    return hints
+
+
+def inline_help(text):
+    hints = forms_hints()
+    for m in reversed(list(re.finditer(r"p_name=>'%s(\w+)'" % PI, text))):
+        name = m.group(1)
+        h = hints.get(name) or next((v for k, v in hints.items() if name.endswith('_' + k)), None)
+        j = text.index('\n);', m.start())
+        if not h or 'p_inline_help_text' in text[m.start():j] or "p_display_as=>'NATIVE_HIDDEN'" in text[m.start():j]:
+            continue
+        text = text[:j] + "\n,p_inline_help_text=>%s" % q(h) + text[j:]
+    return text
+
+
 def item_attributes(text):
     """locked items (readonly + no focus, still submitted) and upper-case Text Fields: page_item has no option for them"""
     def one(text, name, edit):
@@ -740,6 +826,7 @@ prompt  ...done
     text = tabs_container.fix(text)
     text = ig_column_action.fix(text)
     text = static_ids.fix(ig_popup_lov.fix(text))
+    text = inline_help(text)
     text = page_popup_lov.fix(text)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:

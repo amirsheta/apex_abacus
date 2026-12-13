@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 045
+-- Version     : 046
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -209,17 +209,20 @@
 --               2026-12-10 Claude Code 045 SPSS8415: new LOV_ALL_PORT_CONTRACTORS (LOV form LOV_PORT_CONTR: every
 --                          PORT_CONTRACTORS row, no status / port filter; R = D = PORT_CNTRCTR_CD, PORT_CNTRCTR_ANAME =
 --                          Additional Output). Existing functions unchanged. Previous version: rollback/LOV_APX/v044/
+--               2026-12-13 Claude Code 046 SPSS7501: new LOV_CNTNRS_INSP (LOV form LOV_CNTNRS_INSP, button
+--                          SEARCH_BLK.INSP_LOV: X-ray / manual-inspection containers of the declaration P_DCLTN_ISN
+--                          of port P_PORT_CD; R = D = CNTNR_MRK). Existing functions unchanged. Previous version: rollback/LOV_APX/v045/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '045';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '046';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '10-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '13-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -681,6 +684,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         R = ROWID of VSSL_CNTNRS, D = CNTNR_MRK.
     FUNCTION LOV_XRAY_CNTNRS (P_DCLTN_MODE_ITEM IN VARCHAR2,
                               P_DCLTN_ISN_ITEM  IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- SPSS7501 (version 046): LOV form LOV_CNTNRS_INSP
+    FUNCTION LOV_CNTNRS_INSP (P_PORT_ITEM      IN VARCHAR2,
+                              P_DCLTN_ISN_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: LOV form LOV_MANUAL_INSP_RSN (block MANUAL_INSPCT_RESONS WHERE STATUS = 1 ORDER BY ORDER_BY_COL), called by
@@ -1700,6 +1708,44 @@ AS
               || ' AND ad.dcltn_isn = ' || v_isn || ')))'
               || ' ORDER BY x.entry_date_time DESC';
     END LOV_XRAY_CNTNRS;
+
+    -- Source: LOV form LOV_CNTNRS_INSP, block VSSL_CNTNR_INSPCTS (WHERE clause) + POST-QUERY CGFK$QRY_VSSL_CNTNR_INSPCTS_VC
+    -- (CNTNR_MRK of VSSL_CNTNRS); called by SPSS7501 PU CALL_LOV_CNTNRS_INSP (P_PORT_CD, P_DCLTN_ISN). One row per
+    -- inspection row as in Forms; COPY_SELECTED_VALUES returns :GLOBAL.CNTNR_MRK = R.
+    FUNCTION LOV_CNTNRS_INSP (P_PORT_ITEM      IN VARCHAR2,
+                              P_DCLTN_ISN_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_port VARCHAR2 (40) := BIND_VARIABLE (P_PORT_ITEM);
+       v_isn  VARCHAR2 (40) := BIND_VARIABLE (P_DCLTN_ISN_ITEM);
+    BEGIN
+       RETURN    c_lov_select || 'vc.cntnr_mrk d, vc.cntnr_mrk r, vc.cntnr_mrk, vci.mfst_type, vci.mfst_nbr, '
+              || HIJRI_TEXT_SQL ('vci.mfst_dt') || ' mfst_dt, vci.cntnr_seq, vci.inspct_actn_seq,'
+              || ' vci.inspct_actn_cd, vci.inspct_result_cd'
+              || ' FROM vssl_cntnr_inspcts vci, vssl_cntnrs vc'
+              || ' WHERE vc.port_cd = vci.port_cd AND vc.mfst_type = vci.mfst_type AND vc.mfst_nbr = vci.mfst_nbr'
+              || ' AND vc.mfst_dt = vci.mfst_dt AND vc.cntnr_seq = vci.cntnr_seq'
+              || ' AND ((vci.inspct_actn_cd = 5 AND vci.inspct_result_cd = 8'
+              || ' AND (vci.dcltn_isn = ' || v_isn || ' OR vci.dcltn_isn IS NULL))'
+              || ' OR (vci.inspct_actn_cd = 1 AND vci.inspct_result_cd = 2))'
+              || ' AND (vci.port_cd, vci.mfst_type, vci.mfst_nbr, vci.mfst_dt, vci.cntnr_seq) IN ('
+              || 'SELECT c.port_cd, c.mfst_type, c.mfst_nbr, c.mfst_dt, c.cntnr_seq'
+              || ' FROM sea_dlvy_orders o, sea_dlvy_items i, vssl_bl_items bi, vssl_cntnrs c'
+              || ' WHERE o.port_cd = ' || v_port || ' AND o.dcltn_isn = ' || v_isn
+              || ' AND o.port_cd = i.port_cd AND o.shpg_agnt_nbr = i.shpg_agnt_nbr AND o.do_nbr = i.do_nbr'
+              || ' AND o.do_iss_dt = i.do_iss_dt AND i.mfst_port_cd = bi.port_cd AND i.mfst_type = bi.mfst_type'
+              || ' AND i.mfst_nbr = bi.mfst_nbr AND i.mfst_dt = bi.mfst_dt AND i.bl_seq = bi.bl_seq'
+              || ' AND i.item_seq = bi.item_seq AND bi.port_cd = c.port_cd AND bi.mfst_type = c.mfst_type'
+              || ' AND bi.mfst_nbr = c.mfst_nbr AND bi.mfst_dt = c.mfst_dt AND bi.cntnr_seq = c.cntnr_seq'
+              || ' UNION ALL SELECT c.port_cd, c.mfst_type, c.mfst_nbr, c.mfst_dt, c.cntnr_seq'
+              || ' FROM vssl_bl_items bi, vssl_bls b, vssl_cntnrs c'
+              || ' WHERE b.port_cd = ' || v_port || ' AND b.dcltn_isn = ' || v_isn
+              || ' AND bi.port_cd = b.port_cd AND bi.mfst_nbr = b.mfst_nbr AND bi.mfst_type = b.mfst_type'
+              || ' AND bi.mfst_dt = b.mfst_dt AND bi.bl_seq = b.bl_seq AND bi.cntnr_seq IS NOT NULL'
+              || ' AND bi.port_cd = c.port_cd AND bi.mfst_type = c.mfst_type AND bi.mfst_nbr = c.mfst_nbr'
+              || ' AND bi.mfst_dt = c.mfst_dt AND bi.cntnr_seq = c.cntnr_seq AND b.dcltn_isn IS NOT NULL)'
+              || ' ORDER BY vc.cntnr_mrk';
+    END LOV_CNTNRS_INSP;
 
     FUNCTION MANUAL_INSPECTION_REASONS
        RETURN VARCHAR2

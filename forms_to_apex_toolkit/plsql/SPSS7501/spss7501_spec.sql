@@ -32,19 +32,21 @@
 -- History     : 2026-12-09 Claude Code 001 Initial migration (steps 02 - 04)
 --               2026-12-09 Claude Code 002 P0_PAGE_PK_CHECK decodes the URL-safe ROWID ('-_' -> '+/'):
 --               the grids / Form region read CHARTOROWID(:P0_PAGE_PK) (ORA-01410 for a ROWID with + or /)
+--               2026-12-13 Claude Code 003 review 13-12-2026: INSPCT_ACTN_CD / INSPCT_RESULT_CD / REINSPCT_RSNS
+--               (static LOV values) VARCHAR2; VC_INSPCTS_PRE_INSERT recomputes INSPCT_ACTN_SEQ (IN OUT, not typed)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS7501';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '09-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '13-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -182,8 +184,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                                              P_CURR_PORT_CD         IN     NUMBER,
                                              SSO_APP_USER           IN     VARCHAR2,
                                              P_INSPCT_ACTN_SEQ         OUT NUMBER,
-                                             P_INSPCT_ACTN_CD          OUT NUMBER,
-                                             P_INSPCT_RESULT_CD        OUT NUMBER,
+                                             P_INSPCT_ACTN_CD          OUT VARCHAR2,
+                                             P_INSPCT_RESULT_CD        OUT VARCHAR2,
                                              P_INSPCT_STA_CD           OUT NUMBER,
                                              P_MEAN_INSPCT_STA_CD      OUT VARCHAR2,
                                              P_INSPCT_USER_ID          OUT VARCHAR2,
@@ -196,7 +198,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
     --         1-4; 5 / 6 -> 1, 3, 4, 5; 8 -> 6) + RSTRCT_RSLT_LIST
     -- APEX  : Validation "INSPCT_RESULT_CD VALIDATION" + DA "INSPCT_RESULT_CD WHEN-VALIDATE-ITEM"
     FUNCTION INSPCT_RESULT_CD_VALIDATION (P_OPRTN_MODE       IN NUMBER,
-                                          P_INSPCT_RESULT_CD IN NUMBER)
+                                          P_INSPCT_RESULT_CD IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: VC_INSPCTS.INSPCT_RESULT_CD.WHEN-LIST-CHANGED (pending result messages of modes 3 / 4)
@@ -218,10 +220,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                                      P_PORT_CD            IN     NUMBER,
                                      P_DCLTN_ISN          IN     NUMBER,
                                      P_SDO_DCLTN_ISN      IN     NUMBER,
-                                     P_INSPCT_ACTN_SEQ    IN     NUMBER,
-                                     P_INSPCT_ACTN_CD     IN     NUMBER,
-                                     P_INSPCT_RESULT_CD   IN     NUMBER,
-                                     P_REINSPCT_RSNS      IN OUT NUMBER,
+                                     P_INSPCT_ACTN_SEQ    IN OUT NUMBER,
+                                     P_INSPCT_ACTN_CD     IN     VARCHAR2,
+                                     P_INSPCT_RESULT_CD   IN     VARCHAR2,
+                                     P_REINSPCT_RSNS      IN OUT VARCHAR2,
                                      P_INSPCT_RMRKS       IN     VARCHAR2,
                                      P_CONFIRM_DIFFERENT  IN     VARCHAR2,
                                      P_XRAY_SCAN_ID       IN OUT VARCHAR2,
@@ -236,9 +238,9 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
     -- APEX  : Process "VC_INSPCTS INSERT" (After Submit, request SAVE_INSPECTION)
     PROCEDURE VC_INSPCTS_INSERT (P_PAGE_PK            IN     VARCHAR2,
                                  P_INSPCT_ACTN_SEQ    IN     NUMBER,
-                                 P_INSPCT_ACTN_CD     IN     NUMBER,
-                                 P_INSPCT_RESULT_CD   IN     NUMBER,
-                                 P_REINSPCT_RSNS      IN     NUMBER,
+                                 P_INSPCT_ACTN_CD     IN     VARCHAR2,
+                                 P_INSPCT_RESULT_CD   IN     VARCHAR2,
+                                 P_REINSPCT_RSNS      IN     VARCHAR2,
                                  P_INSPCT_RMRKS       IN     VARCHAR2,
                                  P_INSPCT_STA_CD      IN     NUMBER,
                                  P_XRAY_SCAN_ID       IN     VARCHAR2,
@@ -253,7 +255,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
     -- APEX  : FOS of the button SAVE_INSPECTION: the text of the second confirm (NULL = same result)
     FUNCTION CONFIRM_DIFFERENT_TEXT (P_PAGE_PK          IN VARCHAR2,
                                      P_OPRTN_MODE       IN NUMBER,
-                                     P_INSPCT_RESULT_CD IN NUMBER)
+                                     P_INSPCT_RESULT_CD IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- =========================================================================

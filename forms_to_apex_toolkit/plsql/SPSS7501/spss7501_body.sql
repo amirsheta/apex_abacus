@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS7501   (matches spss7501_spec.sql - f345 standard)
--- Source form : SPSS7501.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
+-- Source form : SPSS7501.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003
 -- Author      : Claude Code     Created: 2026-12-09
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -835,7 +835,7 @@ AS
     PROCEDURE xray_services (p_vc            IN     vssl_cntnrs%ROWTYPE,
                              p_mark          IN     VARCHAR2,
                              p_oprtn_mode    IN     NUMBER,
-                             p_result_cd     IN     NUMBER,
+                             p_result_cd     IN     VARCHAR2,   -- LOV value: kept as text
                              p_remarks       IN     VARCHAR2,
                              p_ws_id         IN     VARCHAR2,
                              p_xray_scan_id  IN OUT VARCHAR2,
@@ -894,7 +894,7 @@ AS
             IF xray_flag('XRAY_SETAWRSULT_FLAG', 'Y') = 'Y'
                AND (p_oprtn_mode = 7 OR confirm_user_exists = 'N') THEN
                 add_message(p_message, FORMS_APX.ARABIC_MESSAGE(18, 356));
-                v_isclear := CASE WHEN p_result_cd IN (1, 3) THEN 'TRUE' ELSE 'FALSE' END;
+                v_isclear := CASE WHEN TRIM(p_result_cd) IN ('1', '3') THEN 'TRUE' ELSE 'FALSE' END;
                 SELECT xcs.xray_ws_id INTO v_awsid FROM xray_customs_stations xcs WHERE xcs.cstms_ws_id = p_ws_id;
                 v_return := xrayhost.setawsresultcall(p_xray_scan_id, v_isclear, v_awsid, p_remarks, v_host,
                                                       setting_port_cd, ws_url(p_ws_id));
@@ -1383,8 +1383,8 @@ AS
                                              P_CURR_PORT_CD         IN     NUMBER,
                                              SSO_APP_USER           IN     VARCHAR2,
                                              P_INSPCT_ACTN_SEQ         OUT NUMBER,
-                                             P_INSPCT_ACTN_CD          OUT NUMBER,
-                                             P_INSPCT_RESULT_CD        OUT NUMBER,
+                                             P_INSPCT_ACTN_CD          OUT VARCHAR2,
+                                             P_INSPCT_RESULT_CD        OUT VARCHAR2,
                                              P_INSPCT_STA_CD           OUT NUMBER,
                                              P_MEAN_INSPCT_STA_CD      OUT VARCHAR2,
                                              P_INSPCT_USER_ID          OUT VARCHAR2,
@@ -1420,17 +1420,18 @@ AS
            AND ci.mfst_dt = v_vc.mfst_dt AND ci.cntnr_seq = v_vc.cntnr_seq;
         P_INSPCT_USER_ID := SSO_APP_USER;
         P_INSPCT_STA_CD := CASE WHEN P_OPRTN_MODE = 2 THEN 2 ELSE 1 END;
-        P_INSPCT_ACTN_CD := CASE WHEN P_OPRTN_MODE IN (1, 2) THEN 0
-                                 WHEN P_OPRTN_MODE = 3 THEN 1
-                                 WHEN P_OPRTN_MODE = 4 THEN CASE WHEN v_cnfrm = 'N' THEN 1 ELSE 3 END
-                                 WHEN P_OPRTN_MODE = 7 THEN 3
-                                 WHEN P_OPRTN_MODE = 5 THEN 2
-                                 WHEN P_OPRTN_MODE = 6 THEN 4
-                                 WHEN P_OPRTN_MODE = 8 THEN 6 END;
-        P_INSPCT_RESULT_CD := CASE WHEN P_OPRTN_MODE IN (1, 2) THEN 0
-                                   WHEN P_OPRTN_MODE IN (3, 4, 5, 7) THEN 1
-                                   WHEN P_OPRTN_MODE = 6 THEN 2
-                                   WHEN P_OPRTN_MODE = 8 THEN 6 END;
+        -- static LOV values (LOV_INSPECTION_ACTIONS / LOV_INSPECTION_RESULTS): text, never a NUMBER
+        P_INSPCT_ACTN_CD := CASE WHEN P_OPRTN_MODE IN (1, 2) THEN '0'
+                                 WHEN P_OPRTN_MODE = 3 THEN '1'
+                                 WHEN P_OPRTN_MODE = 4 THEN CASE WHEN v_cnfrm = 'N' THEN '1' ELSE '3' END
+                                 WHEN P_OPRTN_MODE = 7 THEN '3'
+                                 WHEN P_OPRTN_MODE = 5 THEN '2'
+                                 WHEN P_OPRTN_MODE = 6 THEN '4'
+                                 WHEN P_OPRTN_MODE = 8 THEN '6' END;
+        P_INSPCT_RESULT_CD := CASE WHEN P_OPRTN_MODE IN (1, 2) THEN '0'
+                                   WHEN P_OPRTN_MODE IN (3, 4, 5, 7) THEN '1'
+                                   WHEN P_OPRTN_MODE = 6 THEN '2'
+                                   WHEN P_OPRTN_MODE = 8 THEN '6' END;
         BEGIN
             SELECT SUBSTR(rc.rv_meaning, 1, 4) INTO VC_INSPCTS_WHEN_CREATE_RECORD.P_MEAN_INSPCT_STA_CD FROM cg_ref_codes rc
              WHERE rc.rv_domain = 'INSPCT_XRAY_STATUS' AND rc.rv_low_value = TO_CHAR(VC_INSPCTS_WHEN_CREATE_RECORD.P_INSPCT_STA_CD);
@@ -1578,14 +1579,15 @@ AS
     END VC_INSPCTS_WHEN_CREATE_RECORD;
 
     FUNCTION INSPCT_RESULT_CD_VALIDATION (P_OPRTN_MODE       IN NUMBER,
-                                          P_INSPCT_RESULT_CD IN NUMBER)
+                                          P_INSPCT_RESULT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
     BEGIN
-        IF (P_OPRTN_MODE IN (1, 2) AND P_INSPCT_RESULT_CD <> 0)
-           OR (P_OPRTN_MODE IN (3, 4, 7) AND P_INSPCT_RESULT_CD NOT IN (1, 2, 3, 4))
-           OR (P_OPRTN_MODE IN (5, 6) AND P_INSPCT_RESULT_CD NOT IN (1, 3, 4, 5))
-           OR (P_OPRTN_MODE = 8 AND P_INSPCT_RESULT_CD <> 6) THEN
+        -- P_INSPCT_RESULT_CD is the LOV value (text): compared as text
+        IF (P_OPRTN_MODE IN (1, 2) AND TRIM(P_INSPCT_RESULT_CD) <> '0')
+           OR (P_OPRTN_MODE IN (3, 4, 7) AND TRIM(P_INSPCT_RESULT_CD) NOT IN ('1', '2', '3', '4'))
+           OR (P_OPRTN_MODE IN (5, 6) AND TRIM(P_INSPCT_RESULT_CD) NOT IN ('1', '3', '4', '5'))
+           OR (P_OPRTN_MODE = 8 AND TRIM(P_INSPCT_RESULT_CD) <> '6') THEN
             RETURN c_msg_result_error;
         END IF;
         RETURN NULL;
@@ -1605,7 +1607,7 @@ AS
 
     FUNCTION CONFIRM_DIFFERENT_TEXT (P_PAGE_PK          IN VARCHAR2,
                                      P_OPRTN_MODE       IN NUMBER,
-                                     P_INSPCT_RESULT_CD IN NUMBER)
+                                     P_INSPCT_RESULT_CD IN VARCHAR2)
        RETURN VARCHAR2
     IS
         v_vc     vssl_cntnrs%ROWTYPE := cntnr_row(P_PAGE_PK);
@@ -1620,7 +1622,7 @@ AS
                 WHEN OTHERS THEN
                     v_result := -1;
             END;
-            IF v_result <> P_INSPCT_RESULT_CD THEN
+            IF TO_CHAR(v_result) <> TRIM(P_INSPCT_RESULT_CD) THEN
                 RETURN c_msg_different;
             END IF;
         END IF;
@@ -1635,10 +1637,10 @@ AS
                                      P_PORT_CD            IN     NUMBER,
                                      P_DCLTN_ISN          IN     NUMBER,
                                      P_SDO_DCLTN_ISN      IN     NUMBER,
-                                     P_INSPCT_ACTN_SEQ    IN     NUMBER,
-                                     P_INSPCT_ACTN_CD     IN     NUMBER,
-                                     P_INSPCT_RESULT_CD   IN     NUMBER,
-                                     P_REINSPCT_RSNS      IN OUT NUMBER,
+                                     P_INSPCT_ACTN_SEQ    IN OUT NUMBER,
+                                     P_INSPCT_ACTN_CD     IN     VARCHAR2,
+                                     P_INSPCT_RESULT_CD   IN     VARCHAR2,
+                                     P_REINSPCT_RSNS      IN OUT VARCHAR2,
                                      P_INSPCT_RMRKS       IN     VARCHAR2,
                                      P_CONFIRM_DIFFERENT  IN     VARCHAR2,
                                      P_XRAY_SCAN_ID       IN OUT VARCHAR2,
@@ -1701,7 +1703,7 @@ AS
                 WHEN NO_DATA_FOUND THEN
                     v_port := NULL;
             END;
-            IF v_port <> 34 AND P_SDO_DCLTN_ISN IS NULL AND P_INSPCT_ACTN_CD = 1 AND P_INSPCT_RESULT_CD IN (1, 2) THEN
+            IF v_port <> 34 AND P_SDO_DCLTN_ISN IS NULL AND TRIM(P_INSPCT_ACTN_CD) = '1' AND TRIM(P_INSPCT_RESULT_CD) IN ('1', '2') THEN
                 P_AUTO_SELECT_FLAG := '4';
             END IF;
             IF agt.cntnr_has_remain(v_vc.port_cd, v_vc.mfst_type, v_vc.mfst_nbr, v_vc.mfst_dt, v_vc.cntnr_seq) = 0 THEN
@@ -1720,9 +1722,9 @@ AS
         add_activity(CASE P_OPRTN_MODE WHEN 1 THEN 7 WHEN 2 THEN 8 WHEN 3 THEN 9 WHEN 4 THEN 10 WHEN 5 THEN 11
                                        WHEN 6 THEN 12 WHEN 7 THEN 12 WHEN 8 THEN 24 END,
                      cntnr_key(v_vc), P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
-        IF P_INSPCT_RESULT_CD = 4 AND NVL(P_REINSPCT_RSNS, 0) = 0 THEN
+        IF TRIM(P_INSPCT_RESULT_CD) = '4' AND NVL(TRIM(P_REINSPCT_RSNS), '0') = '0' THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_reinspect);
-        ELSIF P_INSPCT_RESULT_CD <> 4 AND NVL(P_REINSPCT_RSNS, 0) <> 0 THEN
+        ELSIF TRIM(P_INSPCT_RESULT_CD) <> '4' AND NVL(TRIM(P_REINSPCT_RSNS), '0') <> '0' THEN
             P_REINSPCT_RSNS := NULL;
         END IF;
         -- the confirm 18-363 is the confirm dialog of the button SAVE_INSPECTION
@@ -1730,6 +1732,11 @@ AS
            AND check_deleted_cntnr(P_XRAY_SCAN_ID, work_station(P_GLOBAL_V_WS_ID, P_OPRTN_MODE)) = 1 THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_deleted_xray);
         END IF;
+        -- INSPCT_ACTN_SEQ is not entered (CGSO$CHAR_ARB_DO): the next sequence of the container, as WHEN-CREATE-RECORD
+        -- (review 13-12-2026: a typed value is ignored)
+        SELECT NVL(MAX(ci.inspct_actn_seq) + 1, 1) INTO VC_INSPCTS_PRE_INSERT.P_INSPCT_ACTN_SEQ FROM vssl_cntnr_inspcts ci
+         WHERE ci.port_cd = v_vc.port_cd AND ci.mfst_type = v_vc.mfst_type AND ci.mfst_nbr = v_vc.mfst_nbr
+           AND ci.mfst_dt = v_vc.mfst_dt AND ci.cntnr_seq = v_vc.cntnr_seq;
         SELECT COUNT(*) INTO v_count FROM vssl_cntnr_inspcts ci
          WHERE ci.port_cd = v_vc.port_cd AND ci.mfst_type = v_vc.mfst_type AND ci.mfst_nbr = v_vc.mfst_nbr
            AND ci.mfst_dt = v_vc.mfst_dt AND ci.cntnr_seq = v_vc.cntnr_seq
@@ -1738,7 +1745,7 @@ AS
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_duplicate_seq);
         END IF;
         -- the declaration of a manual inspection (modes 5 / 6, action 2)
-        IF P_OPRTN_MODE IN (5, 6) AND P_INSPCT_ACTN_CD = 2 AND v_vc.mfst_type = 1 THEN
+        IF P_OPRTN_MODE IN (5, 6) AND TRIM(P_INSPCT_ACTN_CD) = '2' AND v_vc.mfst_type = 1 THEN
             IF P_DCLTN_ISN IS NULL THEN
                 FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_dcltn_screen);
             END IF;
@@ -1753,9 +1760,9 @@ AS
 
     PROCEDURE VC_INSPCTS_INSERT (P_PAGE_PK            IN     VARCHAR2,
                                  P_INSPCT_ACTN_SEQ    IN     NUMBER,
-                                 P_INSPCT_ACTN_CD     IN     NUMBER,
-                                 P_INSPCT_RESULT_CD   IN     NUMBER,
-                                 P_REINSPCT_RSNS      IN     NUMBER,
+                                 P_INSPCT_ACTN_CD     IN     VARCHAR2,
+                                 P_INSPCT_RESULT_CD   IN     VARCHAR2,
+                                 P_REINSPCT_RSNS      IN     VARCHAR2,
                                  P_INSPCT_RMRKS       IN     VARCHAR2,
                                  P_INSPCT_STA_CD      IN     NUMBER,
                                  P_XRAY_SCAN_ID       IN     VARCHAR2,

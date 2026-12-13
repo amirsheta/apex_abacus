@@ -156,6 +156,9 @@ def _lock(kind, body):
     old = qo._value(body, attr)
     if old is not None:
         return body.replace("\n,%s=>'%s'" % (attr, old), "\n,%s=>'%s'" % (attr, (old + ' ' + LOCK_ATTRIBUTES).strip()), 1)
+    m = re.search(r"\n,%s=>([^\n]+)" % attr, body)
+    if m:   # a unistr(...) / joined value (Hijri placeholder): append, never a second named argument (PLS-00703)
+        return body[:m.end()] + "||' %s'" % LOCK_ATTRIBUTES.replace("'", "''") + body[m.end():]
     return re.sub(r"(\n,p_name=>'[^']*')", r"\1\n,%s=>'%s'" % (attr, LOCK_ATTRIBUTES), body, count=1)
 
 

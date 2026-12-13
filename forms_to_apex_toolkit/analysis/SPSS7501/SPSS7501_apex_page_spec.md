@@ -1,7 +1,8 @@
 # SPSS7501 – APEX page specification (step 03)
 
 Form **SPSS7501** – فحص الحاويات (inspection of containers by X-ray, manual inspection, confirmation of results).
-Author: Claude Code, 2026-12-09. Package `SPSS7501` version 001. Generator `scripts/gen_apex_spss7501.py`.
+Author: Claude Code, 2026-12-09. Package `SPSS7501` version 003 (002: ROWID decode 2026-12-09; 003: review 2026-12-13 -
+locked items, list values VARCHAR2, sequence recomputed in PRE-INSERT, see `SPSS7501_review_rules_2026-12-13.md`). Generator `scripts/gen_apex_spss7501.py`.
 Export `apex/SPSS7501/f345_spss7501.sql` (imported only through `apex/f203530_full.sql`). Forms version 72.
 
 ## 1. Modules and parameters
@@ -105,7 +106,7 @@ DSP_CNTNR_DATA_CMPLT_TRNST, PRINT_INSPCT_RESULT, DSP_CNTNR_XRAY_IMG, MOD_CALL_BA
 | D1 | Timers CHECK_NEW_CNTNR / GET_TU_CNTNR_MRKTXT; reading the OCR text file and OCRDELETE | Before Header CHECK_NEW_CNTNR on each page load in work mode 1. The user reloads the page, or uses SEARCH, to get the next container. No OCR file is read. | pending – needs a decision (auto refresh?) |
 | D2 | WHEN-CREATE-RECORD and WHEN-NEW-RECORD-INSTANCE of VC_INSPCTS both decide the new record | One member that follows the WNRI rules. They differ for auto-selected containers in mode 1. | pending – test |
 | D3 | FORM_TRIGGER_FAILURE in VC POST-QUERY (stage checks) | P0_PAGE_PK is cleared, and the APEX-only message c_msg_not_shown is added to the Forms text | pending – approval |
-| D4 | LOV and called forms CNTNRS_INSP (INSP_LOV), XRAY_CNTNRS, MFST_ROUTES, PENDING_RSLTS, INSPCT_DEC_CNTNR, CNTNR_DATA_CMPLT, CNTNR_TRNST_DATA, OCR_SPSS01, XRAY_CNTNR_IMG_HANG, TMPLT_MOD_CALL | Not converted: the function answers c_msg_not_converted. GLOBAL.EXCEPTION_RESULT_4 is treated as 0. | pending |
+| D4 | LOV and called forms XRAY_CNTNRS, MFST_ROUTES, PENDING_RSLTS, INSPCT_DEC_CNTNR, CNTNR_DATA_CMPLT, CNTNR_TRNST_DATA, OCR_SPSS01, XRAY_CNTNR_IMG_HANG, TMPLT_MOD_CALL | Not converted: the function answers c_msg_not_converted. GLOBAL.EXCEPTION_RESULT_4 is treated as 0. | pending |
 | D5 | Report SPSS8956 and PREPARATION_PRINT_DCLTN after commit | Not converted | pending |
 | D6 | FLASH_ALERT (SAS risk message) | Information text in the region PAGE_MESSAGE | pending – approval |
 | D7 | RESULT_COLOR / SET_COLOR | Not shown in colour (a CSS class can be added later) | pending |
@@ -133,3 +134,8 @@ POST-INSERT CHECK_NEW_CNTNR is not converted, because Forms never uses its resul
 
 `work/SPSS7501/digest.txt` → package SPSS7501 001 → generator → export (selfcheck: no problems) → full build
 (SPSS7501 version 72, page 7501 footer date 09-12-2026 01:37).
+
+
+## LOV_CNTNRS_INSP (2026-12-13)
+
+Button SEARCH_BLK.INSP_LOV (LOV form LOV_CNTNRS_INSP) = Popup LOV item `P7501_SEARCH_INSP_CNTNR` "قائمة الحاويات" on shared LOV `LOV_CNTNRS_INSP` (`LOV_APX.LOV_CNTNRS_INSP(P_PORT_ITEM => 'P7501_P_PORT_CD', P_DCLTN_ISN_ITEM => 'P7501_P_DCLTN_ISN')`, LOV_APX 046, same WHERE as the LOV form block, R = D = CNTNR_MRK). Hidden by page-load DA `INSP_LOV HIDE` unless `P7501_INSP_LOV_VISIBLE = 'Y'` (WHEN-NEW-FORM-INSTANCE, more than one container). DA `SEARCH_INSP_CNTNR WHEN-BUTTON-PRESSED` (2-line JS): copies the mark into `P7501_SEARCH_CNTNR` and submits `EXECUTE_QUERY`, as `:SEARCH_CNTNR := :GLOBAL.CNTNR_MRK; EXECUTE_QUERY`. Removed from D4.

@@ -38,7 +38,15 @@ TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
 
 gen_common.load(globals(), 'head')   # ROOT, check modules, PKG / OUT, f345 ids, shared constants
 
-LOVS = []          # no SQL shared LOV: the Forms LOVs are lookups (POST-QUERY) or not-converted LOV forms (spec D4)
+LOVS = [   # name, LOV_APX call, list columns (Popup LOV), source
+    ('LOV_CNTNRS_INSP', lov_apx.call('LOV_CNTNRS_INSP', P_PORT_ITEM='P7501_P_PORT_CD', P_DCLTN_ISN_ITEM='P7501_P_DCLTN_ISN'),
+     [('D', 'العلامة المميزة', 'VARCHAR2'), ('CNTNR_MRK', 'رقم الحاوية', 'VARCHAR2'), ('MFST_TYPE', 'نوع المانفيست', 'NUMBER'),
+      ('MFST_NBR', 'رقم المانفيست', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
+      ('CNTNR_SEQ', 'مسلسل الحاوية', 'NUMBER'), ('INSPCT_ACTN_SEQ', 'تسلسل الفحص', 'NUMBER'),
+      ('INSPCT_ACTN_CD', 'طريقة الفحص', 'NUMBER'), ('INSPCT_RESULT_CD', 'نتيجة الفحص', 'NUMBER')],
+     'SEARCH_BLK.INSP_LOV -> PU CALL_LOV_CNTNRS_INSP -> LOV form LOV_CNTNRS_INSP (inspection containers of the '
+     'declaration; R = :GLOBAL.CNTNR_MRK)'),
+]
 
 STATIC_LOVS = [    # Forms list items; values from the XML
     ('LOV_CONTAINER_STORAGE_LOCATIONS', [('الساحة الجمركية للترسيم', '0'), ('منطقة الإيداع-كلى', '1'),
@@ -67,20 +75,27 @@ R_SEARCH, R_VC, R_TABS = '7501:plug:SEARCH_BLK', '7501:plug:VC', '7501:plug:CG_M
 R_TAB1, R_TAB2, R_TAB3 = '7501:plug:CG_M_TAB_1_PAGE_1', '7501:plug:CG_M_TAB_1_PAGE_2', '7501:plug:CG_M_TAB_1_PAGE_3'
 R_NEW, R_MSG, R_RDS = '7501:plug:VC_INSPCTS_NEW', '7501:plug:PAGE_MESSAGE', '7501:plug:VC_DETAILS'
 
-HIJRI = '&P7501_HIJRI_DATE_FORMAT.'
+HIJRI = '&HIJRI_DATE_FORMAT.'      # one application-wide format (CLAUDE.md 3m, process DATE FORMATS)
+LOCK_ATTRIBUTES = 'readonly tabindex="-1" style="pointer-events:none"'   # CLAUDE.md 3a / 3l
+LOCKED_ITEMS = ['INSPCT_ACTN_SEQ', 'INSPCT_ACTN_CD', 'MEAN_INSPCT_STA_CD', 'INSPCT_USER_ID']   # Forms CGSO$*_DO / not insertable
+UPPER_ITEMS = ['SEARCH_CNTNR']     # CIC_OLB CGSO$CHAR_EN_CAP: Case Restriction Upper (CLAUDE.md 3l)
 AUTO = ':P7501_P_WORK_MODE = 1'
 IMPORT_ = 'NVL(:P7501_P_DCLTN_MODE, 1) <> 2'
 EXPORT_ = ':P7501_P_DCLTN_MODE = 2'
 ALLOWED = ":P7501_INSPECTION_ALLOWED = 'Y'"
 NO_RESULT = ":P7501_RESULT_ENTERABLE <> 'Y'"
-ALWAYS = '1 = 1'
 
 # items in canvas order: region, name, column, type, label, data type, newline, span, extra
 SEARCH_ITEMS = [
     (R_SEARCH, 'SEARCH_CNTNR', None, 'NATIVE_TEXT_FIELD', 'رقم الحاوية', None, True, 3,
-     dict(maxlen=25, persistent=True, read_only=AUTO,
-          src='SEARCH_BLK.SEARCH_CNTNR (Required; KEY-NEXT-ITEM finds the container; automatic work mode 1: the mark '
-              'comes from the work station - CHECK_NEW_CNTNR)')),
+     dict(maxlen=25, persistent=True,
+          src='SEARCH_BLK.SEARCH_CNTNR (Required; KEY-NEXT-ITEM finds the container; CGSO$CHAR_EN_CAP upper case; automatic '
+              'work mode 1: the mark comes from the work station - CHECK_NEW_CNTNR, item locked by DA SEARCH_CNTNR LOCK)')),
+    (R_SEARCH, 'SEARCH_INSP_CNTNR', None, 'NATIVE_POPUP_LOV', 'قائمة الحاويات', None, False, 3,
+     dict(lov='LOV_CNTNRS_INSP',
+          src='SEARCH_BLK.INSP_LOV (button, visible with more than one container of the declaration: PU '
+              'CALL_LOV_CNTNRS_INSP = LOV form LOV_CNTNRS_INSP; the chosen :GLOBAL.CNTNR_MRK goes to SEARCH_CNTNR and '
+              'VC is queried - DA SEARCH_INSP_CNTNR WHEN-BUTTON-PRESSED; hidden by DA INSP_LOV HIDE)')),
     (R_SEARCH, 'CNTNR_COUNT', None, 'NATIVE_TEXT_FIELD', 'عدد الحاويات', None, False, 2,
      dict(src='SEARCH_BLK.CNTNR_COUNT (non-database, containers of the declaration - DECLARATION POST-QUERY)')),
     (R_SEARCH, 'CLEARED_CNTNRS', None, 'NATIVE_TEXT_FIELD', 'المفسوح', None, False, 2,
@@ -126,21 +141,24 @@ TRANSIT_ITEMS = [
 
 NEW_ITEMS = [
     (R_NEW, 'INSPCT_ACTN_SEQ', None, 'NATIVE_TEXT_FIELD', 'مسلسل', None, True, 1,
-     dict(persistent=True, src='VC_INSPCTS.INSPCT_ACTN_SEQ (Required, next sequence - WHEN-CREATE-RECORD)')),
+     dict(persistent=True, src='VC_INSPCTS.INSPCT_ACTN_SEQ (Required, CGSO$CHAR_ARB_DO: locked; next sequence - '
+                                'WHEN-CREATE-RECORD, recomputed by VC_INSPCTS PRE-INSERT)')),
     (R_NEW, 'INSPCT_ACTN_CD', None, 'NATIVE_SELECT_LIST', 'العملية', None, False, 3,
-     dict(lov='LOV_INSPECTION_ACTIONS', lov_null='NO', persistent=True, read_only=ALWAYS,
-          src='VC_INSPCTS.INSPCT_ACTN_CD (list item; set by the operation mode - WHEN-CREATE-RECORD)')),
+     dict(lov='LOV_INSPECTION_ACTIONS', lov_null='NO', persistent=True,
+          src='VC_INSPCTS.INSPCT_ACTN_CD (list item, not insertable: locked; set by the operation mode - WHEN-CREATE-RECORD)')),
     (R_NEW, 'INSPCT_RESULT_CD', None, 'NATIVE_SELECT_LIST', 'النتيجة', None, False, 3,
-     dict(lov='LOV_INSPECTION_RESULTS', lov_null='NO', persistent=True, read_only=NO_RESULT,
-          src='VC_INSPCTS.INSPCT_RESULT_CD (list item; enterable in the modes 3-7 - WHEN-NEW-RECORD-INSTANCE; '
-              'WHEN-VALIDATE-ITEM / WHEN-LIST-CHANGED)')),
+     dict(lov='LOV_INSPECTION_RESULTS', lov_null='NO', persistent=True,
+          src='VC_INSPCTS.INSPCT_RESULT_CD (list item; enterable in the modes 3-7 - WHEN-NEW-RECORD-INSTANCE, else '
+              'locked by DA INSPCT_RESULT_CD LOCK; WHEN-VALIDATE-ITEM / WHEN-LIST-CHANGED)')),
     (R_NEW, 'REINSPCT_RSNS', None, 'NATIVE_SELECT_LIST', 'سبب أعادة فحص', None, False, 3,
      dict(lov='LOV_REINSPECTION_REASONS', persistent=True,
           src='VC_INSPCTS.REINSPCT_RSNS (list item; result 4 only - PRE-INSERT)')),
     (R_NEW, 'MEAN_INSPCT_STA_CD', None, 'NATIVE_TEXT_FIELD', 'الحالة', None, False, 1,
-     dict(persistent=True, src='VC_INSPCTS.MEAN_INSPCT_STA_CD (non-database, CG_REF_CODES INSPCT_XRAY_STATUS)')),
+     dict(persistent=True, src='VC_INSPCTS.MEAN_INSPCT_STA_CD (non-database, CGSO$CHAR_MR_DO: locked; CG_REF_CODES '
+                                'INSPCT_XRAY_STATUS)')),
     (R_NEW, 'INSPCT_USER_ID', None, 'NATIVE_TEXT_FIELD', 'الموظف', None, False, 1,
-     dict(persistent=True, src='VC_INSPCTS.USER_ID (Required; the user - WHEN-CREATE-RECORD; saved from SSO_APP_USER)')),
+     dict(persistent=True, src='VC_INSPCTS.USER_ID (Required, CGSO$CHAR_EN_DO: locked; the user - WHEN-CREATE-RECORD; '
+                                'saved from SSO_APP_USER)')),
     (R_NEW, 'INSPCT_RMRKS', None, 'NATIVE_TEXTAREA', 'ملاحظات داخلية', None, True, 12,
      dict(maxlen=2000, persistent=True, src='VC_INSPCTS.INSPCT_RMRKS')),
 ]
@@ -174,7 +192,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_VC, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS7501.ADJ_FUNS)'),
     (R_VC, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_VC, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
-    (R_VC, 'HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT'),
 ]
 
 PERSISTENT_HIDDEN = {'P_OPRTN_MODE', 'P_WORK_MODE', 'P_DCLTN_MODE', 'P_DCLTN_ISN', 'P_PORT_CD', 'FORM_STARTED',
@@ -446,9 +463,7 @@ VALIDATIONS = [   # name, item, code, condition, source
      'VC_INSPCTS.INSPCT_RESULT_CD.WHEN-VALIDATE-ITEM (results of the mode)'),
 ]
 
-COMPUTATIONS = [
-    ('HIJRI_DATE_FORMAT', 'FORMS_APX.HIJRI_DATE_FORMAT', 'format of the Hijri items (default YYYY-MM-MI)'),
-]
+COMPUTATIONS = []   # no page format item: the Hijri mask is the application item HIJRI_DATE_FORMAT (CLAUDE.md 3m)
 
 def fos(code, submit, ret=()):
     return dict(action='FOS', code=code, submit=list(submit), ret=list(ret))
@@ -480,6 +495,18 @@ SAVE_JS = ("apex.message.confirm('%s', function (ok) { if (!ok) { return; } var 
 ENTER_JS = "apex.page.submit({request: 'EXECUTE_QUERY', showWait: true});"
 
 DAS = [   # name, event, selection, client condition, fire on init, actions, source
+    ('INSP_LOV HIDE', 'ready', None, ('SERVER', "NVL(:P7501_INSP_LOV_VISIBLE, 'N') <> 'Y'"), True,
+     [dict(action='NATIVE_HIDE', items='P7501_SEARCH_INSP_CNTNR')],
+     'SEARCH_BLK.INSP_LOV (WHEN-NEW-FORM-INSTANCE: SET_ITEM_PROPERTY VISIBLE false unless the declaration has more than '
+     'one container; hidden by a page-load DA, CLAUDE.md 3k)'),
+    ('SEARCH_INSP_CNTNR WHEN-BUTTON-PRESSED', 'change', ('ITEM', 'P7501_SEARCH_INSP_CNTNR'), ('NOT_NULL', None), False,
+     [dict(action='JS', code="$s('P7501_SEARCH_CNTNR', $v('P7501_SEARCH_INSP_CNTNR'));\n" + ENTER_JS)],
+     'SEARCH_BLK.INSP_LOV.WHEN-BUTTON-PRESSED (CALL_LOV_CNTNRS_INSP: :SEARCH_CNTNR := :GLOBAL.CNTNR_MRK, EXECUTE_QUERY)'),
+    ('SEARCH_CNTNR LOCK', 'ready', None, ('SERVER', AUTO), True, [dict(action='LOCK', items='P7501_SEARCH_CNTNR')],
+     'SEARCH_BLK.SEARCH_CNTNR (automatic work mode 1: the mark comes from the work station; locked, still submitted)'),
+    ('INSPCT_RESULT_CD LOCK', 'ready', None, ('SERVER', NO_RESULT), True,
+     [dict(action='LOCK', items='P7501_INSPCT_RESULT_CD')],
+     'VC_INSPCTS.INSPCT_RESULT_CD (WHEN-NEW-RECORD-INSTANCE: not enterable outside the modes 3-7; locked, still submitted)'),
     ('SEARCH_CNTNR KEY-ENTER', 'keyup', ('ITEM', 'P7501_SEARCH_CNTNR'), ('JAVASCRIPT_EXPRESSION', 'this.browserEvent.which === 13'),
      False, [dict(action='JS', code=ENTER_JS)],
      'SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM (Enter in the container mark submits EXECUTE_QUERY)'),
@@ -546,7 +573,7 @@ def header():
 --               native Form region VC on VSSL_CNTNRS (key ROWID) + Tabs Container CG_M_TAB_1 (Forms tab canvas) with
 --               read-only grids, read-only grids DCLTN_ITEMS / STATS_ITEMS / VC_INSPCTS, Static region of the new
 --               inspection; side-menu functions (custom events, EXECUTE_FUNCTION); one-line calls into package
---               SPSS7501 (version 001) and FORMS_APX; LOV_APX unchanged.
+--               SPSS7501 (version 001) and FORMS_APX; LOV_APX 046 (LOV_CNTNRS_INSP).
 -- Contents    : component export INTO application 203530: static LOVs %s, page 7501 (main; no search page).
 --               Reuses the page group SPSS (SPSS1100).
 --               Imported through the full application apex/f203530_full.sql only.
@@ -681,6 +708,18 @@ def main_page():
         A(da(PG, n, *d))
     return block('application/pages/page_07501', '\n'.join(P_))
 
+def item_attributes(text):
+    """locked items (readonly + no focus, still submitted) and upper-case Text Fields: page_item has no option for them"""
+    def one(text, name, edit):
+        i = text.index("p_name=>'%s%s'" % (PI, name))
+        j = text.index('\n);', i)
+        return text[:i] + edit(text[i:j]) + text[j:]
+    for n in LOCKED_ITEMS:
+        text = one(text, n, lambda c: c + "\n,p_tag_attributes=>'%s'" % LOCK_ATTRIBUTES.replace("'", "''"))
+    for n in UPPER_ITEMS:
+        text = one(text, n, lambda c: c.replace(",p_attribute_02=>'N'", ",p_attribute_02=>'N'\n,p_attribute_03=>'UPPER'", 1))
+    return text
+
 def gen():
     out = [header()]
     W = out.append
@@ -695,7 +734,7 @@ end;
 set verify on feedback on define on
 prompt  ...done
 ''')
-    text = '\n'.join(out)
+    text = item_attributes('\n'.join(out))
     text = lock_items.fix(text) if hasattr(lock_items, 'fix') else text
     text = never_process.fix(ig_sort.fix(search_page.fix(client_condition.fix(items_to_submit.fix(readonly_text.fix(text))))))
     text = tabs_container.fix(text)

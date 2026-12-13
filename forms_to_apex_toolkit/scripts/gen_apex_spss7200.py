@@ -207,7 +207,7 @@ ADD_BL_ITEMS = [
      dict(persistent=True, src='TRANSHP_ITEMS.MFST_DT (Hijri text, Additional Output of the inward manifest)')),
     (R_TAB1, 'IN_VSSL_ARBC_NAME', None, 'NATIVE_TEXT_FIELD', 'باخرة وارد', None, False, 3,
      dict(persistent=True, src='TRANSHP_ITEMS.VSSL_ARBC_NAME (non-database, Additional Output)')),
-    (R_TAB1, 'IN_BL_SEQ', None, 'NATIVE_POPUP_LOV', 'مسلسل بوليصة', None, False, 2,
+    (R_TAB1, 'IN_BL_SEQ', None, 'NATIVE_POPUP_LOV', 'مسلسل بوليصة', None, True, 2,
      dict(maxlen=10, lov='SPSS7200_MANIFEST_BLS', manual=True, cascade='P7200_IN_MFST_NBR',
           outputs='BL_NBR:P7200_IN_BL_NBR',
           src='TRANSHP_ITEMS.BL_SEQ (KEY-LISTVAL LOV_VSSL_BLS = Popup LOV, unique key in the manifest: manual entry; '

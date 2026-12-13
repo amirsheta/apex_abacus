@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 046
+-- Version     : 047
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -212,11 +212,15 @@
 --               2026-12-13 Claude Code 046 SPSS7501: new LOV_CNTNRS_INSP (LOV form LOV_CNTNRS_INSP, button
 --                          SEARCH_BLK.INSP_LOV: X-ray / manual-inspection containers of the declaration P_DCLTN_ISN
 --                          of port P_PORT_CD; R = D = CNTNR_MRK). Existing functions unchanged. Previous version: rollback/LOV_APX/v045/
+--               2026-12-13 Claude Code 047 SPSS7501 LOV forms: new LOV_XRAY_STATION_CNTNRS (LOV_XRAY_CNTNRS called
+--                          with P_CSTMS_WS_ID / P_REC_STATUS_CD), LOV_CNTNR_DATA_CMPLT, LOV_CNTNR_TRNST_DATA (containers
+--                          sent back for incomplete data in an inspection period); R = D = CNTNR_MRK. Existing functions
+--                          unchanged. Previous version: rollback/LOV_APX/v046/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '046';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '047';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -689,6 +693,21 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- SPSS7501 (version 046): LOV form LOV_CNTNRS_INSP
     FUNCTION LOV_CNTNRS_INSP (P_PORT_ITEM      IN VARCHAR2,
                               P_DCLTN_ISN_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- SPSS7501 (version 047): LOV forms LOV_XRAY_CNTNRS (station call), LOV_CNTNR_DATA_CMPLT, LOV_CNTNR_TRNST_DATA
+    FUNCTION LOV_XRAY_STATION_CNTNRS (P_WS_ITEM     IN VARCHAR2,
+                                      P_STATUS_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    FUNCTION LOV_CNTNR_DATA_CMPLT (P_FROM_DATE_ITEM IN VARCHAR2,
+                                   P_TO_DATE_ITEM   IN VARCHAR2,
+                                   P_WS_ITEM        IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    FUNCTION LOV_CNTNR_TRNST_DATA (P_PORT_ITEM      IN VARCHAR2,
+                                   P_FROM_DATE_ITEM IN VARCHAR2,
+                                   P_TO_DATE_ITEM   IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: LOV form LOV_MANUAL_INSP_RSN (block MANUAL_INSPCT_RESONS WHERE STATUS = 1 ORDER BY ORDER_BY_COL), called by
@@ -1746,6 +1765,104 @@ AS
               || ' AND bi.mfst_dt = c.mfst_dt AND bi.cntnr_seq = c.cntnr_seq AND b.dcltn_isn IS NOT NULL)'
               || ' ORDER BY vc.cntnr_mrk';
     END LOV_CNTNRS_INSP;
+
+    -- Source: LOV form LOV_XRAY_CNTNRS, block XRAY_CNTNRS_INSPCTS with the WHERE of CG$LOV_XRAY_CNTNRS_GLOBALS
+    -- (CSTMS_WS_ID = P_CSTMS_WS_ID OR NULL, REC_STATUS_CD = P_REC_STATUS_CD OR NULL), ORDER BY ENTRY_DATE_TIME DESC,
+    -- CSTMS_WS_ID, PORT_CD, MFST_TYPE; POST-QUERY mark of VSSL_CNTNRS. SPSS7501 PU CALL_LOV_XRAY_CNTNR: R = :GLOBAL.CNTNR_MRK.
+    FUNCTION LOV_XRAY_STATION_CNTNRS (P_WS_ITEM     IN VARCHAR2,
+                                      P_STATUS_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_ws     VARCHAR2 (40) := BIND_VARIABLE (P_WS_ITEM);
+       v_status VARCHAR2 (40) := BIND_VARIABLE (P_STATUS_ITEM);
+    BEGIN
+       RETURN    c_lov_select || 'vc.cntnr_mrk d, vc.cntnr_mrk r, x.mfst_nbr, ' || HIJRI_TEXT_SQL ('x.mfst_dt') || ' mfst_dt,'
+              || ' x.cntnr_seq, TO_CHAR(x.entry_date_time, (SELECT FORMS_APX.GREGORIAN_DATETIME_FORMAT FROM dual)) entry_date_time,'
+              || ' x.xray_scan_id, x.cstms_ws_id'
+              || ' FROM xray_cntnr_inspcts x, vssl_cntnrs vc'
+              || ' WHERE vc.port_cd = x.port_cd AND vc.mfst_type = x.mfst_type AND vc.mfst_nbr = x.mfst_nbr'
+              || ' AND vc.mfst_dt = x.mfst_dt AND vc.cntnr_seq = x.cntnr_seq'
+              || ' AND (x.cstms_ws_id = ' || v_ws || ' OR ' || v_ws || ' IS NULL)'
+              || ' AND (x.rec_status_cd = ' || v_status || ' OR ' || v_status || ' IS NULL)'
+              || ' ORDER BY x.entry_date_time DESC, x.cstms_ws_id, x.port_cd, x.mfst_type';
+    END LOV_XRAY_STATION_CNTNRS;
+
+    -- Source: LOV form LOV_CNTNR_DATA_CMPLT (SPSS7501 PU DISP_COMPLETE_CNTNRS_SCREEN), block VSSL_CNTNR_INSPCTS: the
+    -- last inspection (X-ray, result 4 "re-inspect", reason 2 "incomplete data") of a container in the period
+    -- CONTROL_BLK FROM / TO_INSPCT_DATE, with a delivery order of a declaration, X-rayed in the building of the station
+    -- P_WS_ID; POST-QUERY mark, declaration, BL number, declaration date, last X-ray date. R = D = CNTNR_MRK.
+    FUNCTION LOV_CNTNR_DATA_CMPLT (P_FROM_DATE_ITEM IN VARCHAR2,
+                                   P_TO_DATE_ITEM   IN VARCHAR2,
+                                   P_WS_ITEM        IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'k.cntnr_mrk d, k.cntnr_mrk r, k.cntnr_mrk, vci.mfst_nbr, ' || HIJRI_TEXT_SQL ('vci.mfst_dt')
+              || ' mfst_dt, k.dcltn_isn, ' || HIJRI_TEXT_SQL ('dc.dcltn_dt') || ' dcltn_dt, '
+              || HIJRI_TEXT_SQL ('(SELECT MAX(l.inspct_actn_date) FROM vssl_cntnr_inspcts l WHERE l.port_cd = vci.port_cd'
+                                 || ' AND l.mfst_type = vci.mfst_type AND l.mfst_nbr = vci.mfst_nbr AND l.mfst_dt = vci.mfst_dt'
+                                 || ' AND l.cntnr_seq = vci.cntnr_seq AND l.inspct_actn_cd = 1 AND l.inspct_result_cd = 4)')
+              || ' last_inspct_dt, vb.bl_nbr'
+              || ' FROM vssl_cntnr_inspcts vci,'
+              || ' (SELECT DISTINCT a.port_cd, a.mfst_type, a.mfst_nbr, a.mfst_dt, a.cntnr_seq, a.cntnr_mrk, c.mfst_port_cd,'
+              || ' b.bl_seq, d.dcltn_isn, d.port_cd dcltn_port_cd'
+              || ' FROM vssl_cntnrs a, vssl_bl_items b, sea_dlvy_items c, sea_dlvy_orders d, xray_cntnr_inspcts e'
+              || ' WHERE a.port_cd = b.port_cd AND a.mfst_type = b.mfst_type AND a.mfst_nbr = b.mfst_nbr AND a.mfst_dt = b.mfst_dt'
+              || ' AND a.cntnr_seq = b.cntnr_seq AND b.port_cd = c.mfst_port_cd AND b.mfst_type = c.mfst_type'
+              || ' AND b.mfst_nbr = c.mfst_nbr AND b.mfst_dt = c.mfst_dt AND b.bl_seq = c.bl_seq AND b.item_seq = c.item_seq'
+              || ' AND c.port_cd = d.port_cd AND c.shpg_agnt_nbr = d.shpg_agnt_nbr AND c.do_nbr = d.do_nbr'
+              || ' AND c.do_iss_dt = d.do_iss_dt AND d.dcltn_isn IS NOT NULL'
+              || ' AND e.port_cd = a.port_cd AND e.mfst_type = a.mfst_type AND e.mfst_nbr = a.mfst_nbr'
+              || ' AND e.mfst_dt = a.mfst_dt AND e.cntnr_seq = a.cntnr_seq'
+              || ' AND ' || BIND_VARIABLE (P_WS_ITEM) || ' IN (SELECT xs.cstms_ws_id FROM xray_customs_stations xs'
+              || ' WHERE EXISTS (SELECT 1 FROM xray_customs_stations ys WHERE ys.xray_building_host = xs.xray_building_host'
+              || ' AND ys.cstms_ws_id = e.cstms_ws_id))) k, vssl_bls vb, declarations dc'
+              || ' WHERE k.port_cd = vci.port_cd AND k.mfst_type = vci.mfst_type AND k.mfst_nbr = vci.mfst_nbr'
+              || ' AND k.mfst_dt = vci.mfst_dt AND k.cntnr_seq = vci.cntnr_seq'
+              || ' AND vci.inspct_actn_cd = 1 AND vci.inspct_result_cd = 4 AND vci.reinspct_rsns = 2'
+              || ' AND vci.inspct_actn_date BETWEEN ' || HIJRI_DATE_SQL (P_FROM_DATE_ITEM) || ' AND ' || HIJRI_DATE_SQL (P_TO_DATE_ITEM)
+              || ' AND vci.inspct_actn_seq = (SELECT MAX(x.inspct_actn_seq) FROM vssl_cntnr_inspcts x'
+              || ' WHERE x.port_cd = vci.port_cd AND x.mfst_type = vci.mfst_type AND x.mfst_nbr = vci.mfst_nbr'
+              || ' AND x.mfst_dt = vci.mfst_dt AND x.cntnr_seq = vci.cntnr_seq)'
+              || ' AND vb.port_cd (+) = k.mfst_port_cd AND vb.mfst_type (+) = k.mfst_type AND vb.mfst_nbr (+) = k.mfst_nbr'
+              || ' AND vb.mfst_dt (+) = k.mfst_dt AND vb.bl_seq (+) = k.bl_seq'
+              || ' AND dc.port_cd (+) = k.dcltn_port_cd AND dc.dcltn_isn (+) = k.dcltn_isn'
+              || ' ORDER BY vci.inspct_actn_date DESC';
+    END LOV_CNTNR_DATA_CMPLT;
+
+    -- Source: LOV form LOV_CNTNR_TRNST_DATA (SPSS7501 PU DISP_CMPLT_CNTNRS_TRNST), block VSSL_CNTNR_INSPCTS: the last
+    -- X-ray (result 4, reason 2) in the period of a container of port P_PORT_CD carrying a transit shipment
+    -- (TRNST_SHPMNTS); POST-QUERY as LOV_CNTNR_DATA_CMPLT. R = :GLOBAL.CNTNR_MRK (+ :GLOBAL.EXCEPTION_RESULT_4 := 1).
+    FUNCTION LOV_CNTNR_TRNST_DATA (P_PORT_ITEM      IN VARCHAR2,
+                                   P_FROM_DATE_ITEM IN VARCHAR2,
+                                   P_TO_DATE_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'vc.cntnr_mrk d, vc.cntnr_mrk r, vc.cntnr_mrk, vci.mfst_nbr, ' || HIJRI_TEXT_SQL ('vci.mfst_dt')
+              || ' mfst_dt, '
+              || HIJRI_TEXT_SQL ('(SELECT MAX(l.inspct_actn_date) FROM vssl_cntnr_inspcts l WHERE l.port_cd = vci.port_cd'
+                                 || ' AND l.mfst_type = vci.mfst_type AND l.mfst_nbr = vci.mfst_nbr AND l.mfst_dt = vci.mfst_dt'
+                                 || ' AND l.cntnr_seq = vci.cntnr_seq AND l.inspct_actn_cd = 1 AND l.inspct_result_cd = 4)')
+              || ' last_inspct_dt'
+              || ' FROM vssl_cntnr_inspcts vci, vssl_cntnrs vc'
+              || ' WHERE vc.port_cd = vci.port_cd AND vc.mfst_type = vci.mfst_type AND vc.mfst_nbr = vci.mfst_nbr'
+              || ' AND vc.mfst_dt = vci.mfst_dt AND vc.cntnr_seq = vci.cntnr_seq'
+              || ' AND vci.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND vci.inspct_actn_cd = 1 AND vci.inspct_result_cd = 4 AND vci.reinspct_rsns = 2'
+              || ' AND vci.inspct_actn_date BETWEEN ' || HIJRI_DATE_SQL (P_FROM_DATE_ITEM) || ' AND ' || HIJRI_DATE_SQL (P_TO_DATE_ITEM)
+              || ' AND vci.inspct_actn_seq = (SELECT MAX(x.inspct_actn_seq) FROM vssl_cntnr_inspcts x'
+              || ' WHERE x.port_cd = vci.port_cd AND x.mfst_type = vci.mfst_type AND x.mfst_nbr = vci.mfst_nbr'
+              || ' AND x.mfst_dt = vci.mfst_dt AND x.cntnr_seq = vci.cntnr_seq AND x.inspct_actn_cd = 1)'
+              || ' AND EXISTS (SELECT 1 FROM vssl_bl_items b, xray_cntnr_inspcts e, trnst_shpmnts ts'
+              || ' WHERE b.port_cd = vci.port_cd AND b.mfst_type = vci.mfst_type AND b.mfst_nbr = vci.mfst_nbr'
+              || ' AND b.mfst_dt = vci.mfst_dt AND b.cntnr_seq = vci.cntnr_seq'
+              || ' AND b.mfst_type = ts.vssl_mfst_type AND b.mfst_nbr = ts.vssl_mfst_nbr AND b.mfst_dt = ts.vssl_mfst_dt'
+              || ' AND b.bl_seq = ts.vssl_bl_seq'
+              || ' AND e.port_cd = vci.port_cd AND e.mfst_type = vci.mfst_type AND e.mfst_nbr = vci.mfst_nbr'
+              || ' AND e.mfst_dt = vci.mfst_dt AND e.cntnr_seq = vci.cntnr_seq)'
+              || ' ORDER BY vci.inspct_actn_date DESC';
+    END LOV_CNTNR_TRNST_DATA;
 
     FUNCTION MANUAL_INSPECTION_REASONS
        RETURN VARCHAR2

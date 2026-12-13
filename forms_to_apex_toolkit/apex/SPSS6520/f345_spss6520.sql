@@ -905,7 +905,7 @@ wwv_flow_api.create_page_item(
 ,p_named_lov=>'LOV_COLL_ORDR_CTGRY'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'-'
-,p_begin_on_new_line=>'NO'
+,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'

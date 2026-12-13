@@ -31,6 +31,7 @@ import ig_popup_lov     # grid Popup LOV: column Static ID = name, settable Addi
 import screen_entry_reset  # SCREEN ENTRY RESET skips modal dialogs (user report 2026-12-03: P0_PAGE_PK null on SPSS3120)
 import user_parameters  # Forms login / BUTTON_LAST user parameters P_JOB_ID, P_SHPG_AGNT_NBR ... (user request 2026-12-03)
 import per_request_items  # Per Request items read by Before Header processes: warning (2026-12-05)
+import grid_columns    # rule 3n: a region row never exceeds 12 grid columns (user request 2026-12-13)
 import module_name     # hero title = Forms :PARAMETER.P_MODULE_NAME in page 0 item P0_MODULE_NAME (user request 2026-12-03)
 APP_NAMES = {'202530': 'IMPR', '203530': 'SPSS'}   # default --name per application id
 REF = os.path.join(ROOT, 'apex', 'Reference', 'f345.sql')
@@ -108,6 +109,8 @@ def main(argv):
             sys.exit('%s: no component_begin ... end_environment section' % c)
         body = m.group(1)
         # a Forms item with Database Item = No is Query Only (IG column / Form region item, scripts/query_only.py)
+        if grid_columns.check(body):
+            sys.exit('%s: %s' % (c, grid_columns.check(body)[0]))
         body = query_only.fix(body)
         if query_only.check(body):
             sys.exit('%s: %s' % (c, query_only.check(body)[0]))

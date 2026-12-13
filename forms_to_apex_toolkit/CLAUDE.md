@@ -395,6 +395,12 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    functions (never a literal mask), so page and package agree. `scripts/date_formats.py` in `build_full_app.py`
    (`patch` + `fix` + `check`, refuses a literal Gregorian mask / TO_CHAR). A column the conversion made Hijri while
    Forms shows a Gregorian mask stays Hijri.
+3n. **A region row never exceeds 12 grid columns (user request 2026-12-13, SPSS7501 P7501_CLEARED_CNTNRS).** APEX refuses to
+   render an item placed past column 12 ("cannot be rendered as the grid settings for this component are invalid"). A row
+   starts at an item with Start New Row = Yes; the Column Span of its visible items (hidden items take none) adds up to 12
+   or less - when an item is added to a row, check the row's total and start a new row or reduce a span.
+   `scripts/grid_columns.py` (`check`) in every generator self-check (gen_common) and in `build_full_app.py`, which refuses
+   such a page.
 3a. **Never Disable / Enable items (user decision 2026-11-26).** A disabled field is not submitted (its column is
    saved as NULL, REQUIRED fails). A DA *locks* an item instead: one-line *Execute JavaScript Code* on the affected
    items that adds class `apex_disabled` + `tabindex="-1"` and sets `pointer-events:none` on the field container

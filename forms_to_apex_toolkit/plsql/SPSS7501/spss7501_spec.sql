@@ -34,13 +34,21 @@
 --               the grids / Form region read CHARTOROWID(:P0_PAGE_PK) (ORA-01410 for a ROWID with + or /)
 --               2026-12-13 Claude Code 003 review 13-12-2026: INSPCT_ACTN_CD / INSPCT_RESULT_CD / REINSPCT_RSNS
 --               (static LOV values) VARCHAR2; VC_INSPCTS_PRE_INSERT recomputes INSPCT_ACTN_SEQ (IN OUT, not typed)
+--               2026-12-13 Claude Code 005 LOV form LOV_INSPCT_DEC_CNTNR: CALL_FUNCTION P_SDO_DCLTN_ISN, dialog 750103
+--               2026-12-13 Claude Code 004 spec D1: XRAY_TIMER_INTERVAL + NEW_XRAY_CONTAINER for the page timer
+--               (FORM.WHEN-TIMER-EXPIRED CHECK_NEW_CNTNR); CHECK_NEW_CNTNR unchanged (page load + its messages)
+--               D4 LOV forms: VC_INSPCTS_WHEN_CREATE_RECORD gets P_EXCEPTION_RESULT_4 (:GLOBAL.EXCEPTION_RESULT_4 of
+--               LOV_CNTNR_TRNST_DATA); XRAY_REC_STATUS / XRAY_WORK_STATION for LOV_XRAY_CNTNRS; HANG_XRAY_IMAGES (LOV_XRAY_CNTNR_IMG_HANG)
+--               2026-12-13 Claude Code 006 report SPSS8956 (SPSS8956_ARD, spec D5): VC_INSPCTS_INSERT returns
+--               P_PRINT_URL (FORM.POST-DATABASE-COMMIT), CALL_FUNCTION PRINT_INSPCT_RESULT opens it (_blank);
+--               needs EXECUTE on SPSS8956_ARD (through the ARD server) and SELECT on SC_PORT_SETTING (ARD_URL / ARD_DSNAME)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -85,13 +93,48 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                                       P_MESSAGE              OUT VARCHAR2);
 
     -- Source: FORM.WHEN-WINDOW-ACTIVATED / WHEN-TIMER-EXPIRED CHECK_NEW_CNTNR (automatic work mode: the container whose
-    --         X-ray image waits for this station, REC_STATUS_CD 2 / 4 of XRAY_CNTNR_INSPCTS; the timer is not converted)
+    --         X-ray image waits for this station, REC_STATUS_CD 2 / 4 of XRAY_CNTNR_INSPCTS; the timer = NEW_XRAY_CONTAINER, spec D1)
     -- APEX  : Process "CHECK_NEW_CNTNR" (Before Header, P_WORK_MODE = 1 and no container shown)
     PROCEDURE CHECK_NEW_CNTNR (P_WORK_MODE        IN     NUMBER,
                                P_OPRTN_MODE       IN     NUMBER,
                                P_GLOBAL_V_WS_ID   IN     VARCHAR2,
                                P_SEARCH_CNTNR     IN OUT VARCHAR2,
                                P_MESSAGE          IN OUT VARCHAR2);
+
+    -- Source: FORM.WHEN-NEW-FORM-INSTANCE (CREATE_TIMER('CHECK_NEW_CNTNR', GNRL.GET_CUSTOMS_SETTING('XRAY_TIMER', 180),
+    --         REPEAT); NULL -> 15000 ms)
+    -- APEX  : Computation P7501_XRAY_TIMER (the interval of the page timer, DA "CHECK_NEW_CNTNR TIMER", spec D1)
+    FUNCTION XRAY_TIMER_INTERVAL RETURN NUMBER;
+
+    -- Source: FORM.WHEN-TIMER-EXPIRED, timer CHECK_NEW_CNTNR -> PU CHECK_NEW_CNTNR (the mark of the container whose
+    --         X-ray image waits for this station; NULL when none or several - several: CHECK_NEW_CNTNR on page load says so)
+    -- APEX  : DA "CHECK_NEW_CNTNR WHEN-TIMER-EXPIRED" (FOS); the page loads the mark when it differs from SEARCH_CNTNR
+    FUNCTION NEW_XRAY_CONTAINER (P_WORK_MODE      IN NUMBER,
+                                 P_OPRTN_MODE     IN NUMBER,
+                                 P_GLOBAL_V_WS_ID IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: PU CALL_LOV_XRAY_CNTNR (:PARAMETER.P_WS_ID2 + V_REC_STATUS_CD 2 / 4 passed to LOV form LOV_XRAY_CNTNRS)
+    -- APEX  : Computations P7501_XRAY_WS_ID2 / P7501_XRAY_REC_STATUS (parents of the Popup LOV SEARCH_XRAY_CNTNR)
+    FUNCTION XRAY_WORK_STATION (P_GLOBAL_V_WS_ID IN VARCHAR2,
+                                P_OPRTN_MODE     IN NUMBER)
+       RETURN VARCHAR2;
+
+    FUNCTION XRAY_REC_STATUS (P_OPRTN_MODE IN NUMBER)
+       RETURN NUMBER;
+
+    -- Source: LOV forms LOV_CNTNR_DATA_CMPLT / LOV_CNTNR_TRNST_DATA WHEN-NEW-FORM-INSTANCE (FROM_INSPCT_DATE :=
+    --         Hijdate_Db.Add_Hij_Days(Hijdate_Db.Cur_Hij_Date, -30)), as Hijri text
+    -- APEX  : Computation P7501_INSPCT_FROM_DATE
+    FUNCTION INSPECTION_PERIOD_START RETURN VARCHAR2;
+
+    -- Source: LOV form LOV_XRAY_CNTNR_IMG_HANG (function CD01_DEL_CNTNR_IMG): COPY_SELECTED_VALUES - every ticked
+    --         X-ray image waiting for a result (REC_STATUS_CD 2) gets REC_STATUS_CD 9 + ACTIVITY.ADD_ACTIVITY(18, 5, 29)
+    -- APEX  : Process "PB_OK WHEN-BUTTON-PRESSED" of dialog 750102 (P_ROW_IDS = selected grid rows, ':' separated)
+    PROCEDURE HANG_XRAY_IMAGES (P_ROW_IDS        IN     VARCHAR2,
+                                SSO_APP_USER     IN     VARCHAR2,
+                                P_GLOBAL_V_WS_ID IN     VARCHAR2,
+                                P_MESSAGE           OUT VARCHAR2);
 
     -- =========================================================================
     -- BLOCK SEARCH_BLK
@@ -183,6 +226,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                                              P_DCLTN_STA_CD         IN     NUMBER,
                                              P_CURR_PORT_CD         IN     NUMBER,
                                              SSO_APP_USER           IN     VARCHAR2,
+                                             P_EXCEPTION_RESULT_4   IN     VARCHAR2,
                                              P_INSPCT_ACTN_SEQ         OUT NUMBER,
                                              P_INSPCT_ACTN_CD          OUT VARCHAR2,
                                              P_INSPCT_RESULT_CD        OUT VARCHAR2,
@@ -248,6 +292,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                                  P_INSPCT_DCLTN_ISN   IN     NUMBER,
                                  P_CURR_PORT_CD       IN     NUMBER,
                                  SSO_APP_USER         IN     VARCHAR2,
+                                 P_OPRTN_MODE         IN     NUMBER,
+                                 P_DCLTN_MODE         IN     NUMBER,
+                                 P_SDO_DCLTN_ISN      IN     VARCHAR2,
+                                 P_PRINT_URL             OUT VARCHAR2,
                                  P_MESSAGE            IN OUT VARCHAR2);
 
     -- Source: PU CHK_CONFRM_B4_INSRT (mode 7: the confirmed result differs from the operator's result -> warning
@@ -281,8 +329,12 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                              P_PAGE_PK          IN     VARCHAR2,
                              P_MODULE_ID        IN     NUMBER,
                              P_RESULT_ENTERABLE IN     VARCHAR2,
+                             P_SDO_DCLTN_ISN    IN     VARCHAR2,
                              P_CALL_URL            OUT VARCHAR2,
-                             P_CALL_TARGET         OUT VARCHAR2);
+                             P_CALL_TARGET         OUT VARCHAR2,
+                             P_OPRTN_MODE       IN     NUMBER DEFAULT NULL,
+                             P_DCLTN_MODE       IN     NUMBER DEFAULT NULL,
+                             P_CURR_PORT_CD     IN     NUMBER DEFAULT NULL);
 
     -- Source: PU EXEC_FUNS (SWITCH_AUTO / SWITCH_MANUAL = SWITCH_WORK_MODE, CANCEL_CNTNR_XRAY = CHECK_CAN_CANCEL_XRAY,
     --         ADD_INTL_RSLT / ADD_INTL_RSLT_S = CHK_PENDING_RSLT checks before LOV_PENDING_RSLTS)

@@ -106,7 +106,7 @@ ITEMS = [
           src='CNTNR_REGS.COLL_PORT_CD (COLL_PORT_BUT -> LOV form LOV_SD_PORTS, :GLOBAL.PORT_NAME = Additional Output)')),
     (R_CR, 'COLL_PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم جمرك الفاتورة', None, False, 3,
      dict(src='CNTNR_REGS.COLL_PORT_NAME (non-database, SD_PORTS.PORT_NAME)')),
-    (R_CR, 'COLL_ORDR_CTGRY', 'COLL_ORDR_CTGRY', 'NATIVE_SELECT_LIST', 'نوع الفاتورة', 'NUMBER', False, 2,
+    (R_CR, 'COLL_ORDR_CTGRY', 'COLL_ORDR_CTGRY', 'NATIVE_SELECT_LIST', 'نوع الفاتورة', 'NUMBER', True, 2,
      dict(lov='LOV_COLL_ORDR_CTGRY', src='CNTNR_REGS.COLL_ORDR_CTGRY (list item, CG_REF_CODES COLL_ORDR_CTGRY)')),
     (R_CR, 'COLL_ORDR_NBR', 'COLL_ORDR_NBR', 'NATIVE_NUMBER_FIELD', 'رقم الفاتورة', 'NUMBER', False, 2,
      dict(maxlen=7, src='CNTNR_REGS.COLL_ORDR_NBR (checked in COLL_ORDERS by PRE-INSERT / PRE-UPDATE)')),

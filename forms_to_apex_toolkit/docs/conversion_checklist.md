@@ -19,6 +19,7 @@ memory note, just keep the call in the generator.
    the current `apex/f203530_full.sql` header + the new export:
    `python3 -I scripts/build_full_app.py --app-id=203530 --alias=SPSS --shift-ids=921264923435127660 <exports...>`
 5a. **Parity check (2026-12-13, SPSS7501):** `python3 -I scripts/forms_parity.py <FORM>`. Every visible Forms item of
+5b. **Row width (rule 3n, 2026-12-13):** the visible items of one region row have Column Spans adding up to 12 or less (`scripts/grid_columns.py`, in the self-check and the full build).
    every canvas (tab pages and the new-record row included) must be on the page; every MISSING / not locked / label /
    maxlen / BUTTON line is fixed or explained in the spec (D table). Every `CALL_FORM('LOV_*')` (button or KEY-LISTVAL)
    becomes a Popup LOV or a read-only region, never "not converted" (`forms/COMMON/lov_forms` has the source).

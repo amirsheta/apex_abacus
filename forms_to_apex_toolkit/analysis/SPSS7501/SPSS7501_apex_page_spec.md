@@ -103,15 +103,15 @@ DSP_CNTNR_DATA_CMPLT_TRNST, PRINT_INSPCT_RESULT, DSP_CNTNR_XRAY_IMG, MOD_CALL_BA
 
 | # | Forms | APEX | Status |
 |---|---|---|---|
-| D1 | Timers CHECK_NEW_CNTNR / GET_TU_CNTNR_MRKTXT; reading the OCR text file and OCRDELETE | Before Header CHECK_NEW_CNTNR on each page load in work mode 1. The user reloads the page, or uses SEARCH, to get the next container. No OCR file is read. | pending – needs a decision (auto refresh?) |
+| D1 | Timers CHECK_NEW_CNTNR / GET_TU_CNTNR_MRKTXT; reading the OCR text file and OCRDELETE | Work mode 1: DA `CHECK_NEW_CNTNR TIMER` (page load, 1-line JS `setInterval`, interval P7501_XRAY_TIMER = SPSS7501.XRAY_TIMER_INTERVAL = setting XRAY_TIMER, else 15000 ms) fires the custom event `xraytimer`; DA `CHECK_NEW_CNTNR WHEN-TIMER-EXPIRED` asks SPSS7501.NEW_XRAY_CONTAINER (FOS) and, when the waiting mark differs from SEARCH_CNTNR, sets it and submits EXECUTE_QUERY (Forms clear_form + EXECUTE_QUERY). The OCR text file (client file, TEXT_IO) is not read. | done (user 2026-12-13; JS approved) |
 | D2 | WHEN-CREATE-RECORD and WHEN-NEW-RECORD-INSTANCE of VC_INSPCTS both decide the new record | One member that follows the WNRI rules. They differ for auto-selected containers in mode 1. | pending – test |
-| D3 | FORM_TRIGGER_FAILURE in VC POST-QUERY (stage checks) | P0_PAGE_PK is cleared, and the APEX-only message c_msg_not_shown is added to the Forms text | pending – approval |
-| D4 | LOV and called forms XRAY_CNTNRS, MFST_ROUTES, PENDING_RSLTS, INSPCT_DEC_CNTNR, CNTNR_DATA_CMPLT, CNTNR_TRNST_DATA, OCR_SPSS01, XRAY_CNTNR_IMG_HANG, TMPLT_MOD_CALL | Not converted: the function answers c_msg_not_converted. GLOBAL.EXCEPTION_RESULT_4 is treated as 0. | pending |
-| D5 | Report SPSS8956 and PREPARATION_PRINT_DCLTN after commit | Not converted | pending |
-| D6 | FLASH_ALERT (SAS risk message) | Information text in the region PAGE_MESSAGE | pending – approval |
-| D7 | RESULT_COLOR / SET_COLOR | Not shown in colour (a CSS class can be added later) | pending |
+| D3 | FORM_TRIGGER_FAILURE in VC POST-QUERY (stage checks) | P0_PAGE_PK is cleared, and the APEX-only message c_msg_not_shown is added to the Forms text | approved (user 2026-12-13) |
+| D4 | LOV and called forms XRAY_CNTNRS, PENDING_RSLTS, INSPCT_DEC_CNTNR, CNTNR_DATA_CMPLT, CNTNR_TRNST_DATA, OCR_SPSS01, XRAY_CNTNR_IMG_HANG, TMPLT_MOD_CALL | Not converted: the function answers c_msg_not_converted. GLOBAL.EXCEPTION_RESULT_4 is treated as 0. | pending |
+| D5 | Report SPSS8956 and PREPARATION_PRINT_DCLTN after commit | SPSS8956 → SPSS8956_ARD (pkg 006): after save P7501_PRINT_URL opened on page load; function PRINT_INSPCT_RESULT opens it (_blank). PREPARATION_PRINT_DCLTN still not converted | SPSS8956 done 2026-12-13; PREPARATION_PRINT_DCLTN pending |
+| D6 | FLASH_ALERT (SAS risk message) | Information text in the region PAGE_MESSAGE | approved (user 2026-12-13) |
+| D7 | RESULT_COLOR / SET_COLOR | Grid column "لون النتيجة": colour dot per result (parity re-conversion 2026-12-13) | done |
 | D8 | SetOwnerName of the X-ray service | Fallback to the user name | pending |
-| D9 | CHK_CONFRM_B4_INSRT alert with a continue button | Second JS confirm (P7501_CONFIRM_DIFFERENT = Y) | pending – approval |
+| D9 | CHK_CONFRM_B4_INSRT alert with a continue button | Second JS confirm (P7501_CONFIRM_DIFFERENT = Y) | approved (user 2026-12-13) |
 | D10 | GET_PORT_CD with several setting rows | ROWNUM = 1 (SUGGESTION comment in the body) | pending |
 | D11 | Relations of DCLTN_ITEMS / STATS_ITEMS (CG$SPSS7501_PROD_GLOBALS) | The declaration of DECLARATION POST-QUERY (`P7501_SDO_DCLTN_ISN`) in the port of the container. VC_INSPCTS DEFAULT_WHERE of mode 5 (only rows of the caller's declaration) is not applied: the history shows every row of the container. DUTY_TYPE is shown as its code. | pending – check with data |
 
@@ -123,7 +123,7 @@ Forms oddities are kept as they are and flagged with SUGGESTION comments in the 
 POST-INSERT CHECK_NEW_CNTNR is not converted, because Forms never uses its result.
 
 | D12 | SEARCH_BLK.MFST_ROUTES (button → LOV form LOV_MFST_ROUTES, routes of the BL of the current VBI row) | Read-only grid `MFST_ROUTES` "المسار" in tab page 1 under the items: the routes of **every** BL of the container, with the BL sequence, sorted by BL + ORDER_SEQ (no per-row button in a read-only grid). | accepted (user 2026-12-13) |
-| D13 | Forms Hint (status-bar help) of the items | Inline Help Text of the page item (`forms_hints()` / `inline_help()` in the generator, read from the XML with CIC_OLB inheritance; generic "Enter value for" hints and the LOV suffix dropped): 13 items. Grid columns keep the heading only. | done (user 2026-12-13) |
+| D13 | Forms Hint (status-bar help) of the items | Not shown: the user withdrew the Inline Help Text (2026-12-13); `inline_help()` stays in the generator, switched off. | withdrawn (user 2026-12-13) |
 
 ## 6. Administration (before import)
 
@@ -156,3 +156,34 @@ WHEN-NEW-RECORD-INSTANCE in the modes 3-7, locked by DA INSPCT_RESULT_CD LOCK ot
 | SEARCH_BLK.INSP_LOV | not converted (D4) | Popup LOV P7501_SEARCH_INSP_CNTNR (LOV_APX 046) |
 | CNTNR_COUNT, CLEARED_CNTNRS, MEAN_SHPMT_TYPE_CD, L_CNTT_CNTNR_TYPE, ACTL_QTY, ACTL_WGT, EXPORT_IMPR_NAME, TRNST_NBR, TRNST_DT, TRNST_STATUS, GOODS_DES | typeable Text Fields | locked (`readonly tabindex="-1" style="pointer-events:none"`) |
 | SEARCH_BLK.SEARCH_CNTNR Maximum Length 200 | 25 | 200 |
+
+## LOV forms of D4 converted (2026-12-13)
+
+| Forms LOV form | APEX |
+|---|---|
+| LOV_XRAY_CNTNRS | Popup LOV `P7501_SEARCH_XRAY_CNTNR` (LOV_APX 047 `LOV_XRAY_STATION_CNTNRS`), automatic work mode only; choice → SEARCH_CNTNR + EXECUTE_QUERY |
+| LOV_CNTNR_DATA_CMPLT | Region `CNTNR_LISTS` (hidden, shown by function DSP_CNTNR_DATA_CMPLT): Hijri FROM/TO dates (today-30 .. today) + Popup LOV `P7501_SEARCH_CMPLT_CNTNR` (LOV_APX 047 `LOV_CNTNR_DATA_CMPLT`) |
+| LOV_CNTNR_TRNST_DATA | Same region, Popup LOV `P7501_SEARCH_TRNST_CNTNR` (LOV_APX 047 `LOV_CNTNR_TRNST_DATA`); sets `P7501_EXCEPTION_RESULT_4` = 1 (Per Session) passed to `VC_INSPCTS_WHEN_CREATE_RECORD` |
+| LOV_XRAY_CNTNR_IMG_HANG | Modal dialog page 750102: read-only IG with row selector, PB_OK → `SPSS7501.HANG_XRAY_IMAGES` (status 9 + activity 29), opened by function CD01_DEL_CNTNR_IMG |
+
+Package SPSS7501 004 (members above), LOV_APX 047.
+
+**D14 (deviations of this conversion, to confirm):**
+- LOV_CNTNR_DATA_CMPLT does not return the mark to the caller in Forms (its COPY_SELECTED_VALUES sets no global); APEX fills SEARCH_CNTNR and queries.
+- LOV_XRAY_CNTNR_IMG_HANG: the caller passes no station, so every station's waiting images are listed (as Forms); the Forms POST-QUERY that blanks repeated marks is not copied.
+- `EXCEPTION_RESULT_4` stays 1 until the session ends or the transit list is not used again (as the Forms global).
+
+Still open in D4: LOV_PENDING_RSLTS (a full form, 1,288 lines with X-ray service calls - its own session), LOV_INSPCT_DEC_CNTNR and ocr_SPSS01 (XML not available), report SPSS8956 (D5).
+
+## LOV_INSPCT_DEC_CNTNR (2026-12-13)
+
+Function DSP_DEC_CNTNR_LOV → modal dialog 750103 `LOV_INSPCT_DEC_CNTNR` (read-only IG of SEA_DLVY_ITEMS of the declaration whose container is sent for inspection; POST-QUERY lookup as outer joins). `CALL_FUNCTION` gets `P_SDO_DCLTN_ISN` (package 005, v004 in rollback). PB_OK only sets `:GLOBAL.PRCSD_ITEM_SEQ`, which SPSS7501 does not use, so the dialog has a close button only. The Forms ORDER BY PRCSD_ITEM_SEQ is not set as column sorting yet (user can sort the column).
+
+Remaining in D4: ocr_SPSS01 (full update form with images) and report SPSS8956 (RDF → SPSS8956_ARD) — each its own session (CLAUDE.md §6.3); LOV_PENDING_RSLTS likewise.
+
+## Report SPSS8956 (2026-12-13)
+| D | Forms / RDF | APEX | Status |
+|---|---|---|---|
+| D15 | RDF stamp images B_20 / B_24 / B_21 / B_23 (Oracle Reports internal image format) | text stamp with the result meaning, green / red by the same format triggers | to confirm |
+| D16 | AfterPForm COPIES = SC_PORT_SETTING X-RAY-PRINT-RESULT; DESTYPE PRINTER | one PDF in a new tab (window.open on page load after the save - the browser may block the popup), copies chosen when printing | to confirm |
+| D17 | TMPLT_MOD_CALL report name / number for PRINT_INSPCT_RESULT | title 'تقرير نتيجة فحص الحاوية بالأشعة' (SC 5903), report no empty | to confirm |

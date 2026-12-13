@@ -1,0 +1,1574 @@
+<userParameter name="P_DCLTN_ISN" datatype="number" width="40"
+     initialValue="6489335" defaultWidth="0" defaultHeight="0"/>
+<userParameter name="P_CURR_PORT_CD" datatype="character" width="40"
+     initialValue="10" defaultWidth="0" defaultHeight="0"/>
+<userParameter name="P_MODULE_NAME" datatype="character" width="200"
+     precision="10" initialValue="نتيجة فحص الحاوية بالأشعة" defaultWidth="0"
+     defaultHeight="0"/>
+<userParameter name="P_REPORT_NO" datatype="character" width="30"
+     precision="10" initialValue="115" defaultWidth="0" defaultHeight="0"/>
+<userParameter name="P_CNTNR_MRK" datatype="character" width="40"
+     initialValue="BMOU 2465185" defaultWidth="0" defaultHeight="0"/>
+<userParameter name="P_MFST_TYPE" datatype="number" width="40"
+     initialValue="1" defaultWidth="0" defaultHeight="0"/>
+<userParameter name="P_MFST_NBR" datatype="character" width="40"
+     initialValue="4167" defaultWidth="0" defaultHeight="0"/>
+<userParameter name="P_MFST_DT" datatype="date" width="40"
+     initialValue="27-02-1437" inputMask="MI-MM-RRRR" defaultWidth="0"
+     defaultHeight="0"/>
+<userParameter name="P_CNTNR_SEQ" datatype="character" width="40"
+     initialValue="10" defaultWidth="0" defaultHeight="0"/>
+<userParameter name="P_MFST_PORT_CD" datatype="character" width="40"
+     initialValue="10" defaultWidth="0" defaultHeight="0"/>
+<userParameter name="P_DCLTN_MODE" datatype="character" width="40"
+     initialValue="0" defaultWidth="0" defaultHeight="0"/>
+<dataSource name="Q_IMPORT">
+      <select>
+      <![CDATA[SELECT 
+DISTINCT
+D.PORT_CD,
+D.DCLTN_NBR, 
+D.DCLTN_DT,
+D.DCLTN_TYPE_CD,
+D.IMPR_NBR,
+IMP.ARBC_IMPR_NAME,
+
+VC.CNTNR_MRK,
+VI.INSPCT_RESULT_CD, 
+VI.INSPCT_RMRKS,
+VI.USER_ID,
+D.INSPTR_ID,
+VB.BL_NBR,
+--D.GROUP_ID,
+DG.GRP_NAME,
+' '||VBI.ITEM_GDS_DESC ITEM_GDS_DESC,
+BRKR_NAME,
+TRN_LTR.VYG_UNLD_DT,
+ VB.BL_UNLD_DT UNLD_DT,
+ 
+--VC.MFST_NBR,
+--VC.MFST_DT
+SDO.SHPG_AGNT_NBR, 
+SDO.DO_NBR, 
+SDO.DO_ISS_DT
+,IMP.ARBC_IMPR_NAME   DEC_IMPR_NAME ,IMP_DO.ARBC_IMPR_NAME DO_IMPR_NAME ,OWNER_NAME  ,OWNER_ENG_NAME
+---------------------------------------------------------------------------------------------------------
+FROM
+VSSL_CNTNRS VC,
+VSSL_CNTNR_INSPCTS VI,
+VSSL_BLS        VB,
+
+BL_OWNERS BOWN,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS D,
+IMPORTERS        IMP,
+DCLTN_GRPS     DG,
+BRKR_MSTR       BM,
+SHPMTS_TRNFR_LETRS TRN_LTR,
+SHPMTS_TRNFR_MFSTS TRN_MFST,
+IMPORTERS IMP_DO
+WHERE 
+
+
+
+VI.INSPCT_ACTN_CD IN (1)  AND
+VI.AUTO_SELECT_FLAG IS NULL AND
+
+VI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VI.CNTNR_SEQ AND
+                                  VI2.INSPCT_ACTN_CD IN (1)
+AND VI2.AUTO_SELECT_FLAG IS NULL
+)
+AND
+
+VC.PORT_CD     = :P_MFST_PORT_CD AND
+VC.MFST_TYPE = :P_MFST_TYPE         AND
+VC.MFST_NBR   = :P_MFST_NBR          AND
+VC.MFST_DT      = :P_MFST_DT            AND
+VC.CNTNR_SEQ = :P_CNTNR_SEQ      AND
+
+VI.PORT_CD     =VC.PORT_CD         AND
+VI.MFST_TYPE =VC.MFST_TYPE     AND
+VI.MFST_NBR   =VC.MFST_NBR      AND
+VI.MFST_DT      =VC.MFST_DT        AND
+VI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+VBI.PORT_CD     =VC.PORT_CD         AND
+VBI.MFST_TYPE =VC.MFST_TYPE     AND
+VBI.MFST_NBR   =VC.MFST_NBR      AND
+VBI.MFST_DT      =VC.MFST_DT        AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+VBI.PORT_CD                  =  VB.PORT_CD  AND
+VBI.MFST_TYPE              =  VB.MFST_TYPE AND
+VBI.MFST_NBR                =   VB.MFST_NBR  AND
+VBI.MFST_DT                   =   VB.MFST_DT   AND
+VBI.BL_SEQ             =   VB.BL_SEQ  AND
+
+
+VB.PORT_CD                  =  BOWN.PORT_CD  AND
+VB.MFST_TYPE              =  BOWN.MFST_TYPE AND
+VB.MFST_NBR                =   BOWN.MFST_NBR  AND
+VB.MFST_DT                   =   BOWN.MFST_DT   AND
+VB.OWNER_NBR             =   BOWN.OWNER_NBR  AND
+
+
+    VBI.PORT_CD      = SDI.MFST_PORT_CD(+)  AND
+    VBI.MFST_TYPE  = SDI.MFST_TYPE(+)          AND
+    VBI.MFST_DT      = SDI.MFST_DT(+)               AND
+    VBI.MFST_NBR   = SDI.MFST_NBR(+)             AND
+    VBI.BL_SEQ         = SDI.BL_SEQ(+)                  AND
+    VBI.ITEM_SEQ     = SDI.ITEM_SEQ(+)             AND
+
+    SDI.PORT_CD                =  SDO.PORT_CD(+)               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR(+) AND
+    SDI.DO_NBR                  =  SDO.DO_NBR(+)                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT(+)            AND
+     
+    SDO.PORT_CD    = D.PORT_CD (+)                  AND
+    SDO.DCLTN_ISN = D.DCLTN_ISN(+)                AND
+    
+    SDO.PORT_CD                = IMP_DO.PORT_CD  (+) AND
+     SDO.IMPR_NBR           = IMP_DO.IMPR_NBR (+)AND
+    
+    
+    
+    (D.PORT_CD      = :P_CURR_PORT_CD OR D.PORT_CD IS NULL )AND
+    (D.DCLTN_ISN   = :P_DCLTN_ISN OR D.DCLTN_ISN IS NULL OR :P_DCLTN_ISN IS NULL )         AND
+    D.PORT_CD =IMP.PORT_CD  (+)           AND
+    D.IMPR_NBR =IMP.IMPR_NBR(+)          AND
+
+    DG.PORT_CD (+) =D.PORT_CD    AND
+    DG.GRP_ID     (+)=D.GROUP_ID  
+ --    VBI.CNTNR_SEQ IS NOT NULL
+
+               AND        TRN_MFST.SRCE_PORT_CD(+) = SDO.MFST_PORT_CD
+                AND    TRN_MFST.VYG_MFST_NBR(+) = SDO.VYG_MFST_NBR
+                AND    TRN_MFST.VYG_MFST_DT (+)  = SDO.VYG_MFST_DT
+                AND    TRN_LTR.SRCE_PORT_CD     (+)     = TRN_MFST.SRCE_PORT_CD
+                AND    TRN_LTR.VYG_NBR    (+)    = TRN_MFST.VYG_NBR
+                AND    TRN_LTR.VYG_DT    (+)    = TRN_MFST.VYG_DT  
+AND
+  BM.LIC_TYPE(+) = D.LIC_TYPE         AND
+   BM.LIC_NBR  (+) = D.LIC_NBR          
+AND (:P_DCLTN_MODE IS NULL OR  :P_DCLTN_MODE<>2)]]>
+      </select>
+      <displayInfo x="223.51465" y="24.82031" width="85.50000"
+       height="35.18262"/>
+      <group name="G_IMPORT">
+        <displayInfo x="206.87695" y="83.98828" width="162.87891"
+         height="350.92969"/>
+        <dataItem name="ARBC_IMPR_NAME1" datatype="vchar2" columnOrder="69"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Arbc Impr Name1">
+          <dataDescriptor expression="IMP.ARBC_IMPR_NAME"
+           descriptiveExpression="ARBC_IMPR_NAME" order="6" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DO_IMPR_NAME" datatype="vchar2" columnOrder="70"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Do Impr Name">
+          <dataDescriptor expression="IMP_DO.ARBC_IMPR_NAME"
+           descriptiveExpression="DO_IMPR_NAME" order="22" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="OWNER_NAME" datatype="vchar2" columnOrder="71"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Owner Name">
+          <dataDescriptor expression="OWNER_NAME"
+           descriptiveExpression="OWNER_NAME" order="23" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="OWNER_ENG_NAME" datatype="vchar2" columnOrder="72"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Owner Eng Name">
+          <dataDescriptor expression="OWNER_ENG_NAME"
+           descriptiveExpression="OWNER_ENG_NAME" order="24" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="PORT_CD" oracleDatatype="number" columnOrder="34"
+         width="22" defaultWidth="50000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Port Cd">
+          <dataDescriptor expression="D.PORT_CD"
+           descriptiveExpression="PORT_CD" order="1" oracleDatatype="number"
+           width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="CNTNR_MRK" datatype="vchar2" columnOrder="24"
+         width="25" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Cntnr Mrk">
+          <dataDescriptor expression="VC.CNTNR_MRK"
+           descriptiveExpression="CNTNR_MRK" order="7" width="25"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="BL_NBR" datatype="vchar2" columnOrder="27" width="25"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Bl Nbr">
+          <dataDescriptor expression="VB.BL_NBR"
+           descriptiveExpression="BL_NBR" order="12" width="25"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="UNLD_DT" datatype="date" oracleDatatype="date"
+         columnOrder="41" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Unld Dt">
+          <dataDescriptor expression="VB.BL_UNLD_DT"
+           descriptiveExpression="UNLD_DT" order="17" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="SHPG_AGNT_NBR" oracleDatatype="number"
+         columnOrder="42" width="22" defaultWidth="60000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Shpg Agnt Nbr">
+          <dataDescriptor expression="SDO.SHPG_AGNT_NBR"
+           descriptiveExpression="SHPG_AGNT_NBR" order="18"
+           oracleDatatype="number" width="22" precision="4"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DO_NBR" oracleDatatype="number" columnOrder="43"
+         width="22" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Do Nbr">
+          <dataDescriptor expression="SDO.DO_NBR"
+           descriptiveExpression="DO_NBR" order="19" oracleDatatype="number"
+           width="22" precision="10"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DO_ISS_DT" datatype="date" oracleDatatype="date"
+         columnOrder="44" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Do Iss Dt">
+          <dataDescriptor expression="SDO.DO_ISS_DT"
+           descriptiveExpression="DO_ISS_DT" order="20" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_NBR" oracleDatatype="number" columnOrder="13"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Dcltn Nbr1">
+          <dataDescriptor expression="D.DCLTN_NBR"
+           descriptiveExpression="DCLTN_NBR" order="2" oracleDatatype="number"
+           width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="VYG_UNLD_DT" datatype="date" oracleDatatype="date"
+         columnOrder="40" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Vyg Unld Dt">
+          <dataDescriptor expression="TRN_LTR.VYG_UNLD_DT"
+           descriptiveExpression="VYG_UNLD_DT" order="16"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="CF_TYPE_NAME" source="cf_type_nameformula"
+         datatype="character" width="100" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Type Name"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="DCLTN_TYPE_CD" oracleDatatype="number"
+         columnOrder="35" width="22" defaultWidth="40000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Dcltn Type Cd">
+          <dataDescriptor expression="D.DCLTN_TYPE_CD"
+           descriptiveExpression="DCLTN_TYPE_CD" order="4"
+           oracleDatatype="number" width="22" precision="2"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_DT" datatype="date" oracleDatatype="date"
+         columnOrder="14" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Dcltn Dt1">
+          <dataDescriptor expression="D.DCLTN_DT"
+           descriptiveExpression="DCLTN_DT" order="3" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="IMPR_NBR" oracleDatatype="number" columnOrder="15"
+         width="22" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Impr Nbr1">
+          <dataDescriptor expression="D.IMPR_NBR"
+           descriptiveExpression="IMPR_NBR" order="5" oracleDatatype="number"
+           width="22" precision="10"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="BRKR_NAME" datatype="vchar2" columnOrder="37"
+         width="61" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Brkr Name">
+          <dataDescriptor expression="BRKR_NAME"
+           descriptiveExpression="BRKR_NAME" order="15" width="61"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DEC_IMPR_NAME" datatype="vchar2" columnOrder="16"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Arbc Impr Name1">
+          <dataDescriptor expression="IMP.ARBC_IMPR_NAME"
+           descriptiveExpression="DEC_IMPR_NAME" order="21" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="GRP_NAME" datatype="vchar2" columnOrder="29"
+         width="60" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Grp Name">
+          <dataDescriptor expression="DG.GRP_NAME"
+           descriptiveExpression="GRP_NAME" order="13" width="60"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_RESULT_CD" oracleDatatype="number"
+         columnOrder="25" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Inspct Result Cd">
+          <dataDescriptor expression="VI.INSPCT_RESULT_CD"
+           descriptiveExpression="INSPCT_RESULT_CD" order="8"
+           oracleDatatype="number" width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="ITEM_GDS_DESC" datatype="vchar2" columnOrder="38"
+         width="201" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Item Gds Desc">
+          <dataDescriptor expression="&apos; &apos; || VBI.ITEM_GDS_DESC"
+           descriptiveExpression="ITEM_GDS_DESC" order="14" width="201"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="CF_ULD_STRG_DT" source="cf_uld_dtformula"
+         datatype="character" width="300" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Uld Strg Dt"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="INSPCT_RMRKS" datatype="vchar2" columnOrder="26"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Inspct Rmrks">
+          <dataDescriptor expression="VI.INSPCT_RMRKS"
+           descriptiveExpression="INSPCT_RMRKS" order="9" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="CF_INSP_RESULT" source="cf_insp_resultformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Insp Result"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_IMPR" source="cf_imprformula" datatype="character"
+         width="200" precision="10" defaultWidth="0" defaultHeight="0"
+         columnFlags="16" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="INSPTR_ID" datatype="vchar2" columnOrder="31"
+         width="30" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Insptr Id">
+          <dataDescriptor expression="D.INSPTR_ID"
+           descriptiveExpression="INSPTR_ID" order="11" width="30"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="USER_ID" datatype="vchar2" columnOrder="30" width="30"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="User Id">
+          <dataDescriptor expression="VI.USER_ID"
+           descriptiveExpression="USER_ID" order="10" width="30"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="CF_INSPTR_NAME" source="cf_insptr_nameformula"
+         datatype="character" width="150" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Insptr Name"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_USER_NAME" source="cf_user_nameformula"
+         datatype="character" width="150" precision="10" defaultWidth="120000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf 2"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+      </group>
+    </dataSource>
+<dataSource name="Q_EXPORT">
+      <select>
+      <![CDATA[SELECT 
+DISTINCT
+D.PORT_CD,
+D.DCLTN_NBR, 
+D.DCLTN_DT,
+D.DCLTN_TYPE_CD,
+D.IMPR_NBR,
+IMP.ARBC_IMPR_NAME,
+VC.CNTNR_MRK,
+VI.INSPCT_RESULT_CD, 
+VI.INSPCT_RMRKS,
+VI.USER_ID,
+D.INSPTR_ID,
+VB.BL_NBR,
+DG.GRP_NAME,
+' '||VBI.ITEM_GDS_DESC ITEM_GDS_DESC,
+BRKR_NAME,
+ VB.BL_UNLD_DT UNLD_DT,
+VC.SHPG_AGNT_NBR,
+SAS.AGNT_ARBC_NAME
+
+---------------------------------------------------------------------------------------------------------
+FROM
+VSSL_CNTNRS VC,
+VSSL_CNTNR_INSPCTS VI,
+VSSL_BLS        VB,
+VSSL_BL_ITEMS VBI,
+DECLARATIONS D,
+IMPORTERS        IMP,
+DCLTN_GRPS     DG,
+BRKR_MSTR       BM,
+SHPG_AGNTS SAS
+WHERE 
+
+
+VB.PORT_CD       =VBI.PORT_CD      AND
+VB.MFST_TYPE   =VBI.MFST_TYPE  AND
+VB.MFST_NBR     =VBI.MFST_NBR    AND
+VB.MFST_DT        =VBI.MFST_DT     AND
+VB.BL_SEQ           =VBI.BL_SEQ      AND
+SAS.SHPG_AGNT_NBR=VC.SHPG_AGNT_NBR AND
+VI.INSPCT_ACTN_CD IN (1)  AND
+VI.AUTO_SELECT_FLAG IS NULL
+AND VI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VI.CNTNR_SEQ
+                                  AND VI2.INSPCT_ACTN_CD IN (1)
+AND VI2.AUTO_SELECT_FLAG IS NULL)
+AND
+VC.PORT_CD     = :P_MFST_PORT_CD AND
+VC.MFST_TYPE = :P_MFST_TYPE         AND
+VC.MFST_NBR   = :P_MFST_NBR          AND
+VC.MFST_DT = :P_MFST_DT            AND
+VC.CNTNR_SEQ = :P_CNTNR_SEQ      AND
+VI.PORT_CD     =VC.PORT_CD         AND
+VI.MFST_TYPE =VC.MFST_TYPE     AND
+VI.MFST_NBR   =VC.MFST_NBR      AND
+VI.MFST_DT      =VC.MFST_DT        AND
+VI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+VBI.PORT_CD     =VC.PORT_CD         AND
+VBI.MFST_TYPE =VC.MFST_TYPE     AND
+VBI.MFST_NBR   =VC.MFST_NBR      AND
+VBI.MFST_DT      =VC.MFST_DT        AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+    VB.PORT_CD    = D.PORT_CD                   AND
+    VB.DCLTN_ISN = D.DCLTN_ISN                AND
+    D.PORT_CD      = :P_CURR_PORT_CD AND
+    D.DCLTN_ISN   = :P_DCLTN_ISN          AND
+    IMP.PORT_CD  (+)= D.PORT_CD           AND
+    IMP.IMPR_NBR(+)= D.IMPR_NBR         AND
+     DG.PORT_CD (+) =D.PORT_CD      AND
+    DG.GRP_ID     (+)=D.GROUP_ID     AND
+   BM.LIC_TYPE(+) = D.LIC_TYPE         AND
+   BM.LIC_NBR  (+) = D.LIC_NBR        AND 
+:P_DCLTN_MODE=2  
+]]>
+      </select>
+      <displayInfo x="48.75293" y="28.50293" width="73.49414"
+       height="35.24414"/>
+      <group name="G_EXPORT">
+        <displayInfo x="22.33301" y="99.74707" width="126.33398"
+         height="289.40625"/>
+        <dataItem name="PORT_CD2" oracleDatatype="number" columnOrder="47"
+         width="22" defaultWidth="50000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Port Cd1">
+          <dataDescriptor expression="D.PORT_CD"
+           descriptiveExpression="PORT_CD" order="1" oracleDatatype="number"
+           width="22" precision="3"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_NBR2" oracleDatatype="number" columnOrder="48"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Dcltn Nbr1">
+          <dataDescriptor expression="D.DCLTN_NBR"
+           descriptiveExpression="DCLTN_NBR" order="2" oracleDatatype="number"
+           width="22" precision="6"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_DT2" datatype="date" oracleDatatype="date"
+         columnOrder="49" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Dcltn Dt1">
+          <dataDescriptor expression="D.DCLTN_DT"
+           descriptiveExpression="DCLTN_DT" order="3" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_TYPE_CD2" oracleDatatype="number"
+         columnOrder="50" width="22" defaultWidth="40000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Dcltn Type Cd1">
+          <dataDescriptor expression="D.DCLTN_TYPE_CD"
+           descriptiveExpression="DCLTN_TYPE_CD" order="4"
+           oracleDatatype="number" width="22" precision="2"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="IMPR_NBR2" oracleDatatype="number" columnOrder="51"
+         width="22" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Impr Nbr1">
+          <dataDescriptor expression="D.IMPR_NBR"
+           descriptiveExpression="IMPR_NBR" order="5" oracleDatatype="number"
+           width="22" precision="10"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="ARBC_IMPR_NAME2" datatype="vchar2" columnOrder="52"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Arbc Impr Name1">
+          <dataDescriptor expression="IMP.ARBC_IMPR_NAME"
+           descriptiveExpression="ARBC_IMPR_NAME" order="6" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="CNTNR_MRK2" datatype="vchar2" columnOrder="53"
+         width="25" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Cntnr Mrk1">
+          <dataDescriptor expression="VC.CNTNR_MRK"
+           descriptiveExpression="CNTNR_MRK" order="7" width="25"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_RESULT_CD2" oracleDatatype="number"
+         columnOrder="54" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="1"
+         defaultLabel="Inspct Result Cd1">
+          <dataDescriptor expression="VI.INSPCT_RESULT_CD"
+           descriptiveExpression="INSPCT_RESULT_CD" order="8"
+           oracleDatatype="number" width="22" precision="1"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_RMRKS2" datatype="vchar2" columnOrder="55"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Inspct Rmrks1">
+          <dataDescriptor expression="VI.INSPCT_RMRKS"
+           descriptiveExpression="INSPCT_RMRKS" order="9" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="USER_ID2" datatype="vchar2" columnOrder="56"
+         width="30" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="User Id1">
+          <dataDescriptor expression="VI.USER_ID"
+           descriptiveExpression="USER_ID" order="10" width="30"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPTR_ID2" datatype="vchar2" columnOrder="57"
+         width="30" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Insptr Id1">
+          <dataDescriptor expression="D.INSPTR_ID"
+           descriptiveExpression="INSPTR_ID" order="11" width="30"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="BL_NBR2" datatype="vchar2" columnOrder="58" width="25"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Bl Nbr1">
+          <dataDescriptor expression="VB.BL_NBR"
+           descriptiveExpression="BL_NBR" order="12" width="25"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="GRP_NAME2" datatype="vchar2" columnOrder="59"
+         width="60" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Grp Name1">
+          <dataDescriptor expression="DG.GRP_NAME"
+           descriptiveExpression="GRP_NAME" order="13" width="60"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="ITEM_GDS_DESC2" datatype="vchar2" columnOrder="60"
+         width="201" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Item Gds Desc1">
+          <dataDescriptor expression="&apos; &apos; || VBI.ITEM_GDS_DESC"
+           descriptiveExpression="ITEM_GDS_DESC" order="14" width="201"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="BRKR_NAME2" datatype="vchar2" columnOrder="61"
+         width="61" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Brkr Name1">
+          <dataDescriptor expression="BRKR_NAME"
+           descriptiveExpression="BRKR_NAME" order="15" width="61"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="UNLD_DT2" datatype="date" oracleDatatype="date"
+         columnOrder="62" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Unld Dt1">
+          <dataDescriptor expression="VB.BL_UNLD_DT"
+           descriptiveExpression="UNLD_DT" order="16" oracleDatatype="date"
+           width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="SHPG_AGNT_NBR2" oracleDatatype="number"
+         columnOrder="63" width="22" defaultWidth="60000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Shpg Agnt Nbr1">
+          <dataDescriptor expression="VC.SHPG_AGNT_NBR"
+           descriptiveExpression="SHPG_AGNT_NBR" order="17"
+           oracleDatatype="number" width="22" precision="4"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="AGNT_ARBC_NAME" datatype="vchar2" columnOrder="64"
+         width="50" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Agnt Arbc Name">
+          <dataDescriptor expression="SAS.AGNT_ARBC_NAME"
+           descriptiveExpression="AGNT_ARBC_NAME" order="18" width="50"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="CF_TYPE_NAME_E" source="cf_type_name_eformula"
+         datatype="character" width="100" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Type Name E"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_INSP_RESULT_E" source="cf_insp_result_eformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Insp Result E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_INSPTR_NAME_E" source="cf_insptr_name_eformula"
+         datatype="character" width="150" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Insptr Name E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_USER_NAME_E" source="cf_user_name_eformula"
+         datatype="character" width="150" precision="150"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf User Name E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+      </group>
+    </dataSource>
+<group name="G_IMPORT">
+        <displayInfo x="206.87695" y="83.98828" width="162.87891"
+         height="350.92969"/>
+        <dataItem name="ARBC_IMPR_NAME1" datatype="vchar2" columnOrder="69"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Arbc Impr Name1">
+          
+          
+        </dataItem>
+        <dataItem name="DO_IMPR_NAME" datatype="vchar2" columnOrder="70"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Do Impr Name">
+          
+          
+        </dataItem>
+        <dataItem name="OWNER_NAME" datatype="vchar2" columnOrder="71"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Owner Name">
+          
+          
+        </dataItem>
+        <dataItem name="OWNER_ENG_NAME" datatype="vchar2" columnOrder="72"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Owner Eng Name">
+          
+          
+        </dataItem>
+        <dataItem name="PORT_CD" oracleDatatype="number" columnOrder="34"
+         width="22" defaultWidth="50000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Port Cd">
+          
+          
+        </dataItem>
+        <dataItem name="CNTNR_MRK" datatype="vchar2" columnOrder="24"
+         width="25" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Cntnr Mrk">
+          
+          
+        </dataItem>
+        <dataItem name="BL_NBR" datatype="vchar2" columnOrder="27" width="25"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Bl Nbr">
+          
+          
+        </dataItem>
+        <dataItem name="UNLD_DT" datatype="date" oracleDatatype="date"
+         columnOrder="41" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Unld Dt">
+          
+          
+        </dataItem>
+        <dataItem name="SHPG_AGNT_NBR" oracleDatatype="number"
+         columnOrder="42" width="22" defaultWidth="60000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Shpg Agnt Nbr">
+          
+          
+        </dataItem>
+        <dataItem name="DO_NBR" oracleDatatype="number" columnOrder="43"
+         width="22" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Do Nbr">
+          
+          
+        </dataItem>
+        <dataItem name="DO_ISS_DT" datatype="date" oracleDatatype="date"
+         columnOrder="44" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Do Iss Dt">
+          
+          
+        </dataItem>
+        <dataItem name="DCLTN_NBR" oracleDatatype="number" columnOrder="13"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Dcltn Nbr1">
+          
+          
+        </dataItem>
+        <dataItem name="VYG_UNLD_DT" datatype="date" oracleDatatype="date"
+         columnOrder="40" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Vyg Unld Dt">
+          
+          
+        </dataItem>
+        <formula name="CF_TYPE_NAME" source="cf_type_nameformula"
+         datatype="character" width="100" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Type Name"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="DCLTN_TYPE_CD" oracleDatatype="number"
+         columnOrder="35" width="22" defaultWidth="40000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Dcltn Type Cd">
+          
+          
+        </dataItem>
+        <dataItem name="DCLTN_DT" datatype="date" oracleDatatype="date"
+         columnOrder="14" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Dcltn Dt1">
+          
+          
+        </dataItem>
+        <dataItem name="IMPR_NBR" oracleDatatype="number" columnOrder="15"
+         width="22" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Impr Nbr1">
+          
+          
+        </dataItem>
+        <dataItem name="BRKR_NAME" datatype="vchar2" columnOrder="37"
+         width="61" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Brkr Name">
+          
+          
+        </dataItem>
+        <dataItem name="DEC_IMPR_NAME" datatype="vchar2" columnOrder="16"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Arbc Impr Name1">
+          
+          
+        </dataItem>
+        <dataItem name="GRP_NAME" datatype="vchar2" columnOrder="29"
+         width="60" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Grp Name">
+          
+          
+        </dataItem>
+        <dataItem name="INSPCT_RESULT_CD" oracleDatatype="number"
+         columnOrder="25" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Inspct Result Cd">
+          
+          
+        </dataItem>
+        <dataItem name="ITEM_GDS_DESC" datatype="vchar2" columnOrder="38"
+         width="201" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Item Gds Desc">
+          
+          
+        </dataItem>
+        <formula name="CF_ULD_STRG_DT" source="cf_uld_dtformula"
+         datatype="character" width="300" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Uld Strg Dt"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="INSPCT_RMRKS" datatype="vchar2" columnOrder="26"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Inspct Rmrks">
+          
+          
+        </dataItem>
+        <formula name="CF_INSP_RESULT" source="cf_insp_resultformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Insp Result"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_IMPR" source="cf_imprformula" datatype="character"
+         width="200" precision="10" defaultWidth="0" defaultHeight="0"
+         columnFlags="16" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="INSPTR_ID" datatype="vchar2" columnOrder="31"
+         width="30" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Insptr Id">
+          
+          
+        </dataItem>
+        <dataItem name="USER_ID" datatype="vchar2" columnOrder="30" width="30"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="User Id">
+          
+          
+        </dataItem>
+        <formula name="CF_INSPTR_NAME" source="cf_insptr_nameformula"
+         datatype="character" width="150" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Insptr Name"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_USER_NAME" source="cf_user_nameformula"
+         datatype="character" width="150" precision="10" defaultWidth="120000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf 2"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+      </group>
+<group name="G_EXPORT">
+        <displayInfo x="22.33301" y="99.74707" width="126.33398"
+         height="289.40625"/>
+        <dataItem name="PORT_CD2" oracleDatatype="number" columnOrder="47"
+         width="22" defaultWidth="50000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Port Cd1">
+          
+          
+        </dataItem>
+        <dataItem name="DCLTN_NBR2" oracleDatatype="number" columnOrder="48"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Dcltn Nbr1">
+          
+          
+        </dataItem>
+        <dataItem name="DCLTN_DT2" datatype="date" oracleDatatype="date"
+         columnOrder="49" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Dcltn Dt1">
+          
+          
+        </dataItem>
+        <dataItem name="DCLTN_TYPE_CD2" oracleDatatype="number"
+         columnOrder="50" width="22" defaultWidth="40000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Dcltn Type Cd1">
+          
+          
+        </dataItem>
+        <dataItem name="IMPR_NBR2" oracleDatatype="number" columnOrder="51"
+         width="22" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Impr Nbr1">
+          
+          
+        </dataItem>
+        <dataItem name="ARBC_IMPR_NAME2" datatype="vchar2" columnOrder="52"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Arbc Impr Name1">
+          
+          
+        </dataItem>
+        <dataItem name="CNTNR_MRK2" datatype="vchar2" columnOrder="53"
+         width="25" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Cntnr Mrk1">
+          
+          
+        </dataItem>
+        <dataItem name="INSPCT_RESULT_CD2" oracleDatatype="number"
+         columnOrder="54" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="1"
+         defaultLabel="Inspct Result Cd1">
+          
+          
+        </dataItem>
+        <dataItem name="INSPCT_RMRKS2" datatype="vchar2" columnOrder="55"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Inspct Rmrks1">
+          
+          
+        </dataItem>
+        <dataItem name="USER_ID2" datatype="vchar2" columnOrder="56"
+         width="30" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="User Id1">
+          
+          
+        </dataItem>
+        <dataItem name="INSPTR_ID2" datatype="vchar2" columnOrder="57"
+         width="30" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Insptr Id1">
+          
+          
+        </dataItem>
+        <dataItem name="BL_NBR2" datatype="vchar2" columnOrder="58" width="25"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Bl Nbr1">
+          
+          
+        </dataItem>
+        <dataItem name="GRP_NAME2" datatype="vchar2" columnOrder="59"
+         width="60" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Grp Name1">
+          
+          
+        </dataItem>
+        <dataItem name="ITEM_GDS_DESC2" datatype="vchar2" columnOrder="60"
+         width="201" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Item Gds Desc1">
+          
+          
+        </dataItem>
+        <dataItem name="BRKR_NAME2" datatype="vchar2" columnOrder="61"
+         width="61" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Brkr Name1">
+          
+          
+        </dataItem>
+        <dataItem name="UNLD_DT2" datatype="date" oracleDatatype="date"
+         columnOrder="62" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Unld Dt1">
+          
+          
+        </dataItem>
+        <dataItem name="SHPG_AGNT_NBR2" oracleDatatype="number"
+         columnOrder="63" width="22" defaultWidth="60000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Shpg Agnt Nbr1">
+          
+          
+        </dataItem>
+        <dataItem name="AGNT_ARBC_NAME" datatype="vchar2" columnOrder="64"
+         width="50" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Agnt Arbc Name">
+          
+          
+        </dataItem>
+        <formula name="CF_TYPE_NAME_E" source="cf_type_name_eformula"
+         datatype="character" width="100" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Type Name E"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_INSP_RESULT_E" source="cf_insp_result_eformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Insp Result E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_INSPTR_NAME_E" source="cf_insptr_name_eformula"
+         datatype="character" width="150" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Insptr Name E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <formula name="CF_USER_NAME_E" source="cf_user_name_eformula"
+         datatype="character" width="150" precision="150"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf User Name E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+      </group>
+<function name="beforereport">
+      <textSource>
+      <![CDATA[function BeforeReport return boolean is
+begin
+
+
+  --                                                          CG$DF0001.WN..INQUIRE_PRINT_CONTAINE
+
+
+SRW.DO_SQL('alter session set NLS_DATE_FORMAT=''YYYY/MM/DD HH24:MI:SS''');
+  --                                                          CG$DF0001.WN..INQUIRE_PRINT_CONTAINE
+:P_CURR_PORT_CD:=:P_MFST_PORT_CD;
+return(TRUE);
+end;]]>
+      </textSource>
+    </function>
+<function name="v_port_name_sec1_sec1formattri">
+      <textSource>
+      <![CDATA[/*function V_PORT_NAME_SEC2FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+begin
+SELECT PORT_NAME
+INTO   V_NAME
+FROM   SD_PORTS
+ WHERE  PORT_CD = :P_CURR_PORT_CD ;
+ SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ 
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+RETURN(NULL);
+RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;
+*/
+-----------------------------
+function V_PORT_NAME_SEC1_SEC1FormatTri return boolean is
+V_NAME VARCHAR2(100);
+BEGIN
+	IF :P_CURR_PORT_CD = 99 THEN
+	RETURN(TRUE);
+	ELSE
+		
+  SELECT PORT_NAME
+  INTO   V_NAME
+  FROM   SD_PORTS
+  WHERE  PORT_CD = :P_CURR_PORT_CD ;
+  SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ END IF;
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+--RETURN(NULL);
+	RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;]]>
+      </textSource>
+    </function>
+<function name="f_date4_sec1_sec1_sec1formattr">
+      <textSource>
+      <![CDATA[function F_DATE4_SEC1_SEC1_SEC1FormatTr return boolean is
+	
+begin
+  
+	srw.set_field_date(0, HIJDATE.CUR_HIJ_DATE);
+ return (TRUE);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_insp_resultformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_INSP_RESULTFormula return Char is
+V_NAME  VARCHAR2(200);
+begin
+  SELECT RV_MEANING
+  INTO   V_NAME
+  FROM   CG_REF_CODES
+  WHERE  RV_DOMAIN = 'INSPCT_RESULTS'
+    AND  RV_LOW_VALUE=:INSPCT_RESULT_CD;
+  
+  RETURN(V_NAME);
+EXCEPTION
+	WHEN OTHERS THEN
+	RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_insptr_nameformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_INSPTR_NAMEFormula return Char is
+V_NAME    VARCHAR2(150);
+begin
+  SELECT USR_ANAME
+  INTO   V_NAME
+  FROM   SC_USERS
+  WHERE  PORT_CD = :PORT_CD  
+    AND  USER_ID = :INSPTR_ID;
+    
+  RETURN(V_NAME);
+EXCEPTION
+	WHEN OTHERS THEN
+	  RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_user_nameformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_USER_NAMEFormula return Char is
+V_NAME    VARCHAR2(150);
+begin
+  SELECT USR_ANAME
+  INTO   V_NAME
+  FROM   SC_USERS
+  WHERE  PORT_CD = :PORT_CD  
+    AND  USER_ID = :USER_ID;
+    
+  RETURN(V_NAME);
+EXCEPTION
+	WHEN OTHERS THEN
+	  RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_type_nameformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_TYPE_NAMEFormula return Char is
+V_RET  VARCHAR2(100);
+begin
+  SELECT TYPE_NAME
+  INTO   V_RET
+  FROM   DCLTN_TYPES
+  WHERE  TYPE_ID = :DCLTN_TYPE_CD;
+  
+  RETURN(V_RET);
+EXCEPTION
+	WHEN OTHERS THEN
+	  RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_uld_dtformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_ULD_DTFormula return Char is
+V_RET     VARCHAR(150);
+V_RET2    VARCHAR(150);
+V_DT          VARCHAR(14);
+V_UNLD_DT     DATE;
+V_VYG_UNLD_DT DATE;
+
+V_START_DT    DATE;
+V_END_DT			DATE;
+V_DAYS				NUMBER;
+V_TEMP				NUMBER ;
+vErrText			VARCHAR2(200);
+
+BEGIN
+	
+	IF :VYG_UNLD_DT IS NULL THEN
+		V_RET:=(' تاريخ التفريغ : '||TO_CHAR(:UNLD_DT,'MI-MM-RRRR'));  
+	ELSE 
+	  V_RET:=(' تاريخ التفريغ  /  باخرة :'|| TO_CHAR(:UNLD_DT,'MI-MM-RRRR')||'  /   قطار :'|| TO_CHAR(:VYG_UNLD_DT,'MI-MM-RRRR'));  
+	END IF; 
+
+---------------------------------------------------------------------
+V_START_DT := HIJDATE.Add_Hij_Days (:UNLD_DT , 1 );
+V_DAYS		 :=	13;
+
+LOOP
+	V_END_DT := HIJDATE.Add_Hij_Days (V_START_DT , V_DAYS );
+	V_TEMP   := strg.GET_VACATION_DAYS( :P_CURR_PORT_CD, V_START_DT, V_END_DT ,vErrText);
+	
+	IF V_TEMP = 0 THEN
+			EXIT;
+	END IF;
+	
+	V_DAYS := V_DAYS + V_TEMP;
+	
+  V_START_DT := HIJDATE.Add_Hij_Days (V_END_DT , 1 );
+END LOOP;
+
+---------------------------------------------------------------------
+
+ V_UNLD_DT:=HIJDATE.ADD_HIJ_DAYS(:UNLD_DT,V_DAYS+1);
+
+ IF :VYG_UNLD_DT IS NULL THEN
+ 	V_RET2:=(' تاريخ احتساب الأرضية : '||TO_CHAR(V_UNLD_DT,'MI-MM-RRRR'));  
+ ELSE 
+  V_VYG_UNLD_DT:=HIJDATE.ADD_HIJ_DAYS(:VYG_UNLD_DT,10);
+
+	V_RET2:=(' تاريخ احتساب الأرضية  /  باخرة :'|| TO_CHAR(V_UNLD_DT,'MI-MM-RRRR')||'  /   قطار :'|| TO_CHAR(V_VYG_UNLD_DT,'MI-MM-RRRR'));  
+ END IF; 
+ 
+ RETURN(V_RET||' - '||V_RET2);
+END;
+
+	
+
+	
+]]>
+      </textSource>
+    </function>
+<function name="b_15formattrigger">
+      <textSource>
+      <![CDATA[function B_15FormatTrigger return boolean is
+begin
+/*  IF :INSPCT_RESULT_CD IN (2,4) THEN
+  	return (TRUE);
+  ELSE
+  	RETURN(FALSE);
+  END IF;*/
+	RETURN(FALSE);
+end;
+]]>
+      </textSource>
+    </function>
+<function name="b_20formattrigger">
+      <textSource>
+      <![CDATA[function B_20FormatTrigger return boolean is
+begin
+  IF :INSPCT_RESULT_CD not IN (2,4) THEN
+  	return (TRUE);
+  ELSE
+  	RETURN(FALSE);
+  END IF;
+end;]]>
+      </textSource>
+    </function>
+<function name="b_21formattrigger">
+      <textSource>
+      <![CDATA[function B_21FormatTrigger return boolean is
+begin
+  IF :INSPCT_RESULT_CD2 IN (2,4) THEN
+  	return (TRUE);
+  ELSE
+  	RETURN(FALSE);
+  END IF;
+end;]]>
+      </textSource>
+    </function>
+<function name="afterpform">
+      <textSource>
+      <![CDATA[function AfterPForm return boolean is
+V_VALUE NUMBER;
+begin
+	SELECT VAR_VALUE
+	INTO   V_VALUE
+	FROM   SC_PORT_SETTING
+	WHERE  SYSOBJ_ID='999'
+	  AND  VAR_NAME = 'X-RAY-PRINT-RESULT';
+	  :COPIES:=V_VALUE;
+	  return (TRUE); 
+	  
+EXCEPTION
+	WHEN OTHERS THEN
+	  return (TRUE);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_type_name_eformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_TYPE_NAME_EFormula return Char is
+V_RET  VARCHAR2(100);
+begin
+  SELECT TYPE_NAME
+  INTO   V_RET
+  FROM   DCLTN_TYPES
+  WHERE  TYPE_ID = :DCLTN_TYPE_CD2;
+  
+  RETURN(V_RET);
+EXCEPTION
+	WHEN OTHERS THEN
+	  RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_insp_result_eformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_INSP_RESULT_EFormula return Char is
+V_NAME  VARCHAR2(200);
+begin
+  SELECT RV_MEANING
+  INTO   V_NAME
+  FROM   CG_REF_CODES
+  WHERE  RV_DOMAIN = 'INSPCT_RESULTS'
+    AND  RV_LOW_VALUE=:INSPCT_RESULT_CD2;
+  
+  RETURN(V_NAME);
+EXCEPTION
+	WHEN OTHERS THEN
+	RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_insptr_name_eformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_INSPTR_NAME_EFormula return Char is
+V_NAME    VARCHAR2(150);
+begin
+  SELECT USR_ANAME
+  INTO   V_NAME
+  FROM   SC_USERS
+  WHERE  PORT_CD = :PORT_CD2  
+    AND  USER_ID = :INSPTR_ID2;
+    
+  RETURN(V_NAME);
+EXCEPTION
+	WHEN OTHERS THEN
+	  RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+<function name="cf_user_name_eformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_USER_NAME_EFormula return Char is
+V_NAME    VARCHAR2(150);
+begin
+  SELECT USR_ANAME
+  INTO   V_NAME
+  FROM   SC_USERS
+  WHERE 
+  -- PORT_CD = :PORT_CD  
+   -- AND  
+    USER_ID = :USER_ID2;
+    
+  RETURN(V_NAME);
+EXCEPTION
+	WHEN OTHERS THEN
+	  RETURN(NULL);
+end;]]>
+      </textSource>
+    </function>
+<function name="b_23formattrigger">
+      <textSource>
+      <![CDATA[function B_23FormatTrigger return boolean is
+begin
+  IF :INSPCT_RESULT_CD2 IN (2,4) THEN
+  	return (TRUE);
+  ELSE
+  	RETURN(FALSE);
+  END IF;
+end;]]>
+      </textSource>
+    </function>
+<function name="b_40formattrigger">
+      <textSource>
+      <![CDATA[function B_40FormatTrigger return boolean is
+begin
+/*  IF :INSPCT_RESULT_CD IN (2,4) THEN
+  	return (TRUE);
+  ELSE
+  	RETURN(FALSE);
+  END IF;*/
+	RETURN(FALSE);
+end;
+]]>
+      </textSource>
+    </function>
+<function name="cf_imprformula" returnType="character">
+      <textSource>
+      <![CDATA[function CF_IMPRFormula return Char is
+begin
+  IF :DEC_IMPR_NAME IS NOT NULL THEN
+		  RETURN(:DEC_IMPR_NAME);
+  ELSIF :DO_IMPR_NAME IS NOT NULL THEN
+		  RETURN(:DO_IMPR_NAME);		  
+	ELSIF :OWNER_NAME IS NOT NULL  AND LENGTH(LTRIM(RTRIM(:OWNER_NAME)))>2  THEN
+		  RETURN(:OWNER_NAME);		  
+ELSIF :OWNER_ENG_NAME IS NOT NULL THEN
+		  RETURN(:OWNER_ENG_NAME);		  		  	
+ELSE  		                            
+	RETURN(' ');		  		  	
+END IF;    
+end;]]>
+      </textSource>
+    </function>
+<formula name="CF_TYPE_NAME" source="cf_type_nameformula"
+         datatype="character" width="100" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Type Name"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_ULD_STRG_DT" source="cf_uld_dtformula"
+         datatype="character" width="300" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Uld Strg Dt"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_INSP_RESULT" source="cf_insp_resultformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Insp Result"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_IMPR" source="cf_imprformula" datatype="character"
+         width="200" precision="10" defaultWidth="0" defaultHeight="0"
+         columnFlags="16" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_INSPTR_NAME" source="cf_insptr_nameformula"
+         datatype="character" width="150" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Insptr Name"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_USER_NAME" source="cf_user_nameformula"
+         datatype="character" width="150" precision="10" defaultWidth="120000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf 2"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_TYPE_NAME_E" source="cf_type_name_eformula"
+         datatype="character" width="100" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Type Name E"
+         breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_INSP_RESULT_E" source="cf_insp_result_eformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Insp Result E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_INSPTR_NAME_E" source="cf_insptr_name_eformula"
+         datatype="character" width="150" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Insptr Name E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+<formula name="CF_USER_NAME_E" source="cf_user_name_eformula"
+         datatype="character" width="150" precision="150"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf User Name E" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+L section header 
+L section trailer 
+L section main 
+L text B_tbp 
+   "Vssl Cntnr Inspcts"
+L image B_15 
+L frame M_2 
+L repeatingFrame R_IMPORT G_IMPORT
+L field F_3 CF_INSP_RESULT
+L text B_5 
+   "اســـــم المســـــــــتورد :"
+L frame M_4 
+L field F_7 INSPCT_RMRKS
+L text B_3 
+   "مـــــــــلاحــظــــــــات :"
+L frame M_5 
+L field F_5 CNTNR_MRK
+L field F_6 CF_INSP_RESULT
+L text B_1 
+   "رقــــــم الحـــــاوية"
+L text B_2 
+   "نتيجـــــة الـــــفحص"
+L frame M_6 
+L field F_8 GRP_NAME
+L text B_8 
+   "مجمـــوعـــة المعاينـــة :"
+L frame M_8 
+L field F_9 CF_USER_NAME
+L text B_9 
+   "معاين الفحص بالأشعة :"
+L field F_10 CF_INSPTR_NAME
+L text B_10 
+   "معاين البيان الجمركي :"
+L frame M_7 
+L text B_11 
+   "نـــــــــــوع البيــــــــان :"
+L field F_11 CF_TYPE_NAME
+L field F_1 DCLTN_NBR
+L field F_4 DCLTN_DT
+L text B_4 
+   "رقمه :"
+L text B_7 
+   "تاريخه :"
+L field F_2 BL_NBR
+L text B_6 
+   "رقـم البوليصة :"
+L frame M_1 
+L field F_12 BRKR_NAME
+L text B_12 
+   "اســــــــم المخــــــــلص :"
+L frame M_9 
+L field F_13 ITEM_GDS_DESC
+L text B_13 
+   "وصــــف البضـــــاعة :"
+L frame M_10 
+L field F_14 CF_ULD_STRG_DT
+L text B_14 
+   "احتســـــــاب الأرضية :"
+L frame M_3 
+L text B_17 
+   "وكيـــــــل الشحــــــــن :"
+L field F_15 SHPG_AGNT_NBR
+L field F_16 DO_NBR
+L field F_17 DO_ISS_DT
+L text B_18 
+   "رقم إذن التسليم :"
+L text B_19 
+   "تاريخه :"
+L image B_20 
+L repeatingFrame R_EXPORT G_EXPORT
+L image B_21 
+L image B_40 
+L frame M_19 
+L text B_39 
+   "اســـــم المصدر :"
+L field F_32 ARBC_IMPR_NAME2
+L frame M_18 
+L field F_31 INSPCT_RMRKS2
+L text B_38 
+   "مـــــــــلاحــظــــــــات :"
+L frame M_17 
+L field F_30 CNTNR_MRK2
+L field F_29 CF_INSP_RESULT_E
+L text B_37 
+   "رقــــــم الحـــــاوية"
+L text B_36 
+   "نتيجـــــة الـــــفحص"
+L frame M_16 
+L field F_28 GRP_NAME2
+L text B_35 
+   "مجمـــوعـــة المعاينـــة :"
+L frame M_15 
+L field F_27 CF_USER_NAME_E
+L text B_34 
+   "معاين الفحص بالأشعة :"
+L field F_26 CF_INSPTR_NAME_E
+L text B_33 
+   "معاين البيان الجمركي :"
+L frame M_14 
+L text B_32 
+   "نـــــــــــوع البيــــــــان :"
+L field F_25 CF_TYPE_NAME_E
+L field F_22 DCLTN_NBR2
+L field F_21 DCLTN_DT2
+L text B_29 
+   "رقمه :"
+L text B_28 
+   "تاريخه :"
+L field F_20 BL_NBR2
+L text B_27 
+   "رقـم البوليصة :"
+L frame M_13 
+L field F_24 BRKR_NAME2
+L text B_31 
+   "اســــــــم المخــــــــلص :"
+L frame M_12 
+L field F_23 ITEM_GDS_DESC2
+L text B_30 
+   "وصــــف البضـــــاعة :"
+L frame M_11 
+L text B_25 
+   "وكيـــــــل الشحــــــــن :"
+L field F_19 SHPG_AGNT_NBR2
+L text B_22 
+   "أسم وكيل الشحن  :"
+L field F_18 AGNT_ARBC_NAME
+L image B_24 
+L image B_23 
+L text B_tbp1 
+   "Vssl Cntnr Inspcts"
+L field F_1_SEC1 P_MODULE_NAME
+L field V_PORT_NAME_SEC1_SEC1 DESNAME
+L text B_2_SEC1_SEC1_SEC1 
+   "م"
+L field F_DATE4_SEC1_SEC1_SEC1 CurrentDate
+L text B_3_SEC1_SEC1_SEC1 
+   "هـ"
+L field F_1_SEC2_SEC1_SEC2_SEC1 CurrentDate
+L text B_1_SEC1_SEC1 
+   "رقم التقرير :"
+L field F_1_SEC2_SEC1_SEC1_SEC1 P_REPORT_NO
+L field F$PageNum_SEC1_SEC1_SEC1_SEC1 PageNumber
+L field F_1_SEC1_SEC1_SEC1_SEC1 TotalPages
+L text B_3_SEC1_SEC1 
+   "تاريخه :"
+afterParameterFormTrigger="afterpform"
+beforeReportTrigger="beforereport"
+formatTrigger="b_15formattrigger"
+formatTrigger="b_20formattrigger"
+formatTrigger="b_21formattrigger"
+formatTrigger="b_40formattrigger"
+formatTrigger="b_23formattrigger"
+formatTrigger="v_port_name_sec1_sec1formattri"
+formatTrigger="f_date4_sec1_sec1_sec1formattr"

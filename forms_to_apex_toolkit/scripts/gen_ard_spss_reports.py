@@ -7820,7 +7820,319 @@ SPSS8421 = dict(
         END IF;
 """)
 
-REPORTS = [SPSS8115, SPSS8116, SPSS8680, SPSS8809, SPSS8110, SPSS8120, SPSS8130, SPSS8140, SPSS8150, SPSS8160, SPSS8170, SPSS8180, SPSS8190, SPSS8191, SPSS8192, SPSS8193, SPSS8194, SPSS8195, SPSS8196, SPSS8198, SPSS8220, SPSS8230, SPSS8280, SPSS8240, SPSS8250, SPSS8260, SPSS8270, SPSS8304, SPSS8305, SPSS8306, SPSS8307, SPSS8308, SPSS8309, SPSS8311, SPSS8312, SPSS8313, SPSS8411, SPSS8412, SPSS8413, SPSS8414, SPSS8415, SPSS8416, SPSS8417, SPSS8421, SPSS6610]
+
+# ----------------------------------------------------------------------------- SPSS8956 (X-ray inspection result)
+# Called by SPSS7501 (no report screen): FORM.POST-DATABASE-COMMIT after a saved inspection and function
+# PRINT_INSPCT_RESULT, through SPSS7501.PRINT_INSPECTION_RESULT (ardpdf link). Two queries, one printed per call:
+# Q_IMPORT (G_IMPORT, :P_DCLTN_MODE <> 2) and Q_EXPORT (G_EXPORT, :P_DCLTN_MODE = 2); one label / value block per row.
+SPSS8956 = dict(
+    name='SPSS8956', folder='SPSS7501', file='SPSS8956.xml', date='2026-12-13',
+    query='Q_IMPORT (VSSL_CNTNRS, VSSL_CNTNR_INSPCTS, VSSL_BLS, BL_OWNERS, VSSL_BL_ITEMS, SEA_DLVY_ITEMS (+), '
+          'SEA_DLVY_ORDERS (+), DECLARATIONS (+), IMPORTERS x2 (+), DCLTN_GRPS (+), BRKR_MSTR (+), SHPMTS_TRNFR_* (+)) / '
+          'Q_EXPORT (VSSL_CNTNRS, VSSL_CNTNR_INSPCTS, VSSL_BLS, VSSL_BL_ITEMS, DECLARATIONS, IMPORTERS (+), DCLTN_GRPS (+), '
+          'BRKR_MSTR (+), SHPG_AGNTS)',
+    title='نتيجة فحص الحاوية بالأشعة',
+    deps=', STRG.GET_VACATION_DAYS (CF_ULD_DTFormula)',
+    caller='page 7501 (SPSS7501) after SAVE_INSPECTION and function PRINT_INSPCT_RESULT through '
+           'SPSS7501.PRINT_INSPECTION_RESULT (ardpdf link; plsql/SPSS7501/spss7501_body.sql).',
+    params=[('P_CURR_PORT_CD', 'جمرك المستخدم (BeforeReport بيبدّله بـ P_MFST_PORT_CD)'),
+            ('P_DCLTN_ISN', 'رقم البيان الداخلي (L_VB_DCLTN_ISN في الصادر / SDO_DCLTN_ISN في الوارد)'),
+            ('P_CNTNR_MRK', 'علامة الحاوية (مش مستخدمة في الكويري زي الـ RDF)'),
+            ('P_MFST_TYPE', 'نوع المانفيست'),
+            ('P_MFST_NBR', 'رقم المانفيست'),
+            ('P_MFST_DT', "تاريخ المانفيست هجري 'YYYY-MM-MI' (الفورم بيبعته 'MI-MM-RRRR')"),
+            ('P_CNTNR_SEQ', 'مسلسل الحاوية'),
+            ('P_MFST_PORT_CD', 'جمرك المانفيست'),
+            ('P_DCLTN_MODE', '2 = صادر (Q_EXPORT)، غير كده وارد (Q_IMPORT)'),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['BeforeReport: :P_CURR_PORT_CD := :P_MFST_PORT_CD (اتنفذ في المتغيرات)؛ الـ ALTER SESSION مش لازم (TO_CHAR صريح).',
+           'AfterPForm: :COPIES من SC_PORT_SETTING X-RAY-PRINT-RESULT - الـ ARD بيطلع PDF واحد والمستخدم يحدد النسخ '
+           'في الطباعة (spec D2).',
+           'الصور B_20 / B_24 / B_21 / B_23 (أختام بصيغة Oracle Reports الداخلية، مش قابلة للاستخراج) اتكتبت ختم نصي '
+           'بنتيجة الفحص بنفس الـ format triggers (spec D1)؛ B_15 / B_40 الـ trigger بتاعهم FALSE دايماً فمش منقولين.',
+           'الكويريين زي الـ RDF بالحرف (DISTINCT)؛ P_MFST_DT بيتقارن DATE زي الـ bind.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL
+          + "    FUNCTION CF_INSP_RESULTFormula (INSPCT_RESULT_CD NUMBER) RETURN VARCHAR2;\n"
+          + "    FUNCTION CF_USER_NAMEFormula (PORT_CD NUMBER, USER_ID VARCHAR2) RETURN VARCHAR2;\n"
+          + "    FUNCTION CF_USER_NAME_EFormula (USER_ID VARCHAR2) RETURN VARCHAR2;\n"
+          + "    FUNCTION CF_TYPE_NAMEFormula (DCLTN_TYPE_CD NUMBER) RETURN VARCHAR2;\n"
+          + "    FUNCTION CF_ULD_DTFormula (UNLD_DT DATE, VYG_UNLD_DT DATE, P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2;\n"
+          + "    FUNCTION CF_IMPRFormula (DEC_IMPR_NAME VARCHAR2, DO_IMPR_NAME VARCHAR2, OWNER_NAME VARCHAR2,\n"
+          + "                             OWNER_ENG_NAME VARCHAR2) RETURN VARCHAR2;\n",
+    layout=['Layout of SPSS8956.rdf (portrait, right to left):',
+            '  margin : port name, title P_MODULE_NAME, footer رقم التقرير / تاريخه هـ / م + page',
+            '  R_IMPORT (G_IMPORT): رقم الحاوية / نتيجة الفحص (+ ختم B_20), نوع البيان / رقمه / تاريخه, رقم البوليصة,',
+            '           اسم المستورد (CF_IMPR), اسم المخلص, وصف البضاعة, وكيل الشحن / رقم إذن التسليم / تاريخه,',
+            '           احتساب الأرضية (CF_ULD_STRG_DT), مجموعة المعاينة, معاين البيان / معاين الفحص بالأشعة, ملاحظات',
+            '  R_EXPORT (G_EXPORT): same block with اسم المصدر, وكيل الشحن + اسمه, no DO / storage lines'],
+    formulas=impr.PORT_NAME_TRIGGER + r"""
+    -- CF_INSP_RESULTFormula / CF_INSP_RESULT_EFormula من الـ RDF (نفس الكود)
+    FUNCTION CF_INSP_RESULTFormula (INSPCT_RESULT_CD NUMBER) RETURN VARCHAR2 IS
+    V_NAME  VARCHAR2(200);
+    begin
+      SELECT RV_MEANING
+      INTO   V_NAME
+      FROM   CG_REF_CODES
+      WHERE  RV_DOMAIN = 'INSPCT_RESULTS'
+        AND  RV_LOW_VALUE = CF_INSP_RESULTFormula.INSPCT_RESULT_CD;
+      RETURN(V_NAME);
+    EXCEPTION
+    	WHEN OTHERS THEN
+    	RETURN(NULL);
+    end;
+
+    -- CF_USER_NAMEFormula / CF_INSPTR_NAMEFormula / CF_INSPTR_NAME_EFormula من الـ RDF (نفس الكود، الـ user بيتبعت)
+    FUNCTION CF_USER_NAMEFormula (PORT_CD NUMBER, USER_ID VARCHAR2) RETURN VARCHAR2 IS
+    V_NAME    VARCHAR2(150);
+    begin
+      SELECT USR_ANAME
+      INTO   V_NAME
+      FROM   SC_USERS
+      WHERE  SC_USERS.PORT_CD = CF_USER_NAMEFormula.PORT_CD
+        AND  SC_USERS.USER_ID = CF_USER_NAMEFormula.USER_ID;
+      RETURN(V_NAME);
+    EXCEPTION
+    	WHEN OTHERS THEN
+    	  RETURN(NULL);
+    end;
+
+    -- CF_USER_NAME_EFormula من الـ RDF (من غير شرط الجمرك، متعلّق في الأصل)
+    FUNCTION CF_USER_NAME_EFormula (USER_ID VARCHAR2) RETURN VARCHAR2 IS
+    V_NAME    VARCHAR2(150);
+    begin
+      SELECT USR_ANAME
+      INTO   V_NAME
+      FROM   SC_USERS
+      WHERE  SC_USERS.USER_ID = CF_USER_NAME_EFormula.USER_ID;
+      RETURN(V_NAME);
+    EXCEPTION
+    	WHEN OTHERS THEN
+    	  RETURN(NULL);
+    end;
+
+    -- CF_TYPE_NAMEFormula / CF_TYPE_NAME_EFormula من الـ RDF
+    FUNCTION CF_TYPE_NAMEFormula (DCLTN_TYPE_CD NUMBER) RETURN VARCHAR2 IS
+    V_RET  VARCHAR2(100);
+    begin
+      SELECT TYPE_NAME
+      INTO   V_RET
+      FROM   DCLTN_TYPES
+      WHERE  TYPE_ID = CF_TYPE_NAMEFormula.DCLTN_TYPE_CD;
+      RETURN(V_RET);
+    EXCEPTION
+    	WHEN OTHERS THEN
+    	  RETURN(NULL);
+    end;
+
+    -- CF_ULD_DTFormula من الـ RDF (HIJDATE -> HIJDATE_DB)
+    FUNCTION CF_ULD_DTFormula (UNLD_DT DATE, VYG_UNLD_DT DATE, P_CURR_PORT_CD VARCHAR2) RETURN VARCHAR2 IS
+    V_RET     VARCHAR(150);
+    V_RET2    VARCHAR(150);
+    V_UNLD_DT     DATE;
+    V_VYG_UNLD_DT DATE;
+    V_START_DT    DATE;
+    V_END_DT			DATE;
+    V_DAYS				NUMBER;
+    V_TEMP				NUMBER ;
+    vErrText			VARCHAR2(200);
+    BEGIN
+    	IF VYG_UNLD_DT IS NULL THEN
+    		V_RET:=(' تاريخ التفريغ : '||TO_CHAR(UNLD_DT,'MI-MM-RRRR'));
+    	ELSE
+    	  V_RET:=(' تاريخ التفريغ  /  باخرة :'|| TO_CHAR(UNLD_DT,'MI-MM-RRRR')||'  /   قطار :'|| TO_CHAR(VYG_UNLD_DT,'MI-MM-RRRR'));
+    	END IF;
+    ---------------------------------------------------------------------
+    V_START_DT := HIJDATE_DB.Add_Hij_Days (UNLD_DT , 1 );
+    V_DAYS		 :=	13;
+    LOOP
+    	V_END_DT := HIJDATE_DB.Add_Hij_Days (V_START_DT , V_DAYS );
+    	V_TEMP   := strg.GET_VACATION_DAYS( P_CURR_PORT_CD, V_START_DT, V_END_DT ,vErrText);
+    	IF NVL (V_TEMP, 0) = 0 THEN   -- NVL: a NULL from GET_VACATION_DAYS would loop forever
+    			EXIT;
+    	END IF;
+    	V_DAYS := V_DAYS + V_TEMP;
+      V_START_DT := HIJDATE_DB.Add_Hij_Days (V_END_DT , 1 );
+    END LOOP;
+    ---------------------------------------------------------------------
+     V_UNLD_DT:=HIJDATE_DB.ADD_HIJ_DAYS(UNLD_DT,V_DAYS+1);
+     IF VYG_UNLD_DT IS NULL THEN
+     	V_RET2:=(' تاريخ احتساب الأرضية : '||TO_CHAR(V_UNLD_DT,'MI-MM-RRRR'));
+     ELSE
+      V_VYG_UNLD_DT:=HIJDATE_DB.ADD_HIJ_DAYS(VYG_UNLD_DT,10);
+    	V_RET2:=(' تاريخ احتساب الأرضية  /  باخرة :'|| TO_CHAR(V_UNLD_DT,'MI-MM-RRRR')||'  /   قطار :'|| TO_CHAR(V_VYG_UNLD_DT,'MI-MM-RRRR'));
+     END IF;
+     RETURN(V_RET||' - '||V_RET2);
+    END;
+
+    -- CF_IMPRFormula من الـ RDF
+    FUNCTION CF_IMPRFormula (DEC_IMPR_NAME VARCHAR2, DO_IMPR_NAME VARCHAR2, OWNER_NAME VARCHAR2,
+                             OWNER_ENG_NAME VARCHAR2) RETURN VARCHAR2 IS
+    begin
+      IF DEC_IMPR_NAME IS NOT NULL THEN
+    		  RETURN(DEC_IMPR_NAME);
+      ELSIF DO_IMPR_NAME IS NOT NULL THEN
+    		  RETURN(DO_IMPR_NAME);
+    	ELSIF OWNER_NAME IS NOT NULL  AND LENGTH(LTRIM(RTRIM(OWNER_NAME)))>2  THEN
+    		  RETURN(OWNER_NAME);
+    ELSIF OWNER_ENG_NAME IS NOT NULL THEN
+    		  RETURN(OWNER_ENG_NAME);
+    ELSE
+    	RETURN(' ');
+    END IF;
+    end;
+
+    -- ختم نتيجة الفحص بدل صور الـ RDF (spec D1): أخضر لما الـ format trigger بتاع B_20 / B_24، أحمر لـ B_21 / B_23
+    FUNCTION RESULT_STAMP (P_TEXT VARCHAR2, P_SUSPECTED BOOLEAN) RETURN VARCHAR2 IS
+        v_color VARCHAR2(10) := CASE WHEN P_SUSPECTED THEN '#b00020' ELSE '#1b7f3b' END;
+    BEGIN
+        RETURN '<span style="display:inline-block;border:3px double ' || v_color || ';color:' || v_color
+               || ';border-radius:50%;padding:14px 10px;font-weight:bold;font-size:13px;">'
+               || APEX_ESCAPE.HTML (NVL (P_TEXT, ' ')) || '</span>';
+    END RESULT_STAMP;
+""",
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_p_dcltn_isn          VARCHAR2 (100) := TRIM (P_PARAMETER2);
+        v_p_cntnr_mrk          VARCHAR2 (100) := TRIM (P_PARAMETER3);
+        v_p_mfst_type          VARCHAR2 (100) := TRIM (P_PARAMETER4);
+        v_p_mfst_nbr           VARCHAR2 (100) := TRIM (P_PARAMETER5);
+        v_p_mfst_dt            DATE := TO_DATE (TRIM (P_PARAMETER6), 'YYYY-MM-MI');
+        v_p_cntnr_seq          VARCHAR2 (100) := TRIM (P_PARAMETER7);
+        v_p_mfst_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER8);
+        v_p_dcltn_mode         VARCHAR2 (100) := TRIM (P_PARAMETER9);
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER10;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER11;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1_SEC1
+        v_result               VARCHAR2 (200);   -- CF_INSP_RESULT / CF_INSP_RESULT_E
+""",
+    init=r"""
+        v_p_curr_port_cd := v_p_mfst_port_cd;   -- BeforeReport: :P_CURR_PORT_CD := :P_MFST_PORT_CD
+        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);
+""",
+    size='A4 portrait',
+    css=PERMIT_CSS + '.insp{ width:100%; margin:6px 0 18px 0; border:1px solid #0e0f50; }\n'
+                     '.insp td{ font-size:13px; padding:6px; vertical-align:top; }\n',
+    header=impr.standard_header(),
+    data=r"""
+        -- Q_IMPORT من الـ RDF (R_IMPORT)
+        FOR q IN (SELECT DISTINCT D.PORT_CD, D.DCLTN_NBR, D.DCLTN_DT, D.DCLTN_TYPE_CD, D.IMPR_NBR, IMP.ARBC_IMPR_NAME,
+                         VC.CNTNR_MRK, VI.INSPCT_RESULT_CD, VI.INSPCT_RMRKS, VI.USER_ID, D.INSPTR_ID, VB.BL_NBR,
+                         DG.GRP_NAME, ' ' || VBI.ITEM_GDS_DESC ITEM_GDS_DESC, BRKR_NAME, TRN_LTR.VYG_UNLD_DT,
+                         VB.BL_UNLD_DT UNLD_DT, SDO.SHPG_AGNT_NBR, SDO.DO_NBR, SDO.DO_ISS_DT,
+                         IMP.ARBC_IMPR_NAME DEC_IMPR_NAME, IMP_DO.ARBC_IMPR_NAME DO_IMPR_NAME, OWNER_NAME, OWNER_ENG_NAME
+                    FROM VSSL_CNTNRS VC, VSSL_CNTNR_INSPCTS VI, VSSL_BLS VB, BL_OWNERS BOWN, VSSL_BL_ITEMS VBI,
+                         SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO, DECLARATIONS D, IMPORTERS IMP, DCLTN_GRPS DG,
+                         BRKR_MSTR BM, SHPMTS_TRNFR_LETRS TRN_LTR, SHPMTS_TRNFR_MFSTS TRN_MFST, IMPORTERS IMP_DO
+                   WHERE VI.INSPCT_ACTN_CD IN (1) AND
+                         VI.AUTO_SELECT_FLAG IS NULL AND
+                         VI.INSPCT_ACTN_SEQ = (SELECT MAX (VI2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2
+                                                WHERE VI2.PORT_CD = VI.PORT_CD AND VI2.MFST_TYPE = VI.MFST_TYPE AND
+                                                      VI2.MFST_NBR = VI.MFST_NBR AND VI2.MFST_DT = VI.MFST_DT AND
+                                                      VI2.CNTNR_SEQ = VI.CNTNR_SEQ AND VI2.INSPCT_ACTN_CD IN (1) AND
+                                                      VI2.AUTO_SELECT_FLAG IS NULL) AND
+                         VC.PORT_CD = v_p_mfst_port_cd AND VC.MFST_TYPE = v_p_mfst_type AND VC.MFST_NBR = v_p_mfst_nbr AND
+                         VC.MFST_DT = v_p_mfst_dt AND VC.CNTNR_SEQ = v_p_cntnr_seq AND
+                         VI.PORT_CD = VC.PORT_CD AND VI.MFST_TYPE = VC.MFST_TYPE AND VI.MFST_NBR = VC.MFST_NBR AND
+                         VI.MFST_DT = VC.MFST_DT AND VI.CNTNR_SEQ = VC.CNTNR_SEQ AND
+                         VBI.PORT_CD = VC.PORT_CD AND VBI.MFST_TYPE = VC.MFST_TYPE AND VBI.MFST_NBR = VC.MFST_NBR AND
+                         VBI.MFST_DT = VC.MFST_DT AND VBI.CNTNR_SEQ = VC.CNTNR_SEQ AND
+                         VBI.PORT_CD = VB.PORT_CD AND VBI.MFST_TYPE = VB.MFST_TYPE AND VBI.MFST_NBR = VB.MFST_NBR AND
+                         VBI.MFST_DT = VB.MFST_DT AND VBI.BL_SEQ = VB.BL_SEQ AND
+                         VB.PORT_CD = BOWN.PORT_CD AND VB.MFST_TYPE = BOWN.MFST_TYPE AND VB.MFST_NBR = BOWN.MFST_NBR AND
+                         VB.MFST_DT = BOWN.MFST_DT AND VB.OWNER_NBR = BOWN.OWNER_NBR AND
+                         VBI.PORT_CD = SDI.MFST_PORT_CD (+) AND VBI.MFST_TYPE = SDI.MFST_TYPE (+) AND
+                         VBI.MFST_DT = SDI.MFST_DT (+) AND VBI.MFST_NBR = SDI.MFST_NBR (+) AND
+                         VBI.BL_SEQ = SDI.BL_SEQ (+) AND VBI.ITEM_SEQ = SDI.ITEM_SEQ (+) AND
+                         SDI.PORT_CD = SDO.PORT_CD (+) AND SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR (+) AND
+                         SDI.DO_NBR = SDO.DO_NBR (+) AND SDI.DO_ISS_DT = SDO.DO_ISS_DT (+) AND
+                         SDO.PORT_CD = D.PORT_CD (+) AND SDO.DCLTN_ISN = D.DCLTN_ISN (+) AND
+                         SDO.PORT_CD = IMP_DO.PORT_CD (+) AND SDO.IMPR_NBR = IMP_DO.IMPR_NBR (+) AND
+                         (D.PORT_CD = v_p_curr_port_cd OR D.PORT_CD IS NULL) AND
+                         (D.DCLTN_ISN = v_p_dcltn_isn OR D.DCLTN_ISN IS NULL OR v_p_dcltn_isn IS NULL) AND
+                         D.PORT_CD = IMP.PORT_CD (+) AND D.IMPR_NBR = IMP.IMPR_NBR (+) AND
+                         DG.PORT_CD (+) = D.PORT_CD AND DG.GRP_ID (+) = D.GROUP_ID AND
+                         TRN_MFST.SRCE_PORT_CD (+) = SDO.MFST_PORT_CD AND TRN_MFST.VYG_MFST_NBR (+) = SDO.VYG_MFST_NBR AND
+                         TRN_MFST.VYG_MFST_DT (+) = SDO.VYG_MFST_DT AND
+                         TRN_LTR.SRCE_PORT_CD (+) = TRN_MFST.SRCE_PORT_CD AND TRN_LTR.VYG_NBR (+) = TRN_MFST.VYG_NBR AND
+                         TRN_LTR.VYG_DT (+) = TRN_MFST.VYG_DT AND
+                         BM.LIC_TYPE (+) = D.LIC_TYPE AND BM.LIC_NBR (+) = D.LIC_NBR AND
+                         (v_p_dcltn_mode IS NULL OR v_p_dcltn_mode <> '2'))
+        LOOP
+            v_result := CF_INSP_RESULTFormula (q.INSPCT_RESULT_CD);
+            dbms_lob.append (retVal, '<table class="insp" dir="rtl"><tbody><tr><td style="width:40%;">'
+                                     || LABEL_VALUE ('رقــــــم الحـــــاوية :', q.CNTNR_MRK) || '</td><td>'
+                                     || LABEL_VALUE ('نتيجـــــة الـــــفحص :', v_result) || '</td><td rowspan="3" style="width:20%;text-align:center;">'
+                                     || CASE WHEN q.INSPCT_RESULT_CD NOT IN (2, 4) THEN RESULT_STAMP (v_result, FALSE) END   -- B_20
+                                     || '</td></tr><tr><td>'
+                                     || LABEL_VALUE ('نـــــــــــوع البيــــــــان :', CF_TYPE_NAMEFormula (q.DCLTN_TYPE_CD)) || '</td><td>'
+                                     || LABEL_VALUE ('رقمه :', q.DCLTN_NBR) || '&nbsp;&nbsp;'
+                                     || LABEL_VALUE ('تاريخه :', TO_CHAR (q.DCLTN_DT, 'MI-MM-RRRR')) || '</td></tr><tr><td colspan="2">'
+                                     || LABEL_VALUE ('رقـم البوليصة :', q.BL_NBR) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('اســـــم المســـــــــتورد :', CF_IMPRFormula (q.DEC_IMPR_NAME, q.DO_IMPR_NAME, q.OWNER_NAME, q.OWNER_ENG_NAME)) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('اســــــــم المخــــــــلص :', q.BRKR_NAME) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('وصــــف البضـــــاعة :', q.ITEM_GDS_DESC) || '</td></tr><tr><td>'
+                                     || LABEL_VALUE ('وكيـــــــل الشحــــــــن :', q.SHPG_AGNT_NBR) || '</td><td colspan="2">'
+                                     || LABEL_VALUE ('رقم إذن التسليم :', q.DO_NBR) || '&nbsp;&nbsp;'
+                                     || LABEL_VALUE ('تاريخه :', TO_CHAR (q.DO_ISS_DT, 'MI-MM-RRRR')) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('احتســـــــاب الأرضية :', CF_ULD_DTFormula (q.UNLD_DT, q.VYG_UNLD_DT, v_p_curr_port_cd)) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('مجمـــوعـــة المعاينـــة :', q.GRP_NAME) || '</td></tr><tr><td>'
+                                     || LABEL_VALUE ('معاين البيان الجمركي :', CF_USER_NAMEFormula (q.PORT_CD, q.INSPTR_ID)) || '</td><td colspan="2">'
+                                     || LABEL_VALUE ('معاين الفحص بالأشعة :', CF_USER_NAMEFormula (q.PORT_CD, q.USER_ID)) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('مـــــــــلاحــظــــــــات :', q.INSPCT_RMRKS) || '</td></tr></tbody></table>');
+        END LOOP;
+        -- Q_EXPORT من الـ RDF (R_EXPORT)
+        FOR q IN (SELECT DISTINCT D.PORT_CD, D.DCLTN_NBR, D.DCLTN_DT, D.DCLTN_TYPE_CD, D.IMPR_NBR, IMP.ARBC_IMPR_NAME,
+                         VC.CNTNR_MRK, VI.INSPCT_RESULT_CD, VI.INSPCT_RMRKS, VI.USER_ID, D.INSPTR_ID, VB.BL_NBR,
+                         DG.GRP_NAME, ' ' || VBI.ITEM_GDS_DESC ITEM_GDS_DESC, BRKR_NAME, VB.BL_UNLD_DT UNLD_DT,
+                         VC.SHPG_AGNT_NBR, SAS.AGNT_ARBC_NAME
+                    FROM VSSL_CNTNRS VC, VSSL_CNTNR_INSPCTS VI, VSSL_BLS VB, VSSL_BL_ITEMS VBI, DECLARATIONS D,
+                         IMPORTERS IMP, DCLTN_GRPS DG, BRKR_MSTR BM, SHPG_AGNTS SAS
+                   WHERE VB.PORT_CD = VBI.PORT_CD AND VB.MFST_TYPE = VBI.MFST_TYPE AND VB.MFST_NBR = VBI.MFST_NBR AND
+                         VB.MFST_DT = VBI.MFST_DT AND VB.BL_SEQ = VBI.BL_SEQ AND
+                         SAS.SHPG_AGNT_NBR = VC.SHPG_AGNT_NBR AND
+                         VI.INSPCT_ACTN_CD IN (1) AND
+                         VI.AUTO_SELECT_FLAG IS NULL AND
+                         VI.INSPCT_ACTN_SEQ = (SELECT MAX (VI2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2
+                                                WHERE VI2.PORT_CD = VI.PORT_CD AND VI2.MFST_TYPE = VI.MFST_TYPE AND
+                                                      VI2.MFST_NBR = VI.MFST_NBR AND VI2.MFST_DT = VI.MFST_DT AND
+                                                      VI2.CNTNR_SEQ = VI.CNTNR_SEQ AND VI2.INSPCT_ACTN_CD IN (1) AND
+                                                      VI2.AUTO_SELECT_FLAG IS NULL) AND
+                         VC.PORT_CD = v_p_mfst_port_cd AND VC.MFST_TYPE = v_p_mfst_type AND VC.MFST_NBR = v_p_mfst_nbr AND
+                         VC.MFST_DT = v_p_mfst_dt AND VC.CNTNR_SEQ = v_p_cntnr_seq AND
+                         VI.PORT_CD = VC.PORT_CD AND VI.MFST_TYPE = VC.MFST_TYPE AND VI.MFST_NBR = VC.MFST_NBR AND
+                         VI.MFST_DT = VC.MFST_DT AND VI.CNTNR_SEQ = VC.CNTNR_SEQ AND
+                         VBI.PORT_CD = VC.PORT_CD AND VBI.MFST_TYPE = VC.MFST_TYPE AND VBI.MFST_NBR = VC.MFST_NBR AND
+                         VBI.MFST_DT = VC.MFST_DT AND VBI.CNTNR_SEQ = VC.CNTNR_SEQ AND
+                         VB.PORT_CD = D.PORT_CD AND VB.DCLTN_ISN = D.DCLTN_ISN AND
+                         D.PORT_CD = v_p_curr_port_cd AND D.DCLTN_ISN = v_p_dcltn_isn AND
+                         IMP.PORT_CD (+) = D.PORT_CD AND IMP.IMPR_NBR (+) = D.IMPR_NBR AND
+                         DG.PORT_CD (+) = D.PORT_CD AND DG.GRP_ID (+) = D.GROUP_ID AND
+                         BM.LIC_TYPE (+) = D.LIC_TYPE AND BM.LIC_NBR (+) = D.LIC_NBR AND
+                         v_p_dcltn_mode = '2')
+        LOOP
+            v_result := CF_INSP_RESULTFormula (q.INSPCT_RESULT_CD);
+            dbms_lob.append (retVal, '<table class="insp" dir="rtl"><tbody><tr><td style="width:40%;">'
+                                     || LABEL_VALUE ('رقــــــم الحـــــاوية :', q.CNTNR_MRK) || '</td><td>'
+                                     || LABEL_VALUE ('نتيجـــــة الـــــفحص :', v_result) || '</td><td rowspan="3" style="width:20%;text-align:center;">'
+                                     || RESULT_STAMP (v_result, q.INSPCT_RESULT_CD IN (2, 4))   -- B_24 always, B_21 / B_23 when 2 / 4
+                                     || '</td></tr><tr><td>'
+                                     || LABEL_VALUE ('نـــــــــــوع البيــــــــان :', CF_TYPE_NAMEFormula (q.DCLTN_TYPE_CD)) || '</td><td>'
+                                     || LABEL_VALUE ('رقمه :', q.DCLTN_NBR) || '&nbsp;&nbsp;'
+                                     || LABEL_VALUE ('تاريخه :', TO_CHAR (q.DCLTN_DT, 'MI-MM-RRRR')) || '</td></tr><tr><td colspan="2">'
+                                     || LABEL_VALUE ('رقـم البوليصة :', q.BL_NBR) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('اســـــم المصدر :', q.ARBC_IMPR_NAME) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('اســــــــم المخــــــــلص :', q.BRKR_NAME) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('وصــــف البضـــــاعة :', q.ITEM_GDS_DESC) || '</td></tr><tr><td>'
+                                     || LABEL_VALUE ('وكيـــــــل الشحــــــــن :', q.SHPG_AGNT_NBR) || '</td><td colspan="2">'
+                                     || LABEL_VALUE ('أسم وكيل الشحن  :', q.AGNT_ARBC_NAME) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('مجمـــوعـــة المعاينـــة :', q.GRP_NAME) || '</td></tr><tr><td>'
+                                     || LABEL_VALUE ('معاين البيان الجمركي :', CF_USER_NAMEFormula (q.PORT_CD, q.INSPTR_ID)) || '</td><td colspan="2">'
+                                     || LABEL_VALUE ('معاين الفحص بالأشعة :', CF_USER_NAME_EFormula (q.USER_ID)) || '</td></tr><tr><td colspan="3">'
+                                     || LABEL_VALUE ('مـــــــــلاحــظــــــــات :', q.INSPCT_RMRKS) || '</td></tr></tbody></table>');
+        END LOOP;
+""")
+
+REPORTS = [SPSS8115, SPSS8116, SPSS8680, SPSS8809, SPSS8110, SPSS8120, SPSS8130, SPSS8140, SPSS8150, SPSS8160, SPSS8170, SPSS8180, SPSS8190, SPSS8191, SPSS8192, SPSS8193, SPSS8194, SPSS8195, SPSS8196, SPSS8198, SPSS8220, SPSS8230, SPSS8280, SPSS8240, SPSS8250, SPSS8260, SPSS8270, SPSS8304, SPSS8305, SPSS8306, SPSS8307, SPSS8308, SPSS8309, SPSS8311, SPSS8312, SPSS8313, SPSS8411, SPSS8412, SPSS8413, SPSS8414, SPSS8415, SPSS8416, SPSS8417, SPSS8421, SPSS6610, SPSS8956]
 
 
 def fix_header(text, r):

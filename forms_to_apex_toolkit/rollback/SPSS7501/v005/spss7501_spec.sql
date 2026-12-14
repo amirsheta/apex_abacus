@@ -39,13 +39,16 @@
 --               (FORM.WHEN-TIMER-EXPIRED CHECK_NEW_CNTNR); CHECK_NEW_CNTNR unchanged (page load + its messages)
 --               D4 LOV forms: VC_INSPCTS_WHEN_CREATE_RECORD gets P_EXCEPTION_RESULT_4 (:GLOBAL.EXCEPTION_RESULT_4 of
 --               LOV_CNTNR_TRNST_DATA); XRAY_REC_STATUS / XRAY_WORK_STATION for LOV_XRAY_CNTNRS; HANG_XRAY_IMAGES (LOV_XRAY_CNTNR_IMG_HANG)
+--               2026-12-13 Claude Code 006 report SPSS8956 (SPSS8956_ARD, spec D5): VC_INSPCTS_INSERT returns
+--               P_PRINT_URL (FORM.POST-DATABASE-COMMIT), CALL_FUNCTION PRINT_INSPCT_RESULT opens it (_blank);
+--               needs EXECUTE on SPSS8956_ARD (through the ARD server) and SELECT on SC_PORT_SETTING (ARD_URL / ARD_DSNAME)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -289,6 +292,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                                  P_INSPCT_DCLTN_ISN   IN     NUMBER,
                                  P_CURR_PORT_CD       IN     NUMBER,
                                  SSO_APP_USER         IN     VARCHAR2,
+                                 P_OPRTN_MODE         IN     NUMBER,
+                                 P_DCLTN_MODE         IN     NUMBER,
+                                 P_SDO_DCLTN_ISN      IN     VARCHAR2,
+                                 P_PRINT_URL             OUT VARCHAR2,
                                  P_MESSAGE            IN OUT VARCHAR2);
 
     -- Source: PU CHK_CONFRM_B4_INSRT (mode 7: the confirmed result differs from the operator's result -> warning
@@ -324,7 +331,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                              P_RESULT_ENTERABLE IN     VARCHAR2,
                              P_SDO_DCLTN_ISN    IN     VARCHAR2,
                              P_CALL_URL            OUT VARCHAR2,
-                             P_CALL_TARGET         OUT VARCHAR2);
+                             P_CALL_TARGET         OUT VARCHAR2,
+                             P_OPRTN_MODE       IN     NUMBER DEFAULT NULL,
+                             P_DCLTN_MODE       IN     NUMBER DEFAULT NULL,
+                             P_CURR_PORT_CD     IN     NUMBER DEFAULT NULL);
 
     -- Source: PU EXEC_FUNS (SWITCH_AUTO / SWITCH_MANUAL = SWITCH_WORK_MODE, CANCEL_CNTNR_XRAY = CHECK_CAN_CANCEL_XRAY,
     --         ADD_INTL_RSLT / ADD_INTL_RSLT_S = CHK_PENDING_RSLT checks before LOV_PENDING_RSLTS)

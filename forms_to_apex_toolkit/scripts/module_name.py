@@ -98,6 +98,12 @@ begin
         end;
         :SYSOBJ_ID := null;    -- used once: it never names a later screen
         if l_id is not null then
+            -- a form opened from the menu starts empty (Forms opens a new form instance; user request 2026-12-13,
+            -- SPSS7501 kept the last container and re-ran its search on opening): MENU_RESET_FORMS of module_name.py
+            if l_form in (%s) then
+                apex_util.clear_page_cache(:APP_PAGE_ID);
+                :P0_PAGE_PK := null;
+            end if;
             apex_util.set_session_state(l_item, l_id);
             l_from_menu := 'Y';
         end if;
@@ -212,6 +218,8 @@ begin
         end loop;
     end loop;
 end;"""
+MENU_RESET_FORMS = ['SPSS7501']   # forms that start empty when opened from the menu (user request 2026-12-13)
+PROCESS = PROCESS.replace('l_form in (%s)', 'l_form in (%s)' % ', '.join("'%s'" % f for f in MENU_RESET_FORMS))
 
 HEADER_PROCESS = re.compile(r"wwv_flow_api\.create_page_process\(\n(?:(?!\n\);\n).)*?"
                             r",p_process_name=>'HEADER TITLE'\n.*?\n\);\n", re.S)

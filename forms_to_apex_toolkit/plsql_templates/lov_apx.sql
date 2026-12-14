@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 047
+-- Version     : 048
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -212,6 +212,8 @@
 --               2026-12-13 Claude Code 046 SPSS7501: new LOV_CNTNRS_INSP (LOV form LOV_CNTNRS_INSP, button
 --                          SEARCH_BLK.INSP_LOV: X-ray / manual-inspection containers of the declaration P_DCLTN_ISN
 --                          of port P_PORT_CD; R = D = CNTNR_MRK). Existing functions unchanged. Previous version: rollback/LOV_APX/v045/
+--               2026-12-13 Claude Code 048 LOV_CNTNR_DATA_CMPLT / LOV_CNTNR_TRNST_DATA: last inspection date
+--                    subquery no longer passed to HIJRI_TEXT_SQL (DBMS_ASSERT ORA-44004 when the item rendered)
 --               2026-12-13 Claude Code 047 SPSS7501 LOV forms: new LOV_XRAY_STATION_CNTNRS (LOV_XRAY_CNTNRS called
 --                          with P_CSTMS_WS_ID / P_REC_STATUS_CD), LOV_CNTNR_DATA_CMPLT, LOV_CNTNR_TRNST_DATA (containers
 --                          sent back for incomplete data in an inspection period); R = D = CNTNR_MRK. Existing functions
@@ -220,7 +222,7 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '047';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '048';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -1799,9 +1801,11 @@ AS
     BEGIN
        RETURN    c_lov_select || 'k.cntnr_mrk d, k.cntnr_mrk r, k.cntnr_mrk, vci.mfst_nbr, ' || HIJRI_TEXT_SQL ('vci.mfst_dt')
               || ' mfst_dt, k.dcltn_isn, ' || HIJRI_TEXT_SQL ('dc.dcltn_dt') || ' dcltn_dt, '
-              || HIJRI_TEXT_SQL ('(SELECT MAX(l.inspct_actn_date) FROM vssl_cntnr_inspcts l WHERE l.port_cd = vci.port_cd'
-                                 || ' AND l.mfst_type = vci.mfst_type AND l.mfst_nbr = vci.mfst_nbr AND l.mfst_dt = vci.mfst_dt'
-                                 || ' AND l.cntnr_seq = vci.cntnr_seq AND l.inspct_actn_cd = 1 AND l.inspct_result_cd = 4)')
+              -- 048: a subquery is no column name, so not through HIJRI_TEXT_SQL (DBMS_ASSERT, ORA-44004)
+              || 'TO_CHAR((SELECT MAX(l.inspct_actn_date) FROM vssl_cntnr_inspcts l WHERE l.port_cd = vci.port_cd'
+              || ' AND l.mfst_type = vci.mfst_type AND l.mfst_nbr = vci.mfst_nbr AND l.mfst_dt = vci.mfst_dt'
+              || ' AND l.cntnr_seq = vci.cntnr_seq AND l.inspct_actn_cd = 1 AND l.inspct_result_cd = 4),'
+              || ' (SELECT FORMS_APX.HIJRI_DATE_FORMAT FROM dual))'
               || ' last_inspct_dt, vb.bl_nbr'
               || ' FROM vssl_cntnr_inspcts vci,'
               || ' (SELECT DISTINCT a.port_cd, a.mfst_type, a.mfst_nbr, a.mfst_dt, a.cntnr_seq, a.cntnr_mrk, c.mfst_port_cd,'
@@ -1841,9 +1845,11 @@ AS
     BEGIN
        RETURN    c_lov_select || 'vc.cntnr_mrk d, vc.cntnr_mrk r, vc.cntnr_mrk, vci.mfst_nbr, ' || HIJRI_TEXT_SQL ('vci.mfst_dt')
               || ' mfst_dt, '
-              || HIJRI_TEXT_SQL ('(SELECT MAX(l.inspct_actn_date) FROM vssl_cntnr_inspcts l WHERE l.port_cd = vci.port_cd'
-                                 || ' AND l.mfst_type = vci.mfst_type AND l.mfst_nbr = vci.mfst_nbr AND l.mfst_dt = vci.mfst_dt'
-                                 || ' AND l.cntnr_seq = vci.cntnr_seq AND l.inspct_actn_cd = 1 AND l.inspct_result_cd = 4)')
+              -- 048: a subquery is no column name, so not through HIJRI_TEXT_SQL (DBMS_ASSERT, ORA-44004)
+              || 'TO_CHAR((SELECT MAX(l.inspct_actn_date) FROM vssl_cntnr_inspcts l WHERE l.port_cd = vci.port_cd'
+              || ' AND l.mfst_type = vci.mfst_type AND l.mfst_nbr = vci.mfst_nbr AND l.mfst_dt = vci.mfst_dt'
+              || ' AND l.cntnr_seq = vci.cntnr_seq AND l.inspct_actn_cd = 1 AND l.inspct_result_cd = 4),'
+              || ' (SELECT FORMS_APX.HIJRI_DATE_FORMAT FROM dual))'
               || ' last_inspct_dt'
               || ' FROM vssl_cntnr_inspcts vci, vssl_cntnrs vc'
               || ' WHERE vc.port_cd = vci.port_cd AND vc.mfst_type = vci.mfst_type AND vc.mfst_nbr = vci.mfst_nbr'

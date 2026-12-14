@@ -459,8 +459,9 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'SPSS7501.SEARCH_CNTNR_KEY_NEXT_ITEM(P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, P_PORT_CD => :P7501_P_PORT_CD, '
      'P_DCLTN_ISN => :P7501_P_DCLTN_ISN, P_DCLTN_MODE => :P7501_P_DCLTN_MODE, P_CURR_PORT_CD => :P_CURR_PORT_CD, '
      'P_PAGE_PK => :P0_PAGE_PK, P_MESSAGE => :P7501_PAGE_MESSAGE);',
-     ':P0_PAGE_PK IS NULL AND :P7501_SEARCH_CNTNR IS NOT NULL AND ' + AUTO,
-     'SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM after CHECK_NEW_CNTNR (the container of the work station)', None, None),
+     ":P0_PAGE_PK IS NULL AND :P7501_SEARCH_CNTNR IS NOT NULL AND ((" + AUTO + ") OR :REQUEST = 'SEARCH_LINK')",
+     'SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM after CHECK_NEW_CNTNR (the container of the work station) or a row link '
+     'of the search page 750101 (request SEARCH_LINK)', None, None),
     ('BEFORE_HEADER', 40, 'P0_PAGE_PK', ':P7501_ROW_ID := :P0_PAGE_PK;', None, 'f345 (key = ROWID)', None, None),
     ('BEFORE_HEADER', 45, 'Initialize form VC', FORM_INIT, None, 'block VC fetch (query only)', None, R_VC),
     ('BEFORE_HEADER', 50, 'VC POST-QUERY',
@@ -1030,6 +1031,115 @@ def dec_dialog_page():
     return block('application/pages/page_%05d' % pg, '\n'.join(P_))
 
 
+
+# search page 750101 SPSS7501_SEARCH (user decision 2026-12-13): containers sent for inspection in the user's port (a
+# VSSL_CNTNR_INSPCTS row, its last action shown); Forms has no search screen - the row link puts the mark in
+# SEARCH_CNTNR and the page runs SEARCH_CNTNR KEY-NEXT-ITEM, so every Forms check still applies. No ORDER BY (rule 3c).
+PG_SEARCH = 750101
+
+
+def _decode(column, lov):
+    values = dict((n, v) for n, v, s in STATIC_LOVS)[lov]
+    return 'DECODE(%s, %s)' % (column, ', '.join("%s, '%s'" % (v, n) for n, v in values))
+
+
+SEARCH_SQL = '\n'.join([
+    '-- containers sent for inspection in the port of the user, last action in the inspection period (default the last',
+    '-- 30 days - ORA-01652 TEMP on the whole table, user report 2026-12-13); one search text over the shown columns.',
+    'SELECT x.*',
+    '  FROM (SELECT vc.cntnr_mrk, vc.mfst_nbr, TO_CHAR(vc.mfst_dt, :HIJRI_DATE_FORMAT) AS mfst_dt, vc.cntnr_seq,',
+    '               ci.inspct_actn_seq, TO_CHAR(ci.inspct_actn_date, :HIJRI_DATE_FORMAT) AS inspct_actn_date,',
+    '               ' + _decode('ci.inspct_actn_cd', 'LOV_INSPECTION_ACTIONS') + ' AS inspct_actn,',
+    '               ' + _decode('ci.inspct_result_cd', 'LOV_INSPECTION_RESULTS') + ' AS inspct_result',
+    '          FROM vssl_cntnr_inspcts ci, vssl_cntnrs vc',
+    '         WHERE ci.port_cd = :P_CURR_PORT_CD',
+    '           AND ci.inspct_actn_date >= (SELECT FORMS_APX.HIJRI_TEXT_TO_DATE(:P750101_FROM_DATE) FROM dual)',
+    '           AND ci.inspct_actn_date < (SELECT FORMS_APX.HIJRI_TEXT_TO_DATE(:P750101_TO_DATE) + 1 FROM dual)',
+    '           AND NOT EXISTS (SELECT 1 FROM vssl_cntnr_inspcts l   -- the last action of the container',
+    '                            WHERE l.port_cd = ci.port_cd AND l.mfst_type = ci.mfst_type AND l.mfst_nbr = ci.mfst_nbr',
+    '                              AND l.mfst_dt = ci.mfst_dt AND l.cntnr_seq = ci.cntnr_seq',
+    '                              AND l.inspct_actn_seq > ci.inspct_actn_seq)',
+    '           AND vc.port_cd = ci.port_cd AND vc.mfst_type = ci.mfst_type AND vc.mfst_nbr = ci.mfst_nbr',
+    '           AND vc.mfst_dt = ci.mfst_dt AND vc.cntnr_seq = ci.cntnr_seq) x',
+    " WHERE (:P750101_SEARCH IS NULL OR INSTR(UPPER(x.cntnr_mrk || '|' || x.mfst_nbr || '|' || x.mfst_dt || '|' ||",
+    "                   x.inspct_actn || '|' || x.inspct_result), UPPER(TRIM(:P750101_SEARCH))) > 0)"])
+
+SEARCH_COLUMNS = [
+    ('CNTNR_MRK', 'رقم الحاوية', 'VARCHAR2', 'link'), ('MFST_NBR', 'رقم المانفيست', 'NUMBER', 'text'),
+    ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2', 'text'), ('CNTNR_SEQ', 'م.حاوية', 'NUMBER', 'text'),
+    ('INSPCT_ACTN_SEQ', 'مسلسل آخر عملية', 'NUMBER', 'text'), ('INSPCT_ACTN_DATE', 'تاريخ آخر عملية', 'VARCHAR2', 'text'),
+    ('INSPCT_ACTN', 'آخر عملية', 'VARCHAR2', 'text'), ('INSPCT_RESULT', 'نتيجتها', 'VARCHAR2', 'text')]
+
+# the link clears P0_PAGE_PK only (the mode items of page 7501 keep their session state) and sends request SEARCH_LINK
+SEARCH_LINK = 'f?p=&APP_ID.:7501:&SESSION.:SEARCH_LINK:&DEBUG.:P0_PAGE_PK:P7501_SEARCH_CNTNR:&CNTNR_MRK.'
+
+
+def search_page_block():
+    P_ = []
+    A = P_.append
+    pg = PG_SEARCH
+    A('wwv_flow_api.remove_page (p_flow_id=>wwv_flow.g_flow_id, p_page_id=>%d);' % pg)
+    A(call('create_page', [
+        ('p_id', str(pg)), ('p_user_interface_id', fid('UI')), ('p_name', q(FORM + '_SEARCH')), ('p_alias', q(FORM + '-SEARCH')),
+        ('p_page_mode', q('MODAL')), ('p_step_title', q('&SYS_ANAME.')), ('p_warn_on_unsaved_changes', q('N')),
+        ('p_autocomplete_on_off', q('OFF')), ('p_group_id', 'wwv_flow_api.id(%s)' % PAGE_GROUP_SPSS),
+        ('p_page_css_classes', q('zf')), ('p_page_template_options', q('#DEFAULT#')), ('p_dialog_height', q('800')),
+        ('p_dialog_width', q('1800')), ('p_protection_level', q('C')), ('p_first_item', q('AUTO_FIRST_ITEM')),
+        ('p_page_comment', src('SPSS7501 containers sent for inspection in the port of the user (user decision 2026-12-13; Forms has no search screen) / spec')),
+        ('p_last_upd_yyyymmddhh24miss', q(STAMP))], 'Source: f345 search page <page>01 (page 0 SEARCH)'))
+    crit = '%d:plug:CRIT' % pg
+    nid(crit, 1)
+    A(call('create_page_plug', [
+        ('p_id', ref(crit)), ('p_plug_name', q('الحاويات المحالة للفحص')),
+        ('p_region_name', q('VC_SEARCH_CRITERIA')),
+        ('p_region_css_classes', q('zatca-forms cg-form')), ('p_region_template_options', q('#DEFAULT#')),
+        ('p_plug_template', fid('REGION_HERO')), ('p_plug_display_sequence', '10'), ('p_attribute_01', q('N')),
+        ('p_attribute_02', q('TEXT')), ('p_attribute_03', q('Y')),
+        ('p_plug_comment', src('VC search criteria as one search text / spec'))]))
+    g = dict(key='%d:plug:IG' % pg, block='VC_SEARCH', title='الحاويات', seq=20, uid='750101000201',
+             empty='لا توجد نتائج', sql=SEARCH_SQL, items='P750101_SEARCH,P750101_FROM_DATE,P750101_TO_DATE', cols=SEARCH_COLUMNS,
+             src='VSSL_CNTNRS + last VSSL_CNTNR_INSPCTS row, port P_CURR_PORT_CD; one search text over all columns')
+    P_.extend(list_grid(pg, g, None, SEARCH_LINK, search=True))
+    A(page_item(pg, crit, 10, dict(
+        name='P750101_SEARCH', kind='NATIVE_TEXT_FIELD', label='بحث في كل الأعمدة', maxlen=200, span=6,
+        comment='Source: VC search criteria (container mark, manifest, last action) as one text')))
+    for seq, name, label in [(12, 'FROM_DATE', 'من تاريخ فحص'), (14, 'TO_DATE', 'إلى تاريخ فحص')]:
+        A(page_item(pg, crit, seq, dict(
+            name='P750101_%s' % name, kind='NATIVE_TEXT_FIELD', label=label, hijri=True, span=2, newline=False, persistent=True,
+            comment='Source: inspection period of the search (last action date; default today - 30 .. today, '
+                    'as LOV_CNTNR_DATA_CMPLT) - the whole table filled TEMP (ORA-01652, user report 2026-12-13)')))
+    A(process('%d:proc:BH:PERIOD' % pg, 20, 'BEFORE_HEADER', 'INSPECTION PERIOD',
+              ':P750101_FROM_DATE := NVL(:P750101_FROM_DATE, SPSS7501.INSPECTION_PERIOD_START); '
+              ':P750101_TO_DATE := NVL(:P750101_TO_DATE, FORMS_APX.HIJRI_TEXT(FORMS_APX.CUR_HIJ_DATE));',
+              None, 'default inspection period of the search page (LOV_CNTNR_DATA_CMPLT WHEN-NEW-FORM-INSTANCE)'))
+    for b, seq, label, icon, css, s in [('SEARCH', 20, 'بحث', 'fa-search', 'cg-b-search', 'refresh of the list'),
+                                        ('CLEAR', 30, 'مسح البحث', 'fa-eraser', 'cg-b-clear', 'TOOLBAR.CLEAR_ALL for the search')]:
+        A(button(pg, '%d:btn:%s' % (pg, b), crit, seq, b, label, icon, css, 'DEFINED_BY_DA', 'SPSS7501 %s / spec' % s))
+    refresh = [('p_action', q('NATIVE_REFRESH')), ('p_affected_elements_type', q('REGION')), ('p_affected_region_id', ref(g['key']))]
+    for ek, name, seq, trig, extra, acts, s in [
+            ('%d:da:SEARCH' % pg, 'SEARCH', 10,
+             [('p_triggering_element_type', q('BUTTON')), ('p_triggering_button_id', ref('%d:btn:SEARCH' % pg))],
+             [('p_bind_type', q('bind')), ('p_bind_event_type', q('click'))], [refresh], 'VC_SEARCH EXECUTE_QUERY / spec 3'),
+            ('%d:da:SEARCH KEY-ENTER' % pg, 'SEARCH KEY-ENTER', 12,
+             [('p_triggering_element_type', q('ITEM')), ('p_triggering_element', q('P750101_SEARCH')),
+              ('p_triggering_condition_type', q('JAVASCRIPT_EXPRESSION')), ('p_triggering_expression', q('this.browserEvent.which === 13'))],
+             [('p_bind_type', q('bind')), ('p_bind_event_type', q('keyup'))], [refresh],
+             'VC_SEARCH KEY-EXEQRY (Enter in the search text; f345 AGR1100_SEARCH keyup pattern) / spec 3'),
+            ('%d:da:CLEAR' % pg, 'CLEAR WHEN-BUTTON-PRESSED', 15,
+             [('p_triggering_element_type', q('BUTTON')), ('p_triggering_button_id', ref('%d:btn:CLEAR' % pg))],
+             [('p_bind_type', q('bind')), ('p_bind_event_type', q('click'))],
+             [[('p_action', q('NATIVE_CLEAR')), ('p_affected_elements_type', q('ITEM')), ('p_affected_elements', q('P750101_SEARCH'))], refresh],
+             'VC_SEARCH new search criteria / spec 3')]:
+        nid(ek, 8)
+        A(call('create_page_da_event', [('p_id', ref(ek)), ('p_name', q(name)), ('p_event_sequence', str(seq))] + trig + extra
+               + [('p_da_event_comment', src(s))]))
+        for i, a in enumerate(acts, 1):
+            nid('%s:%d' % (ek, i * 10), 9)
+            A(call('create_page_da_action', [('p_id', ref('%s:%d' % (ek, i * 10))), ('p_event_id', ref(ek)), ('p_event_result', q('TRUE')),
+                                             ('p_action_sequence', str(i * 10)), ('p_execute_on_page_init', q('N'))] + a))
+    A(hide_toolbar(pg, 20))
+    return block('application/pages/page_%d' % pg, '\n'.join(P_))
+
 def gen():
     out = [header()]
     W = out.append
@@ -1038,6 +1148,7 @@ def gen():
     W(main_page())
     W(hang_dialog_page())
     W(dec_dialog_page())
+    W(search_page_block())
     W('''prompt --application/end_environment
 begin
 wwv_flow_api.component_end;

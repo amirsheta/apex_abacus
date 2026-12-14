@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS7501   (matches spss7501_spec.sql - f345 standard)
--- Source form : SPSS7501.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 005
+-- Source form : SPSS7501.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 006
 -- Author      : Claude Code     Created: 2026-12-09
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -68,6 +68,9 @@ AS
     c_msg_auto_mode     CONSTANT VARCHAR2(200) := 'تم التحويل إلى التشغيل الآلي';
     c_msg_manual_mode   CONSTANT VARCHAR2(200) := 'تم التحويل إلى التشغيل اليدوي';
     c_msg_saved         CONSTANT VARCHAR2(200) := 'تم حفظ إجراء الفحص';
+    c_msg_ard_setting   CONSTANT VARCHAR2(200) := 'إعداد خادم التقارير غير معرف (SC_PORT_SETTING 999): ';
+    c_print_after_save  CONSTANT VARCHAR2(200) := 'طباعة نتيجة فحص الحاوية';          -- POST-DATABASE-COMMIT P_MODULE_NAME
+    c_print_function    CONSTANT VARCHAR2(200) := 'تقرير نتيجة فحص الحاوية بالأشعة';  -- SC_SYSTEM_OBJECTS 5903 (SPSS8956)
 
     -- =========================================================================
     -- PRIVATE HELPERS
@@ -143,6 +146,39 @@ AS
     BEGIN
         RETURN xray_flag('XRAY_CNFRM_USR_EXIST', 'N');
     END confirm_user_exists;
+
+    -- REP.Run_Product SPSS8956 -> ardpdf link of SPSS8956_ARD.ARD_SPSS8956 (as SPSS6510.ard_link); the parameters in
+    -- the order of the RDF user parameters (plsql/SPSS7501/SPSS8956_ARD_spec.sql)
+    FUNCTION inspection_result_link (p_vc            IN vssl_cntnrs%ROWTYPE,
+                                     p_dcltn_isn     IN VARCHAR2,
+                                     p_curr_port_cd  IN NUMBER,
+                                     p_dcltn_mode    IN NUMBER,
+                                     p_module_name   IN VARCHAR2) RETURN VARCHAR2
+    IS
+        v_url    VARCHAR2(4000);
+        v_values apex_t_varchar2;
+        FUNCTION setting (p_name IN VARCHAR2) RETURN VARCHAR2 IS
+            v_value sc_port_setting.var_value%TYPE;
+        BEGIN
+            SELECT MAX(s.var_value) INTO v_value FROM sc_port_setting s
+             WHERE s.port_cd = 99 AND s.sysobj_id = 999 AND s.var_name = setting.p_name;
+            IF v_value IS NULL THEN
+                FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_ard_setting || p_name);
+            END IF;
+            RETURN v_value;
+        END setting;
+    BEGIN
+        v_values := apex_t_varchar2(TO_CHAR(p_curr_port_cd), p_dcltn_isn, p_vc.cntnr_mrk, TO_CHAR(p_vc.mfst_type),
+                                    TO_CHAR(p_vc.mfst_nbr), TO_CHAR(p_vc.mfst_dt, 'YYYY-MM-MI'), TO_CHAR(p_vc.cntnr_seq),
+                                    TO_CHAR(p_vc.port_cd), TO_CHAR(p_dcltn_mode), p_module_name, NULL);
+        v_url := setting('ARD_URL');
+        v_url := v_url || CASE WHEN INSTR(v_url, '?') > 0 THEN CHR(38) ELSE '?' END
+                 || 'func_name=LIB_APX_USR.SPSS8956_ARD.ARD_SPSS8956';
+        FOR i IN 1 .. v_values.COUNT LOOP
+            v_url := v_url || CHR(38) || 'P_PARAMETER' || i || '=' || UTL_URL.ESCAPE(v_values(i), TRUE, 'UTF-8');
+        END LOOP;
+        RETURN v_url || CHR(38) || 'DsName=' || UTL_URL.ESCAPE(setting('ARD_DSNAME'), TRUE, 'UTF-8');
+    END inspection_result_link;
 
     -- a customs setting as a number (NVL(gnrl.get_customs_setting(x, n), 0))
     FUNCTION setting_number (p_name IN VARCHAR2, p_group IN NUMBER) RETURN NUMBER
@@ -1856,9 +1892,16 @@ AS
                                  P_INSPCT_DCLTN_ISN   IN     NUMBER,
                                  P_CURR_PORT_CD       IN     NUMBER,
                                  SSO_APP_USER         IN     VARCHAR2,
+                                 P_OPRTN_MODE         IN     NUMBER,
+                                 P_DCLTN_MODE         IN     NUMBER,
+                                 P_SDO_DCLTN_ISN      IN     VARCHAR2,
+                                 P_PRINT_URL             OUT VARCHAR2,
                                  P_MESSAGE            IN OUT VARCHAR2)
     IS
-        v_vc vssl_cntnrs%ROWTYPE := open_cntnr(P_PAGE_PK);
+        v_vc      vssl_cntnrs%ROWTYPE := open_cntnr(P_PAGE_PK);
+        v_print   BOOLEAN := FALSE;
+        v_result1 NUMBER;
+        v_result3 NUMBER;
     BEGIN
         INSERT INTO vssl_cntnr_inspcts (port_cd, mfst_type, mfst_nbr, mfst_dt, cntnr_seq, inspct_actn_seq,
                                         inspct_actn_date, inspct_actn_time, inspct_actn_cd, inspct_result_cd,
@@ -1872,7 +1915,33 @@ AS
                 VC_INSPCTS_INSERT.P_CURR_PORT_CD, VC_INSPCTS_INSERT.P_AUTO_SELECT_FLAG,
                 VC_INSPCTS_INSERT.P_INSPCT_DCLTN_ISN);
         add_message(P_MESSAGE, c_msg_saved);
-        -- POST-DATABASE-COMMIT: report SPSS8956 + PREPARATION_PRINT_DCLTN are not converted (spec D5)
+        -- FORM.POST-DATABASE-COMMIT: report SPSS8956 (F_PRINT) -> P_PRINT_URL, opened by the page after the redirect.
+        -- PREPARATION_PRINT_DCLTN (declaration print, PRN_DC_AFTR_XRAY) is not converted (spec D5).
+        P_PRINT_URL := NULL;
+        IF P_CURR_PORT_CD <> 75 THEN
+            IF P_OPRTN_MODE = 3 AND confirm_user_exists = 'N' THEN
+                v_print := TRUE;
+            ELSIF P_OPRTN_MODE = 7 AND confirm_user_exists = 'Y' THEN
+                BEGIN
+                    SELECT vi.inspct_result_cd INTO v_result1 FROM vssl_cntnr_inspcts vi
+                     WHERE vi.port_cd = v_vc.port_cd AND vi.mfst_type = v_vc.mfst_type AND vi.mfst_nbr = v_vc.mfst_nbr
+                       AND vi.mfst_dt = v_vc.mfst_dt AND vi.cntnr_seq = v_vc.cntnr_seq AND vi.inspct_actn_cd = 1;
+                EXCEPTION WHEN OTHERS THEN v_result1 := -1;
+                END;
+                BEGIN
+                    SELECT vi.inspct_result_cd INTO v_result3 FROM vssl_cntnr_inspcts vi
+                     WHERE vi.port_cd = v_vc.port_cd AND vi.mfst_type = v_vc.mfst_type AND vi.mfst_nbr = v_vc.mfst_nbr
+                       AND vi.mfst_dt = v_vc.mfst_dt AND vi.cntnr_seq = v_vc.cntnr_seq AND vi.inspct_actn_cd = 3;
+                EXCEPTION WHEN OTHERS THEN v_result3 := -2;
+                END;
+                v_print := (v_result1 = v_result3);
+            END IF;
+            IF v_print AND (NVL(xray_flag('XRAY_PRINT_SUSP_ONLY', 'N'), 'N') <> 'Y'
+                            OR VC_INSPCTS_INSERT.P_INSPCT_RESULT_CD NOT IN ('0', '1')) THEN
+                P_PRINT_URL := inspection_result_link(v_vc, VC_INSPCTS_INSERT.P_SDO_DCLTN_ISN, P_CURR_PORT_CD,
+                                                      P_DCLTN_MODE, c_print_after_save);
+            END IF;
+        END IF;
     END VC_INSPCTS_INSERT;
 
     -- =========================================================================
@@ -1913,7 +1982,10 @@ AS
                              P_RESULT_ENTERABLE IN     VARCHAR2,
                              P_SDO_DCLTN_ISN    IN     VARCHAR2,
                              P_CALL_URL            OUT VARCHAR2,
-                             P_CALL_TARGET         OUT VARCHAR2)
+                             P_CALL_TARGET         OUT VARCHAR2,
+                             P_OPRTN_MODE       IN     NUMBER DEFAULT NULL,
+                             P_DCLTN_MODE       IN     NUMBER DEFAULT NULL,
+                             P_CURR_PORT_CD     IN     NUMBER DEFAULT NULL)
     IS
         v_code    VARCHAR2(50) := UPPER(TRIM(FUNCTION_CODE));
         v_confirm VARCHAR2(4000);
@@ -1939,8 +2011,17 @@ AS
             P_CALL_TARGET := 'URL';
             RETURN;
         END IF;
-        IF v_code IN ('SHOW_OCR', 'INBOUND_REQ', 'PRINT_INSPCT_RESULT', 'DSP_CNTNR_XRAY_IMG', 'MOD_CALL_BACK') THEN
-            -- OCR_SPSS01 / report SPSS8956 (own sessions), the called forms / reports of TMPLT_MOD_CALL (spec D4)
+        IF v_code = 'PRINT_INSPCT_RESULT' THEN        -- EXEC_FUNS: TMPLT_MOD_CALL report SPSS8956 (modes 3 / 4 / 7)
+            IF NVL(CALL_FUNCTION.P_OPRTN_MODE, 0) NOT IN (3, 4, 7) THEN
+                FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_fun_disabled);
+            END IF;
+            P_CALL_URL := inspection_result_link(open_cntnr(P_PAGE_PK), CALL_FUNCTION.P_SDO_DCLTN_ISN,
+                                                 CALL_FUNCTION.P_CURR_PORT_CD, CALL_FUNCTION.P_DCLTN_MODE, c_print_function);
+            P_CALL_TARGET := '_blank';
+            RETURN;
+        END IF;
+        IF v_code IN ('SHOW_OCR', 'INBOUND_REQ', 'DSP_CNTNR_XRAY_IMG', 'MOD_CALL_BACK') THEN
+            -- OCR_SPSS01 (own session), the called forms / reports of TMPLT_MOD_CALL (spec D4)
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_not_converted);
         END IF;
         P_CALL_TARGET := 'SUBMIT';

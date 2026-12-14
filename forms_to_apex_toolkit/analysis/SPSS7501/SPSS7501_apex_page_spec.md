@@ -187,3 +187,15 @@ Remaining in D4: ocr_SPSS01 (full update form with images) and report SPSS8956 (
 | D15 | RDF stamp images B_20 / B_24 / B_21 / B_23 (Oracle Reports internal image format) | text stamp with the result meaning, green / red by the same format triggers | to confirm |
 | D16 | AfterPForm COPIES = SC_PORT_SETTING X-RAY-PRINT-RESULT; DESTYPE PRINTER | one PDF in a new tab (window.open on page load after the save - the browser may block the popup), copies chosen when printing | to confirm |
 | D17 | TMPLT_MOD_CALL report name / number for PRINT_INSPCT_RESULT | title 'تقرير نتيجة فحص الحاوية بالأشعة' (SC 5903), report no empty | to confirm |
+
+LOV_APX 048 (2026-12-13): LOV_CNTNR_DATA_CMPLT / LOV_CNTNR_TRNST_DATA rendering error fixed (the last-inspection subquery was passed to HIJRI_TEXT_SQL, DBMS_ASSERT.QUALIFIED_SQL_NAME → ORA-44004). HIJRI_TEXT_SQL takes a column name only.
+
+## Search page 750101 SPSS7501_SEARCH (user decision 2026-12-13) — addition, Forms has no search screen
+
+- Rows: containers of `VSSL_CNTNRS` in port `:P_CURR_PORT_CD` with a `VSSL_CNTNR_INSPCTS` row; columns mark (link), manifest, manifest date (Hijri), container seq, last action seq / date / action / result (names from the page's static lists). No ORDER BY, no grid sorting (rule 3c); every row on opening + one optional search text (rule 3b).
+- Row link: `f?p=...:7501:...:SEARCH_LINK:...:P0_PAGE_PK:P7501_SEARCH_CNTNR:&CNTNR_MRK.` - clears only P0_PAGE_PK, sets the mark; the Before Header process `SEARCH_CNTNR KEY-NEXT-ITEM` now also runs on request SEARCH_LINK, so the Forms checks (modes, stage, D3 message) still apply.
+- 2026-12-13 (ORA-01652 TEMP / ORA-12801 on opening, whole table): the list is limited to an inspection period P750101_FROM_DATE / TO_DATE (Hijri, default today-30 .. today, Before Header process INSPECTION PERIOD); last action by NOT EXISTS a later INSPCT_ACTN_SEQ instead of a correlated MAX over the whole table. Needs an index on VSSL_CNTNR_INSPCTS (PORT_CD, INSPCT_ACTN_DATE) to be fast - DBA to check.
+
+## Opening from the menu (2026-12-13, user)
+- Application process MODULE NAME (`scripts/module_name.py`, `MENU_RESET_FORMS = ['SPSS7501']`): a menu link (SYSOBJ_ID of this form) clears the page cache of 7501 and P0_PAGE_PK, so the page opens empty; reloads after save / functions keep the record.
+- Package 006: `SEARCH_CNTNR_KEY_NEXT_ITEM` no longer raises (FORMS_APX.FORM_TRIGGER_FAILURE) for "not selected" / "wrong stage": `apex_error.add_error` in the notification + RETURN with P_PAGE_PK NULL, so the page still opens.

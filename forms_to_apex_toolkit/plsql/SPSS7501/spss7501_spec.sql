@@ -34,6 +34,8 @@
 --               the grids / Form region read CHARTOROWID(:P0_PAGE_PK) (ORA-01410 for a ROWID with + or /)
 --               2026-12-13 Claude Code 003 review 13-12-2026: INSPCT_ACTN_CD / INSPCT_RESULT_CD / REINSPCT_RSNS
 --               (static LOV values) VARCHAR2; VC_INSPCTS_PRE_INSERT recomputes INSPCT_ACTN_SEQ (IN OUT, not typed)
+--               2026-12-13 Claude Code 006 SEARCH_CNTNR_KEY_NEXT_ITEM: apex_error.add_error instead of a raise (the page
+--                    opens with the message in the notification, user request)
 --               2026-12-13 Claude Code 005 LOV form LOV_INSPCT_DEC_CNTNR: CALL_FUNCTION P_SDO_DCLTN_ISN, dialog 750103
 --               2026-12-13 Claude Code 004 spec D1: XRAY_TIMER_INTERVAL + NEW_XRAY_CONTAINER for the page timer
 --               (FORM.WHEN-TIMER-EXPIRED CHECK_NEW_CNTNR); CHECK_NEW_CNTNR unchanged (page load + its messages)

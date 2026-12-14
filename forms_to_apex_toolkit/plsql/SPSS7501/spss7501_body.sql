@@ -1260,7 +1260,9 @@ AS
         END IF;
         v_rowid := find_container(P_SEARCH_CNTNR, P_PORT_CD, P_DCLTN_ISN, P_DCLTN_MODE);
         IF v_rowid IS NULL THEN
-            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_not_selected);
+            apex_error.add_error(p_message => c_msg_not_selected,   -- Forms FORM_TRIGGER_FAILURE (user 2026-12-13: no raise)
+                                 p_display_location => apex_error.c_inline_in_notification);
+            RETURN;
         END IF;
         SELECT vc.* INTO v_vc FROM vssl_cntnrs vc WHERE vc.ROWID = v_rowid;
         IF v_vc.mfst_type = 2 THEN
@@ -1278,7 +1280,9 @@ AS
         END IF;
         v_auto := xray_sea.is_xray_auto_selected(P_CURR_PORT_CD, P_SEARCH_CNTNR);
         IF v_auto <> 1 AND declaration_ready(v_vc, P_DCLTN_MODE) = 0 THEN
-            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_wrong_stage);
+            apex_error.add_error(p_message => c_msg_wrong_stage,   -- Forms FORM_TRIGGER_FAILURE (user 2026-12-13: no raise)
+                                 p_display_location => apex_error.c_inline_in_notification);
+            RETURN;
         END IF;
         P_PAGE_PK := TRANSLATE(ROWIDTOCHAR(v_rowid), '+/', '-_');
     END SEARCH_CNTNR_KEY_NEXT_ITEM;

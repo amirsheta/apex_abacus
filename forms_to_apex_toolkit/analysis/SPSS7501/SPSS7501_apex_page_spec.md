@@ -199,3 +199,12 @@ LOV_APX 048 (2026-12-13): LOV_CNTNR_DATA_CMPLT / LOV_CNTNR_TRNST_DATA rendering 
 ## Opening from the menu (2026-12-13, user)
 - Application process MODULE NAME (`scripts/module_name.py`, `MENU_RESET_FORMS = ['SPSS7501']`): a menu link (SYSOBJ_ID of this form) clears the page cache of 7501 and P0_PAGE_PK, so the page opens empty; reloads after save / functions keep the record.
 - Package 006: `SEARCH_CNTNR_KEY_NEXT_ITEM` no longer raises (FORMS_APX.FORM_TRIGGER_FAILURE) for "not selected" / "wrong stage": `apex_error.add_error` in the notification + RETURN with P_PAGE_PK NULL, so the page still opens.
+- 2026-12-14: BH process PARAMETERS INITIAL VALUES (seq 22) = Forms ParameterInitializeValue (OPRTN 1, WORK 0, DCLTN 0) when MODULE NAME did not know the module (page opened without SYSOBJ_ID / P7501_MODULE_ID).
+
+## Search page 750101 = three lists (user request 2026-12-14)
+The search Popup LOVs `P7501_SEARCH_INSP_CNTNR` (LOV_CNTNRS_INSP) and `P7501_SEARCH_XRAY_CNTNR` (LOV_XRAY_STATION_CNTNRS) are removed, with their DAs and shared LOVs. Page 750101 is one UNION ALL with a column "القائمة":
+1. "فحص في الفترة" - containers of the user's port with an inspection action in the period (last action);
+2. "حاويات البيان المحالة للفحص" - LOV form LOV_CNTNRS_INSP, only when SPSS7501 was opened for a declaration (P7501_P_DCLTN_ISN);
+3. "تنتظر نتيجة الأشعة على الجهاز" - LOV form LOV_XRAY_CNTNRS, only in the automatic work mode (station XRAY_WS_ID2, status XRAY_REC_STATUS).
+The caller values are copied into hidden items P750101_DCLTN_ISN / PORT_CD / WORK_MODE / WS_ID / REC_STATUS by the Before Header process INSPECTION PERIOD. LOV_APX functions LOV_CNTNRS_INSP and LOV_XRAY_STATION_CNTNRS stay in the package, unused by pages.
+- 2026-12-14 package 007: ADJ_FUNS returns the codes separated by ',' (f345 Page Functions list splits by ','; it returned ':A:B:', so no function matched).

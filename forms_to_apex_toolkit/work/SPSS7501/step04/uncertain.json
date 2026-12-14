@@ -4,7 +4,6 @@
  "IG Display Only column p_attribute_05 'HTML' (Format HTML, RESULT_COLOR; f345 / f202604 use PLAIN only)",
  "IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog",
  "IG region display condition EXPRESSION in a Tabs Container (as SPSS2110 VSSL_PSNGR_STATS)",
- "NATIVE_SHOW / NATIVE_HIDE / NATIVE_SET_FOCUS with p_affected_elements items (f345 hides a region only)",
  "Popup LOV p_lov_cascade_parent_items + p_ajax_optimize_refresh Y (as the real 21.2 export f202604, page 2210 DCLTN_STA_CD)",
  "Region Display Selector: NATIVE_DISPLAY_SELECTOR p_attribute_01 STANDARD / 02 Y / 03 N, template Tabs Container (as SPSS6100)",
  "Tabs Container CG_M_TAB_1 (REGION_TABS) with static tab children in the slot SUB_REGIONS and read-only grids inside the tabs",

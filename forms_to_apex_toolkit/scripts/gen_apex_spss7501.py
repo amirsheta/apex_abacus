@@ -39,19 +39,6 @@ TABS_OPTIONS = '#DEFAULT#:t-TabsRegion-mod--simple'
 gen_common.load(globals(), 'head')   # ROOT, check modules, PKG / OUT, f345 ids, shared constants
 
 LOVS = [   # name, LOV_APX call, list columns (Popup LOV), source
-    ('LOV_CNTNRS_INSP', lov_apx.call('LOV_CNTNRS_INSP', P_PORT_ITEM='P7501_P_PORT_CD', P_DCLTN_ISN_ITEM='P7501_P_DCLTN_ISN'),
-     [('D', 'العلامة المميزة', 'VARCHAR2'), ('CNTNR_MRK', 'رقم الحاوية', 'VARCHAR2'), ('MFST_TYPE', 'نوع المانفيست', 'NUMBER'),
-      ('MFST_NBR', 'رقم المانفيست', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
-      ('CNTNR_SEQ', 'مسلسل الحاوية', 'NUMBER'), ('INSPCT_ACTN_SEQ', 'تسلسل الفحص', 'NUMBER'),
-      ('INSPCT_ACTN_CD', 'طريقة الفحص', 'NUMBER'), ('INSPCT_RESULT_CD', 'نتيجة الفحص', 'NUMBER')],
-     'SEARCH_BLK.INSP_LOV -> PU CALL_LOV_CNTNRS_INSP -> LOV form LOV_CNTNRS_INSP (inspection containers of the '
-     'declaration; R = :GLOBAL.CNTNR_MRK)'),
-    ('LOV_XRAY_STATION_CNTNRS', lov_apx.call('LOV_XRAY_STATION_CNTNRS', P_WS_ITEM='P7501_XRAY_WS_ID2',
-                                             P_STATUS_ITEM='P7501_XRAY_REC_STATUS'),
-     [('D', 'علامة الحاوية', 'VARCHAR2'), ('MFST_NBR', 'المانفيست', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
-      ('CNTNR_SEQ', 'م.حاوية', 'NUMBER'), ('ENTRY_DATE_TIME', 'وقت الفحص', 'VARCHAR2'),
-      ('XRAY_SCAN_ID', 'رقم الفحص', 'VARCHAR2'), ('CSTMS_WS_ID', 'جهاز الفحص', 'VARCHAR2')],
-     'PU CALL_LOV_XRAY_CNTNR -> LOV form LOV_XRAY_CNTNRS (containers waiting for a result on the station; R = :GLOBAL.CNTNR_MRK)'),
     ('LOV_CNTNR_DATA_CMPLT', lov_apx.call('LOV_CNTNR_DATA_CMPLT', P_FROM_DATE_ITEM='P7501_INSPCT_FROM_DATE',
                                           P_TO_DATE_ITEM='P7501_INSPCT_TO_DATE', P_WS_ITEM='P_GLOBAL_V_WS_ID'),
      [('D', 'رقم الحاوية', 'VARCHAR2'), ('MFST_NBR', 'رقم المانفيست', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
@@ -115,15 +102,6 @@ SEARCH_ITEMS = [
      dict(maxlen=200, persistent=True,
           src='SEARCH_BLK.SEARCH_CNTNR (Required; KEY-NEXT-ITEM finds the container; CGSO$CHAR_EN_CAP upper case; automatic '
               'work mode 1: the mark comes from the work station - CHECK_NEW_CNTNR, item locked by DA SEARCH_CNTNR LOCK)')),
-    (R_SEARCH, 'SEARCH_INSP_CNTNR', None, 'NATIVE_POPUP_LOV', 'قائمة الحاويات', None, False, 3,
-     dict(lov='LOV_CNTNRS_INSP',
-          src='SEARCH_BLK.INSP_LOV (button, visible with more than one container of the declaration: PU '
-              'CALL_LOV_CNTNRS_INSP = LOV form LOV_CNTNRS_INSP; the chosen :GLOBAL.CNTNR_MRK goes to SEARCH_CNTNR and '
-              'VC is queried - DA SEARCH_INSP_CNTNR WHEN-BUTTON-PRESSED; hidden by DA INSP_LOV HIDE)')),
-    (R_SEARCH, 'SEARCH_XRAY_CNTNR', None, 'NATIVE_POPUP_LOV', 'الحاويات التي تنتظر نتيجة على الجهاز', None, False, 2,
-     dict(lov='LOV_XRAY_STATION_CNTNRS',
-          src='PU CALL_LOV_XRAY_CNTNR (LOV form LOV_XRAY_CNTNRS: CHECK_NEW_CNTNR finds several images of the station; '
-              'automatic work mode only - DA SEARCH_XRAY_CNTNR HIDE; the choice -> SEARCH_CNTNR + EXECUTE_QUERY)')),
     (R_SEARCH, 'CNTNR_COUNT', None, 'NATIVE_TEXT_FIELD', 'عدد الحاويات', None, False, 2,
      dict(src='SEARCH_BLK.CNTNR_COUNT (non-database, containers of the declaration - DECLARATION POST-QUERY)')),
     (R_SEARCH, 'CLEARED_CNTNRS', None, 'NATIVE_TEXT_FIELD', 'المفسوح', None, False, 2,
@@ -442,6 +420,12 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
     ('BEFORE_HEADER', 20, 'PARAMETERS',
      ":P7501_MODULE_ID := FORMS_APX.GET_MODULE_ID(P_MODULE_ID => :P7501_MODULE_ID, FORM_NAME => 'SPSS7501');", None,
      'f345 module id of the Page Functions list', None, None),
+    ('BEFORE_HEADER', 22, 'PARAMETERS INITIAL VALUES',
+     ":P7501_P_OPRTN_MODE := NVL(:P7501_P_OPRTN_MODE, 1); :P7501_P_WORK_MODE := NVL(:P7501_P_WORK_MODE, 0); "
+     ":P7501_P_DCLTN_MODE := NVL(:P7501_P_DCLTN_MODE, 0);", None,
+     'Forms ParameterInitializeValue (P_OPRTN_MODE=1, P_WORK_MODE=0, P_DCLTN_MODE=0): the application process MODULE '
+     'NAME sets them from SC_PORT_SETTING only when it knows the module (menu link SYSOBJ_ID / P7501_MODULE_ID), '
+     'else NULL (user report 2026-12-14: P_DCLTN_MODE empty)', None, None),
     ('BEFORE_HEADER', 25, 'WHEN-NEW-FORM-INSTANCE',
      "SPSS7501.WHEN_NEW_FORM_INSTANCE(P_PORT_CD => :P7501_P_PORT_CD, P_DCLTN_ISN => :P7501_P_DCLTN_ISN, "
      "P_OPRTN_MODE => :P7501_P_OPRTN_MODE, P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, "
@@ -613,16 +597,6 @@ DAS = [   # name, event, selection, client condition, fire on init, actions, sou
                              "{ $s('P7501_SEARCH_CNTNR', $v('P7501_XRAY_NEW_CNTNR')); " + ENTER_JS + " }")],
      'FORM.WHEN-TIMER-EXPIRED CHECK_NEW_CNTNR: a new container of the station (other than SEARCH_CNTNR) clears the form '
      'and is queried - here SEARCH_CNTNR + EXECUTE_QUERY (spec D1)'),
-    ('INSP_LOV HIDE', 'ready', None, ('SERVER', "NVL(:P7501_INSP_LOV_VISIBLE, 'N') <> 'Y'"), True,
-     [dict(action='NATIVE_HIDE', items='P7501_SEARCH_INSP_CNTNR')],
-     'SEARCH_BLK.INSP_LOV (WHEN-NEW-FORM-INSTANCE: SET_ITEM_PROPERTY VISIBLE false unless the declaration has more than '
-     'one container; hidden by a page-load DA, CLAUDE.md 3k)'),
-    ('SEARCH_XRAY_CNTNR HIDE', 'ready', None, ('SERVER', 'NOT (' + AUTO + ')'), True,
-     [dict(action='NATIVE_HIDE', items='P7501_SEARCH_XRAY_CNTNR')],
-     'PU CALL_LOV_XRAY_CNTNR (only in the automatic work mode, CHECK_NEW_CNTNR - spec D4)'),
-    ('SEARCH_XRAY_CNTNR CHANGE', 'change', ('ITEM', 'P7501_SEARCH_XRAY_CNTNR'), ('NOT_NULL', None), False,
-     [dict(action='JS', code="$s('P7501_SEARCH_CNTNR', $v('P7501_SEARCH_XRAY_CNTNR'));\n" + ENTER_JS)],
-     'PU CALL_LOV_XRAY_CNTNR (:SEARCH_CNTNR := :GLOBAL.CNTNR_MRK; EXECUTE_QUERY)'),
     ('SEARCH_CMPLT_CNTNR CHANGE', 'change', ('ITEM', 'P7501_SEARCH_CMPLT_CNTNR'), ('NOT_NULL', None), False,
      [dict(action='JS', code="$s('P7501_SEARCH_CNTNR', $v('P7501_SEARCH_CMPLT_CNTNR'));\n" + ENTER_JS)],
      'PU DISP_COMPLETE_CNTNRS_SCREEN (:SEARCH_CNTNR := :GLOBAL.CNTNR_MRK - spec D14)'),
@@ -630,9 +604,6 @@ DAS = [   # name, event, selection, client condition, fire on init, actions, sou
      [dict(action='JS', code="$s('P7501_EXCEPTION_RESULT_4', '1'); $s('P7501_SEARCH_CNTNR', $v('P7501_SEARCH_TRNST_CNTNR'));\n"
                              + ENTER_JS)],
      'PU DISP_CMPLT_CNTNRS_TRNST (:SEARCH_CNTNR := :GLOBAL.CNTNR_MRK; LOV form sets :GLOBAL.EXCEPTION_RESULT_4 := 1)'),
-    ('SEARCH_INSP_CNTNR WHEN-BUTTON-PRESSED', 'change', ('ITEM', 'P7501_SEARCH_INSP_CNTNR'), ('NOT_NULL', None), False,
-     [dict(action='JS', code="$s('P7501_SEARCH_CNTNR', $v('P7501_SEARCH_INSP_CNTNR'));\n" + ENTER_JS)],
-     'SEARCH_BLK.INSP_LOV.WHEN-BUTTON-PRESSED (CALL_LOV_CNTNRS_INSP: :SEARCH_CNTNR := :GLOBAL.CNTNR_MRK, EXECUTE_QUERY)'),
     ('SEARCH_CNTNR LOCK', 'ready', None, ('SERVER', AUTO), True, [dict(action='LOCK', items='P7501_SEARCH_CNTNR')],
      'SEARCH_BLK.SEARCH_CNTNR (automatic work mode 1: the mark comes from the work station; locked, still submitted)'),
     ('INSPCT_RESULT_CD LOCK', 'ready', None, ('SERVER', NO_RESULT), True,
@@ -1043,14 +1014,20 @@ def _decode(column, lov):
     return 'DECODE(%s, %s)' % (column, ', '.join("%s, '%s'" % (v, n) for n, v in values))
 
 
+# three lists in one page (user request 2026-12-14: no search Popup LOVs on page 7501):
+#   1 the containers inspected in the period in the user's port (search page of 2026-12-13);
+#   2 LOV form LOV_CNTNRS_INSP: the containers of the caller's declaration sent for inspection (only with a declaration);
+#   3 LOV form LOV_XRAY_CNTNRS: the X-ray images waiting for a result on the station (automatic work mode only).
+_VC_JOIN = ('vc.port_cd = {a}.port_cd AND vc.mfst_type = {a}.mfst_type AND vc.mfst_nbr = {a}.mfst_nbr '
+            'AND vc.mfst_dt = {a}.mfst_dt AND vc.cntnr_seq = {a}.cntnr_seq')
 SEARCH_SQL = '\n'.join([
-    '-- containers sent for inspection in the port of the user, last action in the inspection period (default the last',
-    '-- 30 days - ORA-01652 TEMP on the whole table, user report 2026-12-13); one search text over the shown columns.',
+    '-- one search text over the shown columns (rule 3b); no ORDER BY (rule 3c)',
     'SELECT x.*',
-    '  FROM (SELECT vc.cntnr_mrk, vc.mfst_nbr, TO_CHAR(vc.mfst_dt, :HIJRI_DATE_FORMAT) AS mfst_dt, vc.cntnr_seq,',
-    '               ci.inspct_actn_seq, TO_CHAR(ci.inspct_actn_date, :HIJRI_DATE_FORMAT) AS inspct_actn_date,',
+    "  FROM (SELECT 'فحص في الفترة' AS list_name, vc.cntnr_mrk, vc.mfst_nbr, TO_CHAR(vc.mfst_dt, :HIJRI_DATE_FORMAT) AS mfst_dt,",
+    '               vc.cntnr_seq, ci.inspct_actn_seq, TO_CHAR(ci.inspct_actn_date, :HIJRI_DATE_FORMAT) AS inspct_actn_date,',
     '               ' + _decode('ci.inspct_actn_cd', 'LOV_INSPECTION_ACTIONS') + ' AS inspct_actn,',
-    '               ' + _decode('ci.inspct_result_cd', 'LOV_INSPECTION_RESULTS') + ' AS inspct_result',
+    '               ' + _decode('ci.inspct_result_cd', 'LOV_INSPECTION_RESULTS') + ' AS inspct_result,',
+    '               NULL AS xray_scan_id, NULL AS cstms_ws_id',
     '          FROM vssl_cntnr_inspcts ci, vssl_cntnrs vc',
     '         WHERE ci.port_cd = :P_CURR_PORT_CD',
     '           AND ci.inspct_actn_date >= (SELECT FORMS_APX.HIJRI_TEXT_TO_DATE(:P750101_FROM_DATE) FROM dual)',
@@ -1059,16 +1036,55 @@ SEARCH_SQL = '\n'.join([
     '                            WHERE l.port_cd = ci.port_cd AND l.mfst_type = ci.mfst_type AND l.mfst_nbr = ci.mfst_nbr',
     '                              AND l.mfst_dt = ci.mfst_dt AND l.cntnr_seq = ci.cntnr_seq',
     '                              AND l.inspct_actn_seq > ci.inspct_actn_seq)',
-    '           AND vc.port_cd = ci.port_cd AND vc.mfst_type = ci.mfst_type AND vc.mfst_nbr = ci.mfst_nbr',
-    '           AND vc.mfst_dt = ci.mfst_dt AND vc.cntnr_seq = ci.cntnr_seq) x',
-    " WHERE (:P750101_SEARCH IS NULL OR INSTR(UPPER(x.cntnr_mrk || '|' || x.mfst_nbr || '|' || x.mfst_dt || '|' ||",
-    "                   x.inspct_actn || '|' || x.inspct_result), UPPER(TRIM(:P750101_SEARCH))) > 0)"])
+    '           AND ' + _VC_JOIN.format(a='ci'),
+    '        UNION ALL',
+    "        SELECT 'حاويات البيان المحالة للفحص', vc.cntnr_mrk, vc.mfst_nbr, TO_CHAR(vc.mfst_dt, :HIJRI_DATE_FORMAT),",
+    '               vc.cntnr_seq, vci.inspct_actn_seq, TO_CHAR(vci.inspct_actn_date, :HIJRI_DATE_FORMAT),',
+    '               ' + _decode('vci.inspct_actn_cd', 'LOV_INSPECTION_ACTIONS') + ',',
+    '               ' + _decode('vci.inspct_result_cd', 'LOV_INSPECTION_RESULTS') + ', NULL, NULL',
+    '          FROM vssl_cntnr_inspcts vci, vssl_cntnrs vc',
+    '         WHERE :P750101_DCLTN_ISN IS NOT NULL   -- LOV_CNTNRS_INSP: only for the declaration of the caller',
+    '           AND ' + _VC_JOIN.format(a='vci'),
+    '           AND ((vci.inspct_actn_cd = 5 AND vci.inspct_result_cd = 8',
+    '                 AND (vci.dcltn_isn = :P750101_DCLTN_ISN OR vci.dcltn_isn IS NULL))',
+    '                OR (vci.inspct_actn_cd = 1 AND vci.inspct_result_cd = 2))',
+    '           AND (vci.port_cd, vci.mfst_type, vci.mfst_nbr, vci.mfst_dt, vci.cntnr_seq) IN (',
+    '               SELECT c.port_cd, c.mfst_type, c.mfst_nbr, c.mfst_dt, c.cntnr_seq',
+    '                 FROM sea_dlvy_orders o, sea_dlvy_items i, vssl_bl_items bi, vssl_cntnrs c',
+    '                WHERE o.port_cd = :P750101_PORT_CD AND o.dcltn_isn = :P750101_DCLTN_ISN',
+    '                  AND o.port_cd = i.port_cd AND o.shpg_agnt_nbr = i.shpg_agnt_nbr AND o.do_nbr = i.do_nbr',
+    '                  AND o.do_iss_dt = i.do_iss_dt AND i.mfst_port_cd = bi.port_cd AND i.mfst_type = bi.mfst_type',
+    '                  AND i.mfst_nbr = bi.mfst_nbr AND i.mfst_dt = bi.mfst_dt AND i.bl_seq = bi.bl_seq',
+    '                  AND i.item_seq = bi.item_seq AND bi.port_cd = c.port_cd AND bi.mfst_type = c.mfst_type',
+    '                  AND bi.mfst_nbr = c.mfst_nbr AND bi.mfst_dt = c.mfst_dt AND bi.cntnr_seq = c.cntnr_seq',
+    '               UNION ALL',
+    '               SELECT c.port_cd, c.mfst_type, c.mfst_nbr, c.mfst_dt, c.cntnr_seq',
+    '                 FROM vssl_bl_items bi, vssl_bls b, vssl_cntnrs c',
+    '                WHERE b.port_cd = :P750101_PORT_CD AND b.dcltn_isn = :P750101_DCLTN_ISN',
+    '                  AND bi.port_cd = b.port_cd AND bi.mfst_nbr = b.mfst_nbr AND bi.mfst_type = b.mfst_type',
+    '                  AND bi.mfst_dt = b.mfst_dt AND bi.bl_seq = b.bl_seq AND bi.cntnr_seq IS NOT NULL',
+    '                  AND bi.port_cd = c.port_cd AND bi.mfst_type = c.mfst_type AND bi.mfst_nbr = c.mfst_nbr',
+    '                  AND bi.mfst_dt = c.mfst_dt AND bi.cntnr_seq = c.cntnr_seq)',
+    '        UNION ALL',
+    "        SELECT 'تنتظر نتيجة الأشعة على الجهاز', vc.cntnr_mrk, x.mfst_nbr, TO_CHAR(x.mfst_dt, :HIJRI_DATE_FORMAT),",
+    '               x.cntnr_seq, NULL, TO_CHAR(x.entry_date_time, :GREGORIAN_DATETIME_FORMAT), NULL, NULL,',
+    '               x.xray_scan_id, x.cstms_ws_id',
+    '          FROM xray_cntnr_inspcts x, vssl_cntnrs vc',
+    "         WHERE :P750101_WORK_MODE = '1'   -- LOV_XRAY_CNTNRS: automatic work mode only",
+    '           AND ' + _VC_JOIN.format(a='x'),
+    '           AND (x.cstms_ws_id = :P750101_WS_ID OR :P750101_WS_ID IS NULL)',
+    '           AND (x.rec_status_cd = :P750101_REC_STATUS OR :P750101_REC_STATUS IS NULL)) x',
+    " WHERE (:P750101_SEARCH IS NULL OR INSTR(UPPER(x.list_name || '|' || x.cntnr_mrk || '|' || x.mfst_nbr || '|' ||",
+    "                   x.mfst_dt || '|' || x.inspct_actn || '|' || x.inspct_result || '|' || x.xray_scan_id),",
+    '                   UPPER(TRIM(:P750101_SEARCH))) > 0)'])
 
 SEARCH_COLUMNS = [
+    ('LIST_NAME', 'القائمة', 'VARCHAR2', 'text'),
     ('CNTNR_MRK', 'رقم الحاوية', 'VARCHAR2', 'link'), ('MFST_NBR', 'رقم المانفيست', 'NUMBER', 'text'),
     ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2', 'text'), ('CNTNR_SEQ', 'م.حاوية', 'NUMBER', 'text'),
-    ('INSPCT_ACTN_SEQ', 'مسلسل آخر عملية', 'NUMBER', 'text'), ('INSPCT_ACTN_DATE', 'تاريخ آخر عملية', 'VARCHAR2', 'text'),
-    ('INSPCT_ACTN', 'آخر عملية', 'VARCHAR2', 'text'), ('INSPCT_RESULT', 'نتيجتها', 'VARCHAR2', 'text')]
+    ('INSPCT_ACTN_SEQ', 'مسلسل آخر عملية', 'NUMBER', 'text'), ('INSPCT_ACTN_DATE', 'تاريخ العملية / الفحص', 'VARCHAR2', 'text'),
+    ('INSPCT_ACTN', 'العملية', 'VARCHAR2', 'text'), ('INSPCT_RESULT', 'النتيجة', 'VARCHAR2', 'text'),
+    ('XRAY_SCAN_ID', 'رقم الفحص', 'VARCHAR2', 'text'), ('CSTMS_WS_ID', 'جهاز الفحص', 'VARCHAR2', 'text')]
 
 # the link clears P0_PAGE_PK only (the mode items of page 7501 keep their session state) and sends request SEARCH_LINK
 SEARCH_LINK = 'f?p=&APP_ID.:7501:&SESSION.:SEARCH_LINK:&DEBUG.:P0_PAGE_PK:P7501_SEARCH_CNTNR:&CNTNR_MRK.'
@@ -1097,7 +1113,7 @@ def search_page_block():
         ('p_attribute_02', q('TEXT')), ('p_attribute_03', q('Y')),
         ('p_plug_comment', src('VC search criteria as one search text / spec'))]))
     g = dict(key='%d:plug:IG' % pg, block='VC_SEARCH', title='الحاويات', seq=20, uid='750101000201',
-             empty='لا توجد نتائج', sql=SEARCH_SQL, items='P750101_SEARCH,P750101_FROM_DATE,P750101_TO_DATE', cols=SEARCH_COLUMNS,
+             empty='لا توجد نتائج', sql=SEARCH_SQL, items='P750101_SEARCH,P750101_FROM_DATE,P750101_TO_DATE,P750101_DCLTN_ISN,P750101_PORT_CD,P750101_WORK_MODE,P750101_WS_ID,P750101_REC_STATUS', cols=SEARCH_COLUMNS,
              src='VSSL_CNTNRS + last VSSL_CNTNR_INSPCTS row, port P_CURR_PORT_CD; one search text over all columns')
     P_.extend(list_grid(pg, g, None, SEARCH_LINK, search=True))
     A(page_item(pg, crit, 10, dict(
@@ -1108,9 +1124,19 @@ def search_page_block():
             name='P750101_%s' % name, kind='NATIVE_TEXT_FIELD', label=label, hijri=True, span=2, newline=False, persistent=True,
             comment='Source: inspection period of the search (last action date; default today - 30 .. today, '
                     'as LOV_CNTNR_DATA_CMPLT) - the whole table filled TEMP (ORA-01652, user report 2026-12-13)')))
+    for seq, name, s in [(20, 'DCLTN_ISN', ':PARAMETER.P_DCLTN_ISN of SPSS7501 (list 2, LOV_CNTNRS_INSP)'),
+                         (21, 'PORT_CD', ':PARAMETER.P_PORT_CD of SPSS7501 (list 2)'),
+                         (22, 'WORK_MODE', ':PARAMETER.P_WORK_MODE of SPSS7501 (list 3 only in the automatic mode 1)'),
+                         (23, 'WS_ID', ':PARAMETER.P_WS_ID2 of SPSS7501 (list 3, LOV_XRAY_CNTNRS P_CSTMS_WS_ID)'),
+                         (24, 'REC_STATUS', 'V_REC_STATUS_CD of PU CALL_LOV_XRAY_CNTNR (list 3)')]:
+        A(page_item(pg, crit, seq, dict(name='P750101_%s' % name, kind='NATIVE_HIDDEN', value_protected='Y',
+                                        persistent=True, comment='Source: ' + s)))
     A(process('%d:proc:BH:PERIOD' % pg, 20, 'BEFORE_HEADER', 'INSPECTION PERIOD',
               ':P750101_FROM_DATE := NVL(:P750101_FROM_DATE, SPSS7501.INSPECTION_PERIOD_START); '
-              ':P750101_TO_DATE := NVL(:P750101_TO_DATE, FORMS_APX.HIJRI_TEXT(FORMS_APX.CUR_HIJ_DATE));',
+              ':P750101_TO_DATE := NVL(:P750101_TO_DATE, FORMS_APX.HIJRI_TEXT(FORMS_APX.CUR_HIJ_DATE)); '
+              ':P750101_DCLTN_ISN := :P7501_P_DCLTN_ISN; :P750101_PORT_CD := :P7501_P_PORT_CD; '
+              ':P750101_WORK_MODE := :P7501_P_WORK_MODE; :P750101_WS_ID := :P7501_XRAY_WS_ID2; '
+              ':P750101_REC_STATUS := :P7501_XRAY_REC_STATUS;',
               None, 'default inspection period of the search page (LOV_CNTNR_DATA_CMPLT WHEN-NEW-FORM-INSTANCE)'))
     for b, seq, label, icon, css, s in [('SEARCH', 20, 'بحث', 'fa-search', 'cg-b-search', 'refresh of the list'),
                                         ('CLEAR', 30, 'مسح البحث', 'fa-eraser', 'cg-b-clear', 'TOOLBAR.CLEAR_ALL for the search')]:

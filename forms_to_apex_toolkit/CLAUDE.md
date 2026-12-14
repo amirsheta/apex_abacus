@@ -216,7 +216,9 @@ Rules:
    `HEADER TITLE` is removed by the build (all forms are in `SC_SYSTEM_OBJECTS`, export `plsql/Shared/SC_SYSTEM_OBJECTS.md`;
    SPSS2410 has no row of its own and is named by the module its caller passes). Generators keep writing
    `&P<page>_HERO_TITLE.`, the `HEADER TITLE` process and `'&SYS_ANAME.'`; the build rewrites them and refuses leftovers.
-   The same process passes the **module parameters** (user 2026-12-03, as SPSS2110 TMPLT `EXECUTE_FUNCTION`:
+   The **module parameters** are set by the next application process `MODULE PARAMETERS` (Before Header, seq 5, split
+   from `MODULE NAME` by user request 2026-12-14; it reads the module from `P_MODULE_ID` and the menu-link flag from the
+   application item `MODULE_FROM_MENU`, set by `MODULE NAME`, used once). That process passes the **module parameters** (user 2026-12-03, as SPSS2110 TMPLT `EXECUTE_FUNCTION`:
    `for i in c_modudle_parameter(MID) loop ADD_PARAMETER(i.VAR_NAME, i.VAR_VALUE)`): one form opened from several menu
    entries gets the `SC_PORT_SETTING` rows of the entry (`plsql/Shared/SC_PORT_SETTING.md`; SPSS2110 `P_MFST_TYPE` /
    `P_TRNFRD_MFST`, SPSS2120 `P_MOSAFANEH`, SPSS2210 `P_VYG_OPRTN`). Every `VAR_NAME` of any module of the form is set in

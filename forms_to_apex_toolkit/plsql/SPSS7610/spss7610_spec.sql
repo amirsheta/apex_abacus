@@ -19,19 +19,21 @@
 --               PC_VSL_CLRNC_CRTFCTS, PC_VSL_ACTL_DPRLS, PC_VSL_DPRL_RMRKS, CG_REF_CODES; SELECT / INSERT / UPDATE on
 --               PC_VSL_APRVLS; EXECUTE on FORMS_APX.
 -- History     : 2026-12-09 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-14 Claude Code 002 ADJ_FUNS returns the function codes separated by ',' (the f345 Page
+--                    Functions list splits P<page>_ADJ_FUNS by ','; ':' matched no function)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7610 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS7610';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '09-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '14-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

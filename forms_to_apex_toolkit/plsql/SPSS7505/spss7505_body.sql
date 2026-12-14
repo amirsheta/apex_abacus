@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS7505   (matches spss7505_spec.sql - f345 standard)
--- Source form : SPSS7505.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS7505.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-09
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK, parameters named after their binds without
 --        I_ / IO_ / O_; inside SQL every parameter is qualified with its member name; identifiers <= 30 bytes;
@@ -354,7 +354,8 @@ AS
        RETURN VARCHAR2
     IS
     BEGIN
-        RETURN allowed_functions(cntnr_row(P_PAGE_PK));
+        -- f345 Page Functions list: apex_string.split(P7505_ADJ_FUNS, ',') - allowed_functions keeps ':A:B:'
+        RETURN TRIM(BOTH ',' FROM REPLACE(allowed_functions(cntnr_row(P_PAGE_PK)), ':', ','));
     END ADJ_FUNS;
 
     PROCEDURE CHECK_FUNCTION (FUNCTION_CODE  IN     VARCHAR2,

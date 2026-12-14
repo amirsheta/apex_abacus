@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS7610   (matches spss7610_spec.sql - f345 standard)
--- Source form : SPSS7610.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS7610.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-09
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK, parameters named after their binds without
 --        I_ / IO_ / O_; inside SQL every parameter is qualified with its member name; identifiers <= 30 bytes;
@@ -159,9 +159,10 @@ AS
     IS
     BEGIN
         IF pre_arrival(P_PAGE_PK).port_cd IS NULL THEN
-            RETURN ':';
+            RETURN NULL;                                -- no record: no function
         END IF;
-        RETURN ':' || c_function_code || ':';         -- PU ADJ_FUNS is NULL: the function is always enabled
+        RETURN c_function_code;                         -- PU ADJ_FUNS is NULL: the function is always enabled
+                                                        -- (f345 Page Functions list splits by ',')
     END ADJ_FUNS;
 
     PROCEDURE CHECK_FUNCTION (FUNCTION_CODE  IN     VARCHAR2,

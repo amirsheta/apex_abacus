@@ -87,7 +87,7 @@ wwv_flow_api.create_flow(
  p_id=>wwv_flow.g_flow_id
 ,p_owner=>nvl(wwv_flow_application_install.get_schema,'CUSTOMS')
 ,p_name=>nvl(wwv_flow_application_install.get_application_name,'IMPR')
-,p_alias=>nvl(wwv_flow_application_install.get_application_alias,'IMPR')
+,p_alias=>nvl(wwv_flow_application_install.get_application_alias,'IMPR-202530')
 ,p_page_view_logging=>'YES'
 ,p_page_protection_enabled_y_n=>'Y'
 ,p_checksum_salt=>'69BE37AE351CDEE7FC29F6CAF5643D294EED581D8F5E501A13F91DEC5B14BCB3'
@@ -60044,6 +60044,12 @@ wwv_flow_api.create_flow_process(
 '        end;',
 '        :SYSOBJ_ID := null;    -- used once: it never names a later screen',
 '        if l_id is not null then',
+'            -- a form opened from the menu starts empty (Forms opens a new form instance; user request 2026-12-13,',
+'            -- SPSS7501 kept the last container and re-ran its search on opening): MENU_RESET_FORMS of module_name.py',
+'            if l_form in (''SPSS7501'') then',
+'                apex_util.clear_page_cache(:APP_PAGE_ID);',
+'                :P0_PAGE_PK := null;',
+'            end if;',
 '            apex_util.set_session_state(l_item, l_id);',
 '            l_from_menu := ''Y'';',
 '        end if;',
@@ -60118,6 +60124,117 @@ wwv_flow_api.create_flow_process(
 '    end if;',
 '    -- browser title of every main form page (p_step_title &PAGE_TITLE.): change its format here only',
 unistr('    :PAGE_TITLE := l_name || case when :FORM_VERSION is not null then '' | \0627\0644\0625\0635\062F\0627\0631 '' || :FORM_VERSION end;'),
+'    -- the parameters of the module are set by the next application process MODULE PARAMETERS (seq 5)',
+'    :MODULE_FROM_MENU := l_from_menu;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_process_comment=>'Source: CIC_OLB :PARAMETER.P_MODULE_NAME (TITLE.SCREEN_NAME) - header and browser title of every page, user requests 2026-12-03 (scripts/module_name.py)'
+);
+end;
+/
+prompt --application/shared_components/logic/application_processes/module_parameters
+begin
+wwv_flow_api.create_flow_process(
+ p_id=>wwv_flow_api.id(460633361738563890)
+,p_process_sequence=>5
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'MODULE PARAMETERS'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'    l_item  varchar2(100) := ''P'' || :APP_PAGE_ID || ''_MODULE_ID'';',
+'    l_mode  varchar2(30);',
+'    l_form  varchar2(100);',
+'    l_has   number;',
+'    l_id    varchar2(40);',
+'    l_given varchar2(1) := ''N'';     -- Y: the module is known (P_MODULE_ID set by MODULE NAME), not the first module of the form',
+'    l_value varchar2(4000);',
+'    l_from_menu varchar2(1) := ''N'';  -- Y: opened by the link of the menu application (SYSOBJ_ID)',
+'    l_defaults apex_t_varchar2 := apex_t_varchar2();   -- NAME=VALUE: Initial Value of the Forms parameters of the form',
+'    -- Forms parameter X -> application items X / P_X, page items P<page>_X / P<page>_P_X (CLAUDE.md 4a)',
+'    procedure set_parameter(p_name varchar2, p_value varchar2, p_only_null boolean) is',
+'    begin',
+'        for t in (select i.item_name, ''A'' kind',
+'                    from apex_application_items i',
+'                   where i.application_id = :APP_ID',
+'                     and i.item_name in (p_name, ''P_'' || p_name)',
+'                  union',
+'                  select pi.item_name, ''P'' kind',
+'                    from apex_application_page_items pi',
+'                   where pi.application_id = :APP_ID',
+'                     and pi.page_id        = :APP_PAGE_ID',
+'                     and pi.item_name in (''P'' || :APP_PAGE_ID || ''_'' || p_name,',
+'                                          ''P'' || :APP_PAGE_ID || ''_P_'' || p_name)) loop',
+'            -- p_only_null: a value passed by the caller wins; an application item is shared by all forms, so on a',
+'            -- new form instance (menu link) it takes the Initial Value of this form',
+'            if not p_only_null or v(t.item_name) is null or (t.kind = ''A'' and l_from_menu = ''Y'') then',
+'                apex_util.set_session_state(t.item_name, p_value);',
+'            end if;',
+'        end loop;',
+'    end set_parameter;',
+'    function initial_value(p_name varchar2) return varchar2 is',
+'    begin',
+'        for i in 1 .. l_defaults.count loop',
+'            if upper(substr(l_defaults(i), 1, instr(l_defaults(i), ''='') - 1)) = upper(p_name) then',
+'                return substr(l_defaults(i), instr(l_defaults(i), ''='') + 1);',
+'            end if;',
+'        end loop;',
+'        return null;',
+'    end initial_value;',
+'begin',
+'    -- Forms parameters of the screen (scripts/module_name.py): Initial Values + SC_PORT_SETTING rows of the module',
+'    -- that the application process MODULE NAME (seq 4) has chosen',
+'    select max(p.page_mode), max(upper(regexp_substr(p.page_alias, ''^[^-]+'')))',
+'      into l_mode, l_form',
+'      from apex_application_pages p',
+'     where p.application_id = :APP_ID',
+'       and p.page_id        = :APP_PAGE_ID;',
+'    -- opened by the link of the menu application: set by MODULE NAME, used once',
+'    l_from_menu := nvl(:MODULE_FROM_MENU, ''N'');',
+'    :MODULE_FROM_MENU := null;',
+'    -- Initial Value of the ModuleParameters of the form (Forms XML ParameterInitializeValue, scripts/module_name.py',
+'    -- PARAMETER_DEFAULTS; user request 2026-12-14): a parameter not passed keeps its Initial Value',
+'    case l_form',
+'        when ''IMPR1110'' then l_defaults := apex_t_varchar2(''PRSNL_IMPR=0'');',
+'        when ''IMPR1130'' then l_defaults := apex_t_varchar2(''PRSNL_IMPR=0'');',
+'        when ''IMPR1210'' then l_defaults := apex_t_varchar2(''P_FUNCTION_CD=0'');',
+'        when ''SPSS2110'' then l_defaults := apex_t_varchar2(''MFST_DT_CHK_DAYS=15'', ''P_MFST_TYPE=1'');',
+'        when ''SPSS2120'' then l_defaults := apex_t_varchar2(''DUP_CNTNR_MRK_ALLOW=0'', ''MFST_DT_CHK_DAYS=15'', ''P_MFST_TYPE=1'');',
+'        when ''SPSS2210'' then l_defaults := apex_t_varchar2(''P_VYG_OPRTN=2'');',
+'        when ''SPSS3130'' then l_defaults := apex_t_varchar2(''P_QUERY_ONLY=0'', ''P_MFST_TYPE=2'');',
+'        when ''SPSS7200'' then l_defaults := apex_t_varchar2(''P_REPLACED_BL=-1'', ''P_CHK_BANK_RCPT=N'', ''P_COLL_ORD_EXIST=0'');',
+'        when ''SPSS7501'' then l_defaults := apex_t_varchar2(''P_DCLTN_MODE=0'', ''P_NEW_FORM_INST=0'', ''P_FORM_ACTIV=0'', ''P_PREV_SEQ=0'', ''P_PRINT_FUN=0'', ''P_WORK_MODE=0'', ''P_OPRTN_MODE=1'');',
+'        when ''SPSS7502'' then l_defaults := apex_t_varchar2(''P_OPRTN_MODE=5'');',
+'        when ''SPSS7504'' then l_defaults := apex_t_varchar2(''P_CHK_CNT_INSP=0'');',
+'        when ''SPSS7505'' then l_defaults := apex_t_varchar2(''P_MOSAFANEH=0'');',
+'        when ''SPSS8230'' then l_defaults := apex_t_varchar2(''P_CURR_PORT_CD2=30'');',
+'        when ''SPSS8240'' then l_defaults := apex_t_varchar2(''P_CURR_PORT_CD2=30'');',
+'        when ''SPSS8270'' then l_defaults := apex_t_varchar2(''P_CURR_PORT_CD2=30'');',
+'        when ''SPSS8421'' then l_defaults := apex_t_varchar2(''P_CURR_PORT_CD2=30'');',
+'        when ''SUPPORT_ENTRY'' then l_defaults := apex_t_varchar2(''P_MODE=1'');',
+'        else null;',
+'    end case;',
+'    -- every page of the form (a dialog, a page without a module too): only the items the caller left empty; the',
+'    -- application items take the Initial Value of this form on a menu link (set_parameter)',
+'    for i in 1 .. l_defaults.count loop',
+'        set_parameter(substr(l_defaults(i), 1, instr(l_defaults(i), ''='') - 1),',
+'                      substr(l_defaults(i), instr(l_defaults(i), ''='') + 1), true);',
+'    end loop;',
+'    select count(*) into l_has',
+'      from apex_application_page_items i',
+'     where i.application_id = :APP_ID',
+'       and i.page_id        = :APP_PAGE_ID',
+'       and i.item_name      = l_item;',
+'    -- not a form page, or a modal dialog: it keeps the parameters of the screen that opened it',
+'    if l_has = 0 or upper(l_mode) like ''%DIALOG%'' then',
+'        return;',
+'    end if;',
+'    -- module of the screen: MODULE NAME keeps it in P_MODULE_ID only when it is known (menu link / in-app link /',
+'    -- kept); the first module of the form passes no parameter',
+'    l_id := :P_MODULE_ID;',
+'    if l_id is not null then',
+'        l_given := ''Y'';',
+'    end if;',
 '    -- 4. parameters of the module (Forms menu / TMPLT EXECUTE_FUNCTION: for i in c_modudle_parameter(MID) loop',
 '    --    ADD_PARAMETER(pl_id, i.VAR_NAME, TEXT_PARAMETER, i.VAR_VALUE)): one form, many menu entries, each with its own',
 '    --    SC_PORT_SETTING rows (SPSS2110: P_MFST_TYPE / P_TRNFRD_MFST). Every VAR_NAME of a module of this form is set',
@@ -60140,26 +60257,14 @@ unistr('    :PAGE_TITLE := l_name || case when :FORM_VERSION is not null then ''
 '             where s.sysobj_id       = to_number(l_id)',
 '               and upper(s.var_name) = r.var_name;',
 '        end if;',
-'        -- every item of the parameter (CLAUDE.md 4a: :PARAMETER.X = application item X or P_X and page item',
-'        -- P<page>_X or P<page>_P_X; IMPR1110 PRSNL_IMPR -> P_PRSNL_IMPR + P1110_P_PRSNL_IMPR), so a page that copies',
+'        -- not set by the module: the Initial Value of the Forms parameter (NULL when it has none). Every item of the',
+'        -- parameter (CLAUDE.md 4a; IMPR1110 PRSNL_IMPR -> P_PRSNL_IMPR + P1110_P_PRSNL_IMPR), so a page that copies',
 '        -- the application item into its page item (PARAMETERS ENTRY, NVL) never keeps the value of another module',
-'        for t in (select i.item_name',
-'                    from apex_application_items i',
-'                   where i.application_id = :APP_ID',
-'                     and i.item_name in (r.var_name, ''P_'' || r.var_name)',
-'                  union',
-'                  select pi.item_name',
-'                    from apex_application_page_items pi',
-'                   where pi.application_id = :APP_ID',
-'                     and pi.page_id        = :APP_PAGE_ID',
-'                     and pi.item_name in (''P'' || :APP_PAGE_ID || ''_'' || r.var_name,',
-'                                          ''P'' || :APP_PAGE_ID || ''_P_'' || r.var_name)) loop',
-'            apex_util.set_session_state(t.item_name, l_value);',
-'        end loop;',
+'        set_parameter(r.var_name, nvl(l_value, initial_value(r.var_name)), false);',
 '    end loop;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
-,p_process_comment=>'Source: CIC_OLB :PARAMETER.P_MODULE_NAME (TITLE.SCREEN_NAME) - header and browser title of every page, user requests 2026-12-03 (scripts/module_name.py)'
+,p_process_comment=>'Source: BUTTON_LAST CALL_RUN_FORM / TMPLT EXECUTE_FUNCTION ADD_PARAMETER - Forms parameters of the module (SC_PORT_SETTING) and their Initial Values, split from MODULE NAME (user request 2026-12-14, scripts/module_name.py)'
 );
 end;
 /
@@ -60327,6 +60432,16 @@ wwv_flow_api.create_flow_item(
 ,p_name=>'GREGORIAN_DATETIME_FORMAT'
 ,p_protection_level=>'I'
 ,p_item_comment=>'Source: FORMS_APX.GREGORIAN_DATETIME_FORMAT (common date format, scripts/date_formats.py)'
+);
+end;
+/
+prompt --application/shared_components/logic/application_items/module_from_menu
+begin
+wwv_flow_api.create_flow_item(
+ p_id=>wwv_flow_api.id(460633361737563920)
+,p_name=>'MODULE_FROM_MENU'
+,p_protection_level=>'I'
+,p_item_comment=>'Y when the application process MODULE NAME took the module from the link of the menu application (SYSOBJ_ID); read and cleared by MODULE PARAMETERS (scripts/module_name.py)'
 );
 end;
 /

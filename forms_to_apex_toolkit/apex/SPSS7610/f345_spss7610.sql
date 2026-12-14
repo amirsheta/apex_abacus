@@ -2783,6 +2783,8 @@ wwv_flow_api.create_region_column(
 ,p_lov_display_extra=>false
 ,p_lov_display_null=>false
 ,p_is_required=>false
+,p_default_type=>'STATIC'
+,p_default_expression=>'APR'
 ,p_readonly_condition_type=>'EXPRESSION'
 ,p_readonly_condition=>'NVL(:P7610_APPROVAL_MODE, ''N'') <> ''Y'''
 ,p_readonly_condition2=>'PLSQL'

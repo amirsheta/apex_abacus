@@ -488,6 +488,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(86400001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(86400001000020)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\062D\0627\0644\0629 \0627\0644\0631\062D\0644\0629')
 ,p_source=>'VYG_STA_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'

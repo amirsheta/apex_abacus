@@ -160,7 +160,7 @@ REQUEST_ITEMS = [
           src='BA_OUT_REQS.MFST_NBR (MNFST_LOV_BUT LOV form LOV_VSSL_MFSTS of type 2 = Popup LOV, the number repeats every '
               'year: no manual entry; entrable for export only - spec D6)')),
     (R_REQ, 'MFST_TYPE', 'MFST_TYPE', 'NATIVE_DISPLAY_ONLY', 'نوع المنافست', 'NUMBER', False, 2,
-     dict(send=True, src='BA_OUT_REQS.MFST_TYPE (list item of MFST_TYPES, never entrable; 2 for export by '
+     dict(default='1', send=True, src='BA_OUT_REQS.MFST_TYPE (list item of MFST_TYPES, never entrable; 2 for export by '
                          'OUT_DIRECTION_CD.WHEN-VALIDATE-ITEM - the code is shown, spec D6)')),
     (R_REQ, 'MFST_DT', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخه', 'DATE', False, 2,
      dict(mask=HIJRI, send=True, src='BA_OUT_REQS.MFST_DT (Hijri; :GLOBAL.MFST_DT of the LOV form = Additional Output)')),

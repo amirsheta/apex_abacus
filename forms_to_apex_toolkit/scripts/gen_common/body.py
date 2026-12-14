@@ -581,6 +581,8 @@ def grid_column(rk, c, seq):
               ('p_ajax_optimize_refresh', 'true')]
         UNCERTAIN.add('IG popup LOV column with a cascading parent column (p_lov_cascade_parent_items, p_ajax_items_to_submit; '
                       'as SPSS2110)')
+    if c.get('default'):         # Forms Initial Value (InitializeValue)
+        p += [('p_default_type', q('STATIC')), ('p_default_expression', q(c['default']))]
     if c.get('default_item'):  # Forms Initial Value / WHEN-NEW-RECORD-INSTANCE default kept in a page item
         p += [('p_default_type', q('ITEM')), ('p_default_expression', q(c['default_item']))]
         UNCERTAIN.add('IG column default from a page item: p_default_type => ITEM + p_default_expression (as IMPR1140)')

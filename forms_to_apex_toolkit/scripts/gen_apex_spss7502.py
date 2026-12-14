@@ -115,7 +115,7 @@ NEW_ITEMS = [
      dict(lov='LOV_MANUAL_INSPECTION_RESULTS', lov_null='NO', persistent=True, read_only=NO_RESULT,
           src='VC_INSPCTS.INSPCT_RESULT_CD (list item; Initial 2; RSTRCT_LIST_VALUES; WHEN-VALIDATE-ITEM 1 / 3 / 4 / 5)')),
     (R_NEW, 'INSPCT_STA_CD', None, 'NATIVE_SELECT_LIST', 'الحالة', None, False, 2,
-     dict(lov='LOV_INSPECTION_STATUS', lov_null='NO', persistent=True, read_only=ALWAYS,
+     dict(default='1', lov='LOV_INSPECTION_STATUS', lov_null='NO', persistent=True, read_only=ALWAYS,
           src='VC_INSPCTS.INSPCT_STA_CD (list item; 1 - WHEN-CREATE-RECORD)')),
     (R_NEW, 'INSPCT_USER_ID', None, 'NATIVE_TEXT_FIELD', 'الموظف', None, False, 2,
      dict(persistent=True, src='VC_INSPCTS.USER_ID (Required; := P_USER_ID - WHEN-CREATE-RECORD; saved from SSO_APP_USER)')),

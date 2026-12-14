@@ -854,6 +854,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(82220001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(82220001000020)
+,p_item_default=>'30'
 ,p_prompt=>unistr('\062C\0645\0631\0643 \0627\0635\062F\0627\0631')
 ,p_source=>'SRCE_PORT_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'

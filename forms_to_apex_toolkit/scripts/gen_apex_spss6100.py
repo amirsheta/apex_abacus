@@ -90,7 +90,8 @@ MANIFEST_ITEMS = [
      dict(lov='LOV_MFST_TYPES', default='1', send=True,
           src='VSSL_MFSTS.MFST_TYPE (not on a canvas; 1 by WHEN-NEW-FORM-INSTANCE / PRE-QUERY: inward manifests only)')),
     (R_MFST, 'BLS_DOMAIN', None, 'NATIVE_SELECT_LIST', 'عــرض  بوالص', None, False, 4,
-     dict(lov='LOV_LEFT_MAINT_DOMAIN', lov_null='NO', default='9', persistent=True,
+     dict(lov='LOV_LEFT_MAINT_DOMAIN', lov_null='NO', default='1',  # Forms InitializeValue 1 (user 2026-12-14)
+          persistent=True,
           src='VSSL_MFSTS.BLS_DOMAIN (non-database list item, :GLOBAL.BLS_DOMAIN 9 at start; WHEN-VALIDATE-ITEM '
               'SET_REQ_BLS_QRY + re-query of the BLs; Per Session: kept across the redirects)')),
     (R_MFST, 'MFST_NBR', 'MFST_NBR', 'NATIVE_POPUP_LOV', 'رقـم المانفيست', 'NUMBER', True, 2,

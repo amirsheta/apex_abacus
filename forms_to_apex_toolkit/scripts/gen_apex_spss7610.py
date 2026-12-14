@@ -189,7 +189,7 @@ APRVLS_COLUMNS = [
     dict(name='GOVR_AGENCY_NAME', kind='TEXT', data_type='VARCHAR2', heading='اسم الجهة', maxlen=100,
          read_only="NVL(:P7610_APPROVAL_MODE, 'N') <> 'Y'", comment=SA + 'GOVR_AGENCY_NAME'),
     dict(name='START_ACT_RQST', kind='SELECT', data_type='VARCHAR2', heading='الموافقة على بدء العمليات على السفينة',
-         lov='LOV_PC_VSL_STRT_ACTN_RQST_CD', read_only="NVL(:P7610_APPROVAL_MODE, 'N') <> 'Y'",
+         lov='LOV_PC_VSL_STRT_ACTN_RQST_CD', default='APR', read_only="NVL(:P7610_APPROVAL_MODE, 'N') <> 'Y'",
          comment=SA + 'START_ACT_RQST (list item, CG_REF_CODES PC_VSL_STRT_ACTN_RQST_CD; Initial Value APR = package NVL)'),
     dict(name='REMARK', kind='TEXT', data_type='VARCHAR2', heading='ملاحظات', maxlen=100,
          read_only="NVL(:P7610_APPROVAL_MODE, 'N') <> 'Y'", comment=SA + 'REMARK'),

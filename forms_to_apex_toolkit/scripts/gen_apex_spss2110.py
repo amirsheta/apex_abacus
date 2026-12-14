@@ -396,14 +396,14 @@ GRIDS = [
                             "P_ARRVL_DT => :P2110_ARRVL_DT, P_DPTR_DT => :P2110_DPTR_DT, P_JOB_ID => :P_JOB_ID) "
                             "OR :P2110_MFST_TYPE IN (2, 3, 5)",
                   comment='Source: SPSS2110.MFST_FRAMES.SHORTAGE_BLS (CGSO$NUM_CD Required, default 0; disabled for export)'),
-             dict(name='ACTL_RGSTRD_BLS', kind='OUTPUT', data_type='NUMBER', heading='بوالص مسجلة',
+             dict(name='ACTL_RGSTRD_BLS', kind='OUTPUT', data_type='NUMBER', heading='بوالص مسجلة', default='0',
                   comment='Source: SPSS2110.MFST_FRAMES.ACTL_RGSTRD_BLS (non-database; DSP_RGSTRD_BLS_CNTS)'),
              dict(name='AGNT_TOT_CNTNRS', kind='TEXT', data_type='NUMBER', heading='اجمالى حاويات', req=True, maxlen=5, default='0',
                   read_only="SPSS2110.FRAMES_COUNT_IS_READ_ONLY(P_COLUMN => 'AGNT_TOT_CNTNRS', P_MFST_TYPE => :P2110_MFST_TYPE, "
                             "P_MFST_STG_CD => :P2110_MFST_STG_CD, P_HDR_EDI_STA => :P2110_EDI_STA_CD, EDI_STA_CD => :EDI_STA_CD, "
                             "P_ARRVL_DT => :P2110_ARRVL_DT, P_DPTR_DT => :P2110_DPTR_DT, P_JOB_ID => :P_JOB_ID)",
                   comment='Source: SPSS2110.MFST_FRAMES.AGNT_TOT_CNTNRS (CGSO$NUM_CD Required, default 0; hidden for oil)'),
-             dict(name='ACTL_RGSTRD_CNTNRS', kind='OUTPUT', data_type='NUMBER', heading='حاويات مسجلة',
+             dict(name='ACTL_RGSTRD_CNTNRS', kind='OUTPUT', data_type='NUMBER', heading='حاويات مسجلة', default='0',
                   comment='Source: SPSS2110.MFST_FRAMES.ACTL_RGSTRD_CNTNRS (non-database; DSP_RGSTRD_BLS_CNTS)'),
              dict(name='AGNT_TOT_LDPRMTS', kind='TEXT', data_type='NUMBER', heading='اجمالى ت.تحميل', maxlen=5, default='0',
                   read_only=':P2110_MFST_TYPE <> 2',

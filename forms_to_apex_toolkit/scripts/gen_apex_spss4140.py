@@ -145,7 +145,7 @@ HEADER_ITEMS = [
     (R_FORM, 'L_SDP_PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الميناء', None, False, 4,
      dict(src='BA_STRG_REQS.L_SDP_PORT_NAME (non-database; POST-QUERY CGFK$QRY_BA_STRG_REQS_BASR_SDP)')),
     (R_FORM, 'REQ_STA_CD', 'REQ_STA_CD', 'NATIVE_DISPLAY_ONLY', 'حــــالــــة الـطـلــب', 'NUMBER', False, 6,
-     dict(lov='LOV_REQUEST_STATUS', send=True,
+     dict(default='1', lov='LOV_REQUEST_STATUS', send=True,
           src='BA_STRG_REQS.REQ_STA_CD (list item 1-6, CG_REF_CODES REQUEST_STATUS; INIT_FORM not entrable; 4 / 6 make both '
               'grids query only)')),
     (R_FORM, 'STRG_REQ_NBR', 'STRG_REQ_NBR', 'NATIVE_DISPLAY_ONLY', 'رقـم طلب التخزيــن', 'NUMBER', True, 2,
@@ -156,11 +156,11 @@ HEADER_ITEMS = [
     (R_FORM, 'OWNER_NAME', 'OWNER_NAME', 'NATIVE_DISPLAY_ONLY', 'اســـــم الـمـــــالـك', 'VARCHAR2', False, 8,
      dict(send=True, src='BA_STRG_REQS.OWNER_NAME (display only)')),
     (R_FORM, 'GOODS_ORIGIN_CD', 'GOODS_ORIGIN_CD', 'NATIVE_DISPLAY_ONLY', 'جهة ورود البضاعة', 'NUMBER', True, 6,
-     dict(lov='LOV_BA_GDS_ORIGINS', send=True,
+     dict(default='1', lov='LOV_BA_GDS_ORIGINS', send=True,
           src='BA_STRG_REQS.GOODS_ORIGIN_CD (list item 1-3, display only; 2 = one BL item per row, manifest type 6; its '
               'WHEN-VALIDATE-ITEM shows tab pages that do not exist in this form - spec D3)')),
     (R_FORM, 'STRG_DIRECTION_CD', 'STRG_DIRECTION_CD', 'NATIVE_DISPLAY_ONLY', 'الغرض من الايــداع', 'NUMBER', False, 6,
-     dict(lov='LOV_BA_DIRECTION_TYPES', send=True,
+     dict(default='1', lov='LOV_BA_DIRECTION_TYPES', send=True,
           src='BA_STRG_REQS.STRG_DIRECTION_CD (list 1-6, display only; 4 = transhipment BLs in the BL list)')),
     (R_FORM, 'STRG_REQ_RMRKS', 'STRG_REQ_RMRKS', 'NATIVE_DISPLAY_ONLY', 'مـلاحظـــــــــــــات', 'VARCHAR2', True, 8,
      dict(send=True, src='BA_STRG_REQS.STRG_REQ_RMRKS (display only)')),
@@ -289,7 +289,7 @@ ITEMS_COLUMNS = [
          comment=S_ + 'NEW_STRD_CNTNR_SEQ (entrable only in the CHANGE_CNTNR mode of MV_ITEM_TO_NEW_CNTNR: set by the function)'),
     dict(name='L_BSC_CNTNR_MRK', kind='DISPLAY', data_type='VARCHAR2', heading='علامة الحاوية البديلة', query_only=True,
          comment=S_ + 'L_BSC_CNTNR_MRK (non-database, BA_STRG_CNTNRS.CNTNR_MRK of NEW_STRD_CNTNR_SEQ)'),
-    dict(name='STRD_ITEM_STA', kind='DISPLAY', data_type='VARCHAR2', heading='حالة التعبئة',
+    dict(name='STRD_ITEM_STA', kind='DISPLAY', data_type='VARCHAR2', heading='حالة التعبئة', default='1',
          comment=S_ + 'STRD_ITEM_STA (list item 1-3, set by the functions; Forms list labels)'),
     dict(name='STRD_CNTNR_SEQ', kind='HIDDEN', data_type='NUMBER', comment=S_ + 'STRD_CNTNR_SEQ (hidden, request container)'),
 ]
@@ -323,7 +323,7 @@ CNTNRS_COLUMNS = [
          read_only=RO_CNTNRS, each_row=True, comment=S2 + 'STRD_CNTNR_RMRKS (column CNTNR_RMRKS)'),
     dict(name='STRD_CNTNR_STA_DESC', kind='DISPLAY', data_type='VARCHAR2', heading='حــــــــالة التعبئـــــــة', query_only=True,
          comment=S2 + 'STRD_CNTNR_STA (list item 1-3: the Forms list labels; set by the functions)'),
-    dict(name='STRD_CNTNR_STA', kind='HIDDEN', data_type='NUMBER', comment=S2 + 'STRD_CNTNR_STA (value of the list item)'),
+    dict(name='STRD_CNTNR_STA', kind='HIDDEN', data_type='NUMBER', default='1', comment=S2 + 'STRD_CNTNR_STA (value of the list item)'),
 ]
 ITEMS_ROW = ":REQUEST = 'SAVE' AND :APEX$ROW_STATUS = 'C'"
 CNTNRS_ROW = ":REQUEST = 'SAVE' AND :APEX$ROW_STATUS IN ('C', 'U')"
@@ -1005,6 +1005,8 @@ def grid_column(rk, c, seq):
         p += [('p_item_type', q('NATIVE_HIDDEN')), ('p_display_sequence', str(seq)), ('p_attribute_01', q('Y')),
               ('p_use_as_row_header', 'false'), ('p_enable_sort_group', 'false'),
               ('p_is_primary_key', 'true' if c.get('pk') else 'false'), ('p_duplicate_value', 'true'), ('p_include_in_export', 'false')]
+        if c.get('default'):     # Forms Initial Value (InitializeValue)
+            p += [('p_default_type', q('STATIC')), ('p_default_expression', q(c['default']))]
         return call('create_region_column', p, c.get('comment'))
     item_type = dict(TEXT='NATIVE_TEXT_FIELD', POPUP='NATIVE_POPUP_LOV', DISPLAY='NATIVE_DISPLAY_ONLY',
                      SELECT='NATIVE_SELECT_LIST', OUTPUT='NATIVE_TEXT_FIELD')[k_]
@@ -1045,6 +1047,8 @@ def grid_column(rk, c, seq):
               ('p_ajax_optimize_refresh', 'true')]
         UNCERTAIN.add('IG popup LOV column with a cascading parent column (p_lov_cascade_parent_items, p_ajax_items_to_submit; '
                       'as SPSS2110)')
+    if c.get('default'):         # Forms Initial Value (InitializeValue)
+        p += [('p_default_type', q('STATIC')), ('p_default_expression', q(c['default']))]
     if c.get('default_item'):  # Forms Initial Value / WHEN-NEW-RECORD-INSTANCE default kept in a page item
         p += [('p_default_type', q('ITEM')), ('p_default_expression', q(c['default_item']))]
         UNCERTAIN.add('IG column default from a page item: p_default_type => ITEM + p_default_expression (as IMPR1140)')

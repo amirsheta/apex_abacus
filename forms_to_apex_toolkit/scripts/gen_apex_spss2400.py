@@ -136,11 +136,11 @@ HEADER_ITEMS = [
     (R_BL, 'OWNER_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم المالك', None, False, 4,
      dict(src='VSSL_BLS.OWNER_NAME (non-database; POST-QUERY CGFK$QRY_VSSL_BLS_VB_BO_FK)')),
     (R_BL, 'BL_STA_CD', 'BL_STA_CD', 'NATIVE_DISPLAY_ONLY', 'الحالة', 'NUMBER', True, 4,
-     dict(lov='LOV_BL_STATUS', send=True, src='VSSL_BLS.BL_STA_CD (list item, CGDV$ CG_REF_CODES BL_STATUS)')),
+     dict(default='0', lov='LOV_BL_STATUS', send=True, src='VSSL_BLS.BL_STA_CD (list item, CGDV$ CG_REF_CODES BL_STATUS)')),
     (R_BL, 'BL_STG_CD', 'BL_STG_CD', 'NATIVE_DISPLAY_ONLY', 'المرحلة', 'NUMBER', False, 4,
-     dict(lov='LOV_BL_STAGES', send=True, src='VSSL_BLS.BL_STG_CD (list item, CGDV$ CG_REF_CODES BL_STAGES)')),
+     dict(default='1', lov='LOV_BL_STAGES', send=True, src='VSSL_BLS.BL_STG_CD (list item, CGDV$ CG_REF_CODES BL_STAGES)')),
     (R_BL, 'PNLTY_STA', 'PNLTY_STA', 'NATIVE_DISPLAY_ONLY', 'حالة الغرامة', 'NUMBER', False, 4,
-     dict(lov='LOV_PNLTY_STATUS', send=True, src='VSSL_BLS.PNLTY_STA (list item, CGDV$ CG_REF_CODES PNLTY_STATUS; set by EXEC_FUNS)')),
+     dict(default='0', lov='LOV_PNLTY_STATUS', send=True, src='VSSL_BLS.PNLTY_STA (list item, CGDV$ CG_REF_CODES PNLTY_STATUS; set by EXEC_FUNS)')),
 ]
 REPORT_ITEMS = [
     (R_RPT, 'RPT_NBR', 'RPT_NBR', 'NATIVE_DISPLAY_ONLY', 'رقم المحضر', 'NUMBER', True, 2,

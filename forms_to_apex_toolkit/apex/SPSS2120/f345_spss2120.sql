@@ -3333,6 +3333,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(82120001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(82120001000020)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -7108,6 +7109,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(8212002001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212002001000030)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -7665,6 +7667,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P212002_SUSP_GOV_FLAG'
 ,p_item_sequence=>230
 ,p_item_plug_id=>wwv_flow_api.id(8212002001000030)
+,p_item_default=>'2'
 ,p_prompt=>unistr('\062D\0648\0643\0645\0629')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_named_lov=>'LOV_YES_NO'
@@ -10570,6 +10573,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(8212003001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212003001000030)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -12159,6 +12163,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(8212004001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212004001000030)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -14097,6 +14102,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(8212005001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(8212005001000030)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'

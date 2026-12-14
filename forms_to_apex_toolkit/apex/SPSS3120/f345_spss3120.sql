@@ -1237,6 +1237,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>210
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(83120001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0643\0645\064A\0629')
 ,p_source=>'ACTL_QTY'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -1280,6 +1281,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>230
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(83120001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0648\0632\0646')
 ,p_source=>'ACTL_WGT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -1303,6 +1305,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P3120_TOT_ENTRD_QTY'
 ,p_item_sequence=>240
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0643\0645\064A\0629 \0627\0644\0645\062F\062E\0644\0629')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'YES'
@@ -1321,6 +1324,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P3120_REST_QTY'
 ,p_item_sequence=>250
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0645\062A\0628\0642\064A \0627\0644\0643\0645\064A\0629 \0628\0627\0646\062A\0638\0627\0631 \0627\0644\0625\062F\062E\0627\0644')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'
@@ -1339,6 +1343,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P3120_TOT_ENTRD_WT'
 ,p_item_sequence=>260
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0648\0632\0646 \0627\0644\0645\062F\062E\0644')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'
@@ -1357,6 +1362,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P3120_REST_WT'
 ,p_item_sequence=>270
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0645\062A\0628\0642\064A \0627\0644\0648\0632\0646 \0628\0627\0646\062A\0638\0627\0631 \0627\0644\0625\062F\062E\0627\0644')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'

@@ -438,8 +438,10 @@ MFSTS_HIDDEN = COMMON_HIDDEN + [
 ITEM_OUT = ['BL_NBR', 'SHPMT_TYPE_CD', 'VB_OWNER_NBR', 'OWNER_NAME', 'VB_SHPG_AGNT_NBR', 'L_SHAG_AGNT_ARBC_NAME', 'BL_CNTNRS_QTY',
             'BL_TOT_ITEMS', 'BL_TOT_KG_WGT', 'VBI_EDI_STA_CD', 'VBI_CNTNR_SEQ', 'CNTNR_MRK', 'CNTNR_TYPE_CD', 'L_CNTT_CNTNR_TYPE',
             'ITEM_GDS_DESC', 'VBI_ACTL_QTY', 'VBI_ACTL_WGT', 'ITEM_MARK']
-def disp(pg, region, name, label, newline, span, s, lov=None):
+def disp(pg, region, name, label, newline, span, s, lov=None, default=None):
     x = dict(src='SHPMTS_TRNFR_ITEMS.%s (non-database CGSO$CHAR_ARB_DO; %s)' % (name, s))
+    if default is not None:
+        x['default'] = default   # Forms InitializeValue
     if lov:
         x['lov'] = lov
     return (region, name, None, 'NATIVE_DISPLAY_ONLY', label, None, newline, span, x)
@@ -459,7 +461,7 @@ ITEMS_ITEMS = [
           src='SHPMTS_TRNFR_ITEMS.BL_SEQ (CGSO$NUMBER, Update Allowed = false; BL_SEQ_LOV_BUT -> CALL_MFST_BLS_LOV; '
               'WHEN-VALIDATE-ITEM CHK_VALID_BL)')),
     disp(I, k(I, 'FORM'), 'BL_NBR', 'الرقم الأصلي', False, 3, 'DISP_BL_DATA'),
-    disp(I, k(I, 'FORM'), 'SHPMT_TYPE_CD', 'نوع الارسالية', False, 3, 'List Item SHPMT_TYPE', lov='LOV_SHPMT_TYPE'),
+    disp(I, k(I, 'FORM'), 'SHPMT_TYPE_CD', 'نوع الارسالية', False, 3, 'List Item SHPMT_TYPE', lov='LOV_SHPMT_TYPE', default='1'),
     disp(I, k(I, 'FORM'), 'VB_OWNER_NBR', 'مالك البوليصة', True, 2, 'DISP_BL_DATA'),
     disp(I, k(I, 'FORM'), 'OWNER_NAME', 'اسم المالك', False, 4, 'BL_OWNERS'),
     disp(I, k(I, 'FORM'), 'VB_SHPG_AGNT_NBR', 'الوكيل', False, 2, 'DISP_BL_DATA'),
@@ -470,7 +472,7 @@ ITEMS_ITEMS = [
     (k(I, 'FORM'), 'BL_ITEM_SEQ', 'BL_ITEM_SEQ', 'NATIVE_DISPLAY_ONLY', 'صنف البوليصة', 'NUMBER', True, 2,
      dict(send=True, src='SHPMTS_TRNFR_ITEMS.BL_ITEM_SEQ (CGSO$NUMBER, Update Allowed = false; DISP_BL_ITEM_DATA: the first '
                          'item - ON-INSERT takes every item of the BL)')),
-    disp(I, k(I, 'FORM'), 'VBI_EDI_STA_CD', 'تبادل البيانات', False, 3, 'List Item EDI_STAUS_CODES', lov='LOV_EDI_STAUS_CODES'),
+    disp(I, k(I, 'FORM'), 'VBI_EDI_STA_CD', 'تبادل البيانات', False, 3, 'List Item EDI_STAUS_CODES', lov='LOV_EDI_STAUS_CODES', default='0'),
     disp(I, k(I, 'FORM'), 'ITEM_GDS_DESC', 'وصف الصنف', False, 6, 'DISP_BL_ITEM_DATA'),
     disp(I, k(I, 'FORM'), 'VBI_CNTNR_SEQ', 'مسلسل الحاوية', True, 2, 'DISP_BL_ITEM_DATA'),
     disp(I, k(I, 'FORM'), 'CNTNR_MRK', 'علامة الحاوية', False, 3, 'VSSL_CNTNRS'),

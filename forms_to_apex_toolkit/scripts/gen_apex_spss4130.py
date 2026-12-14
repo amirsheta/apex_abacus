@@ -123,7 +123,7 @@ HEADER_ITEMS = [
     (R_FORM, 'L_SDP_PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الميناء', None, False, 4,
      dict(src='BA_STRG_REQS.L_SDP_PORT_NAME (non-database; POST-QUERY CGFK$QRY_BA_STRG_REQS_BASR_SDP; PRE-RECORD disables it)')),
     (R_FORM, 'REQ_STA_CD', 'REQ_STA_CD', 'NATIVE_DISPLAY_ONLY', 'حــــالــــة الـطـلــب', 'NUMBER', False, 6,
-     dict(lov='LOV_REQUEST_STATUS', send=True,
+     dict(default='1', lov='LOV_REQUEST_STATUS', send=True,
           src='BA_STRG_REQS.REQ_STA_CD (list item 1-6, CGDV$POPULATE_DYNAMIC_LISTS CG_REF_CODES REQUEST_STATUS; INIT_FORM '
               'not entrable; 4 / 6 make both grids query only)')),
     (R_FORM, 'STRG_REQ_NBR', 'STRG_REQ_NBR', 'NATIVE_DISPLAY_ONLY', 'رقـم طلب التخزيــن', 'NUMBER', True, 2,
@@ -134,11 +134,11 @@ HEADER_ITEMS = [
     (R_FORM, 'OWNER_NAME', 'OWNER_NAME', 'NATIVE_DISPLAY_ONLY', 'اســـــم الـمـــــالـك', 'VARCHAR2', False, 8,
      dict(send=True, src='BA_STRG_REQS.OWNER_NAME (CGSO$CHAR_ARB_DO, display only)')),
     (R_FORM, 'GOODS_ORIGIN_CD', 'GOODS_ORIGIN_CD', 'NATIVE_DISPLAY_ONLY', 'جهة ورود البضاعة', 'NUMBER', True, 6,
-     dict(lov='LOV_BA_GDS_ORIGINS', send=True,
+     dict(default='1', lov='LOV_BA_GDS_ORIGINS', send=True,
           src='BA_STRG_REQS.GOODS_ORIGIN_CD (list item 1-3, CG_REF_CODES BA_GDS_ORIGINS, display only; its WHEN-VALIDATE-ITEM '
               'shows tab pages that do not exist in this form - spec D3)')),
     (R_FORM, 'STRG_DIRECTION_CD', 'STRG_DIRECTION_CD', 'NATIVE_DISPLAY_ONLY', 'الغرض من الايــداع', 'NUMBER', False, 6,
-     dict(lov='LOV_BA_DIRECTION_TYPES', send=True,
+     dict(default='1', lov='LOV_BA_DIRECTION_TYPES', send=True,
           src='BA_STRG_REQS.STRG_DIRECTION_CD (combo box 1-6, CG_REF_CODES BA_DIRECTION_TYPES, display only)')),
     (R_FORM, 'STRG_REQ_RMRKS', 'STRG_REQ_RMRKS', 'NATIVE_DISPLAY_ONLY', 'مـلاحظـــــــــــــات', 'VARCHAR2', True, 12,
      dict(send=True, src='BA_STRG_REQS.STRG_REQ_RMRKS (CGSO$CHAR_ARB_DO, display only)')),

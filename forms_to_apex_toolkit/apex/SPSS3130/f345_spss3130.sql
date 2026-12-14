@@ -1240,6 +1240,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(83130001000020)
+,p_item_default=>'2'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -1264,6 +1265,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(83130001000020)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\062D\0627\0644\0629 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_STG_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -1279,7 +1281,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_02=>'LOV'
 ,p_attribute_04=>'N'
 ,p_attribute_05=>'PLAIN'
-,p_item_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, display only)'
+,p_item_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, InitializeValue 1, display only)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(83130004000050)

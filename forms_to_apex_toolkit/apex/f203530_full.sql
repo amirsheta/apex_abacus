@@ -59917,10 +59917,9 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (8313) then ''10-12-2026 12:06''',
 '    when :APP_PAGE_ID in (1600) then ''10-12-2026 13:20''',
 '    when :APP_PAGE_ID in (750301) then ''10-12-2026 13:22''',
-'    when :APP_PAGE_ID in (1900, 190001, 2120, 212005, 2130, 2140, 2150, 2151, 221002, 221003, 221004, 2220, 2410, 3120, 3130, 3141, 314101, 3142, 314201, 4121, 4130, 4140, 4200, 4300, 6100, 6200, 6300, 6400, 7502, 7504, 7505, 7610, 761001, 8200) then ''10-12-2026 14:07''',
-'    when :APP_PAGE_ID in (2110, 8190) then ''10-12-2026 14:58''',
-'    when :APP_PAGE_ID in (2400, 6510, 7508) then ''10-12-2026 15:17''',
-'    when :APP_PAGE_ID in (212002, 212003, 212004) then ''10-12-2026 15:21''',
+'    when :APP_PAGE_ID in (1900, 190001, 2140, 2150, 2151, 221002, 221004, 3141, 314101, 3142, 314201, 4121, 4200, 6100, 6200, 6300, 7504, 7505, 761001, 8200) then ''10-12-2026 14:07''',
+'    when :APP_PAGE_ID in (8190) then ''10-12-2026 14:58''',
+'    when :APP_PAGE_ID in (6510, 7508) then ''10-12-2026 15:17''',
 '    when :APP_PAGE_ID in (2210, 3140) then ''10-12-2026 15:22''',
 '    when :APP_PAGE_ID in (8411) then ''10-12-2026 16:32''',
 '    when :APP_PAGE_ID in (8412) then ''10-12-2026 16:56''',
@@ -59932,9 +59931,11 @@ wwv_flow_api.create_flow_process(
 '    when :APP_PAGE_ID in (8417) then ''13-12-2026 11:39''',
 '    when :APP_PAGE_ID in (8421) then ''13-12-2026 12:23''',
 '    when :APP_PAGE_ID in (750102) then ''13-12-2026 15:07''',
-'    when :APP_PAGE_ID in (6520, 7200) then ''13-12-2026 16:33''',
+'    when :APP_PAGE_ID in (6520) then ''13-12-2026 16:33''',
 '    when :APP_PAGE_ID in (750103) then ''13-12-2026 17:04''',
-'    when :APP_PAGE_ID in (7501, 750101) then ''14-12-2026 12:09''',
+'    when :APP_PAGE_ID in (750101) then ''14-12-2026 12:09''',
+'    when :APP_PAGE_ID in (2110, 2120, 212002, 212003, 212004, 212005, 2130, 221003, 2220, 2400, 2410, 3120, 3130, 4130, 4300, 6400, 7200, 7501, 7502, 7610) then ''14-12-2026 16:26''',
+'    when :APP_PAGE_ID in (4140) then ''14-12-2026 16:28''',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 );
@@ -104155,6 +104156,8 @@ wwv_flow_api.create_region_column(
 ,p_enable_control_break=>true
 ,p_enable_hide=>true
 ,p_is_primary_key=>false
+,p_default_type=>'STATIC'
+,p_default_expression=>'0'
 ,p_duplicate_value=>true
 ,p_include_in_export=>true
 );
@@ -104228,6 +104231,8 @@ wwv_flow_api.create_region_column(
 ,p_enable_control_break=>true
 ,p_enable_hide=>true
 ,p_is_primary_key=>false
+,p_default_type=>'STATIC'
+,p_default_expression=>'0'
 ,p_duplicate_value=>true
 ,p_include_in_export=>true
 );
@@ -114801,6 +114806,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(921347043436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347043436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -118545,6 +118551,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(929476925436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476925436127690)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -119104,6 +119111,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P212002_SUSP_GOV_FLAG'
 ,p_item_sequence=>230
 ,p_item_plug_id=>wwv_flow_api.id(929476925436127690)
+,p_item_default=>'2'
 ,p_prompt=>unistr('\062D\0648\0643\0645\0629')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_named_lov=>'LOV_YES_NO'
@@ -121993,6 +122001,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(929476926436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476926436127690)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -123568,6 +123577,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(929476927436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476927436127690)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -125495,6 +125505,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(929476928436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(929476928436127690)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -128978,6 +128989,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(921347053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347053436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -140491,6 +140503,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P221003_SHPMT_TYPE_CD'
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(929485926436127690)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0627\0631\0633\0627\0644\064A\0629')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_named_lov=>'LOV_SHPMT_TYPE'
@@ -140662,6 +140675,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P221003_VBI_EDI_STA_CD'
 ,p_item_sequence=>170
 ,p_item_plug_id=>wwv_flow_api.id(929485926436127690)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\062A\0628\0627\062F\0644 \0627\0644\0628\064A\0627\0646\0627\062A')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_named_lov=>'LOV_EDI_STAUS_CODES'
@@ -144252,6 +144266,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(921347143436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347143436127680)
+,p_item_default=>'30'
 ,p_prompt=>unistr('\062C\0645\0631\0643 \0627\0635\062F\0627\0631')
 ,p_source=>'SRCE_PORT_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -146047,6 +146062,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>130
 ,p_item_plug_id=>wwv_flow_api.id(921347323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347323436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0627\0644\062D\0627\0644\0629')
 ,p_source=>'BL_STA_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -146071,6 +146087,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>140
 ,p_item_plug_id=>wwv_flow_api.id(921347323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347323436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0627\0644\0645\0631\062D\0644\0629')
 ,p_source=>'BL_STG_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -146095,6 +146112,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>150
 ,p_item_plug_id=>wwv_flow_api.id(921347323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347323436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\062D\0627\0644\0629 \0627\0644\063A\0631\0627\0645\0629')
 ,p_source=>'PNLTY_STA'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -148590,6 +148608,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(921347333436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921347333436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -151396,6 +151415,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>210
 ,p_item_plug_id=>wwv_flow_api.id(921348043436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348043436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0643\0645\064A\0629')
 ,p_source=>'ACTL_QTY'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -151439,6 +151459,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>230
 ,p_item_plug_id=>wwv_flow_api.id(921348043436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348043436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0648\0632\0646')
 ,p_source=>'ACTL_WGT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -151462,6 +151483,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P3120_TOT_ENTRD_QTY'
 ,p_item_sequence=>240
 ,p_item_plug_id=>wwv_flow_api.id(921348043436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0643\0645\064A\0629 \0627\0644\0645\062F\062E\0644\0629')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'YES'
@@ -151480,6 +151502,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P3120_REST_QTY'
 ,p_item_sequence=>250
 ,p_item_plug_id=>wwv_flow_api.id(921348043436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0645\062A\0628\0642\064A \0627\0644\0643\0645\064A\0629 \0628\0627\0646\062A\0638\0627\0631 \0627\0644\0625\062F\062E\0627\0644')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'
@@ -151498,6 +151521,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P3120_TOT_ENTRD_WT'
 ,p_item_sequence=>260
 ,p_item_plug_id=>wwv_flow_api.id(921348043436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0648\0632\0646 \0627\0644\0645\062F\062E\0644')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'
@@ -151516,6 +151540,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P3120_REST_WT'
 ,p_item_sequence=>270
 ,p_item_plug_id=>wwv_flow_api.id(921348043436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0645\062A\0628\0642\064A \0627\0644\0648\0632\0646 \0628\0627\0646\062A\0638\0627\0631 \0627\0644\0625\062F\062E\0627\0644')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'
@@ -155050,6 +155075,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(921348053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348053436127680)
+,p_item_default=>'2'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -155074,6 +155100,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(921348053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921348053436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\062D\0627\0644\0629 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_STG_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -155089,7 +155116,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_02=>'LOV'
 ,p_attribute_04=>'N'
 ,p_attribute_05=>'PLAIN'
-,p_item_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, display only)'
+,p_item_comment=>'Source: SPSS3130.VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, InitializeValue 1, display only)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(921348053439127710)
@@ -167079,6 +167106,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(921349053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349053436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\062D\0640\0640\0640\0640\0627\0644\0640\0640\0640\0640\0629 \0627\0644\0640\0637\0640\0644\0640\0640\0628')
 ,p_source=>'REQ_STA_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -167179,6 +167207,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(921349053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349053436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\062C\0647\0629 \0648\0631\0648\062F \0627\0644\0628\0636\0627\0639\0629')
 ,p_source=>'GOODS_ORIGIN_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -167203,6 +167232,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(921349053436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349053436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0627\0644\063A\0631\0636 \0645\0646 \0627\0644\0627\064A\0640\0640\062F\0627\0639')
 ,p_source=>'STRG_DIRECTION_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -169161,6 +169191,8 @@ wwv_flow_api.create_region_column(
 ,p_value_alignment=>'CENTER'
 ,p_attribute_02=>'VALUE'
 ,p_attribute_05=>'PLAIN'
+,p_default_type=>'STATIC'
+,p_default_expression=>'1'
 ,p_enable_filter=>true
 ,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
 ,p_filter_is_required=>false
@@ -169933,6 +169965,8 @@ wwv_flow_api.create_region_column(
 ,p_is_primary_key=>false
 ,p_duplicate_value=>true
 ,p_include_in_export=>false
+,p_default_type=>'STATIC'
+,p_default_expression=>'1'
 );
 wwv_flow_api.create_interactive_grid(
  p_id=>wwv_flow_api.id(921349063438127970)
@@ -170152,6 +170186,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(921349063436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349063436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\062D\0640\0640\0640\0640\0627\0644\0640\0640\0640\0640\0629 \0627\0644\0640\0637\0640\0644\0640\0640\0628')
 ,p_source=>'REQ_STA_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -170252,6 +170287,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(921349063436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349063436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\062C\0647\0629 \0648\0631\0648\062F \0627\0644\0628\0636\0627\0639\0629')
 ,p_source=>'GOODS_ORIGIN_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -170276,6 +170312,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(921349063436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349063436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0627\0644\063A\0631\0636 \0645\0646 \0627\0644\0627\064A\0640\0640\062F\0627\0639')
 ,p_source=>'STRG_DIRECTION_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -175793,6 +175830,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>100
 ,p_item_plug_id=>wwv_flow_api.id(921349223436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921349223436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0646\0627\0641\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -187262,6 +187300,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(921351323436127680)
 ,p_item_source_plug_id=>wwv_flow_api.id(921351323436127680)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\062D\0627\0644\0629 \0627\0644\0631\062D\0644\0629')
 ,p_source=>'VYG_STA_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -195379,6 +195418,7 @@ wwv_flow_api.create_page_item(
 ,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>190
 ,p_item_plug_id=>wwv_flow_api.id(921352123436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0639\062F\062F \0627\0644\0628\0648\0627\0644\0635')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
@@ -195403,6 +195443,7 @@ wwv_flow_api.create_page_item(
 ,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>200
 ,p_item_plug_id=>wwv_flow_api.id(921352123436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0639\062F\062F \0627\0644\062D\0627\0648\064A\0627\062A')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
@@ -195427,6 +195468,7 @@ wwv_flow_api.create_page_item(
 ,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>210
 ,p_item_plug_id=>wwv_flow_api.id(921352123436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0639\062F\062F \0627\0644\0645\0631\0643\0628\0627\062A')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
@@ -195451,6 +195493,7 @@ wwv_flow_api.create_page_item(
 ,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>220
 ,p_item_plug_id=>wwv_flow_api.id(921352123436127680)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0627\062C\0645\0627\0644\0649 \0623\0631\0636\064A\0627\062A')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
@@ -198668,7 +198711,7 @@ wwv_flow_api.create_page_button(
 ,p_button_plug_id=>wwv_flow_api.id(921352424436127690)
 ,p_button_name=>'EXECUTE_QUERY'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft:t-Button--stretch'
 ,p_button_template_id=>wwv_flow_api.id(12543251091032997412)
 ,p_button_image_alt=>unistr('\0628\062D\062B')
 ,p_button_position=>'BODY'
@@ -202454,6 +202497,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P7501_INSPCT_STA_CD'
 ,p_item_sequence=>1170
 ,p_item_plug_id=>wwv_flow_api.id(921352424436127710)
+,p_item_default=>'1'
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'Y'
 ,p_attribute_01=>'Y'
@@ -208276,6 +208320,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P7502_INSPCT_STA_CD'
 ,p_item_sequence=>180
 ,p_item_plug_id=>wwv_flow_api.id(921352425436127790)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0627\0644\062D\0627\0644\0629')
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_named_lov=>'LOV_INSPECTION_STATUS'
@@ -221663,6 +221708,8 @@ wwv_flow_api.create_region_column(
 ,p_lov_display_extra=>false
 ,p_lov_display_null=>false
 ,p_is_required=>false
+,p_default_type=>'STATIC'
+,p_default_expression=>'APR'
 ,p_readonly_condition_type=>'EXPRESSION'
 ,p_readonly_condition=>'NVL(:P7610_APPROVAL_MODE, ''N'') <> ''Y'''
 ,p_readonly_condition2=>'PLSQL'

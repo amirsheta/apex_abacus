@@ -68,7 +68,7 @@ MANIFEST_ITEMS = [
     (R_LTR, 'L_SDP_PORT_NAME2', None, 'NATIVE_DISPLAY_ONLY', 'اسم جمرك الوصول', None, False, 3,
      dict(src='SHPMTS_TRNFR_LETRS.L_SDP_PORT_NAME2 (non-database; CGFK TV_SDP_GO_TO_FK = Additional Output of DEST_PORT_CD)')),
     (R_LTR, 'VYG_STA_CD', 'VYG_STA_CD', 'NATIVE_DISPLAY_ONLY', 'حالة الرحلة', 'NUMBER', False, 2,
-     dict(lov='LOV_TRNFR_VYG_STATUS', src='SHPMTS_TRNFR_LETRS.VYG_STA_CD (list item CG_REF_CODES TRNFR_VYG_STATUS; query only here)')),
+     dict(default='1', lov='LOV_TRNFR_VYG_STATUS', src='SHPMTS_TRNFR_LETRS.VYG_STA_CD (list item CG_REF_CODES TRNFR_VYG_STATUS; query only here)')),
     (R_LTR, 'VYG_NBR', 'VYG_NBR', 'NATIVE_POPUP_LOV', 'رقم الرحلة', 'NUMBER', True, 2,
      dict(req_label=True, maxlen=11, lov='SPSS6400_TRANSFER_VOYAGES', cascade='P6400_SRCE_PORT_CD,P6400_DEST_PORT_CD',
           outputs='VYG_DT:P6400_VYG_DT', read_only=RECORD,

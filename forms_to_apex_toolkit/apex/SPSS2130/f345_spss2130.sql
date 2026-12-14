@@ -1001,6 +1001,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(82130001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(82130001000020)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0645\0627\0646\0641\064A\0633\062A')
 ,p_source=>'MFST_TYPE'
 ,p_source_type=>'REGION_SOURCE_COLUMN'

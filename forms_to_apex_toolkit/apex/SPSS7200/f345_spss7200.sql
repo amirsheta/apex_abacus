@@ -874,6 +874,8 @@ wwv_flow_api.create_region_column(
 ,p_value_alignment=>'CENTER'
 ,p_attribute_02=>'VALUE'
 ,p_attribute_05=>'PLAIN'
+,p_default_type=>'STATIC'
+,p_default_expression=>'1'
 ,p_enable_filter=>true
 ,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
 ,p_filter_is_required=>false
@@ -2463,6 +2465,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P7200_LP_TOT_BLS'
 ,p_item_sequence=>190
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0639\062F\062F \0627\0644\0628\0648\0627\0644\0635')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
@@ -2486,6 +2489,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P7200_LP_TOT_CNTNRS'
 ,p_item_sequence=>200
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0639\062F\062F \0627\0644\062D\0627\0648\064A\0627\062A')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
@@ -2509,6 +2513,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P7200_LP_TOT_CARS'
 ,p_item_sequence=>210
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0639\062F\062F \0627\0644\0645\0631\0643\0628\0627\062A')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
@@ -2532,6 +2537,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P7200_LP_STRG_FEES'
 ,p_item_sequence=>220
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0627\062C\0645\0627\0644\0649 \0623\0631\0636\064A\0627\062A')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30

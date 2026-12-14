@@ -104,11 +104,11 @@ HEADER_ITEMS = [
     (R_FORM, 'PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الجمرك', None, False, 3,
      dict(src='VSSL_MFSTS.PORT_NAME (non-database; POST-QUERY CGFK$QRY_VSSL_MFSTS_VM_SDP_FK / WHEN-NEW-RECORD-INSTANCE)')),
     (R_FORM, 'MFST_TYPE', 'MFST_TYPE', 'NATIVE_DISPLAY_ONLY', 'نوع المانفيست', 'NUMBER', False, 3,
-     dict(lov='LOV_MFST_TYPES', send=True,
+     dict(default='2', lov='LOV_MFST_TYPES', send=True,
           src='VSSL_MFSTS.MFST_TYPE (CGSO$POP_DO, CG_REF_CODES MFST_TYPES, not navigable; WNFI := NVL(P_MFST_TYPE, 1), '
               'parameter default 2, PRE-QUERY := 2, block WHERE MFST_TYPE = 2 -> always 2)')),
     (R_FORM, 'MFST_STG_CD', 'MFST_STG_CD', 'NATIVE_DISPLAY_ONLY', 'حالة المانفيست', 'NUMBER', False, 4,
-     dict(lov='LOV_MFST_STATUS', send=True, src='VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, display only)')),
+     dict(lov='LOV_MFST_STATUS', send=True, default='1', src='VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, InitializeValue 1, display only)')),
     (R_FORM, 'MFST_NBR', 'MFST_NBR', 'NATIVE_POPUP_LOV', 'رقم المانفيست', 'NUMBER', True, 2,
      dict(maxlen=7, read_only=RECORD, req=False, lov='SPSS3130_MANIFEST_NUMBERS', cascade='P3130_PORT_CD',
           outputs='MFST_DT:P3130_MFST_DT',

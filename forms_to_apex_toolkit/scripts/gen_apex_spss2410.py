@@ -107,7 +107,7 @@ ITEMS = [
      dict(src='VSSL_BL_ITEMS.L_SDP_PORT_NAME (non-database; POST-QUERY CGFK$QRY_VSSL_BL_ITEMS_VBI_VB_ / '
               'WHEN-NEW-RECORD-INSTANCE SD_PORTS)')),
     (R, 'MFST_TYPE', 'MFST_TYPE', 'NATIVE_DISPLAY_ONLY', 'نوع المانفيست', 'NUMBER', False, 3,
-     dict(lov='LOV_MFST_TYPES', send=True,
+     dict(default='1', lov='LOV_MFST_TYPES', send=True,
           src='VSSL_BL_ITEMS.MFST_TYPE (list item, InitializeValue 1, CGDV$ CG_REF_CODES MFST_TYPES; := P_MFST_TYPE)')),
     (R, 'MFST_NBR', 'MFST_NBR', 'NATIVE_DISPLAY_ONLY', 'رقم المانفيست', 'NUMBER', False, 2,
      D_('VSSL_BL_ITEMS.MFST_NBR (display only; := :PARAMETER.P_MFST_NBR)')),

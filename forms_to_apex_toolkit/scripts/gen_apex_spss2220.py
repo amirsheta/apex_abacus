@@ -86,7 +86,7 @@ HIJRI = '&P2220_HIJRI_DATE_FORMAT.'
 # items in canvas order: region, name, column, type, label, data type, newline, span, extra
 HEADER_ITEMS = [
     (R_FORM, 'L_STL_SRCE_PORT_CD', 'SRCE_PORT_CD', 'NATIVE_POPUP_LOV', 'جمرك اصدار', 'NUMBER', True, 2,
-     dict(req=True, lov='LOV_SD_PORTS', maxlen=4, read_only=RECORD,
+     dict(default='30', req=True, lov='LOV_SD_PORTS', maxlen=4, read_only=RECORD,
           src='TRNF_LTRS.L_STL_SRCE_PORT_CD (column SRCE_PORT_CD, Required, InitializeValue 30 -> P_CURR_PORT_CD (user decision 2026-12-01), Update Allowed = false; '
               'LOV CGFK$TRNF_LTRS_L_STL_SRCE_PORT / KEY-LISTVAL CALL_PORT_LOV = PORTS_LOV P_STATUS 1)')),
     (R_FORM, 'PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الميناء', None, False, 3,

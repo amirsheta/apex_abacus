@@ -6440,6 +6440,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P221003_SHPMT_TYPE_CD'
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(8221003001000030)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0646\0648\0639 \0627\0644\0627\0631\0633\0627\0644\064A\0629')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_named_lov=>'LOV_SHPMT_TYPE'
@@ -6611,6 +6612,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P221003_VBI_EDI_STA_CD'
 ,p_item_sequence=>170
 ,p_item_plug_id=>wwv_flow_api.id(8221003001000030)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\062A\0628\0627\062F\0644 \0627\0644\0628\064A\0627\0646\0627\062A')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_named_lov=>'LOV_EDI_STAUS_CODES'

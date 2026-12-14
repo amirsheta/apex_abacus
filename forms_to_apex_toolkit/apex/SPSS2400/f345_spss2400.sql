@@ -540,6 +540,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>130
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(82400001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\0627\0644\062D\0627\0644\0629')
 ,p_source=>'BL_STA_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -564,6 +565,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>140
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(82400001000020)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0627\0644\0645\0631\062D\0644\0629')
 ,p_source=>'BL_STG_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
@@ -588,6 +590,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>150
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(82400001000020)
+,p_item_default=>'0'
 ,p_prompt=>unistr('\062D\0627\0644\0629 \0627\0644\063A\0631\0627\0645\0629')
 ,p_source=>'PNLTY_STA'
 ,p_source_type=>'REGION_SOURCE_COLUMN'

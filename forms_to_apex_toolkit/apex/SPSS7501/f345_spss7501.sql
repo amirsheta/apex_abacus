@@ -486,7 +486,7 @@ wwv_flow_api.create_page_button(
 ,p_button_plug_id=>wwv_flow_api.id(87501001000030)
 ,p_button_name=>'EXECUTE_QUERY'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft:t-Button--stretch'
 ,p_button_template_id=>wwv_flow_api.id(11621986167597869752)
 ,p_button_image_alt=>unistr('\0628\062D\062B')
 ,p_button_position=>'BODY'
@@ -4272,6 +4272,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P7501_INSPCT_STA_CD'
 ,p_item_sequence=>1170
 ,p_item_plug_id=>wwv_flow_api.id(87501001000050)
+,p_item_default=>'1'
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'Y'
 ,p_attribute_01=>'Y'

@@ -93,7 +93,8 @@ HERO_ITEMS = [
          comment='Source: SPSS8413.REPORT_NO (P_SYS_ID - P_REP_NO, WHEN-NEW-FORM-INSTANCE) - report parameter P_REPORT_NO'),
     dict(name='P8413_P_CURR_PORT_NAME', kind='NATIVE_HIDDEN', value_protected='Y',
          comment='Source: SPSS8413 :P_CURR_PORT_NAME (port name of the user, WHEN-NEW-FORM-INSTANCE) - hero'),
-    dict(name='P8413_P_MFST_TYPE', kind='NATIVE_HIDDEN', value_protected='Y', default='1',
+    dict(name='P8413_P_MFST_TYPE', kind='NATIVE_HIDDEN', value_protected='Y', default='2',  # Forms initial 2 (user 2026-12-14)
+        
          comment='Source: SPSS8413 CALLING_PARAMETERS.P_MFST_TYPE (List Item, not enabled, initial 2, list filled by PU '
                  'V_MFST_TYPE) - the value 1 of the fixed VB.MFST_TYPE = 1 of CHECK_VAL / the RDF, cascade parent of the '
                  'manifest and BL lists (spec D4)'),

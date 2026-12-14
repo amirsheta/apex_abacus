@@ -206,7 +206,7 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_VC, 'SDO_DCLTN_ISN', None, None, 'Y', None, 'declaration of the container (SEA_DLVY_ITEMS.SDO_DCLTN_ISN / L_VB_DCLTN_ISN)'),
     (R_VC, 'DCLTN_STA_CD', None, None, 'Y', None, 'status of that declaration'),
     (R_VC, 'DCLTN_TYPE_CD', None, None, 'Y', None, 'type of that declaration'),
-    (R_VC, 'INSPCT_STA_CD', None, None, 'Y', None, 'VC_INSPCTS.INSPCT_STA_CD (Initial Value 1)'),
+    (R_VC, 'INSPCT_STA_CD', None, None, 'Y', '1', 'VC_INSPCTS.INSPCT_STA_CD (Initial Value 1)'),
     (R_VC, 'XRAY_SCAN_ID', None, None, 'Y', None, 'VC_INSPCTS.XRAY_SCAN_ID (X-ray case of the work station)'),
     (R_VC, 'AUTO_SELECT_FLAG', None, None, 'Y', None, 'VC_INSPCTS.AUTO_SELECT_FLAG (PRE-INSERT)'),
     (R_VC, 'INSPCT_DCLTN_ISN', None, None, 'Y', None, 'VC_INSPCTS.DCLTN_ISN (PRE-INSERT)'),
@@ -743,7 +743,9 @@ def main_page():
     A(static_region(R_SEARCH, 'البحث عن الحاوية', 'SEARCH_BLK', 8, None,
                     'SPSS7501.SEARCH_BLK (control block: container mark + declaration counts) / spec 3'))
     A(button(PG, '7501:btn:EXECUTE_QUERY', R_SEARCH, 40, 'EXECUTE_QUERY', 'بحث', 'fa-search', 'cg-b-search', 'SUBMIT',
-             'SPSS7501 SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM (EXECUTE_QUERY of VC) / spec 3'))
+             'SPSS7501 SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM (EXECUTE_QUERY of VC) / spec 3').replace(
+        "p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'",
+        "p_button_template_options=>'#DEFAULT#:t-Button--iconLeft:t-Button--stretch'"))   # full width (user 2026-12-14)
     A(static_region(R_LISTS, 'قوائم الحاويات', 'CNTNR_LISTS', 9, None,
                     'LOV forms LOV_CNTNR_DATA_CMPLT / LOV_CNTNR_TRNST_DATA (CALL_FORM of the functions; hidden until a '
                     'function shows it - class u-hidden) / spec D4').replace(

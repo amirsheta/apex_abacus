@@ -94,7 +94,7 @@ HEADER_ITEMS = [
     (R_FORM, 'PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الجمرك', None, False, 3,
      dict(src='VSSL_MFSTS.PORT_NAME (non-database; POST-QUERY CGFK$QRY_VSSL_MFSTS_VM_SDP_FK / WHEN-NEW-RECORD-INSTANCE)')),
     (R_FORM, 'MFST_TYPE', 'MFST_TYPE', 'NATIVE_DISPLAY_ONLY', 'نوع المانفيست', 'NUMBER', False, 3,
-     dict(lov='LOV_MFST_TYPES', send=True,
+     dict(default='1', lov='LOV_MFST_TYPES', send=True,
           src='VSSL_MFSTS.MFST_TYPE (CGSO$POP_DO, CG_REF_CODES MFST_TYPES, not navigable; WNFI := NVL(P_MFST_TYPE, 1))')),
     (R_FORM, 'MFST_STG_CD', 'MFST_STG_CD', 'NATIVE_DISPLAY_ONLY', 'حالة المانفيست', 'NUMBER', False, 4,
      dict(lov='LOV_MFST_STATUS', send=True, src='VSSL_MFSTS.MFST_STG_CD (List Item, CG_REF_CODES MFST_STATUS, display only)')),

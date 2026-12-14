@@ -2663,6 +2663,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P7502_INSPCT_STA_CD'
 ,p_item_sequence=>180
 ,p_item_plug_id=>wwv_flow_api.id(87502001000130)
+,p_item_default=>'1'
 ,p_prompt=>unistr('\0627\0644\062D\0627\0644\0629')
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_named_lov=>'LOV_INSPECTION_STATUS'

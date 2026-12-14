@@ -395,7 +395,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P8413_P_MFST_TYPE'
 ,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(88413001000010)
-,p_item_default=>'2'
+,p_item_default=>'1'
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
 ,p_attribute_01=>'Y'

@@ -82,7 +82,7 @@ LETTER_ITEMS = [
     (R_LTR, 'PORT_NAME', None, 'NATIVE_DISPLAY_ONLY', 'اسم الجمرك', None, False, 3,
      dict(src='TRNF_LTRS.PORT_NAME (non-database; CGFK TV_SDP_FK = Additional Output of L_STL_SRCE_PORT_CD)')),
     (R_LTR, 'BLS_DOMAIN', None, 'NATIVE_SELECT_LIST', 'عرض بوالص', None, False, 4,
-     dict(lov='LOV_LEFT_MAINT_DOMAIN', lov_null='NO', default='1',  # Forms InitializeValue 1 (user 2026-12-14)
+     dict(lov='LOV_LEFT_MAINT_DOMAIN', lov_null='NO', default='9',  # :GLOBAL.BLS_DOMAIN 9, not the Forms InitializeValue 1 (user 2026-12-14)
           persistent=True,
           src='TRNF_LTRS.BLS_DOMAIN (non-database list item LEFT_MAINT_DOMAIN, :GLOBAL.BLS_DOMAIN 9 at start; '
               'WHEN-VALIDATE-ITEM + QUERY_BLS_TIMER: the BLs of the domain again; Per Session)')),

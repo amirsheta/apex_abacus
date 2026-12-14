@@ -292,7 +292,7 @@ ITEMS_SQL = '\n'.join([
 ITEM_COLUMNS = [
     dict(name='ROW_ID', kind='HIDDEN', data_type='VARCHAR2', pk=True, comment=S_I + 'ROWID (grid key)'),
     dict(name='PRCSD_ITEM_SEQ', kind='DISPLAY', data_type='NUMBER', heading='مسلسل بالتصريح', comment=S_I + 'PRCSD_ITEM_SEQ'),
-    dict(name='MFST_TYPE', kind='DISPLAY', data_type='NUMBER', heading='نوع المانفيست', default='1', comment=S_I + 'MFST_TYPE (1 / 4)'),
+    dict(name='MFST_TYPE', kind='DISPLAY', data_type='NUMBER', heading='نوع المانفيست', comment=S_I + 'MFST_TYPE (1 / 4)'),
     dict(name='MFST_NBR', kind='DISPLAY', data_type='NUMBER', heading='مانفيست وارد', comment=S_I + 'MFST_NBR'),
     dict(name='MFST_DT', kind='DISPLAY', data_type='VARCHAR2', heading='تاريخ المانفيست', comment=S_I + 'MFST_DT (Hijri text)'),
     dict(name='VSSL_ARBC_NAME', kind='DISPLAY', data_type='VARCHAR2', heading='باخرة وارد', comment=S_I + 'VSSL_ARBC_NAME'),

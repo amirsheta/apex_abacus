@@ -1833,7 +1833,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P6200_BLS_DOMAIN'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(86200001000020)
-,p_item_default=>'1'
+,p_item_default=>'9'
 ,p_prompt=>unistr('\0639\0631\0636 \0628\0648\0627\0644\0635')
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_named_lov=>'LOV_LEFT_MAINT_DOMAIN'

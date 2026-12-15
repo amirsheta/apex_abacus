@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2120   (matches spss2120_spec.sql - f345 standard)
--- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 005 (phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID; 005: review 2026-12-10)
+-- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 006 (phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID; 005: review 2026-12-10)
 -- Author      : Claude Code     Created: 2026-11-30   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -629,7 +629,7 @@ AS
                 FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_no_items_tab);
             END IF;
         END IF;
-        P_CALL_URL := APEX_PAGE.GET_URL(p_application => OPEN_DIALOG.APP_ID, p_page => v_page,
+        P_CALL_URL := APEX_PAGE.GET_URL(p_application => OPEN_DIALOG.APP_ID, p_page => v_page, p_request => 'CALLER_PARAMETERS',
                                         p_clear_cache => TO_CHAR(v_page),
                                         p_triggering_element => 'apex.jQuery(document)');
     END OPEN_DIALOG;
@@ -5066,7 +5066,7 @@ AS
                 v_values := v_values || CASE WHEN v_values IS NOT NULL THEN ',' END || REPLACE(p_values(i), ',', '');
             END IF;
         END LOOP;
-        RETURN APEX_PAGE.GET_URL(p_application => p_app_id, p_page => p_page, p_clear_cache => TO_CHAR(p_page),
+        RETURN APEX_PAGE.GET_URL(p_application => p_app_id, p_page => p_page, p_request => 'CALLER_PARAMETERS', p_clear_cache => TO_CHAR(p_page),
                                  p_items => v_items, p_values => v_values, p_triggering_element => 'apex.jQuery(document)');
     END page_url;
 
@@ -5113,7 +5113,7 @@ AS
        RETURN VARCHAR2
     IS
     BEGIN
-        RETURN APEX_PAGE.GET_URL(p_application => p_app_id, p_page => p_page, p_clear_cache => TO_CHAR(p_page),
+        RETURN APEX_PAGE.GET_URL(p_application => p_app_id, p_page => p_page, p_request => 'CALLER_PARAMETERS', p_clear_cache => TO_CHAR(p_page),
                                  p_items => 'P' || p_page || '_ROW_ID,P' || p_page || '_CHOSEN_FUN',
                                  p_values => TRANSLATE(ROWIDTOCHAR(p_rowid), '+/', '-_') || ',' || p_chosen_fun,
                                  p_triggering_element => 'apex.jQuery(document)');

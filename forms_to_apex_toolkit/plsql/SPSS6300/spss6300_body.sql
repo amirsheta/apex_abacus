@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS6300   (matches spss6300_spec.sql - f345 standard)
--- Source form : SPSS6300.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS6300.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-08
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -406,7 +406,7 @@ AS
         APEX_UTIL.SET_SESSION_STATE('P_MFST_PORT_CD', TO_CHAR(v_mfst.port_cd));
         APEX_UTIL.SET_SESSION_STATE('P_MFST_NBR', TO_CHAR(v_mfst.mfst_nbr));
         APEX_UTIL.SET_SESSION_STATE('P_MFST_DT', FORMS_APX.HIJRI_TEXT(v_mfst.mfst_dt));
-        P_CALL_URL := APEX_PAGE.GET_URL(p_application => CALL_FUNCTION.APP_ID, p_page => c_page_unclaimed,
+        P_CALL_URL := APEX_PAGE.GET_URL(p_application => CALL_FUNCTION.APP_ID, p_page => c_page_unclaimed, p_request => 'CALLER_PARAMETERS',
                                         p_clear_cache => TO_CHAR(c_page_unclaimed));
         P_CALL_TARGET := 'REDIRECT';
     END CALL_FUNCTION;

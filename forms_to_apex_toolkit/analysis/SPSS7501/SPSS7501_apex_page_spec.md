@@ -208,3 +208,4 @@ The search Popup LOVs `P7501_SEARCH_INSP_CNTNR` (LOV_CNTNRS_INSP) and `P7501_SEA
 3. "تنتظر نتيجة الأشعة على الجهاز" - LOV form LOV_XRAY_CNTNRS, only in the automatic work mode (station XRAY_WS_ID2, status XRAY_REC_STATUS).
 The caller values are copied into hidden items P750101_DCLTN_ISN / PORT_CD / WORK_MODE / WS_ID / REC_STATUS by the Before Header process INSPECTION PERIOD. LOV_APX functions LOV_CNTNRS_INSP and LOV_XRAY_STATION_CNTNRS stay in the package, unused by pages.
 - 2026-12-14 package 007: ADJ_FUNS returns the codes separated by ',' (f345 Page Functions list splits by ','; it returned ':A:B:', so no function matched).
+- 2026-12-14 package 008: function DSP_CNTNR_XRAY_IMG opens page 7505 (SPSS7505, module 5855) with P7505_P_MFST_PORT_CD / TYPE / NBR / DT (Hijri) / CNTNR_SEQ and request CALLER_PARAMETERS (SCREEN ENTRY RESET keeps URL items for that request, scripts/screen_entry_reset.py).

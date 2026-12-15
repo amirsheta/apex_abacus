@@ -30,6 +30,11 @@ NEW = ("'    l_mode varchar2(30);',\n"
        "'    end if;',\n"
        "unistr('    -- \\0623\\0648\\0644 \\062F\\062E\\0648\\0644 \\0644\\0644\\0634\\0627\\0634\\0629")
 NAME = ",p_process_name=>'SCREEN ENTRY RESET'\n"
+CALLER_OLD = "'                     and i.item_name     <> ''P'' || :APP_PAGE_ID || ''_MODULE_ID'')',\n"
+CALLER_NEW = ("'                     and i.item_name     <> ''P'' || :APP_PAGE_ID || ''_MODULE_ID''',\n"
+              "'                     -- a form opened by another form keeps the caller parameters of its URL; P0_PAGE_PK',\n"
+              "'                     -- is still cleared (the key of the caller belongs to another table)',\n"
+              "'                     and nvl(:REQUEST, ''-'') <> ''CALLER_PARAMETERS'')',\n")
 
 
 def patch(ref):
@@ -38,10 +43,19 @@ def patch(ref):
     block = ref[i:j]
     if block.count(OLD) != 1:
         raise SystemExit('screen_entry_reset: SCREEN ENTRY RESET body of f345.sql not as expected')
-    return ref[:i] + block.replace(OLD, NEW) + ref[j:]
+    block = block.replace(OLD, NEW)
+    # a form opened by another form with its caller parameters in the URL (Forms CALL_FORM + parameter list, request
+    # CALLER_PARAMETERS) keeps them: the reset would empty them before the page's PARAMETERS ENTRY reads them
+    # (user request 2026-12-14, SPSS7501 function DSP_CNTNR_XRAY_IMG -> SPSS7505)
+    if block.count(CALLER_OLD) != 1:
+        raise SystemExit('screen_entry_reset: SCREEN ENTRY RESET condition of f345.sql not as expected')
+    block = block.replace(CALLER_OLD, CALLER_NEW)
+    return ref[:i] + block + ref[j:]
 
 
 def check(text):
     i = text.index(NAME)
     return [] if "'    if upper(l_mode) like ''%DIALOG%'' then'," in text[i:text.index('\n);\n', i)] else \
-        ['SCREEN ENTRY RESET resets on modal dialogs (scripts/screen_entry_reset.py not applied)']
+        ['SCREEN ENTRY RESET resets on modal dialogs (scripts/screen_entry_reset.py not applied)'] + \
+        ([] if "CALLER_PARAMETERS" in text[i:text.index('\n);\n', i)] else
+         ['SCREEN ENTRY RESET clears the caller parameters of request CALLER_PARAMETERS (screen_entry_reset.py)'])

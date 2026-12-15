@@ -1025,7 +1025,8 @@ _VC_JOIN = ('vc.port_cd = {a}.port_cd AND vc.mfst_type = {a}.mfst_type AND vc.mf
 SEARCH_SQL = '\n'.join([
     '-- one search text over the shown columns (rule 3b); no ORDER BY (rule 3c)',
     'SELECT x.*',
-    "  FROM (SELECT 'فحص في الفترة' AS list_name, vc.cntnr_mrk, vc.mfst_nbr, TO_CHAR(vc.mfst_dt, :HIJRI_DATE_FORMAT) AS mfst_dt,",
+    "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(vc.ROWID), '+/', '-_') AS row_id,   -- URL-safe ROWID of VSSL_CNTNRS: a '+' in f?p arrives as a space",
+    "               'فحص في الفترة' AS list_name, vc.cntnr_mrk, vc.mfst_nbr, TO_CHAR(vc.mfst_dt, :HIJRI_DATE_FORMAT) AS mfst_dt,",
     '               vc.cntnr_seq, ci.inspct_actn_seq, TO_CHAR(ci.inspct_actn_date, :HIJRI_DATE_FORMAT) AS inspct_actn_date,',
     '               ' + _decode('ci.inspct_actn_cd', 'LOV_INSPECTION_ACTIONS') + ' AS inspct_actn,',
     '               ' + _decode('ci.inspct_result_cd', 'LOV_INSPECTION_RESULTS') + ' AS inspct_result,',
@@ -1040,7 +1041,7 @@ SEARCH_SQL = '\n'.join([
     '                              AND l.inspct_actn_seq > ci.inspct_actn_seq)',
     '           AND ' + _VC_JOIN.format(a='ci'),
     '        UNION ALL',
-    "        SELECT 'حاويات البيان المحالة للفحص', vc.cntnr_mrk, vc.mfst_nbr, TO_CHAR(vc.mfst_dt, :HIJRI_DATE_FORMAT),",
+    "        SELECT TRANSLATE(ROWIDTOCHAR(vc.ROWID), '+/', '-_'), 'حاويات البيان المحالة للفحص', vc.cntnr_mrk, vc.mfst_nbr, TO_CHAR(vc.mfst_dt, :HIJRI_DATE_FORMAT),",
     '               vc.cntnr_seq, vci.inspct_actn_seq, TO_CHAR(vci.inspct_actn_date, :HIJRI_DATE_FORMAT),',
     '               ' + _decode('vci.inspct_actn_cd', 'LOV_INSPECTION_ACTIONS') + ',',
     '               ' + _decode('vci.inspct_result_cd', 'LOV_INSPECTION_RESULTS') + ', NULL, NULL',
@@ -1068,7 +1069,7 @@ SEARCH_SQL = '\n'.join([
     '                  AND bi.port_cd = c.port_cd AND bi.mfst_type = c.mfst_type AND bi.mfst_nbr = c.mfst_nbr',
     '                  AND bi.mfst_dt = c.mfst_dt AND bi.cntnr_seq = c.cntnr_seq)',
     '        UNION ALL',
-    "        SELECT 'تنتظر نتيجة الأشعة على الجهاز', vc.cntnr_mrk, x.mfst_nbr, TO_CHAR(x.mfst_dt, :HIJRI_DATE_FORMAT),",
+    "        SELECT TRANSLATE(ROWIDTOCHAR(vc.ROWID), '+/', '-_'), 'تنتظر نتيجة الأشعة على الجهاز', vc.cntnr_mrk, x.mfst_nbr, TO_CHAR(x.mfst_dt, :HIJRI_DATE_FORMAT),",
     '               x.cntnr_seq, NULL, TO_CHAR(x.entry_date_time, :GREGORIAN_DATETIME_FORMAT), NULL, NULL,',
     '               x.xray_scan_id, x.cstms_ws_id',
     '          FROM xray_cntnr_inspcts x, vssl_cntnrs vc',
@@ -1081,6 +1082,7 @@ SEARCH_SQL = '\n'.join([
     '                   UPPER(TRIM(:P750101_SEARCH))) > 0)'])
 
 SEARCH_COLUMNS = [
+    ('ROW_ID', None, 'VARCHAR2', 'pk'),
     ('LIST_NAME', 'القائمة', 'VARCHAR2', 'text'),
     ('CNTNR_MRK', 'رقم الحاوية', 'VARCHAR2', 'link'), ('MFST_NBR', 'رقم المانفيست', 'NUMBER', 'text'),
     ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2', 'text'), ('CNTNR_SEQ', 'م.حاوية', 'NUMBER', 'text'),
@@ -1088,8 +1090,9 @@ SEARCH_COLUMNS = [
     ('INSPCT_ACTN', 'العملية', 'VARCHAR2', 'text'), ('INSPCT_RESULT', 'النتيجة', 'VARCHAR2', 'text'),
     ('XRAY_SCAN_ID', 'رقم الفحص', 'VARCHAR2', 'text'), ('CSTMS_WS_ID', 'جهاز الفحص', 'VARCHAR2', 'text')]
 
-# the link clears P0_PAGE_PK only (the mode items of page 7501 keep their session state) and sends request SEARCH_LINK
-SEARCH_LINK = 'f?p=&APP_ID.:7501:&SESSION.:SEARCH_LINK:&DEBUG.:P0_PAGE_PK:P7501_SEARCH_CNTNR:&CNTNR_MRK.'
+# the link returns the ROWID of the container in P0_PAGE_PK (user request 2026-12-15: rowid invalid) and the mark in
+# SEARCH_CNTNR; no cache clear, so the mode items of page 7501 keep their session state; P0_PAGE_PK CHECK decodes it
+SEARCH_LINK = 'f?p=&APP_ID.:7501:&SESSION.:SEARCH_LINK:&DEBUG.::P0_PAGE_PK,P7501_SEARCH_CNTNR:&ROW_ID.,&CNTNR_MRK.'
 
 
 def search_page_block():

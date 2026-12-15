@@ -34,6 +34,8 @@
 --               the grids / Form region read CHARTOROWID(:P0_PAGE_PK) (ORA-01410 for a ROWID with + or /)
 --               2026-12-13 Claude Code 003 review 13-12-2026: INSPCT_ACTN_CD / INSPCT_RESULT_CD / REINSPCT_RSNS
 --               (static LOV values) VARCHAR2; VC_INSPCTS_PRE_INSERT recomputes INSPCT_ACTN_SEQ (IN OUT, not typed)
+--               2026-12-14 Claude Code 008 CALL_FUNCTION DSP_CNTNR_XRAY_IMG opens page 7505 (SPSS7505, module 5855)
+--                    with the container keys and request CALLER_PARAMETERS
 --               2026-12-14 Claude Code 007 ADJ_FUNS returns the codes separated by ',' (f345 Page Functions list
 --                    splits by ','); allowed_functions keeps ':A:B:' for CHECK_FUNCTION
 --               2026-12-13 Claude Code 006 SEARCH_CNTNR_KEY_NEXT_ITEM: apex_error.add_error instead of a raise (the page
@@ -50,15 +52,15 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS7501';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '14-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '15-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS7501   (matches spss7501_spec.sql - f345 standard)
--- Source form : SPSS7501.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 007
+-- Source form : SPSS7501.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 009
 -- Author      : Claude Code     Created: 2026-12-09
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -1260,8 +1260,9 @@ AS
         END IF;
         v_rowid := find_container(P_SEARCH_CNTNR, P_PORT_CD, P_DCLTN_ISN, P_DCLTN_MODE);
         IF v_rowid IS NULL THEN
-            apex_error.add_error(p_message => c_msg_not_selected,   -- Forms FORM_TRIGGER_FAILURE (user 2026-12-13: no raise)
-                                 p_display_location => apex_error.c_inline_in_notification);
+            -- Forms FORM_TRIGGER_FAILURE: the page opens and shows the text in its PAGE_MESSAGE region (009, user
+            -- 2026-12-15: apex_error.add_error in Before Header showed garbled characters)
+            add_message(P_MESSAGE, c_msg_not_selected);
             RETURN;
         END IF;
         SELECT vc.* INTO v_vc FROM vssl_cntnrs vc WHERE vc.ROWID = v_rowid;
@@ -1280,8 +1281,9 @@ AS
         END IF;
         v_auto := xray_sea.is_xray_auto_selected(P_CURR_PORT_CD, P_SEARCH_CNTNR);
         IF v_auto <> 1 AND declaration_ready(v_vc, P_DCLTN_MODE) = 0 THEN
-            apex_error.add_error(p_message => c_msg_wrong_stage,   -- Forms FORM_TRIGGER_FAILURE (user 2026-12-13: no raise)
-                                 p_display_location => apex_error.c_inline_in_notification);
+            -- Forms FORM_TRIGGER_FAILURE: the page opens and shows the text in its PAGE_MESSAGE region (009, user
+            -- 2026-12-15: apex_error.add_error in Before Header showed garbled characters)
+            add_message(P_MESSAGE, c_msg_wrong_stage);
             RETURN;
         END IF;
         P_PAGE_PK := TRANSLATE(ROWIDTOCHAR(v_rowid), '+/', '-_');
@@ -2026,7 +2028,21 @@ AS
             P_CALL_TARGET := '_blank';
             RETURN;
         END IF;
-        IF v_code IN ('SHOW_OCR', 'INBOUND_REQ', 'DSP_CNTNR_XRAY_IMG', 'MOD_CALL_BACK') THEN
+        IF v_code = 'DSP_CNTNR_XRAY_IMG' THEN       -- EXEC_FUNS: TMPLT_MOD_CALL SPSS7505 (module 5855) with the VC keys
+            DECLARE
+                v_vc vssl_cntnrs%ROWTYPE := cntnr_row(P_PAGE_PK);
+            BEGIN
+                P_CALL_URL := APEX_PAGE.GET_URL(
+                    p_page => 7505, p_request => 'CALLER_PARAMETERS', p_clear_cache => '7505',
+                    p_items => 'P7505_MODULE_ID,P7505_P_MFST_PORT_CD,P7505_P_MFST_TYPE,P7505_P_MFST_NBR,'
+                               || 'P7505_P_MFST_DT,P7505_P_CNTNR_SEQ',   -- P_CNTNR_MRK: no item on page 7505
+                    p_values => '5855,' || v_vc.port_cd || ',' || v_vc.mfst_type || ',' || v_vc.mfst_nbr || ','
+                                || FORMS_APX.HIJRI_TEXT(v_vc.mfst_dt) || ',' || v_vc.cntnr_seq);
+                P_CALL_TARGET := 'URL';
+                RETURN;
+            END;
+        END IF;
+        IF v_code IN ('SHOW_OCR', 'INBOUND_REQ', 'MOD_CALL_BACK') THEN
             -- OCR_SPSS01 (own session), the called forms / reports of TMPLT_MOD_CALL (spec D4)
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_not_converted);
         END IF;

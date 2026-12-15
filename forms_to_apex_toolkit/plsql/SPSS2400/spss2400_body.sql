@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2400   (matches spss2400_spec.sql - f345 standard)
--- Source form : SPSS2400.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS2400.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-01
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -194,7 +194,7 @@ AS
                 v_values := v_values || CASE WHEN v_values IS NOT NULL THEN ',' END || REPLACE(p_values(i), ',', '');
             END IF;
         END LOOP;
-        RETURN APEX_PAGE.GET_URL(p_application => p_app_id, p_page => p_page, p_clear_cache => TO_CHAR(p_page),
+        RETURN APEX_PAGE.GET_URL(p_application => p_app_id, p_page => p_page, p_request => 'CALLER_PARAMETERS', p_clear_cache => TO_CHAR(p_page),
                                  p_items => v_items, p_values => v_values, p_triggering_element => 'apex.jQuery(document)');
     END page_url;
 

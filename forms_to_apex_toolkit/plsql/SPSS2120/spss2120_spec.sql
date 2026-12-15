@@ -16,6 +16,8 @@
 -- Version     : 004 (2026-11-30) PLS-00201 at compile: the exception INVALID_ROWID does not exist; the predefined
 --               exception of ORA-01410 (CHARTOROWID) is SYS_INVALID_ROWID. 003 in rollback/SPSS2120/v003/
 -- Version     : 005 (2026-12-10) Review (rule 3m): VSSL_BLS PRE-DELETE penalty list date by FORMS_APX.HIJRI_TEXT (no
+   -- 006 2026-12-15 Claude Code: links to other form pages send request CALLER_PARAMETERS (SCREEN ENTRY RESET
+   --     keeps the caller parameters of the URL; scripts/screen_entry_reset.py)
 --               literal mask); V_PKG_VERSION / _QC / _DEV aligned. 004 in rollback/SPSS2120/v004/
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK VSSL_MFSTS -> BLOCK VSSL_BLS -> BLOCK VSSL_CNTNRS
@@ -64,15 +66,15 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2120 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '005';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS2120';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '10-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '15-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

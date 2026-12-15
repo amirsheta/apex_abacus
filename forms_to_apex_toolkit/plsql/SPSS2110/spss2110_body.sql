@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2110   (matches spss2110_spec.sql - f345 standard)
--- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 006 (phases 1 and 2, review 2026-12-03, fix 2026-12-06, review 2026-12-10)
+-- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 007 (phases 1 and 2, review 2026-12-03, fix 2026-12-06, review 2026-12-10)
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -458,7 +458,7 @@ AS
                 v_values := v_values || CASE WHEN v_values IS NOT NULL THEN ',' END || REPLACE(p_values(i), ',', '');
             END IF;
         END LOOP;
-        RETURN APEX_PAGE.GET_URL(p_page => p_page, p_clear_cache => TO_CHAR(p_page), p_items => v_items,
+        RETURN APEX_PAGE.GET_URL(p_page => p_page, p_request => 'CALLER_PARAMETERS', p_clear_cache => TO_CHAR(p_page), p_items => v_items,
                                  p_values => v_values, p_triggering_element => 'apex.jQuery(document)');
     END page_url;
 

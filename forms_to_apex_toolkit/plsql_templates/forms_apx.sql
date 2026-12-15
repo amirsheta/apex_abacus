@@ -31,17 +31,21 @@
 --               :PARAMETER.<name> of BUTTON_LAST / TMPLT c_modudle_parameter), the row of the user's port first, else
 --               PORT_CD 99, else any row of the module; it replaces the private parameter_value copied into the 13 IMPR
 --               report packages. Previous version: rollback/FORMS_APX/v006/
+-- Version 009 : (2026-12-15, user request) the private helpers of the form packages moved here: ADD_MESSAGE (a new
+--               line of an information text, no HTML escaping), ADD_ACTIVITY (ACTIVITY.ADD_ACTIVITY of CIC_LIB ->
+--               ACTIVITY_DB) and CUSTOMS_SETTING_NUMBER (NVL(gnrl.get_customs_setting(x, n), 0)). First user: SPSS7501.
+--               Previous version: rollback/FORMS_APX/v008/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'FORMS_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '10-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '15-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -203,6 +207,22 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.FORMS_APX AS
     -- Des$Form_errors.MSGGETTEXT(n, '<p1> ...', p1) (CG library, MISSING SOURCE): the English default
     -- text with <p1> replaced. TODO: verify the Arabic text it returns.
     FUNCTION  CG_MESSAGE (p_default IN VARCHAR2, p1 IN VARCHAR2) RETURN VARCHAR2;
+
+    -- Version 009: helpers common to the form packages (were private in each package)
+    -- a new line ('<br>') in an information text of the page (P<page>_MESSAGE); the text is not escaped
+    PROCEDURE ADD_MESSAGE (P_MESSAGE IN OUT VARCHAR2, P_TEXT IN VARCHAR2);
+
+    -- ACTIVITY.ADD_ACTIVITY(object, subject, type, key) of CIC_LIB.pld -> ACTIVITY_DB; its error text raises
+    PROCEDURE ADD_ACTIVITY (P_OBJECT       IN NUMBER,
+                            P_SUBJECT      IN NUMBER,
+                            P_TYPE         IN NUMBER,
+                            P_KEY          IN VARCHAR2,
+                            P_CURR_PORT_CD IN NUMBER,
+                            P_USER_ID      IN VARCHAR2,
+                            P_WS_ID        IN VARCHAR2);
+
+    -- a customs setting as a number: NVL(gnrl.get_customs_setting(name, group), 0); not a number -> 0
+    FUNCTION  CUSTOMS_SETTING_NUMBER (P_NAME IN VARCHAR2, P_GROUP IN NUMBER) RETURN NUMBER;
 
 END FORMS_APX;
 /
@@ -620,6 +640,39 @@ AS
     BEGIN
         RETURN REPLACE(p_default, '<p1>', p1);
     END CG_MESSAGE;
+
+    PROCEDURE ADD_MESSAGE (P_MESSAGE IN OUT VARCHAR2, P_TEXT IN VARCHAR2)
+    IS
+    BEGIN
+        IF P_TEXT IS NOT NULL THEN
+            P_MESSAGE := SUBSTR(CASE WHEN P_MESSAGE IS NOT NULL THEN P_MESSAGE || '<br>' END || P_TEXT, 1, 4000);
+        END IF;
+    END ADD_MESSAGE;
+
+    PROCEDURE ADD_ACTIVITY (P_OBJECT       IN NUMBER,
+                            P_SUBJECT      IN NUMBER,
+                            P_TYPE         IN NUMBER,
+                            P_KEY          IN VARCHAR2,
+                            P_CURR_PORT_CD IN NUMBER,
+                            P_USER_ID      IN VARCHAR2,
+                            P_WS_ID        IN VARCHAR2)
+    IS
+        v_msg VARCHAR2(2000);
+    BEGIN
+        IF activity_db.add_activity(P_OBJECT, P_SUBJECT, P_TYPE, P_KEY,
+                                    P_CURR_PORT_CD, P_USER_ID, P_WS_ID, v_msg) = 0 THEN
+            FORM_TRIGGER_FAILURE(v_msg);
+        END IF;
+    END ADD_ACTIVITY;
+
+    FUNCTION CUSTOMS_SETTING_NUMBER (P_NAME IN VARCHAR2, P_GROUP IN NUMBER) RETURN NUMBER
+    IS
+    BEGIN
+        RETURN NVL(TO_NUMBER(gnrl.get_customs_setting(P_NAME, P_GROUP)), 0);
+    EXCEPTION
+        WHEN VALUE_ERROR THEN
+            RETURN 0;
+    END CUSTOMS_SETTING_NUMBER;
 
 
     -- =========================================================================

@@ -51,6 +51,10 @@ LOVS = [   # name, LOV_APX call, list columns (Popup LOV), source
       ('LAST_INSPCT_DT', 'تاريخ آخر فحص', 'VARCHAR2')],
      'function DSP_CNTNR_DATA_CMPLT_TRNST -> PU DISP_CMPLT_CNTNRS_TRNST -> LOV form LOV_CNTNR_TRNST_DATA (R = '
      ':GLOBAL.CNTNR_MRK, :GLOBAL.EXCEPTION_RESULT_4 := 1)'),
+    ('LOV_PENDING_RESULTS', lov_apx.call('REFERENCE_CODES', P_DOMAIN='INSPCT_RESULTS', P_VALUES_ITEM='P750104_RESULT_LIST'),
+     None,
+     'LOV form LOV_PENDING_RSLTS CTR_BLK.RESULT_CD (WHEN-NEW-FORM-INSTANCE populate_list_with_query INSPCT_RESULTS '
+     'IN (...) of the operation mode; dialog 750104)'),
 ]
 
 STATIC_LOVS = [    # Forms list items; values from the XML
@@ -69,6 +73,8 @@ STATIC_LOVS = [    # Forms list items; values from the XML
                                 ('لا يمكن فحصها بالوسائل الحية', '13')], 'VC_INSPCTS.INSPCT_RESULT_CD (list item)'),
     ('LOV_REINSPECTION_REASONS', [('عدم وضوح الصورة', '1'), ('بيانات غير مكتملة', '2'), ('سرعة السائق زائدة', '3'),
                                   ('تعاد للفحص باجهزة ثابتة', '4')], 'VC_INSPCTS.REINSPCT_RSNS (list item)'),
+    ('LOV_OCR_USED_FLAG', [('تعديل', '1'), ('بدون تعديل', '2')],
+     'ocr_SPSS01 OCR_CNTNR_IMAGES.USED_FLAG (check box: checked 1, unchecked 2; dialog 750105)'),
 ]
 
 REUSED_LOVS = []
@@ -485,9 +491,9 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
     ('AFTER_SUBMIT', 4, 'EXECUTE-FUNCTION',
      'SPSS7501.EXEC_FUNS(FUNCTION_CODE => :P7501_FUNCTION_CODE, P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7501_MODULE_ID, '
      'P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE, P_WORK_MODE => :P7501_P_WORK_MODE, '
-     'P_CLEAR_CONTAINER => :P7501_CLEAR_CONTAINER, %s, P_MESSAGE => :P7501_FUNCTION_MESSAGE);' % USERS,
+     'P_CLEAR_CONTAINER => :P7501_CLEAR_CONTAINER, %s, P_MESSAGE => :P7501_FUNCTION_MESSAGE);\nFORMS_APX.message(:P7501_FUNCTION_MESSAGE);   -- not &P7501_FUNCTION_MESSAGE. (user 2026-12-15: encoded Arabic text)' % USERS,
      ":REQUEST = 'EXECUTE_FUNCTION'", 'PU EXEC_FUNS (TMPLT EXECUTE_FUNCTION of the Page Functions list)',
-     '&P7501_FUNCTION_MESSAGE.', None),
+     None, None),
     ('AFTER_SUBMIT', 6, 'P0_PAGE_PK CLEAR',
      ":P0_PAGE_PK := NULL; :P7501_SEARCH_CNTNR := NULL;",
      ":REQUEST = 'EXECUTE_FUNCTION' AND :P7501_CLEAR_CONTAINER = 'Y'",
@@ -495,9 +501,9 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
     ('AFTER_SUBMIT', 10, 'SEARCH_CNTNR KEY-NEXT-ITEM',
      'SPSS7501.SEARCH_CNTNR_KEY_NEXT_ITEM(P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, P_PORT_CD => :P7501_P_PORT_CD, '
      'P_DCLTN_ISN => :P7501_P_DCLTN_ISN, P_DCLTN_MODE => :P7501_P_DCLTN_MODE, P_CURR_PORT_CD => :P_CURR_PORT_CD, '
-     'P_PAGE_PK => :P0_PAGE_PK, P_MESSAGE => :P7501_FUNCTION_MESSAGE);',
+     'P_PAGE_PK => :P0_PAGE_PK, P_MESSAGE => :P7501_FUNCTION_MESSAGE);\nFORMS_APX.message(:P7501_FUNCTION_MESSAGE);   -- not &P7501_FUNCTION_MESSAGE. (user 2026-12-15: encoded Arabic text)',
      SEARCH_REQ, 'SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM (the container of the mark, EXECUTE_QUERY of VC)',
-     '&P7501_FUNCTION_MESSAGE.', None),
+     None, None),
     ('AFTER_SUBMIT', 20, 'VC_INSPCTS PRE-INSERT',
      'SPSS7501.VC_INSPCTS_PRE_INSERT(P_PAGE_PK => :P0_PAGE_PK, P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, %s, '
      'P_WORK_MODE => :P7501_P_WORK_MODE, P_PORT_CD => :P7501_P_PORT_CD, P_DCLTN_ISN => :P7501_P_DCLTN_ISN, '
@@ -516,9 +522,9 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'P_INSPCT_STA_CD => :P7501_INSPCT_STA_CD, P_XRAY_SCAN_ID => :P7501_XRAY_SCAN_ID, '
      'P_AUTO_SELECT_FLAG => :P7501_AUTO_SELECT_FLAG, P_INSPCT_DCLTN_ISN => :P7501_INSPCT_DCLTN_ISN, '
      'P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, %s, P_SDO_DCLTN_ISN => :P7501_SDO_DCLTN_ISN, '
-     'P_PRINT_URL => :P7501_PRINT_URL, P_MESSAGE => :P7501_FUNCTION_MESSAGE);' % MODES,
+     'P_PRINT_URL => :P7501_PRINT_URL, P_MESSAGE => :P7501_FUNCTION_MESSAGE);\nFORMS_APX.message(:P7501_FUNCTION_MESSAGE);   -- not &P7501_FUNCTION_MESSAGE. (user 2026-12-15: encoded Arabic text)' % MODES,
      SAVE_REQ + ' AND ' + RECORD + ' AND ' + ALLOWED,
-     'block VC_INSPCTS insert (COMMIT of the new record) + FORM.POST-DATABASE-COMMIT report SPSS8956 (P7501_PRINT_URL)', '&P7501_FUNCTION_MESSAGE.', None),
+     'block VC_INSPCTS insert (COMMIT of the new record) + FORM.POST-DATABASE-COMMIT report SPSS8956 (P7501_PRINT_URL)', None, None),
     ('AFTER_SUBMIT', 40, 'INSPECTION CLEAR', ":P7501_INSPCT_RMRKS := NULL; :P7501_REINSPCT_RSNS := NULL;",
      SAVE_REQ, 'the new record is saved: the next WHEN-CREATE-RECORD starts empty', None, None),
 ]
@@ -558,8 +564,8 @@ def chk(code, submit):
 
 I = lambda *names: [PI + n for n in names]
 
-FUNCTIONS = ['SWITCH_AUTO', 'SWITCH_MANUAL', 'CANCEL_CNTNR_XRAY', 'ADD_INTL_RSLT', 'ADD_INTL_RSLT_S', 'SHOW_OCR',
-             'INBOUND_REQ', 'DSP_DEC_CNTNR_LOV', 'DSP_CNTNR_DATA_CMPLT', 'DSP_CNTNR_DATA_CMPLT_TRNST', 'PRINT_INSPCT_RESULT',
+FUNCTIONS = ['SWITCH_AUTO', 'SWITCH_MANUAL', 'CANCEL_ENTRY', 'ADD_INTL_RSLT', 'ADD_INTL_RSLT_S', 'SHOW_OCR',
+             'INBOUND_REQ', 'DSP_DEC_CNTNRS_LOV', 'DSP_CNTNR_DATA_CMPLT', 'DSP_CNTNR_DATA_CMPLT_TRNST', 'PRINT_INSPCT_RESULT',
              'DSP_CNTNR_XRAY_IMG', 'MOD_CALL_BACK', 'CD01_DEL_CNTNR_IMG']
 
 FUN_ARGS = 'P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7501_MODULE_ID, P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE'
@@ -638,11 +644,17 @@ DAS = [   # name, event, selection, client condition, fire on init, actions, sou
     ('FUNCTION CONFIRMED', 'custom:FUNCTION_CONFIRMED', ('DOCUMENT',), None, False,
      [fos('SPSS7501.CALL_FUNCTION(FUNCTION_CODE => :P7501_FUNCTION_CODE, %s, '
           'P_SDO_DCLTN_ISN => :P7501_SDO_DCLTN_ISN, P_CALL_URL => :P7501_CALL_URL, P_CALL_TARGET => :P7501_CALL_TARGET, '
-          '%s, P_CURR_PORT_CD => :P_CURR_PORT_CD);' % (FUN_ARGS, MODES),
-          I('FUNCTION_CODE', 'MODULE_ID', 'RESULT_ENTERABLE', 'SDO_DCLTN_ISN', 'P_OPRTN_MODE', 'P_DCLTN_MODE'),
+          '%s, P_CURR_PORT_CD => :P_CURR_PORT_CD, P_WORK_MODE => :P7501_P_WORK_MODE, '
+          'P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR);' % (FUN_ARGS, MODES),
+          I('FUNCTION_CODE', 'MODULE_ID', 'RESULT_ENTERABLE', 'SDO_DCLTN_ISN', 'P_OPRTN_MODE', 'P_DCLTN_MODE', 'P_WORK_MODE',
+            'SEARCH_CNTNR'),
           I('CALL_URL', 'CALL_TARGET')),
       dict(action='JS', code=DISPATCH_JS)],
      'TMPLT EXECUTE_FUNCTION: EXEC_FUNS of the chosen function (submit)'),
+    ('LOV_PENDING_RSLTS DIALOG CLOSED', 'apexafterclosedialog', ('DOCUMENT',), None, False,
+     [dict(action='JS', code="if (this.data && Number(this.data.dialogPageId) === 750104) { apex.event.trigger(document, 'xraytimer'); }")],
+     'PU CALL_PENDING_RSLTS_LOV: after LOV_PENDING_RSLTS sent the result (:GLOBAL.PENDING_RSLT = 1) GET_NEXT_PEND_CNTNR '
+     '= CHECK_NEW_CNTNR of the automatic work mode (the DA CHECK_NEW_CNTNR WHEN-TIMER-EXPIRED)'),
 ]
 
 gen_common.load(globals(), 'body')   # q, page_item, da, process, grids, shared_components, selfcheck
@@ -742,10 +754,10 @@ def main_page():
         ('p_plug_comment', src('SPSS7501 MESSAGE / FLASH_ALERT of the page load (text escaped by the package) / spec D6'))]))
     A(static_region(R_SEARCH, 'البحث عن الحاوية', 'SEARCH_BLK', 8, None,
                     'SPSS7501.SEARCH_BLK (control block: container mark + declaration counts) / spec 3'))
-    A(button(PG, '7501:btn:EXECUTE_QUERY', R_SEARCH, 40, 'EXECUTE_QUERY', 'بحث', 'fa-search', 'cg-b-search', 'SUBMIT',
+    A(button(PG, '7501:btn:EXECUTE_QUERY', R_SEARCH, 40, 'EXECUTE_QUERY', 'بحث', 'fa-search', '', 'SUBMIT',
              'SPSS7501 SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM (EXECUTE_QUERY of VC) / spec 3').replace(
         "p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'",
-        "p_button_template_options=>'#DEFAULT#:t-Button--iconLeft:t-Button--stretch'"))   # full width (user 2026-12-14)
+        "p_button_template_options=>'#DEFAULT#:t-Button--iconLeft:t-Button--stretch'\n,p_button_is_hot=>'Y'"))   # full width (user 2026-12-14), hot, no CSS class (user 2026-12-15)
     A(static_region(R_LISTS, 'قوائم الحاويات', 'CNTNR_LISTS', 9, None,
                     'LOV forms LOV_CNTNR_DATA_CMPLT / LOV_CNTNR_TRNST_DATA (CALL_FORM of the functions; hidden until a '
                     'function shows it - class u-hidden) / spec D4').replace(
@@ -1005,6 +1017,196 @@ def dec_dialog_page():
 
 
 
+# dialog 750104: LOV form LOV_PENDING_RSLTS (functions ADD_INTL_RSLT / ADD_INTL_RSLT_S, PU CALL_PENDING_RSLTS_LOV,
+# P_PORT_TYPE = 1): the preliminary X-ray result sent to the second-level analyst (XRAY_PENDING_RESULTS). Control block
+# CTR_BLK only; the parameters are read again from the container (SPSS7501.PENDING_RESULTS_PARAMETERS).
+PEND_PAGE = 750104
+PEND_CONFIRM = SAVE_CONFIRM   # STR.DISPARBMSG(18, 363, 'CONFIRM') of CHK_B4_SENDING_SEA (mode 3 only)
+PEND_SEND_JS = ("var go = function () { apex.page.submit({request: 'BTN_SND', showWait: true}); }; "
+                "if ($v('P750104_P_OPRTN_MODE') === '3') { apex.message.confirm('%s', function (ok) { if (ok) { go(); } }); } else { go(); }"
+                % PEND_CONFIRM)
+
+
+def pending_dialog_page():
+    pg, form = PEND_PAGE, 'LOV_PENDING_RSLTS'
+    P_ = []
+    A = P_.append
+    A('wwv_flow_api.remove_page (p_flow_id=>wwv_flow.g_flow_id, p_page_id=>%d);' % pg)
+    A(call('create_page', [
+        ('p_id', str(pg)), ('p_user_interface_id', fid('UI')), ('p_name', q(form)), ('p_alias', q(form.replace('_', '-'))),
+        ('p_page_mode', q('MODAL')), ('p_step_title', q('قائمة الإختيار')), ('p_warn_on_unsaved_changes', q('N')),
+        ('p_autocomplete_on_off', q('OFF')), ('p_group_id', 'wwv_flow_api.id(%s)' % PAGE_GROUP_SPSS),
+        ('p_page_css_classes', q('zf')), ('p_page_template_options', q('#DEFAULT#')), ('p_dialog_height', q('520')),
+        ('p_dialog_width', q('900')), ('p_protection_level', q('C')),
+        ('p_page_comment', src('%s.fmb (called form) opened by SPSS7501 functions ADD_INTL_RSLT / ADD_INTL_RSLT_S' % form)),
+        ('p_last_upd_yyyymmddhh24miss', q('20261215000000'))],
+        'Source: %s (CALL_FORM from SPSS7501 PU CALL_PENDING_RSLTS_LOV)' % form))
+    ck = k(pg, 'CTR_BLK')
+    A(hero_region(ck, 'تسجيل النتيجة المبدئية', 'CTR_BLK', 10,
+                  '%s.CTR_BLK (control block; WINDOW_TITLE default قائمة الإختيار)' % form))
+    items = [
+        dict(name='P750104_P_PAGE_PK', kind='NATIVE_HIDDEN', value_protected='Y', protect='S', persistent=True,
+             comment='Source: %s parameters P_PORT_CD / P_MFST_* / P_CNTNR_SEQ (the VSSL_CNTNRS ROWID of SPSS7501 P0_PAGE_PK)' % form),
+        dict(name='P750104_P_OPRTN_MODE', kind='NATIVE_HIDDEN', value_protected='Y', protect='S', persistent=True,
+             comment='Source: %s :PARAMETER.P_OPRTN_MODE (3 X-ray result / 4 supervisor)' % form),
+        dict(name='P750104_P_WORK_MODE', kind='NATIVE_HIDDEN', value_protected='Y', protect='S', persistent=True,
+             comment='Source: %s :PARAMETER.P_WORK_MODE (1 automatic / 2 manual)' % form),
+        dict(name='P750104_RESULT_LIST', kind='NATIVE_HIDDEN', value_protected='Y', persistent=True,
+             comment='Source: %s WHEN-NEW-FORM-INSTANCE populate_list_with_query RESULT_CD ... IN (...) of the mode' % form),
+        dict(name='P750104_SEND_LABEL', kind='NATIVE_HIDDEN', value_protected='Y', persistent=True,
+             comment="Source: %s WHEN-NEW-FORM-INSTANCE set_item_property('BTN_SND', label, ...)" % form),
+        dict(name='P750104_REINSPECT_LOCKED', kind='NATIVE_HIDDEN', value_protected='Y', persistent=True, default='N',
+             comment="Source: %s WHEN-NEW-FORM-INSTANCE Make_Field_Entrable('REINSPCT_RSNS', FALSE)" % form),
+        dict(name='P750104_MESSAGE', kind='NATIVE_HIDDEN', value_protected='N',
+             comment='Source: %s STR.DISPALERT texts of BTN_SND (success message of Close Dialog)' % form),
+        dict(name='P750104_RESULT_CD', kind='NATIVE_SELECT_LIST', label='النتيجة', lov='LOV_PENDING_RESULTS', req=True,
+             span=6, newline=True, comment='Source: %s.CTR_BLK.RESULT_CD (list item, values of the mode)' % form),
+        dict(name='P750104_REINSPCT_RSNS', kind='NATIVE_SELECT_LIST', label='سبب أعادة الفحص',
+             lov='LOV_REINSPECTION_REASONS', span=6, newline=True,
+             comment='Source: %s.CTR_BLK.REINSPCT_RSNS (list item CG_REF_CODES REINSPCT_RSNS; locked by DA REINSPCT_RSNS LOCK)' % form),
+        dict(name='P750104_REMARKS', kind='NATIVE_TEXT_FIELD', label='ملاحظات للمشغل', maxlen=200, span=12, newline=True,
+             comment='Source: %s.CTR_BLK.REMARKS (INSPCT_RMRKS of the request)' % form),
+        dict(name='P750104_INTRNL_INSPCT_REMARKS', kind='NATIVE_TEXT_FIELD', label='ملاحظات داخلية', maxlen=200, span=12,
+             newline=True, comment='Source: %s.CTR_BLK.INTRNL_INSPCT_REMARKS (required with REMARKS in mode 4)' % form),
+    ]
+    for i, it in enumerate(items, 1):
+        A(page_item(pg, ck, i * 10, it))
+    A(button(pg, '%d:btn:BTN_SND' % pg, ck, 10, 'BTN_SND', '&P750104_SEND_LABEL.', 'fa-send', 'cg-b-save', 'DEFINED_BY_DA',
+             '%s.CTR_BLK.BTN_SND (SEND_RESULT_APPROVAL / SEND_RESULT_APPR_SPRVISR)' % form))
+    A(button(pg, '%d:btn:CANCEL' % pg, ck, 20, 'CANCEL', 'إلغاء', 'fa-times', 'cg-b-clear', 'DEFINED_BY_DA',
+             '%s.CTRL_BLK.PB_CANCEL (EXIT_FORM)' % form))
+    A(da(pg, 1, 'REINSPCT_RSNS LOCK', 'ready', None, ('SERVER', ":P750104_REINSPECT_LOCKED = 'Y'"), True,
+         [dict(action='LOCK', items='P750104_REINSPCT_RSNS')],
+         "%s WHEN-NEW-FORM-INSTANCE Make_Field_Entrable('REINSPCT_RSNS', FALSE) (mode 4 / no declaration; locked, still submitted)" % form))
+    A(da(pg, 2, 'RESULT_CD WHEN-LIST-CHANGED', 'change', ('ITEM', 'P750104_RESULT_CD'), None, False,
+         [dict(action='UNLOCK', items='P750104_REINSPCT_RSNS'),
+          dict(action='JS', code="if ($v('P750104_RESULT_CD') !== '4') { $s('P750104_REINSPCT_RSNS', ''); }")],
+         '%s.CTR_BLK.RESULT_CD.WHEN-LIST-CHANGED / WHEN-VALIDATE-ITEM (P_PORT_TYPE 1: REINSPCT_RSNS enterable, '
+         'cleared unless the result is 4)' % form))
+    A(da(pg, 3, 'BTN_SND WHEN-BUTTON-PRESSED', 'click', ('BUTTON', '%d:btn:BTN_SND' % pg), None, False,
+         [dict(action='JS', code=PEND_SEND_JS)],
+         '%s.CTR_BLK.BTN_SND.WHEN-BUTTON-PRESSED (confirm 18-363 of CHK_B4_SENDING_SEA in mode 3, then submit)' % form))
+    A(da(pg, 4, 'PB_CANCEL WHEN-BUTTON-PRESSED', 'click', ('BUTTON', '%d:btn:CANCEL' % pg), None, False,
+         [dict(action='NATIVE_DIALOG_CANCEL')], '%s.CTRL_BLK.PB_CANCEL.WHEN-BUTTON-PRESSED (EXIT_FORM)' % form))
+    A(process('%d:proc:BH:WHEN-NEW-FORM-INSTANCE' % pg, 10, 'BEFORE_HEADER', 'WHEN-NEW-FORM-INSTANCE',
+              'SPSS7501.PENDING_RESULTS_PARAMETERS(P_PAGE_PK => :P750104_P_PAGE_PK, P_OPRTN_MODE => :P750104_P_OPRTN_MODE, '
+              'P_RESULT_LIST => :P750104_RESULT_LIST, P_SEND_LABEL => :P750104_SEND_LABEL, '
+              'P_REINSPECT_LOCKED => :P750104_REINSPECT_LOCKED);',
+              ':P750104_P_PAGE_PK IS NOT NULL',
+              '%s FORM.WHEN-NEW-FORM-INSTANCE (result list / BTN_SND label / REINSPCT_RSNS of the mode)' % form))
+    A(process('%d:proc:AS:BTN_SND' % pg, 10, 'AFTER_SUBMIT', 'BTN_SND WHEN-BUTTON-PRESSED',
+              'SPSS7501.SEND_PENDING_RESULT(P_PAGE_PK => :P750104_P_PAGE_PK, P_OPRTN_MODE => :P750104_P_OPRTN_MODE, '
+              'P_WORK_MODE => :P750104_P_WORK_MODE, P_RESULT_CD => :P750104_RESULT_CD, '
+              'P_REINSPCT_RSNS => :P750104_REINSPCT_RSNS, P_REMARKS => :P750104_REMARKS, '
+              'P_INTRNL_INSPCT_REMARKS => :P750104_INTRNL_INSPCT_REMARKS, P_SEARCH_CNTNR => :P7501_SEARCH_CNTNR, '
+              'P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID, '
+              'P_MESSAGE => :P750104_MESSAGE);',
+              ":REQUEST = 'BTN_SND'", '%s.CTR_BLK.BTN_SND.WHEN-BUTTON-PRESSED' % form))
+    A(process('%d:proc:AS:Close Dialog' % pg, 90, 'AFTER_SUBMIT', 'Close Dialog', None, ":REQUEST = 'BTN_SND'",
+              '%s CHK_AFTER_SENDING_SEA (:GLOBAL.PENDING_RSLT := 1; EXIT_FORM)' % form, ptype='NATIVE_CLOSE_WINDOW',
+              success='&P750104_MESSAGE.'))
+    A(hide_toolbar(pg, 20))
+    return block('application/pages/page_%05d' % pg, '\n'.join(P_))
+
+
+
+# dialog 750105: called form ocr_SPSS01 (function SHOW_OCR, PU UPDATE_CNTNR_MRK; Customs setting NEW_OCR_IMG = 1): the OCR
+# readings of today not yet scanned (or the one image of the container); the user ticks USED_FLAG on the wrong reading and
+# MANUAL_CNTNR_MRK becomes the container mark searched in SPSS7501. Block OCR_CNTNR_IMAGES: 8 rows, update / query only.
+OCR_PAGE = 750105
+OCR_SQL = """SELECT oci.ROWID AS row_id, oci.ocr_id_nbr, oci.cntnr_mrk, oci.ocr_image_file_name, oci.ocr_image_path,
+       oci.manual_cntnr_mrk, TO_CHAR(NVL(oci.used_flag, 2)) AS used_flag, oci.notes
+  FROM ocr_cntnr_images oci
+ WHERE (oci.ocr_cntnr_image_isn = :P750105_P_OCR_CNTNR_IMAGE_ISN AND :P750105_P_OCR_CNTNR_IMAGE_ISN IS NOT NULL)
+    OR (NVL(oci.used_flag, 2) = 2 AND oci.xray_scan_id IS NULL AND TRUNC(oci.entry_date_time) = TRUNC(SYSDATE)
+        AND :P750105_P_OCR_CNTNR_IMAGE_ISN IS NULL)"""
+
+
+def ocr_dialog_page():
+    pg, form = OCR_PAGE, 'OCR_SPSS01'
+    P_ = []
+    A = P_.append
+    S_ = 'Source: %s.OCR_CNTNR_IMAGES.' % form
+    A('wwv_flow_api.remove_page (p_flow_id=>wwv_flow.g_flow_id, p_page_id=>%d);' % pg)
+    A(call('create_page', [
+        ('p_id', str(pg)), ('p_user_interface_id', fid('UI')), ('p_name', q(form)), ('p_alias', q(form.replace('_', '-'))),
+        ('p_page_mode', q('MODAL')), ('p_step_title', q('التعديل على رقم الحاوية')), ('p_warn_on_unsaved_changes', q('N')),
+        ('p_autocomplete_on_off', q('OFF')), ('p_group_id', 'wwv_flow_api.id(%s)' % PAGE_GROUP_SPSS),
+        ('p_page_css_classes', q('zf')), ('p_page_template_options', q('#DEFAULT#')), ('p_dialog_height', q('640')),
+        ('p_dialog_width', q('1300')), ('p_protection_level', q('C')),
+        ('p_page_comment', src('%s.fmb (called form, update / query) opened by SPSS7501 function SHOW_OCR' % form)),
+        ('p_last_upd_yyyymmddhh24miss', q('20261215000000'))],
+        'Source: %s (CALL_FORM from SPSS7501 PU UPDATE_CNTNR_MRK)' % form))
+    ck = k(pg, 'CTRL_BLK')
+    A(hero_region(ck, 'التعديل على رقم الحاوية', 'CTRL_BLK', 10,
+                  '%s parameters P_MANUAL_CNTNR_MRK / P_OCR_CNTNR_IMAGE_ISN and the toolbar SAVE / EXIT' % form))
+    rk = k(pg, 'OCR_CNTNR_IMAGES')
+    nid(rk, 1)
+    A(call('create_page_plug', [
+        ('p_id', ref(rk)), ('p_plug_name', q('صور قراءة أرقام الحاويات')), ('p_region_name', q('OCR_CNTNR_IMAGES')),
+        ('p_region_css_classes', q('cg-card cg-grid')), ('p_region_template_options', q('#DEFAULT#:t-Region--noPadding')),
+        ('p_plug_template', fid('REGION_GRID')), ('p_plug_display_sequence', '20'), ('p_query_type', q('SQL')),
+        ('p_plug_source', lit(OCR_SQL)), ('p_plug_source_type', q('NATIVE_IG')),
+        ('p_ajax_items_to_submit', q('P750105_P_OCR_CNTNR_IMAGE_ISN')),
+        ('p_plug_query_options', q('DERIVED_REPORT_COLUMNS')),
+        ('p_plug_comment', src('%s.OCR_CNTNR_IMAGES (OCR_CNTNR_IMAGES, 8 rows, update / query; WHERE of the block; key '
+                               'mode ROWID; image item IMAGE_OCR_IMAGE not converted, spec D1)' % form))]))
+    cols = [
+        dict(name='ROW_ID', kind='HIDDEN', data_type='VARCHAR2', pk=True, comment=S_ + 'ROWID (key)'),
+        dict(name='OCR_ID_NBR', kind='OUTPUT', data_type='VARCHAR2', heading='رقم فحص الصورة', maxlen=100,
+             comment=S_ + 'OCR_ID_NBR (Update Allowed = No)'),
+        dict(name='CNTNR_MRK', kind='OUTPUT', data_type='VARCHAR2', heading='رقم الحاوية', maxlen=25,
+             comment=S_ + 'CNTNR_MRK (OCR reading; Update Allowed = No)'),
+        dict(name='OCR_IMAGE_FILE_NAME', kind='OUTPUT', data_type='VARCHAR2', heading='اسم ملف الصورة', maxlen=100,
+             comment=S_ + 'OCR_IMAGE_FILE_NAME (Update Allowed = No)'),
+        dict(name='OCR_IMAGE_PATH', kind='OUTPUT', data_type='VARCHAR2', heading='مسار الصورة', maxlen=150,
+             comment=S_ + 'OCR_IMAGE_PATH (Update Allowed = No; READ_IMAGE_FILE of path + file name, spec D1)'),
+        dict(name='USED_FLAG', kind='SELECT', data_type='VARCHAR2', heading='تعديل', lov='LOV_OCR_USED_FLAG', default='2',
+             comment=S_ + 'USED_FLAG (check box 1 / 2, Initial Value 2; Select List, spec D2)'),
+        dict(name='MANUAL_CNTNR_MRK', kind='OUTPUT', data_type='VARCHAR2', heading='رقم الحاوية الصحيحة', maxlen=25,
+             comment=S_ + 'MANUAL_CNTNR_MRK (display item, set by USED_FLAG WHEN-CHECKBOX-CHANGED)'),
+        dict(name='NOTES', kind='TEXT', data_type='VARCHAR2', heading='ملاحظات', maxlen=250,
+             comment=S_ + 'NOTES (required with USED_FLAG 1 in PRE-UPDATE)'),
+    ]
+    P_.extend(grid_row_columns(rk))
+    for i, c in enumerate(cols):
+        A(grid_column(rk, c, (i + 3) * 10))
+    P_.extend(editable_grid(rk, '750105000000100', 'u', [c['name'] for c in cols], ['ROW_ID'],
+                            'لا توجد صور', 8))
+    for i, it in enumerate([
+            dict(name='P750105_P_MANUAL_CNTNR_MRK', kind='NATIVE_HIDDEN', value_protected='Y', protect='S', persistent=True,
+                 comment='Source: %s :PARAMETER.P_MANUAL_CNTNR_MRK (SPSS7501 SEARCH_BLK.SEARCH_CNTNR)' % form),
+            dict(name='P750105_P_OCR_CNTNR_IMAGE_ISN', kind='NATIVE_HIDDEN', value_protected='Y', protect='S', persistent=True,
+                 comment='Source: %s :PARAMETER.P_OCR_CNTNR_IMAGE_ISN (image of the container today, else all of today)' % form)], 1):
+        A(page_item(pg, ck, i * 10, it))
+    A(button(pg, '%d:btn:SAVE' % pg, ck, 10, 'SAVE', 'حفظ', 'fa-save', 'cg-b-save', 'DEFINED_BY_DA',
+             '%s TOOLBAR.SAVE (KEY-F5 COMMIT)' % form))
+    A(button(pg, '%d:btn:CANCEL' % pg, ck, 20, 'CANCEL', 'خروج', 'fa-times', 'cg-b-clear', 'DEFINED_BY_DA',
+             '%s TOOLBAR.EXIT (KEY-EXIT EXIT_FORM)' % form))
+    A(da(pg, 1, 'OCR_CNTNR_IMAGES USED_FLAG WHEN-CHECKBOX-CHANGED', 'change', ('COLUMN', rk, 'USED_FLAG'), None, False,
+         [native('SPSS7501.USED_FLAG_CHECKBOX_CHANGED(USED_FLAG => :USED_FLAG, '
+                 'P_MANUAL_CNTNR_MRK => :P750105_P_MANUAL_CNTNR_MRK, MANUAL_CNTNR_MRK => :MANUAL_CNTNR_MRK);',
+                 ['USED_FLAG', 'P750105_P_MANUAL_CNTNR_MRK'], ['MANUAL_CNTNR_MRK'])],
+         '%s.OCR_CNTNR_IMAGES.USED_FLAG.WHEN-CHECKBOX-CHANGED' % form))
+    A(da(pg, 2, 'SAVE WHEN-BUTTON-PRESSED', 'click', ('BUTTON', '%d:btn:SAVE' % pg), None, False,
+         [dict(action='SUBMIT', request='SAVE')], '%s KEY-F5 (COMMIT)' % form))
+    A(da(pg, 3, 'EXIT WHEN-BUTTON-PRESSED', 'click', ('BUTTON', '%d:btn:CANCEL' % pg), None, False,
+         [dict(action='NATIVE_DIALOG_CANCEL')], '%s KEY-EXIT (EXIT_FORM)' % form))
+    A(process('%d:proc:AS:OCR_CNTNR_IMAGES SAVE_ROW' % pg, 10, 'AFTER_SUBMIT', 'OCR_CNTNR_IMAGES SAVE_ROW', None,
+              ":REQUEST = 'SAVE'", '%s.OCR_CNTNR_IMAGES PRE-UPDATE + update (PL/SQL code)' % form,
+              ptype='NATIVE_IG_DML', region=rk,
+              extra=[('p_attribute_01', q('PLSQL_CODE')),
+                     ('p_attribute_04', lit('SPSS7501.OCR_CNTNR_IMAGES_SAVE_ROW(APEX$ROW_STATUS => :APEX$ROW_STATUS, '
+                                            'ROW_ID => :ROW_ID, USED_FLAG => :USED_FLAG, NOTES => :NOTES, '
+                                            'P_MANUAL_CNTNR_MRK => :P750105_P_MANUAL_CNTNR_MRK, '
+                                            'SSO_APP_USER => :SSO_APP_USER);')),
+                     ('p_attribute_05', q('Y')), ('p_attribute_06', q('N')), ('p_attribute_08', q('Y'))]))
+    A(process('%d:proc:AS:Close Dialog' % pg, 90, 'AFTER_SUBMIT', 'Close Dialog', None, ":REQUEST = 'SAVE'",
+              '%s COMMIT, then back to SPSS7501 (spec D4)' % form, ptype='NATIVE_CLOSE_WINDOW', success=SAVED))
+    A(hide_toolbar(pg, 30))
+    return block('application/pages/page_%05d' % pg, '\n'.join(P_))
+
+
 # search page 750101 SPSS7501_SEARCH (user decision 2026-12-13): containers sent for inspection in the user's port (a
 # VSSL_CNTNR_INSPCTS row, its last action shown); Forms has no search screen - the row link puts the mark in
 # SEARCH_CNTNR and the page runs SEARCH_CNTNR KEY-NEXT-ITEM, so every Forms check still applies. No ORDER BY (rule 3c).
@@ -1179,6 +1381,8 @@ def gen():
     W(main_page())
     W(hang_dialog_page())
     W(dec_dialog_page())
+    W(pending_dialog_page())
+    W(ocr_dialog_page())
     W(search_page_block())
     W('''prompt --application/end_environment
 begin

@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 048
+-- Version     : 049
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -212,6 +212,9 @@
 --               2026-12-13 Claude Code 046 SPSS7501: new LOV_CNTNRS_INSP (LOV form LOV_CNTNRS_INSP, button
 --                          SEARCH_BLK.INSP_LOV: X-ray / manual-inspection containers of the declaration P_DCLTN_ISN
 --                          of port P_PORT_CD; R = D = CNTNR_MRK). Existing functions unchanged. Previous version: rollback/LOV_APX/v045/
+--               2026-12-15 Claude Code 049 REFERENCE_CODES gets the optional P_VALUES_ITEM (an item holding the
+--                    allowed low values separated by ',', as LOV_PENDING_RSLTS populate_list_with_query ... IN (...)
+--                    of the operation mode; SPSS7501 dialog 750104). Previous version: rollback/LOV_APX/v048/
 --               2026-12-13 Claude Code 048 LOV_CNTNR_DATA_CMPLT / LOV_CNTNR_TRNST_DATA: last inspection date
 --                    subquery no longer passed to HIJRI_TEXT_SQL (DBMS_ASSERT ORA-44004 when the item rendered)
 --               2026-12-13 Claude Code 047 SPSS7501 LOV forms: new LOV_XRAY_STATION_CNTNRS (LOV_XRAY_CNTNRS called
@@ -222,13 +225,13 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '048';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '049';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '13-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '15-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -252,7 +255,8 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Columns: D = RV_MEANING, R = RV_LOW_VALUE.  Used as a Select List.
     -- P_EXCLUDED_VALUE: one RV_LOW_VALUE left out of the list (IMPR2180 PU LOAD_LIST: LIC_TYPE, RV_LOW_VALUE != 3).
     FUNCTION REFERENCE_CODES (P_DOMAIN         IN VARCHAR2,
-                              P_EXCLUDED_VALUE IN VARCHAR2 DEFAULT NULL)
+                              P_EXCLUDED_VALUE IN VARCHAR2 DEFAULT NULL,
+                              P_VALUES_ITEM    IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2;
 
     -- =========================================================================
@@ -817,7 +821,8 @@ AS
     -- CODE TABLES (CG_REF_CODES)
     -- =========================================================================
     FUNCTION REFERENCE_CODES (P_DOMAIN         IN VARCHAR2,
-                              P_EXCLUDED_VALUE IN VARCHAR2 DEFAULT NULL)
+                              P_EXCLUDED_VALUE IN VARCHAR2 DEFAULT NULL,
+                              P_VALUES_ITEM    IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2
     IS
     BEGIN
@@ -826,6 +831,10 @@ AS
               || CASE
                     WHEN P_EXCLUDED_VALUE IS NOT NULL
                     THEN ' AND rv_low_value != ' || DBMS_ASSERT.ENQUOTE_LITERAL (P_EXCLUDED_VALUE)
+                 END
+              || CASE                                -- 049: only the low values listed in the item (',' separated)
+                    WHEN P_VALUES_ITEM IS NOT NULL
+                    THEN ' AND INSTR('','' || ' || BIND_VARIABLE (P_VALUES_ITEM) || ' || '','', '','' || rv_low_value || '','') > 0'
                  END
               || ' ORDER BY 2';
     END REFERENCE_CODES;

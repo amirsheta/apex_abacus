@@ -173,7 +173,7 @@ Package SPSS7501 004 (members above), LOV_APX 047.
 - LOV_XRAY_CNTNR_IMG_HANG: the caller passes no station, so every station's waiting images are listed (as Forms); the Forms POST-QUERY that blanks repeated marks is not copied.
 - `EXCEPTION_RESULT_4` stays 1 until the session ends or the transit list is not used again (as the Forms global).
 
-Still open in D4: LOV_PENDING_RSLTS (a full form, 1,288 lines with X-ray service calls - its own session), LOV_INSPCT_DEC_CNTNR and ocr_SPSS01 (XML not available), report SPSS8956 (D5).
+Still open in D4 (LOV_PENDING_RSLTS converted 2026-12-15, dialog 750104): LOV_INSPCT_DEC_CNTNR and ocr_SPSS01 (XML not available), report SPSS8956 (D5).
 
 ## LOV_INSPCT_DEC_CNTNR (2026-12-13)
 
@@ -209,3 +209,21 @@ The search Popup LOVs `P7501_SEARCH_INSP_CNTNR` (LOV_CNTNRS_INSP) and `P7501_SEA
 The caller values are copied into hidden items P750101_DCLTN_ISN / PORT_CD / WORK_MODE / WS_ID / REC_STATUS by the Before Header process INSPECTION PERIOD. LOV_APX functions LOV_CNTNRS_INSP and LOV_XRAY_STATION_CNTNRS stay in the package, unused by pages.
 - 2026-12-14 package 007: ADJ_FUNS returns the codes separated by ',' (f345 Page Functions list splits by ','; it returned ':A:B:', so no function matched).
 - 2026-12-14 package 008: function DSP_CNTNR_XRAY_IMG opens page 7505 (SPSS7505, module 5855) with P7505_P_MFST_PORT_CD / TYPE / NBR / DT (Hijri) / CNTNR_SEQ and request CALLER_PARAMETERS (SCREEN ENTRY RESET keeps URL items for that request, scripts/screen_entry_reset.py).
+
+## Dialog 750104 LOV_PENDING_RSLTS (2026-12-15, package 010, LOV_APX 049)
+Functions ADD_INTL_RSLT / ADD_INTL_RSLT_S: `CALL_FUNCTION` runs the EXEC_FUNS checks (result enterable 18-75, CHK_PENDING_RSLT(_SPRVSR) 1/2/3) and on 0 opens modal 750104 with P750104_P_PAGE_PK / P_OPRTN_MODE / P_WORK_MODE (PU CALL_PENDING_RSLTS_LOV). Static region CTR_BLK: RESULT_CD (Select List, shared LOV `LOV_PENDING_RESULTS` = `LOV_APX.REFERENCE_CODES(INSPCT_RESULTS, P_VALUES_ITEM => P750104_RESULT_LIST)`), REINSPCT_RSNS (static LOV_REINSPECTION_REASONS), REMARKS, INTRNL_INSPCT_REMARKS (200), buttons BTN_SND (label &P750104_SEND_LABEL.) / إلغاء.
+- BH `WHEN-NEW-FORM-INSTANCE` → `SPSS7501.PENDING_RESULTS_PARAMETERS`: list '4' + label 'ارسال النتيجة' + REINSPCT locked (no declaration, RETRN_XRY_NO_DECLAR, no bound request); mode 3 '1,2,4,8'; mode 4 '1,2,4' + locked; else '1,2,4'.
+- DA `RESULT_CD WHEN-LIST-CHANGED`: unlock REINSPCT_RSNS, clear it unless 4. DA `BTN_SND`: confirm 18-363 in mode 3, submit BTN_SND.
+- AS `BTN_SND WHEN-BUTTON-PRESSED` → `SPSS7501.SEND_PENDING_RESULT` (SEND_RESULT_APPROVAL / SEND_RESULT_APPR_SPRVISR + INSERT_AUTO_INSPCT(_SPRVISR) + CHK_B4_SENDING_SEA(_SPRVISR), X-ray setAWSResultCall), then Close Dialog with the message.
+- Page 7501 DA `LOV_PENDING_RSLTS DIALOG CLOSED` (dialog 750104 only) triggers `xraytimer` = GET_NEXT_PEND_CNTNR (CHECK_NEW_CNTNR in the automatic work mode).
+
+| D | Forms | APEX | Status |
+|---|---|---|---|
+| D18 | Land (P_PORT_TYPE 3) and air (4) branches, CHK_B4_SENDING / _AIR, XRAYHOST_VHCL, SWITCH_WORK_MODE, CHECK_NEW_VHCLS | not converted: SPSS7501 always passes P_PORT_TYPE 1 | accepted by design - confirm |
+| D19 | P_DCLTN_ISN / P_DCLTN_DT / P_MFST_PORT_CD from the current SEA_DLVY_ITEMS record, P_REQ_CNT from the current VBI record | first record (PRCSD_ITEM_SEQ / BL_SEQ, ITEM_SEQ order), read again by the package | to confirm |
+| D20 | FORMS_DDL('COMMIT') after the X-ray web service, the request and the log; alerts shown one by one | one transaction committed by the page process; the texts joined in the Close Dialog message; confirm 18-363 asked before the submit (Forms asks it after the remaining / payment / reinspection checks) | to confirm |
+| D21 | Mode 4 result 4: INSERT_AUTO_INSPCT_SPRVISR then (EXIT_FORM deferred to the end of the trigger) the supervisor request continues | kept as Forms: the remarks check and the stage-8 request still run after the automatic action | to confirm |
+| D22 | :GLOBAL.IS_CNTNR_DELETED := 1 when the image was cancelled on the station | message + failure only (SPSS7501 does not read the global) | accepted |
+| D23 | INTRNL_INSPCT_REMARKS visible / enterable set in mode 4 only | always visible and enterable (the item has no Visible = No in the XML) | as Forms |
+
+2026-12-15: ocr_SPSS01 converted → modal dialog 750105 (pkg 011: CALL_FUNCTION SHOW_OCR with P_SEARCH_CNTNR, USED_FLAG_CHECKBOX_CHANGED, OCR_CNTNR_IMAGES_SAVE_ROW; static LOV LOV_OCR_USED_FLAG). Spec: analysis/ocr_spss01/ocr_SPSS01_apex_page_spec.md (D1-D5 open). Still open in D4: INBOUND_REQ, MOD_CALL_BACK.

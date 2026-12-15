@@ -28,8 +28,17 @@
 --               CNTNR_TYPES, TRNST_SHPMNTS, TRANSITS, TRNST_STATUS, XRAY_CUSTOMS_STATIONS, XRAY_CSTMS_STATIONS,
 --               XRAY_PENDING_RESULTS, VSSL_CNTNRS_RISK_MSGS, SC_PORT_SETTING; SELECT, INSERT, UPDATE, DELETE on
 --               VSSL_CNTNR_INSPCTS; UPDATE on XRAY_CNTNR_INSPCTS; EXECUTE on GNRL, XRAY_SEA, XRAYHOST, AGT,
---               XRAY_PENDING_PKG, SAS_UTL, CONSTS, ACTIVITY_DB, FORMS_APX.
+--               XRAY_PENDING_PKG, SAS_UTL, CONSTS, ACTIVITY_DB, FORMS_APX; 010 also INSERT on XRAY_PENDING_RESULTS /
+--               CUSTOMS.XRAY_PENDING_RESULTS_LOG, UPDATE on XRAY_PENDING_RESULTS, SELECT on BOUND_STRG_REQ and the
+--               sequences XRY_PNDNG_RSLT_SEQ / XRY_PENDING_LOG_SEQ.
 -- History     : 2026-12-09 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-15 Claude Code 010 LOV form LOV_PENDING_RSLTS -> dialog 750104: CALL_FUNCTION ADD_INTL_RSLT /
+--                    ADD_INTL_RSLT_S opens it (P_WORK_MODE added), PENDING_RESULTS_PARAMETERS, SEND_PENDING_RESULT
+--               2026-12-15 Claude Code 011 called form ocr_SPSS01 -> dialog 750105: CALL_FUNCTION SHOW_OCR (PU
+--                    UPDATE_CNTNR_MRK, P_SEARCH_CNTNR added), USED_FLAG_CHECKBOX_CHANGED, OCR_CNTNR_IMAGES_SAVE_ROW;
+--                    grants: SELECT / UPDATE on OCR_CNTNR_IMAGES
+--               2026-12-15 Claude Code 012 functions review: the menu codes of SC_SYSTEM_OBJECTS - DSP_DEC_CNTNRS_LOV
+--               (dialog 750103; Forms tested DSP_DEC_CNTNR_LOV) and CANCEL_ENTRY (the Forms branch CANCEL_CNTNR_XRAY)
 --               2026-12-09 Claude Code 002 P0_PAGE_PK_CHECK decodes the URL-safe ROWID ('-_' -> '+/'):
 --               the grids / Form region read CHARTOROWID(:P0_PAGE_PK) (ORA-01410 for a ROWID with + or /)
 --               2026-12-13 Claude Code 003 review 13-12-2026: INSPCT_ACTN_CD / INSPCT_RESULT_CD / REINSPCT_RSNS
@@ -52,9 +61,9 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '009';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -340,7 +349,9 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                              P_CALL_TARGET         OUT VARCHAR2,
                              P_OPRTN_MODE       IN     NUMBER DEFAULT NULL,
                              P_DCLTN_MODE       IN     NUMBER DEFAULT NULL,
-                             P_CURR_PORT_CD     IN     NUMBER DEFAULT NULL);
+                             P_CURR_PORT_CD     IN     NUMBER DEFAULT NULL,
+                             P_WORK_MODE        IN     NUMBER DEFAULT NULL,
+                             P_SEARCH_CNTNR     IN     VARCHAR2 DEFAULT NULL);
 
     -- Source: PU EXEC_FUNS (SWITCH_AUTO / SWITCH_MANUAL = SWITCH_WORK_MODE, CANCEL_CNTNR_XRAY = CHECK_CAN_CANCEL_XRAY,
     --         ADD_INTL_RSLT / ADD_INTL_RSLT_S = CHK_PENDING_RSLT checks before LOV_PENDING_RSLTS)
@@ -355,6 +366,54 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
                          SSO_APP_USER       IN     VARCHAR2,
                          P_GLOBAL_V_WS_ID   IN     VARCHAR2,
                          P_MESSAGE             OUT VARCHAR2);
+
+    -- =========================================================================
+    -- LOV FORM LOV_PENDING_RSLTS (dialog 750104, functions ADD_INTL_RSLT / ADD_INTL_RSLT_S; version 010)
+    -- Called by PU CALL_PENDING_RSLTS_LOV with P_PORT_TYPE = 1 (sea): only the sea branches are converted.
+    -- =========================================================================
+    -- Source: LOV_PENDING_RSLTS FORM.WHEN-NEW-FORM-INSTANCE (result list of the mode, BTN_SND label, REINSPCT_RSNS
+    --         enterable) + the parameters CALL_PENDING_RSLTS_LOV computes
+    -- APEX  : Process "WHEN-NEW-FORM-INSTANCE" (Before Header, page 750104)
+    PROCEDURE PENDING_RESULTS_PARAMETERS (P_PAGE_PK           IN     VARCHAR2,
+                                          P_OPRTN_MODE        IN     NUMBER,
+                                          P_RESULT_LIST          OUT VARCHAR2,
+                                          P_SEND_LABEL           OUT VARCHAR2,
+                                          P_REINSPECT_LOCKED     OUT VARCHAR2);
+
+    -- Source: LOV_PENDING_RSLTS CTR_BLK.BTN_SND.WHEN-BUTTON-PRESSED (SEND_RESULT_APPROVAL mode 3 /
+    --         SEND_RESULT_APPR_SPRVISR mode 4, with INSERT_AUTO_INSPCT(_SPRVISR), CHK_B4_SENDING_SEA(_SPRVISR))
+    -- APEX  : Process "BTN_SND WHEN-BUTTON-PRESSED" (After Submit, request BTN_SND, page 750104)
+    PROCEDURE SEND_PENDING_RESULT (P_PAGE_PK               IN     VARCHAR2,
+                                   P_OPRTN_MODE            IN     NUMBER,
+                                   P_WORK_MODE             IN     NUMBER,
+                                   P_RESULT_CD             IN     VARCHAR2,   -- LOV value: text
+                                   P_REINSPCT_RSNS         IN OUT VARCHAR2,   -- LOV value: text
+                                   P_REMARKS               IN     VARCHAR2,
+                                   P_INTRNL_INSPCT_REMARKS IN     VARCHAR2,
+                                   P_SEARCH_CNTNR          IN     VARCHAR2,
+                                   P_CURR_PORT_CD          IN     NUMBER,
+                                   SSO_APP_USER            IN     VARCHAR2,
+                                   P_GLOBAL_V_WS_ID        IN     VARCHAR2,
+                                   P_MESSAGE                  OUT VARCHAR2);
+    -- =========================================================================
+    -- CALLED FORM ocr_SPSS01 (dialog 750105, function SHOW_OCR = PU UPDATE_CNTNR_MRK; version 011)
+    -- Block OCR_CNTNR_IMAGES (8 rows, update / query): the OCR images of today not yet scanned; the user ticks
+    -- USED_FLAG on the wrong reading and the container mark of SPSS7501 becomes MANUAL_CNTNR_MRK.
+    -- =========================================================================
+    -- Source: ocr_SPSS01 OCR_CNTNR_IMAGES.USED_FLAG.WHEN-CHECKBOX-CHANGED
+    -- APEX  : DA "OCR_CNTNR_IMAGES USED_FLAG WHEN-CHECKBOX-CHANGED" (grid column, server code, page 750105)
+    PROCEDURE USED_FLAG_CHECKBOX_CHANGED (USED_FLAG          IN     VARCHAR2,   -- LOV value: text
+                                          P_MANUAL_CNTNR_MRK IN     VARCHAR2,
+                                          MANUAL_CNTNR_MRK      OUT VARCHAR2);
+
+    -- Source: ocr_SPSS01 OCR_CNTNR_IMAGES.PRE-UPDATE (+ WHEN-CHECKBOX-CHANGED again on the server, ON-UPDATE default)
+    -- APEX  : Process "OCR_CNTNR_IMAGES SAVE_ROW" (Interactive Grid - Automatic Row Processing, PL/SQL Code, page 750105)
+    PROCEDURE OCR_CNTNR_IMAGES_SAVE_ROW (APEX$ROW_STATUS    IN VARCHAR2,
+                                         ROW_ID             IN VARCHAR2,
+                                         USED_FLAG          IN VARCHAR2,   -- LOV value: text
+                                         NOTES              IN VARCHAR2,
+                                         P_MANUAL_CNTNR_MRK IN VARCHAR2,
+                                         SSO_APP_USER       IN VARCHAR2);
 END SPSS7501;
 /
 SHOW ERRORS

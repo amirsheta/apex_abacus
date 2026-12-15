@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 049
+-- Version     : 050
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -221,11 +221,15 @@
 --                          with P_CSTMS_WS_ID / P_REC_STATUS_CD), LOV_CNTNR_DATA_CMPLT, LOV_CNTNR_TRNST_DATA (containers
 --                          sent back for incomplete data in an inspection period); R = D = CNTNR_MRK. Existing functions
 --                          unchanged. Previous version: rollback/LOV_APX/v046/
+--               2026-12-15 Claude Code 050 SPSS8424: new LOV_SEA_TRANSFER_MANIFESTS (LOV form LOV_SEA_TRNFR_MFSTS:
+--                          transfer manifests of one voyage P_SRCE_PORT_CD / P_VYG_NBR / P_VYG_DT; R = D =
+--                          VYG_MFST_NBR, VYG_MFST_DT / VSSL_MFST_NBR / VSSL_MFST_DT = Additional Outputs). Existing
+--                          functions unchanged. Previous version: rollback/LOV_APX/v049/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '049';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '050';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -683,6 +687,14 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Source: SPSS6200 PU CALL_VYG_LOV -> LOV form LOV_SEA_TRNFR_VYGS (P_SRC_PORT, P_DEST_PORT; SHPMTS_TRNFR_LETRS)
     FUNCTION LOV_SEA_TRANSFER_VOYAGES (P_SOURCE_PORT_ITEM IN VARCHAR2,
                                        P_DEST_PORT_ITEM   IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8424 VYG_MFST_NBR KEY-LISTVAL / LOV_MFST_NBR -> LOV form LOV_SEA_TRNFR_MFSTS (P_SRCE_PORT_CD,
+    --         P_VYG_NBR, P_VYG_DT; block TRNFR_MFSTS WHERE, ORDER BY VYG_MFST_NBR, VYG_MFST_DT) (version 050).
+    --         R = D = VYG_MFST_NBR; VYG_MFST_DT / VSSL_MFST_NBR / VSSL_MFST_DT (Hijri text) = Additional Outputs.
+    FUNCTION LOV_SEA_TRANSFER_MANIFESTS (P_SOURCE_PORT_ITEM IN VARCHAR2,
+                                         P_VYG_NBR_ITEM     IN VARCHAR2,
+                                         P_VYG_DT_ITEM      IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: SPSS7503 XRAY_CUSTOMS_STATIONS.XRAY_BUILDING_HOST LOV CGFK$XRAY_CUSTOMS_STATIONS_XRA (XRAY_SYSTEMS_INFO)
@@ -1698,6 +1710,25 @@ AS
               || ' ORDER BY stl.vyg_dt DESC, stl.vyg_arvl_dt DESC, stl.vyg_nbr';
     END LOV_SEA_TRANSFER_VOYAGES;
 
+
+    FUNCTION LOV_SEA_TRANSFER_MANIFESTS (P_SOURCE_PORT_ITEM IN VARCHAR2,
+                                         P_VYG_NBR_ITEM     IN VARCHAR2,
+                                         P_VYG_DT_ITEM      IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'stm.vyg_mfst_nbr d, stm.vyg_mfst_nbr r, '
+              || HIJRI_TEXT_SQL ('stm.vyg_mfst_dt') || ' vyg_mfst_dt, stm.vssl_mfst_nbr, '
+              || HIJRI_TEXT_SQL ('stm.vssl_mfst_dt') || ' vssl_mfst_dt, shp.vssl_arbc_name'
+              || ' FROM shpmts_trnfr_mfsts stm, vssl_mfsts vm, ships shp'
+              || ' WHERE stm.srce_port_cd = ' || BIND_VARIABLE (P_SOURCE_PORT_ITEM)
+              || ' AND stm.vyg_nbr = ' || BIND_VARIABLE (P_VYG_NBR_ITEM)
+              || ' AND stm.vyg_dt = ' || HIJRI_DATE_SQL (P_VYG_DT_ITEM)
+              || ' AND vm.port_cd (+) = stm.srce_port_cd AND vm.mfst_type (+) = stm.vssl_mfst_type'
+              || ' AND vm.mfst_nbr (+) = stm.vssl_mfst_nbr AND vm.mfst_dt (+) = stm.vssl_mfst_dt'
+              || ' AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd'
+              || ' ORDER BY stm.vyg_mfst_nbr, stm.vyg_mfst_dt';
+    END LOV_SEA_TRANSFER_MANIFESTS;
 
     FUNCTION LOV_XRAY_BUILDING_HOSTS
        RETURN VARCHAR2

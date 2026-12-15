@@ -59873,13 +59873,11 @@ wwv_flow_api.create_flow_process(
 ':PAGE_LAST_UPDATE := case',
 '    when :APP_PAGE_ID in (111002) then ''30-11-2026 18:05''',
 '    when :APP_PAGE_ID in (111001, 112001, 111601, 112501, 112502, 113001, 114001, 115001, 116001, 117001, 121001) then ''03-12-2026 14:17''',
-'    when :APP_PAGE_ID in (1116, 1125, 2420) then ''03-12-2026 15:12''',
+'    when :APP_PAGE_ID in (2420) then ''03-12-2026 15:12''',
 '    when :APP_PAGE_ID in (2150, 2180) then ''05-12-2026 13:11''',
-'    when :APP_PAGE_ID in (1120) then ''05-12-2026 18:14''',
 '    when :APP_PAGE_ID in (2110, 2120, 2130, 2140, 2170, 2210, 2220, 2230) then ''09-12-2026 15:22''',
-'    when :APP_PAGE_ID in (1140) then ''10-12-2026 13:17''',
-'    when :APP_PAGE_ID in (9001, 1150, 1170, 1210, 2310, 3100) then ''10-12-2026 14:07''',
-'    when :APP_PAGE_ID in (1110, 1130, 1160) then ''10-12-2026 15:21''',
+'    when :APP_PAGE_ID in (9001, 2310, 3100) then ''10-12-2026 14:07''',
+'    when :APP_PAGE_ID in (1110, 1120, 1116, 1125, 1130, 1140, 1150, 1160, 1170, 1210) then ''15-12-2026 17:15''',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 );
@@ -60355,7 +60353,10 @@ unistr('    -- \0627\0644\0634\0627\0634\0629 \0646\0641\0633\0647\0627 \0648\06
 '                    from apex_application_page_items i',
 '                   where i.application_id = :APP_ID',
 '                     and i.page_id        = :APP_PAGE_ID',
-'                     and i.item_name     <> ''P'' || :APP_PAGE_ID || ''_MODULE_ID'')',
+'                     and i.item_name     <> ''P'' || :APP_PAGE_ID || ''_MODULE_ID''',
+'                     -- a form opened by another form keeps the caller parameters of its URL; P0_PAGE_PK',
+'                     -- is still cleared (the key of the caller belongs to another table)',
+'                     and nvl(:REQUEST, ''-'') <> ''CALLER_PARAMETERS'')',
 '        loop',
 '            apex_util.set_session_state(r.item_name, null);',
 '        end loop;',
@@ -94812,7 +94813,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_read_only_when_type=>'ALWAYS'
@@ -94838,7 +94839,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-sticky-note-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -94863,7 +94864,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -94884,7 +94885,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>11
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -94945,7 +94946,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -94970,7 +94971,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -94992,7 +94993,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>10
 ,p_tag_css_classes=>'hijri-date-default'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar-times-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95089,7 +95090,7 @@ wwv_flow_api.create_page_item(
 ,p_ajax_items_to_submit=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD,P1110_CTRY_CD'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95114,7 +95115,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -95135,7 +95136,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -95158,7 +95159,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_ajax_items_to_submit=>'P1110_CTRY_CD'
 ,p_cSize=>30
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95183,7 +95184,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -95203,7 +95204,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95232,7 +95233,7 @@ wwv_flow_api.create_page_item(
 ,p_ajax_items_to_submit=>'P1110_IMPR_TYPE_CD,P1110_BUS_ID_TYPE_CD'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -95257,7 +95258,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -95306,7 +95307,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>200
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>10
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -95331,7 +95332,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>200
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>5
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95357,7 +95358,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>200
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95382,7 +95383,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>2000
-,p_post_element_text=>'<span class="cg-ic fa fa-home" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>6
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95413,7 +95414,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -95435,7 +95436,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>11
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95460,7 +95461,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -95504,7 +95505,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_read_only_when_type=>'ALWAYS'
@@ -95530,7 +95531,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -95553,7 +95554,7 @@ wwv_flow_api.create_page_item(
 ,p_ajax_items_to_submit=>'P1110_ADD_CTRY_CD'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_display_when=>'NOT IMPR1110.WASL_CITY_IS_SHOWN(P_CURR_PORT_CD => :P_CURR_PORT_CD, P_WASL_CITY_NAME => :P1110_WASL_CITY_NAME)'
@@ -95584,7 +95585,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -95605,7 +95606,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>9
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-inbox" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95628,7 +95629,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>11
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-envelope-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95650,7 +95651,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-phone" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95675,7 +95676,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-fax" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95700,7 +95701,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>16
-,p_post_element_text=>'<span class="cg-ic fa fa-fax" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95743,7 +95744,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>31
-,p_post_element_text=>'<span class="cg-ic fa fa-mobile" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95768,7 +95769,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>60
-,p_post_element_text=>'<span class="cg-ic fa fa-credit-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>6
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95790,7 +95791,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -95966,7 +95967,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-caret-square-o-down" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -96062,7 +96063,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -96135,7 +96136,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -96201,7 +96202,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-mobile" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -96225,7 +96226,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -96250,7 +96251,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -96322,7 +96323,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -96347,7 +96348,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -100800,7 +100801,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_read_only_when=>'IMPR1120.PORT_CD_IS_READ_ONLY(P_CURR_PORT_CD => :P_CURR_PORT_CD) OR :P0_PAGE_PK IS NOT NULL'
@@ -100828,7 +100829,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -100853,7 +100854,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -100874,7 +100875,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>11
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
 ,p_read_only_when=>'P0_PAGE_PK'
@@ -100903,7 +100904,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -100945,7 +100946,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -100987,7 +100988,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -101053,7 +101054,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -101078,7 +101079,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -101120,7 +101121,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -101145,7 +101146,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -101170,7 +101171,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -101195,7 +101196,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -103604,7 +103605,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -103723,7 +103724,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -103748,7 +103749,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -104837,7 +104838,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
 ,p_read_only_when=>'P0_PAGE_PK'
@@ -104869,7 +104870,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -104911,7 +104912,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -104932,7 +104933,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>11
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
 ,p_read_only_when=>'P0_PAGE_PK'
@@ -106573,7 +106574,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_read_only_when_type=>'ALWAYS'
@@ -106620,7 +106621,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -106641,7 +106642,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>11
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_read_only_when=>'IMPR1130.IMPR_NBR_IS_READ_ONLY(P_ROW_ID => :P1130_ROW_ID)'
@@ -106705,7 +106706,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_read_only_when=>'IMPR1130.IMPR_TYPE_CD_IS_READ_ONLY(P_ROW_ID => :P1130_ROW_ID, P_PRSNL_IMPR => :P1130_P_PRSNL_IMPR)'
@@ -106733,7 +106734,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -106754,7 +106755,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_tag_css_classes=>'hijri-date-default'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar-times-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -106852,7 +106853,7 @@ wwv_flow_api.create_page_item(
 ,p_ajax_items_to_submit=>'P1130_IMPR_TYPE_CD,P1130_BUS_ID_TYPE_CD'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -106877,7 +106878,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -106900,7 +106901,7 @@ wwv_flow_api.create_page_item(
 ,p_ajax_items_to_submit=>'P1130_CTRY_CD'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -106967,7 +106968,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>5
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -106993,7 +106994,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>5
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -107018,7 +107019,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107043,7 +107044,7 @@ wwv_flow_api.create_page_item(
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>12
 ,p_read_only_when=>'IMPR1130.ARBC_IMPR_NAME_IS_READ_ONLY(P_ROW_ID => :P1130_ROW_ID, P_IMPR_NBR => :P1130_IMPR_NBR, P_CURR_PORT_CD => :P_CURR_PORT_CD)'
@@ -107070,7 +107071,7 @@ wwv_flow_api.create_page_item(
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>7
 ,p_read_only_when=>'IMPR1130.ENG_IMPR_NAME_IS_READ_ONLY(P_ROW_ID => :P1130_ROW_ID, P_IMPR_NBR => :P1130_IMPR_NBR, P_CURR_PORT_CD => :P_CURR_PORT_CD)'
@@ -107098,7 +107099,7 @@ wwv_flow_api.create_page_item(
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>5
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107123,7 +107124,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>2000
-,p_post_element_text=>'<span class="cg-ic fa fa-home" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>10
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107149,7 +107150,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_tag_css_classes=>'hijri-date-default'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107177,7 +107178,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>11
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107202,7 +107203,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107225,7 +107226,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -107250,7 +107251,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107273,7 +107274,7 @@ wwv_flow_api.create_page_item(
 ,p_ajax_items_to_submit=>'P1130_ADD_CTRY_CD'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107298,7 +107299,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107319,7 +107320,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>9
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-inbox" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107342,7 +107343,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>11
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-envelope-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107364,7 +107365,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-phone" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107389,7 +107390,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-fax" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107414,7 +107415,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>16
-,p_post_element_text=>'<span class="cg-ic fa fa-fax" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>6
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107464,7 +107465,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>30
-,p_post_element_text=>'<span class="cg-ic fa fa-mobile" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>5
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -107543,7 +107544,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-caret-square-o-down" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107567,7 +107568,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107640,7 +107641,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107665,7 +107666,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107689,7 +107690,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107761,7 +107762,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-sticky-note-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107785,7 +107786,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-credit-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107809,7 +107810,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -107834,7 +107835,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -111236,7 +111237,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -111331,7 +111332,7 @@ wwv_flow_api.create_page_item(
 ,p_ajax_items_to_submit=>'P1140_RULE_TYPE'
 ,p_cSize=>30
 ,p_cMaxlength=>11
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -111356,7 +111357,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -111377,7 +111378,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>4
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082616841951433580)
@@ -111403,7 +111404,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-sticky-note-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -111423,7 +111424,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-sticky-note-o" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -111449,7 +111450,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -113080,7 +113081,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>15
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -113110,7 +113111,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>11
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>4
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -113140,7 +113141,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113182,7 +113183,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113207,7 +113208,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113233,7 +113234,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar-times-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113258,7 +113259,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-id-card" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113300,7 +113301,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113342,7 +113343,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113367,7 +113368,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-home" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113392,7 +113393,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-globe" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113434,7 +113435,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113476,7 +113477,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-phone" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113501,7 +113502,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-mobile" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -113565,7 +113566,7 @@ wwv_flow_api.create_page_item(
 ,p_prompt=>unistr('\0633\0628\0628 \0631\0641\0636 \0627\0644\062A\0641\0639\064A\0644')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>12
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -114767,7 +114768,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -114809,7 +114810,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -114832,7 +114833,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>11
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -114860,7 +114861,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -114905,7 +114906,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>20
-,p_post_element_text=>'<span class="cg-ic fa fa-file-text-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -114930,7 +114931,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>10
 ,p_tag_css_classes=>'hijri-date-default'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -114959,7 +114960,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>20
-,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -114989,7 +114990,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>10
 ,p_tag_css_classes=>'hijri-date-default'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -115020,7 +115021,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>4
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_field_template=>wwv_flow_api.id(12082615991274433579)
@@ -115066,7 +115067,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>100
 ,p_cHeight=>3
-,p_post_element_text=>'<span class="cg-ic fa fa-sticky-note-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -115114,7 +115115,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-clock-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -115139,7 +115140,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar-check-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -115164,7 +115165,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar-times-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116664,7 +116665,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
-,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>4
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -116721,7 +116722,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116746,7 +116747,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116789,7 +116790,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116814,7 +116815,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-map-marker" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116839,7 +116840,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116864,7 +116865,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116889,7 +116890,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116914,7 +116915,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-list" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116939,7 +116940,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-phone" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116964,7 +116965,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-fax" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -116989,7 +116990,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-home" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -117014,7 +117015,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-font" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -117039,7 +117040,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -118215,7 +118216,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-building-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -118254,7 +118255,7 @@ wwv_flow_api.create_page_item(
 ,p_cSize=>30
 ,p_cMaxlength=>11
 ,p_tag_css_classes=>'number_only'
-,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
 ,p_read_only_when=>':P0_PAGE_PK IS NOT NULL'
@@ -118309,7 +118310,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>11
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_read_only_when=>'IMPR1210.AGNTS_IS_READ_ONLY(P_PORT_CD => :P1210_PORT_CD, P_ATHRZTN_SEQ_NBR => :P1210_ATHRZTN_SEQ_NBR)'
@@ -118358,7 +118359,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -118381,7 +118382,7 @@ wwv_flow_api.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_cSize=>30
 ,p_cMaxlength=>11
-,p_post_element_text=>'<span class="cg-ic fa fa-user" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
 ,p_read_only_when=>'IMPR1210.AGNTS_IS_READ_ONLY(P_PORT_CD => :P1210_PORT_CD, P_ATHRZTN_SEQ_NBR => :P1210_ATHRZTN_SEQ_NBR)'
@@ -118430,7 +118431,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-tag" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -118450,7 +118451,7 @@ wwv_flow_api.create_page_item(
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>51
-,p_post_element_text=>'<span class="cg-ic fa fa-sticky-note-o" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-language" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>8
 ,p_read_only_when=>'IMPR1210.AGNTS_IS_READ_ONLY(P_PORT_CD => :P1210_PORT_CD, P_ATHRZTN_SEQ_NBR => :P1210_ATHRZTN_SEQ_NBR)'
@@ -118484,7 +118485,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
@@ -118555,7 +118556,7 @@ wwv_flow_api.create_page_item(
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_tag_attributes=>'readonly tabindex="-1"'
-,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
+,p_post_element_text=>'<span class="cg-ic fa fa-moon-o" aria-hidden="true"></span>'
 ,p_attribute_01=>'N'
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'

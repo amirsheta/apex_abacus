@@ -238,6 +238,11 @@ Rules:
 6. Every Text Field, Number Field, Popup LOV and Textarea item has an icon as Post Text
    `<span class="cg-ic fa fa-<icon>" aria-hidden="true"></span>` chosen from its name (`scripts/item_icons.py`,
    the convention of the real 21.2 export f202604; f345 styles `.cg-ic`). The generators check it.
+   **The icon follows the CIC_OLB subclass of the Forms item (user request 2026-12-15):** `build_full_app.py` rewrites it
+   with `scripts/subclass_icons.py` (CGSO$HDATE fa-moon-o, DATE / GDATE fa-calendar, DATETIME fa-clock-o, NUMBER fa-hashtag,
+   NUM_CD fa-barcode, CHAR_ARB fa-language, CHAR / CHAR_EN fa-font, *_MLINE fa-sticky-note-o, LOV / POP fa-list, COMBO
+   fa-caret-square-o-down, EMAIL fa-at, PSW fa-key, CHAR_CNTNR_MRK fa-cube; suffixes _MD/_MR/_DO/_CT ignored); an item with
+   no Forms item keeps the name icon.
 
 ---
 

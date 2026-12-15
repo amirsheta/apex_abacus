@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 050
+-- Version     : 052
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -225,11 +225,20 @@
 --                          transfer manifests of one voyage P_SRCE_PORT_CD / P_VYG_NBR / P_VYG_DT; R = D =
 --                          VYG_MFST_NBR, VYG_MFST_DT / VSSL_MFST_NBR / VSSL_MFST_DT = Additional Outputs). Existing
 --                          functions unchanged. Previous version: rollback/LOV_APX/v049/
+--               2026-12-15 Claude Code 051 SPSS8801: new LOV_DECLARATION_STATUSES (LOV form LOV_DCLTN_STATUS,
+--                          DCLTN_TYPE '1'; R = D = DCLTN_STA_CD, DCLTN_STA_DESC = Additional Output) and
+--                          LOV_DECLARATION_GROUPS (LOV form LOV_GROUP_ID, DCLTN_GRPS of the user: role DCLN_R69 or
+--                          manager / deputy / shift manager; R = D = GRP_ID, GRP_NAME = Additional Output). Existing
+--                          functions unchanged. Previous version: rollback/LOV_APX/v050/
+--               2026-12-15 Claude Code 052 SPSS8805: new LOV_PORT_DECLARATION_GROUPS (PU GROUPS1: record group
+--                          GROUP_TYPE3 = SELECT GRP_NAME, TO_CHAR(GRP_ID) FROM DCLTN_GRPS WHERE PORT_CD = :PORT,
+--                          populates the list P_GROUP_ID; D = GRP_NAME, R = GRP_ID). Existing functions unchanged.
+--                          Previous version: rollback/LOV_APX/v051/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '050';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '052';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -785,6 +794,26 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         (tariff items of the chapter; every item when the chapter is empty, as WHEN-VALIDATE-ITEM NVL).
     --         R = D = HRMNZD_CODE, ITEM_ARBC_DESC (Additional Output), CHPT_CODE. Version 043.
     FUNCTION LOV_CHAPTER_HARMONIZED_TARIFF (P_CHAPTER_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+    -- Source: SPSS8801 P_DCLTN_STA_CD.KEY-LISTVAL / LOV_DCLTN_STA_CD -> LOV form LOV_DCLTN_STATUS with DCLTN_TYPE
+    --         (literal, '1' import) and no STATUS (block DCLTN_STATUS WHERE, ORDER BY DCLTN_TYPE_CD, DCLTN_STA_CD)
+    --         (version 051). R = D = DCLTN_STA_CD, DCLTN_STA_DESC (:GLOBAL.DCLTN_STA_DESC = Additional Output).
+    FUNCTION LOV_DECLARATION_STATUSES (P_DECLARATION_TYPE IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8801 P_GRP_ID.KEY-LISTVAL / P_GRP_LOV -> LOV form LOV_GROUP_ID (block DCLTN_GRP WHERE: role
+    --         DCLN_R69 sees every group; otherwise GRP_STATUS / GRP_LEVEL / PORT_CD NVL (not passed = all) and the
+    --         user is manager / deputy of the group or of one of its shifts (P_USR_TYPE 1 / 2), every group for
+    --         P_USR_TYPE 0) (version 051). P_USER_ITEM = the SC_USERS user id item, P_USER_TYPE_ITEM = the user
+    --         type item. R = D = GRP_ID, GRP_NAME (:GLOBAL.GRP_NAME = Additional Output).
+    FUNCTION LOV_DECLARATION_GROUPS (P_USER_ITEM      IN VARCHAR2,
+                                     P_USER_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8805 PU GROUPS1 (record group GROUP_TYPE3 = SELECT GRP_NAME, TO_CHAR(GRP_ID) FROM DCLTN_GRPS
+    --         WHERE PORT_CD = :PORT, populates the list P_GROUP_ID) (version 052). P_PORT_ITEM = the port item.
+    --         D = GRP_NAME, R = GRP_ID (text, never TO_NUMBER).
+    FUNCTION LOV_PORT_DECLARATION_GROUPS (P_PORT_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -2021,6 +2050,49 @@ AS
               || ' WHERE ht.chpt_code = NVL(' || BIND_VARIABLE (P_CHAPTER_ITEM) || ', ht.chpt_code)'
               || ' ORDER BY ht.hrmnzd_code';
     END LOV_CHAPTER_HARMONIZED_TARIFF;
+
+    -- =========================================================================
+    -- DECLARATIONS (SPSS8801, version 051)
+    -- =========================================================================
+    FUNCTION LOV_DECLARATION_STATUSES (P_DECLARATION_TYPE IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'ds.dcltn_sta_cd d, ds.dcltn_sta_cd r, ds.dcltn_sta_desc'
+              || ' FROM dcltn_status ds'
+              || ' WHERE ds.dcltn_type_cd = NVL(' || CASE WHEN P_DECLARATION_TYPE IS NULL THEN 'NULL'
+                                                          ELSE DBMS_ASSERT.ENQUOTE_LITERAL (P_DECLARATION_TYPE) END
+              || ', ds.dcltn_type_cd)'
+              || ' ORDER BY ds.dcltn_type_cd, ds.dcltn_sta_cd';
+    END LOV_DECLARATION_STATUSES;
+
+    FUNCTION LOV_DECLARATION_GROUPS (P_USER_ITEM      IN VARCHAR2,
+                                     P_USER_TYPE_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_user VARCHAR2 (100) := BIND_VARIABLE (P_USER_ITEM);
+       v_type VARCHAR2 (100) := BIND_VARIABLE (P_USER_TYPE_ITEM);
+    BEGIN
+       RETURN    c_lov_select || 'dg.grp_id d, dg.grp_id r, dg.grp_name'
+              || ' FROM dcltn_grps dg'
+              || ' WHERE ' || v_user || ' IN (SELECT ur.user_id FROM sc_user_roles ur WHERE ur.role_id = ''DCLN_R69'')'
+              || ' OR (' || v_type || ' = 1 AND (dg.mgr_id = ' || v_user || ' OR dg.deputy_mgr_id = ' || v_user || '))'
+              || ' OR (' || v_type || ' IN (1, 2) AND (dg.grp_id IN (SELECT gs.grp_id FROM dcltn_grp_shifts gs'
+              || ' WHERE gs.manger = ' || v_user || ' OR gs.deputy_mgr_id = ' || v_user || ')'
+              || ' OR dg.mgr_id = ' || v_user || ' OR dg.deputy_mgr_id = ' || v_user || '))'
+              || ' OR ' || v_type || ' = 0'
+              || ' ORDER BY dg.grp_id';
+    END LOV_DECLARATION_GROUPS;
+
+    FUNCTION LOV_PORT_DECLARATION_GROUPS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'dg.grp_name d, TO_CHAR(dg.grp_id) r'
+              || ' FROM dcltn_grps dg'
+              || ' WHERE dg.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' ORDER BY dg.grp_id';
+    END LOV_PORT_DECLARATION_GROUPS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

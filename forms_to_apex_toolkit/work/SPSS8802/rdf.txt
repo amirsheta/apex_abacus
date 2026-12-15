@@ -1,0 +1,658 @@
+### CG$Q_DCLTN_GATE_TRAN
+SELECT 
+CLRNC_DT,
+TYPE_ID,
+TYPE_NAME,
+SUM(SUM_ISN) SUM_ISN
+------------------------------------------------------------------------------------
+FROM
+(
+--*******************************************
+(
+SELECT 
+CLRNC_DT,
+TYPE_ID,
+TYPE_NAME,
+COUNT(DISTINCT SUM_ISN) SUM_ISN
+FROM
+(
+(
+SELECT
+DGT.CLRNC_DT CLRNC_DT,
+(CGR.RV_LOW_VALUE) TYPE_ID,
+CGR.RV_MEANING TYPE_NAME,
+DCLTN.DCLTN_ISN SUM_ISN
+------------------------------------------------------------------------------------
+FROM
+----------
+DECLARATIONS DCLTN,
+DCLTN_GATE_TRANS DGT,
+CG_REF_CODES  CGR
+------------------------------------------------------------------------------------
+WHERE
+-------------
+DCLTN.PORT_CD   =DGT.PORT_CD      AND
+DCLTN.DCLTN_ISN=DGT.DCLTN_ISN   AND
+DGT.PORT_CD=:P_CURR_PORT_CD                                    AND
+DGT.CLRNC_DT  BETWEEN  :START_DT AND :END_DT  AND 
+(
+      (DCLTN.DCLTN_TYPE_CD IN (1,2) AND  DCLTN.DCLTN_STA_CD=9)
+      OR
+      (DCLTN.DCLTN_TYPE_CD IN (3,4,5,6) AND  DCLTN.DCLTN_STA_CD IN(4,5))
+)
+AND 
+CGR.RV_LOW_VALUE=DCLTN.DCLTN_TYPE_CD AND 
+CGR.RV_DOMAIN        ='COLL_ORDR_CTGRY' 
+--AND
+--CGR.RV_LOW_VALUE <> '9'
+)
+UNION
+(
+SELECT
+CO.COLL_DT CLRNC_DT,
+(CGR.RV_LOW_VALUE) TYPE_ID,
+CGR.RV_MEANING TYPE_NAME,
+DCLTN.DCLTN_ISN SUM_ISN
+------------------------------------------------------------------------------------
+FROM
+----------
+DECLARATIONS DCLTN,
+COLL_ORDERS CO,
+CG_REF_CODES  CGR
+------------------------------------------------------------------------------------
+WHERE
+-------------
+DCLTN.PORT_CD=:P_CURR_PORT_CD AND
+(DCLTN.DCLTN_TYPE_CD IN (3,4,5,6) AND  DCLTN.DCLTN_STA_CD IN(4,5))
+AND 
+    CO.COLL_DT  BETWEEN  :START_DT  AND :END_DT
+AND 
+   CO.PORT_CD                   = DCLTN.PORT_CD AND
+   CO.COLL_ORDR_NBR     = DCLTN.DCLTN_NBR AND
+   CO.COLL_ORDR_DT        = DCLTN.DCLTN_DT AND
+   CO.COLL_ORDR_CTGRY = DCLTN.DCLTN_TYPE_CD AND
+   CO.COLL_ORDR_STA      = 2
+AND
+CGR.RV_LOW_VALUE=DCLTN.DCLTN_TYPE_CD
+AND
+CGR.RV_DOMAIN='COLL_ORDR_CTGRY' 
+)
+)
+GROUP BY CLRNC_DT,TYPE_ID,TYPE_NAME
+)
+--**************************************************************
+UNION
+(
+SELECT 
+ DGT.CLRNC_DT  CLRNC_DT,
+(CGR.RV_LOW_VALUE) TYPE_ID,
+CGR.RV_MEANING TYPE_NAME,
+0
+------------------------------------------------------------------------------------
+FROM
+(
+SELECT DISTINCT CLRNC_DT
+FROM DCLTN_GATE_TRANS
+WHERE
+PORT_CD=:P_CURR_PORT_CD AND
+CLRNC_DT BETWEEN :START_DT AND :END_DT
+) DGT,
+CG_REF_CODES  CGR
+WHERE
+CGR.RV_DOMAIN='COLL_ORDR_CTGRY' 
+)    
+)
+WHERE TYPE_ID IN ('1','2','3','4') 
+                GROUP BY TYPE_ID,CLRNC_DT,TYPE_NAME 
+        --========================================================================================================================
+
+### Q_2
+SELECT distinct
+        DGT.CLRNC_DT CLRNC_DT0
+FROM
+        DCLTN_GATE_TRANS DGT
+WHERE
+        DGT.PORT_CD=:P_CURR_PORT_CD  AND 
+        DGT.CLRNC_DT BETWEEN :START_DT AND :END_DT
+### Q_3
+--=====================================================الحاويات=============================================================
+ SELECT
+            CLRNC_DT2 CLRNC_DT11,
+            COUNT( * ) SUM_ISN11
+FROM
+   (
+    SELECT distinct
+                    MIN (DGT.CLRNC_DT) CLRNC_DT2,
+                   L_VBI.CNTNR_SEQ CNTNR,
+                   L_VBI.PORT_CD, L_VBI.MFST_TYPE, L_VBI.MFST_NBR, L_VBI.MFST_DT, L_VBI.BL_SEQ, L_VBI.ITEM_SEQ
+FROM
+----------
+  SEA_DLVY_ORDERS SDO,
+  VSSL_BL_ITEMS L_VBI,
+  SEA_DLVY_ITEMS SDI,
+  DECLARATIONS DCLTN,
+   DCLTN_GATE_TRANS DGT
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WHERE
+    DGT.PORT_CD=:P_CURR_PORT_CD  AND 
+    DCLTN.PORT_CD   =DGT.PORT_CD   AND
+    DCLTN.DCLTN_ISN=DGT.DCLTN_ISN AND
+  /* (
+    (DCLTN.DCLTN_TYPE_CD IN (1,2) AND  DCLTN.DCLTN_STA_CD=9)
+     OR
+    (DCLTN.DCLTN_TYPE_CD IN (3,4,5,6) AND  DCLTN.DCLTN_STA_CD=5)
+   ) AND
+*/
+    SDO.PORT_CD       = DCLTN.PORT_CD    AND
+    SDO.DCLTN_ISN    = DCLTN.DCLTN_ISN AND
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+    L_VBI.PORT_CD      = SDI.MFST_PORT_CD  AND
+    L_VBI.MFST_TYPE  = SDI.MFST_TYPE          AND
+    L_VBI.MFST_DT      = SDI.MFST_DT               AND
+    L_VBI.MFST_NBR   = SDI.MFST_NBR             AND
+    L_VBI.BL_SEQ         = SDI.BL_SEQ                  AND
+    L_VBI.ITEM_SEQ     = SDI.ITEM_SEQ             AND
+    L_VBI.CNTNR_SEQ IS NOT NULL                  AND
+EXISTS
+(
+ SELECT  1  FROM DCLTN_GATE_TRANS DGT1 WHERE
+ DGT1.CLRNC_DT                      =:CLRNC_DT0                             AND
+(
+   (DGT1.DGT_TYPE =1  AND  
+                                   DGT1.PORT_CD                        = dcltn.PORT_CD                          AND
+                                   DGT1.DCLTN_ISN                     =dcltn.DCLTN_ISN                 --       AND
+                        --           DGT1.CLRNC_DT BETWEEN :START_DT AND :END_DT 
+  )
+OR 
+  (
+                                        --              DGT1.CLRNC_DT BETWEEN :START_DT AND :END_DT      AND
+                                                      DGT1.PORT_CD                        = SDO.PORT_CD                     AND
+                                                      DGT1.DCLTN_ISN                     =SDO.DCLTN_ISN                   AND
+                                                      DGT1.SEA_SHPG_AGNT_NBR =SDO.SHPG_AGNT_NBR      AND   
+                                                      DGT1.SEA_DLVY_NBR             = SDO.DO_NBR                      AND
+                                                      DGT1.SEA_DLVY_DT                = SDO.DO_ISS_DT                  AND    
+                                                      DGT1.DGT_TYPE = 2
+  )
+OR
+  (
+                               --                     DGT1.CLRNC_DT BETWEEN :START_DT AND :END_DT          AND
+                                                    DGT1.PORT_CD                        =   SDO.PORT_CD                       AND      
+                                                    DGT1.DCLTN_ISN                     =   SDO.DCLTN_ISN                    AND          
+                                                    DGT1.SEA_SHPG_AGNT_NBR=  SDO.SHPG_AGNT_NBR         AND
+                                                    DGT1.SEA_DLVY_NBR             =  SDO.DO_NBR                         AND
+                                                    DGT1.SEA_DLVY_DT                =  SDO.DO_ISS_DT                    AND
+                                                    DGT1.DGT_TYPE                      =  3                                               AND
+                                                    DGT1.SEA_ITEM_SEQ              =  SDI.PRCSD_ITEM_SEQ
+  )
+---------------------------------
+)
+)
+GROUP BY L_VBI.CNTNR_SEQ ,
+                   L_VBI.PORT_CD, 
+                   L_VBI.MFST_TYPE, 
+                   L_VBI.MFST_NBR, 
+                   L_VBI.MFST_DT, 
+                   L_VBI.BL_SEQ, 
+                   L_VBI.ITEM_SEQ
+        )                   
+                                           GROUP BY CLRNC_DT2
+### Q_4
+--=====================================================الحاويات النمطية=======================================================
+SELECT
+            CLRNC_DT2 CLRNC_DT22,
+            SUM (DECODED) SUM_ISN22
+FROM
+   (
+    SELECT distinct
+        MIN(DGT.CLRNC_DT) CLRNC_DT2,
+         L_VBI.CNTNR_SEQ CNTNR,
+         L_VBI.PORT_CD, 
+         L_VBI.MFST_TYPE, 
+         L_VBI.MFST_NBR, 
+         L_VBI.MFST_DT, 
+         L_VBI.BL_SEQ, 
+         L_VBI.ITEM_SEQ,
+         DECODE(CT.TYPE_SIZE,20,1,2) DECODED
+FROM
+----------
+  SEA_DLVY_ORDERS SDO,
+  --VSSL_BLS L_VB,
+  VSSL_BL_ITEMS L_VBI,
+  VSSL_CNTNRS   VC,
+  CNTNR_TYPES CT,
+  SEA_DLVY_ITEMS SDI,
+  DECLARATIONS DCLTN,
+  DCLTN_GATE_TRANS DGT
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WHERE
+    DGT.PORT_CD=:P_CURR_PORT_CD  AND 
+    DCLTN.PORT_CD   =DGT.PORT_CD   AND
+    DCLTN.DCLTN_ISN=DGT.DCLTN_ISN AND
+   /*(
+    (DCLTN.DCLTN_TYPE_CD IN (1,2) AND  DCLTN.DCLTN_STA_CD=9)
+     OR
+    (DCLTN.DCLTN_TYPE_CD IN (3,4,5,6) AND  DCLTN.DCLTN_STA_CD=5)
+   ) AND
+*/
+    SDO.PORT_CD       = DCLTN.PORT_CD    AND
+    SDO.DCLTN_ISN    = DCLTN.DCLTN_ISN AND
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+    L_VBI.PORT_CD      = SDI.MFST_PORT_CD  AND
+    L_VBI.MFST_TYPE  = SDI.MFST_TYPE          AND
+    L_VBI.MFST_NBR   = SDI.MFST_NBR             AND
+    L_VBI.MFST_DT      = SDI.MFST_DT               AND
+    L_VBI.BL_SEQ         = SDI.BL_SEQ                  AND
+    L_VBI.ITEM_SEQ     = SDI.ITEM_SEQ             AND
+    L_VBI.CNTNR_SEQ IS NOT NULL                  AND
+    VC.PORT_CD     = L_VBI.PORT_CD        AND
+    VC.MFST_TYPE = L_VBI.MFST_TYPE    AND
+    VC.MFST_NBR   = L_VBI.MFST_NBR     AND 
+    VC.MFST_DT      = L_VBI.MFST_DT       AND
+    VC.CNTNR_SEQ = L_VBI.CNTNR_SEQ AND
+    CT.CNTNR_TYPE_CD = VC.CNTNR_TYPE_CD AND
+EXISTS
+(
+ SELECT  1  FROM DCLTN_GATE_TRANS DGT1 WHERE
+ DGT1.CLRNC_DT                      =:CLRNC_DT0                             AND
+(
+   (  
+                                   DGT1.PORT_CD                        = dcltn.PORT_CD                          AND
+                                   DGT1.DCLTN_ISN                     =dcltn.DCLTN_ISN                        AND
+                                   DGT1.DGT_TYPE                      =1
+  )
+OR 
+  (
+                                                      DGT1.PORT_CD                        = SDO.PORT_CD                     AND
+                                                      DGT1.DCLTN_ISN                     =SDO.DCLTN_ISN                   AND
+                                                      DGT1.SEA_SHPG_AGNT_NBR =SDO.SHPG_AGNT_NBR      AND   
+                                                      DGT1.SEA_DLVY_NBR             = SDO.DO_NBR                      AND
+                                                      DGT1.SEA_DLVY_DT                = SDO.DO_ISS_DT                 AND 
+                                                      DGT1.DGT_TYPE                       = 2                
+  )
+OR
+  (
+                                                     DGT1.PORT_CD                        =   SDO.PORT_CD                        AND      
+                                                    DGT1.DCLTN_ISN                     =   SDO.DCLTN_ISN                      AND          
+                                                    DGT1.SEA_SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR          AND
+                                                    DGT1.SEA_DLVY_NBR              =  SDO.DO_NBR                          AND
+                                                    DGT1.SEA_DLVY_DT                 =  SDO.DO_ISS_DT                     AND
+                                                    DGT1.DGT_TYPE                       =3                                                  AND
+                                                    DGT1.SEA_ITEM_SEQ               =  SDI.PRCSD_ITEM_SEQ
+  )
+---------------------------------
+)
+ )
+GROUP BY L_VBI.CNTNR_SEQ ,
+                   L_VBI.PORT_CD, 
+                   L_VBI.MFST_TYPE, 
+                   L_VBI.MFST_NBR, 
+                   L_VBI.MFST_DT, 
+                   L_VBI.BL_SEQ, 
+                   L_VBI.ITEM_SEQ,
+                    DECODE(CT.TYPE_SIZE,20,1,2)
+        )                   
+                                           GROUP BY CLRNC_DT2
+
+### Q_5
+--==========================================================البوالص=========================================================
+SELECT
+            CLRNC_DT2 CLRNC_DT33,
+            COUNT( * ) SUM_ISN33
+FROM
+   (
+    SELECT distinct
+        MIN(DGT.CLRNC_DT) CLRNC_DT2,
+        SDI.MFST_PORT_CD,SDI.MFST_TYPE          ,    SDI.MFST_DT             ,    SDI.MFST_NBR             ,    SDI.BL_SEQ
+FROM
+----------
+    SEA_DLVY_ORDERS SDO,
+    SEA_DLVY_ITEMS SDI,
+    DECLARATIONS DCLTN,
+    DCLTN_GATE_TRANS DGT
+ WHERE
+    DGT.PORT_CD=:P_CURR_PORT_CD  AND 
+    DCLTN.PORT_CD   =DGT.PORT_CD   AND
+    DCLTN.DCLTN_ISN=DGT.DCLTN_ISN AND
+/*    (
+     (DCLTN.DCLTN_TYPE_CD IN (1,2) AND  DCLTN.DCLTN_STA_CD=9)
+      OR
+     (DCLTN.DCLTN_TYPE_CD IN (3,4,5,6) AND  DCLTN.DCLTN_STA_CD=5)
+    ) AND*/
+    SDO.PORT_CD       = DCLTN.PORT_CD    AND
+    SDO.DCLTN_ISN    = DCLTN.DCLTN_ISN AND
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+EXISTS
+(
+ SELECT  1  FROM DCLTN_GATE_TRANS DGT1 WHERE
+ DGT1.CLRNC_DT                      =:CLRNC_DT0                             AND
+(
+   (
+                                   DGT1.PORT_CD                        = dcltn.PORT_CD                         AND
+                                   DGT1.DCLTN_ISN                     =dcltn.DCLTN_ISN                      and
+                                   DGT1.DGT_TYPE                      =1    
+  )
+OR 
+  (
+                                        --              DGT1.CLRNC_DT BETWEEN :START_DT AND :END_DT          AND    
+                                                      DGT1.PORT_CD                        = SDO.PORT_CD                         AND
+                                                      DGT1.DCLTN_ISN                     =SDO.DCLTN_ISN                       AND
+                                                      DGT1.SEA_SHPG_AGNT_NBR =SDO.SHPG_AGNT_NBR           AND   
+                                                      DGT1.SEA_DLVY_NBR             = SDO.DO_NBR                           AND
+                                                      DGT1.SEA_DLVY_DT                = SDO.DO_ISS_DT                      AND            
+                                                      DGT1.DGT_TYPE = 2
+  )
+OR
+  (
+                                           --        DGT1.CLRNC_DT BETWEEN :START_DT AND :END_DT         AND
+                                                   DGT1.PORT_CD                        =   SDO.PORT_CD                      AND      
+                                                   DGT1.DCLTN_ISN                     =   SDO.DCLTN_ISN                   AND          
+                                                   DGT1.SEA_SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR        AND
+                                                   DGT1.SEA_DLVY_NBR              =  SDO.DO_NBR                        AND
+                                                   DGT1.SEA_DLVY_DT                 =  SDO.DO_ISS_DT                   AND
+                                                   DGT1.DGT_TYPE                       =  3                                              AND
+                                                   DGT1.SEA_ITEM_SEQ               =  SDI.PRCSD_ITEM_SEQ
+  )
+	)
+)
+GROUP BY SDI.MFST_PORT_CD,SDI.MFST_TYPE          ,    SDI.MFST_DT             ,    SDI.MFST_NBR             ,    SDI.BL_SEQ
+)
+         GROUP BY CLRNC_DT2
+### Q_7
+--======================================================السيارات==========================================================
+SELECT
+            CLRNC_DT2 CLRNC_DT55,
+            SUM(CAR_QTY) SUM_ISN55
+FROM
+   (
+    SELECT 
+        MIN(DGT.CLRNC_DT) CLRNC_DT2,
+        L_VBI.ACTL_QTY CAR_QTY,
+        L_VBI.PORT_CD, L_VBI.MFST_TYPE, L_VBI.MFST_NBR, L_VBI.MFST_DT, L_VBI.BL_SEQ, L_VBI.ITEM_SEQ
+FROM
+----------
+  SEA_DLVY_ORDERS SDO,
+  VSSL_BL_ITEMS L_VBI,
+  SEA_DLVY_ITEMS SDI,
+  DECLARATIONS DCLTN,
+  DCLTN_GATE_TRANS DGT,
+  SEA_GOODS_TYPES   SGT
+ ---------------------------------------------------------------------------------------
+ WHERE
+    DGT.PORT_CD=:P_CURR_PORT_CD  AND 
+    DCLTN.PORT_CD   =DGT.PORT_CD   AND
+    DCLTN.DCLTN_ISN=DGT.DCLTN_ISN AND
+ /*  (
+    (DCLTN.DCLTN_TYPE_CD IN (1,2) AND  DCLTN.DCLTN_STA_CD=9)
+     OR
+    (DCLTN.DCLTN_TYPE_CD IN (3,4,5,6) AND  DCLTN.DCLTN_STA_CD=5)
+   ) AND
+*/
+    SDO.PORT_CD       = DCLTN.PORT_CD    AND
+    SDO.DCLTN_ISN    = DCLTN.DCLTN_ISN AND
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+  (  SGT.MARK_REQ=1 AND
+  L_VBI.GDS_TYPE_CD =SGT.GDS_TYPE_CD  
+   )AND
+    L_VBI.PORT_CD          = SDI.MFST_PORT_CD AND
+    L_VBI.MFST_TYPE      = SDI.MFST_TYPE         AND
+    L_VBI.MFST_NBR       = SDI.MFST_NBR            AND
+    L_VBI.MFST_DT          = SDI.MFST_DT              AND
+    L_VBI.BL_SEQ             = SDI.BL_SEQ                 AND
+    L_VBI.ITEM_SEQ         = SDI.ITEM_SEQ            AND
+EXISTS
+(
+ SELECT  1  FROM DCLTN_GATE_TRANS DGT1 WHERE
+ DGT1.CLRNC_DT                      =:CLRNC_DT0                             AND
+(
+   (DGT1.DGT_TYPE =1  AND  
+                                   DGT1.PORT_CD                        = dcltn.PORT_CD                          AND
+                                   DGT1.DCLTN_ISN                     =dcltn.DCLTN_ISN                        
+  )
+OR 
+  (
+                               --                       DGT1.CLRNC_DT BETWEEN :START_DT AND :END_DT      AND
+                                                      DGT1.PORT_CD                        = SDO.PORT_CD                     AND
+                                                      DGT1.DCLTN_ISN                     =SDO.DCLTN_ISN                   AND
+                                                      DGT1.SEA_SHPG_AGNT_NBR =SDO.SHPG_AGNT_NBR      AND   
+                                                      DGT1.SEA_DLVY_NBR             = SDO.DO_NBR                      AND
+                                                      DGT1.SEA_DLVY_DT                = SDO.DO_ISS_DT               AND  
+                                                      DGT1.DGT_TYPE = 2           
+  )
+OR
+  (
+                              --                      DGT1.CLRNC_DT BETWEEN :START_DT AND :END_DT           AND
+                                                    DGT1.PORT_CD                        =   SDO.PORT_CD                        AND      
+                                                    DGT1.DCLTN_ISN                     =   SDO.DCLTN_ISN                      AND          
+                                                    DGT1.SEA_SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR          AND
+                                                    DGT1.SEA_DLVY_NBR              =  SDO.DO_NBR                          AND 
+                                                    DGT1.SEA_DLVY_DT                 =  SDO.DO_ISS_DT                     AND
+                                                    DGT1.DGT_TYPE                        =3                                                 AND 
+                                                    DGT1.SEA_ITEM_SEQ               =  SDI.PRCSD_ITEM_SEQ       
+  )
+)
+---------------------------------
+ )
+GROUP BY L_VBI.PORT_CD, L_VBI.MFST_TYPE, L_VBI.MFST_NBR, L_VBI.MFST_DT, L_VBI.BL_SEQ, L_VBI.ITEM_SEQ,L_VBI.ACTL_QTY
+        )                   
+                                           GROUP BY CLRNC_DT2
+### Q_8
+--==========================================================الوزن==========================================================
+SELECT
+            :CLRNC_DT0 CLRNC_DT66
+FROM
+DUAL
+
+### FN cf_1formula
+function CF_1Formula return Number is
+	V_WT1  NUMBER;
+	V_WT2  NUMBER;
+	V_WT3  NUMBER;
+	V_WT4  NUMBER;
+	V_QTY1  NUMBER;
+	V_QTY2  NUMBER;
+	V_QTY3  NUMBER;
+	V_QTY4  NUMBER;
+begin
+	SELECT SUM(DLVRD_WT), SUM(DLVRD_QTY) 
+	INTO V_WT1, V_QTY1
+	FROM SEA_DLVY_ITEMS SDI, SEA_DLVY_ORDERS SDO, DECLARATIONS DCLTN, DCLTN_GATE_TRANS DGT
+	WHERE DGT.PORT_CD = :P_CURR_PORT_CD 
+	AND DGT.DGT_TYPE  = 1
+	AND DCLTN.DCLTN_TYPE_CD IN (1,2)
+	AND DCLTN.DCLTN_STA_CD=9
+	AND DCLTN.PORT_CD=DGT.PORT_CD
+	AND DCLTN.DCLTN_ISN=DGT.DCLTN_ISN
+	AND DGT.CLRNC_DT = :CLRNC_DT0
+	AND SDI.PORT_CD = SDO.PORT_CD
+	AND SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR
+	AND SDI.DO_NBR = SDO.DO_NBR
+	AND SDI.DO_ISS_DT = SDO.DO_ISS_DT
+	AND SDO.PORT_CD=DCLTN.PORT_CD
+	AND SDO.DCLTN_ISN=DCLTN.DCLTN_ISN
+	AND (SDO.PORT_CD, SDO.SHPG_AGNT_NBR, SDO.DO_NBR, SDO.DO_ISS_DT) NOT IN
+	(
+	SELECT T.PORT_CD, T.SEA_SHPG_AGNT_NBR, T.SEA_DLVY_NBR, T.SEA_DLVY_DT
+	FROM DCLTN_GATE_TRANS T
+	WHERE T.DGT_TYPE  = 2
+	AND T.PORT_CD=DCLTN.PORT_CD
+	AND T.DCLTN_ISN=DCLTN.DCLTN_ISN
+	)
+	;
+
+	SELECT SUM(T3.CLRD_WT), SUM(T3.CLRD_QTY)
+	INTO V_WT2, V_QTY2
+	FROM DCLTN_GATE_TRANS T3
+	WHERE T3.DGT_TYPE  IN (3, 5, 6)
+	AND (T3.PORT_CD, T3.DCLTN_ISN) IN
+	(
+	SELECT T2.PORT_CD, T2.DCLTN_ISN
+	FROM DCLTN_GATE_TRANS T2, DECLARATIONS D2 
+	WHERE T2.PORT_CD = :P_CURR_PORT_CD 
+	AND T2.DGT_TYPE  = 1
+	AND D2.DCLTN_TYPE_CD IN (1,2)
+	AND D2.DCLTN_STA_CD=9
+	AND D2.PORT_CD=T2.PORT_CD
+	AND D2.DCLTN_ISN=T2.DCLTN_ISN
+	AND T2.CLRNC_DT = :CLRNC_DT0
+	)
+	;
+
+	SELECT SUM(DECODE(DGT.DGT_TYPE, 2, DLVRD_WT, 0)- NVL(DGT.CLRD_WT, 0)),
+	       SUM(DECODE(DGT.DGT_TYPE, 2, DLVRD_QTY, 0)- NVL(DGT.CLRD_QTY, 0))
+	INTO V_WT3, V_QTY3
+	FROM SEA_DLVY_ITEMS SDI, DECLARATIONS DCLTN, DCLTN_GATE_TRANS DGT
+	WHERE DGT.PORT_CD = :P_CURR_PORT_CD 
+	AND DGT.DGT_TYPE IN (2, 3, 5, 6)
+	AND DCLTN.DCLTN_TYPE_CD IN (1,2)
+	AND DCLTN.DCLTN_STA_CD=9
+	AND DCLTN.PORT_CD=DGT.PORT_CD
+	AND DCLTN.DCLTN_ISN=DGT.DCLTN_ISN
+	AND SDI.PORT_CD = DGT.PORT_CD
+	AND SDI.SHPG_AGNT_NBR = DGT.SEA_SHPG_AGNT_NBR
+	AND SDI.DO_NBR = DGT.SEA_DLVY_NBR
+	AND SDI.DO_ISS_DT = DGT.SEA_DLVY_DT
+	AND (SDI.PRCSD_ITEM_SEQ = DGT.SEA_ITEM_SEQ OR DGT.SEA_ITEM_SEQ IS NULL)
+	AND (DGT.PORT_CD, DGT.SEA_SHPG_AGNT_NBR, DGT.SEA_DLVY_NBR, DGT.SEA_DLVY_DT) IN
+	(
+	SELECT T.PORT_CD, T.SEA_SHPG_AGNT_NBR, T.SEA_DLVY_NBR, T.SEA_DLVY_DT
+	FROM DCLTN_GATE_TRANS T, DECLARATIONS D
+	WHERE T.PORT_CD = :P_CURR_PORT_CD 
+	AND T.DGT_TYPE  = 2
+	AND D.DCLTN_TYPE_CD IN (1,2)
+	AND D.DCLTN_STA_CD=9
+	AND D.PORT_CD=T.PORT_CD
+	AND D.DCLTN_ISN=T.DCLTN_ISN
+	AND T.CLRNC_DT = :CLRNC_DT0
+	)
+	;
+
+	SELECT SUM(DGT.CLRD_WT), SUM(DGT.CLRD_QTY)
+	INTO V_WT4, V_QTY4
+	FROM DECLARATIONS DCLTN, DCLTN_GATE_TRANS DGT
+	WHERE DGT.PORT_CD = :P_CURR_PORT_CD 
+	AND DGT.DGT_TYPE IN (3, 5, 6)
+	AND DCLTN.DCLTN_TYPE_CD IN (1,2)
+	AND DCLTN.DCLTN_STA_CD=9
+	AND DCLTN.PORT_CD=DGT.PORT_CD
+	AND DCLTN.DCLTN_ISN=DGT.DCLTN_ISN
+	AND DGT.CLRNC_DT = :CLRNC_DT0
+	;
+
+	:SUM_ISN66 := V_WT1 - V_WT2 + V_WT3 + V_WT4;
+	:SUM_ISN66 := ROUND((:SUM_ISN66/1000),3);
+
+	:SUM_ISN44 := V_QTY1 - V_QTY2 + V_QTY3 + V_QTY4;
+
+	RETURN(1);
+end;
+
+<summary name="CS_11" source="SUM_ISN11" function="sum" width="22"
+         precision="20" reset="G_CLRNC_DT0" compute="report" defaultWidth="0"
+         defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_22" source="SUM_ISN22" function="sum" width="22"
+         precision="20" reset="G_CLRNC_DT0" compute="report" defaultWidth="0"
+         defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_33" source="SUM_ISN33" function="sum" width="22"
+         precision="20" reset="G_CLRNC_DT0" compute="report" defaultWidth="0"
+         defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_44" source="SUM_ISN44" function="sum" width="22"
+         precision="20" reset="G_CLRNC_DT0" compute="report" defaultWidth="0"
+         defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_55" source="SUM_ISN55" function="sum" width="22"
+         precision="20" reset="G_CLRNC_DT0" compute="report" defaultWidth="0"
+         defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_66" source="SUM_ISN66" function="sum" width="22"
+         precision="20" reset="G_CLRNC_DT0" compute="report" defaultWidth="0"
+         defaultHeight="0" columnFlags="8" valueIfNull="0">
+<formula name="CF_1" source="cf_1formula" datatype="number" width="20"
+         precision="10" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="16" defaultLabel="Cf 1" breakOrder="none">
+<summary name="CS_SUM_ISN" source="SUM_ISN" function="sum" width="16"
+       precision="14" reset="G_TYPE_NAME" compute="report" defaultWidth="0"
+       defaultHeight="0" columnFlags="8" productOrder="G_TYPE_NAME">
+<formula name="MODULE_NAME" source="module_nameformula"
+     datatype="character" width="150" precision="10" defaultWidth="100000"
+     defaultHeight="10000" columnFlags="16" defaultLabel="Module Name"
+     breakOrder="none">
+<formula name="PORT_NAME" source="port_nameformula" datatype="character"
+     width="100" precision="10" defaultWidth="100000" defaultHeight="10000"
+     columnFlags="16" defaultLabel="Port Name" breakOrder="none">
+<formula name="CF_date" source="cf_dateformula" datatype="character"
+     width="200" precision="10" defaultWidth="100000" defaultHeight="10000"
+     columnFlags="16" defaultLabel="Cf Date" breakOrder="none">
+<summary name="CS_1" source="CS_11" function="sum" width="20"
+     precision="10" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_2" source="CS_22" function="sum" width="20"
+     precision="10" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_3" source="CS_33" function="sum" width="20"
+     precision="10" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_4" source="CS_44" function="sum" width="20"
+     precision="10" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_5" source="CS_55" function="sum" width="20"
+     precision="10" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8" valueIfNull="0">
+<summary name="CS_6" source="CS_66" function="sum" width="20"
+     precision="10" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8" valueIfNull="0">
+TXT B_14: الـمـجـمـــــوع
+TXT B_1: التاريخ
+TXT B_2: الوصف
+TXT B_5: عدد الطرود
+TXT B_18: عدد السيارات
+TXT B_19: عدد البوالص
+TXT B_20: عدد الحاويات النمطية
+TXT B_21: عدد الحاويات
+TXT B_22: الوزن بالطن
+TXT B_2_SEC1_SEC1: م
+TXT B_3_SEC1_SEC1: هـ
+TXT B_1_SEC1: رقم التقرير :
+TXT B_11: التاريخ :
+TXT B_10: /
+TXT PB_1: معاملات التقرير
+TXT PB_2: أدخل قيم المعاملات
+TXT PB_P_CURR_PORT_CD: P Curr Port Cd
+TXT PB_START_DT: Start Dt
+TXT PB_END_DT: End Dt
+FLD F_CLRNC_DT <- CLRNC_DT
+FLD F_SUM_ISN <- SUM_ISN
+FLD F_2 <- CS_SUM_ISN
+FLD F_TYPE_NAME1 <- TYPE_NAME
+FLD F_3 <- CS_11
+FLD F_4 <- CS_66
+FLD F_5 <- CS_22
+FLD F_6 <- CS_33
+FLD F_7 <- CS_44
+FLD F_8 <- CS_55
+FLD F_14 <- CS_1
+FLD F_13 <- CS_4
+FLD F_12 <- CS_2
+FLD F_11 <- CS_3
+FLD F_10 <- CS_5
+FLD F_9 <- CS_6
+FLD title1 <- MODULE_NAME
+FLD F_1 <- CF_date
+FLD F_DATE4_SEC1_SEC1 <- CurrentDate
+FLD F_1_SEC2_SEC1_SEC2 <- CurrentDate
+FLD F_1_SEC2_SEC1_SEC1 <- P_REPORT_NO
+FLD F$PageNum_SEC1_SEC1_SEC1 <- PageNumber
+FLD V_PORT_NAME_SEC1 <- PORT_NAME
+FLD F_1_SEC1_SEC1_SEC1 <- TotalPages
+FLD PF_P_CURR_PORT_CD <- P_CURR_PORT_CD
+FLD PF_START_DT <- START_DT
+FLD PF_END_DT <- END_DT

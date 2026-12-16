@@ -19731,7 +19731,215 @@ SPSS9210.update(
 """)
 
 
-REPORTS = [SPSS8115, SPSS8116, SPSS8680, SPSS8809, SPSS8110, SPSS8120, SPSS8130, SPSS8140, SPSS8150, SPSS8160, SPSS8170, SPSS8180, SPSS8190, SPSS8191, SPSS8192, SPSS8193, SPSS8194, SPSS8195, SPSS8196, SPSS8198, SPSS8220, SPSS8230, SPSS8280, SPSS8240, SPSS8250, SPSS8260, SPSS8270, SPSS8304, SPSS8305, SPSS8306, SPSS8307, SPSS8308, SPSS8309, SPSS8311, SPSS8312, SPSS8313, SPSS8411, SPSS8412, SPSS8413, SPSS8414, SPSS8415, SPSS8416, SPSS8417, SPSS8421, SPSS8422, SPSS8423, SPSS8424, SPSS8425, SPSS8426, SPSS8427, SPSS8501, SPSS8610, SPSS8620, SPSS8650, SPSS8660, SPSS8670, SPSS8690, SPSS8801, SPSS8802, SPSS8803, SPSS8804, SPSS8805, SPSS8806, SPSS8808, SPSS8811, SPSS8812, SPSS8813, SPSS8814, SPSS6610, SPSS8956, SPSS8951, SPSS8952, SPSS8953, SPSS8954, SPSS8955, SPSS8957, SPSS8958, SPSS8961, SPSS8959, SPSS8960, SPSS8963, SPSS8965, SPSS8966, SPSS8967, SPSS8968, SPSS9201, SPSS9202, SPSS9203, SPSS9204, SPSS9205, SPSS9206, SPSS9207, SPSS9209, SPSS9210]
+# ----------------------------------------------------------------------------- SPSS8726 (report screen SPSS8726)
+SPSS8726_FORMULAS = r"""
+    -- CF_VSSL_ARBC_NAMEFormula (G1 formula; :PORT_CD / :MFST_TYPE of the G_MFST_NBR row - review D3)
+    FUNCTION CF_VSSL_ARBC_NAMEFormula (P_CNTNR_MRK VARCHAR2, P_MFST_DT DATE, P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2,
+                                       P_MFST_NBR VARCHAR2) RETURN VARCHAR2 IS
+    V_VSSL_ARBC_NAME varchar2(500);
+    BEGIN
+        SELECT SH.VSSL_ARBC_NAME
+          INTO V_VSSL_ARBC_NAME
+          FROM VSSL_CNTNRS CNT, VSSL_MFSTS MFST, SHIPS SH
+         WHERE CNT.PORT_CD = MFST.PORT_CD AND CNT.MFST_NBR = MFST.MFST_NBR AND CNT.MFST_TYPE = MFST.MFST_TYPE
+           AND CNT.MFST_DT = MFST.MFST_DT AND MFST.SHIP_CD = SH.SHIP_CD AND MFST.PORT_CD = SH.PORT_CD
+           AND CNT.CNTNR_MRK = P_CNTNR_MRK AND CNT.MFST_DT = P_MFST_DT AND CNT.PORT_CD = P_PORT_CD
+           AND CNT.MFST_TYPE = P_MFST_TYPE AND CNT.MFST_NBR = P_MFST_NBR;
+        RETURN V_VSSL_ARBC_NAME;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN RETURN NULL;
+        WHEN TOO_MANY_ROWS THEN RETURN NULL;   -- review D5 (Reports stopped with ORA-01422)
+    END;
+
+    -- CF_AGNT_ARBC_NAMEFormula
+    FUNCTION CF_AGNT_ARBC_NAMEFormula (P_CNTNR_MRK VARCHAR2, P_MFST_DT DATE, P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2,
+                                       P_MFST_NBR VARCHAR2) RETURN VARCHAR2 IS
+    v_AGNT_ARBC_NAME varchar2(1000);
+    BEGIN
+        SELECT AGNT.AGNT_ARBC_NAME
+          INTO v_AGNT_ARBC_NAME
+          FROM SHPG_AGNTS AGNT, VSSL_CNTNRS CNT
+         WHERE AGNT.SHPG_AGNT_NBR = CNT.SHPG_AGNT_NBR
+           AND CNT.CNTNR_MRK = P_CNTNR_MRK AND CNT.MFST_DT = P_MFST_DT AND CNT.PORT_CD = P_PORT_CD
+           AND CNT.MFST_TYPE = P_MFST_TYPE AND CNT.MFST_NBR = P_MFST_NBR;
+        RETURN v_AGNT_ARBC_NAME;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN RETURN NULL;
+        WHEN TOO_MANY_ROWS THEN RETURN NULL;   -- review D5
+    END;
+
+    -- CF_CNTNR_TYPEFormula
+    FUNCTION CF_CNTNR_TYPEFormula (P_CNTNR_TYPE_CD VARCHAR2) RETURN VARCHAR2 IS
+    v_CNTNR_TYPE varchar2(1000);
+    BEGIN
+        SELECT CNTNR_TYPE INTO v_CNTNR_TYPE FROM CNTNR_TYPES WHERE CNTNR_TYPE_CD = P_CNTNR_TYPE_CD;
+        RETURN v_CNTNR_TYPE;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN RETURN NULL;
+    END;
+
+    -- CF_DPTR_DTFormula (the RDF handler had no RETURN -> ORA-06503; here NULL - review D4)
+    FUNCTION CF_DPTR_DTFormula (P_CNTNR_MRK VARCHAR2, P_MFST_DT DATE, P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2,
+                                P_MFST_NBR VARCHAR2) RETURN DATE IS
+    V_DPTR_DT DATE;
+    BEGIN
+        SELECT MFST.DPTR_DT
+          INTO V_DPTR_DT
+          FROM VSSL_CNTNRS CNT, VSSL_MFSTS MFST
+         WHERE CNT.PORT_CD = MFST.PORT_CD AND CNT.MFST_NBR = MFST.MFST_NBR AND CNT.MFST_TYPE = MFST.MFST_TYPE
+           AND CNT.MFST_DT = MFST.MFST_DT
+           AND CNT.CNTNR_MRK = P_CNTNR_MRK AND CNT.MFST_DT = P_MFST_DT AND CNT.PORT_CD = P_PORT_CD
+           AND CNT.MFST_TYPE = P_MFST_TYPE AND CNT.MFST_NBR = P_MFST_NBR;
+        RETURN V_DPTR_DT;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN RETURN NULL;
+        WHEN TOO_MANY_ROWS THEN RETURN NULL;   -- review D5
+    END;
+
+    -- CF_BL_NBRFormula + CF_BL_SHPMT_GNRL_DESCFormula + CF_DCLTN_NBRFormula + CF_DCLTN_DTFormula: the same BL row
+    -- (VSSL_BL_ITEMS x VSSL_BLS) read once; the declaration from DECLARATIONS of the item port
+    PROCEDURE CF_BL_DCLTNFormula (P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2, P_MFST_NBR1 VARCHAR2, P_MFST_DT1 DATE,
+                                  P_BL_SEQ VARCHAR2, P_ITEM_SEQ VARCHAR2, P_BL_NBR OUT VARCHAR2,
+                                  P_BL_DESC OUT VARCHAR2, P_DCLTN_NBR OUT VARCHAR2, P_DCLTN_DT OUT DATE) IS
+    V_DCLTN_ISN NUMBER;
+    BEGIN
+        BEGIN
+            SELECT bls.BL_NBR, SUBSTR(bls.BL_SHPMT_GNRL_DESC,1,30), BLS.DCLTN_ISN
+              INTO P_BL_NBR, P_BL_DESC, V_DCLTN_ISN
+              FROM VSSL_BL_ITEMS itms, VSSL_BLS bls
+             WHERE itms.PORT_CD = bls.PORT_CD AND itms.MFST_TYPE = bls.MFST_TYPE AND itms.MFST_NBR = bls.MFST_NBR
+               AND itms.MFST_DT = bls.MFST_DT AND itms.BL_SEQ = bls.BL_SEQ
+               AND itms.PORT_CD = P_PORT_CD AND itms.MFST_TYPE = P_MFST_TYPE AND itms.MFST_NBR = P_MFST_NBR1
+               AND itms.MFST_DT = P_MFST_DT1 AND itms.BL_SEQ = P_BL_SEQ AND itms.ITEM_SEQ = P_ITEM_SEQ;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN RETURN;
+        END;
+        IF V_DCLTN_ISN IS NOT NULL THEN
+            SELECT TO_CHAR (DCLTN_NBR), DCLTN_DT
+              INTO P_DCLTN_NBR, P_DCLTN_DT
+              FROM DECLARATIONS
+             WHERE PORT_CD = P_PORT_CD AND DCLTN_ISN = V_DCLTN_ISN;
+        END IF;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN NULL;
+    END;
+"""
+
+SPSS8726_DECLS = (
+    "    FUNCTION CF_VSSL_ARBC_NAMEFormula (P_CNTNR_MRK VARCHAR2, P_MFST_DT DATE, P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2, P_MFST_NBR VARCHAR2) RETURN VARCHAR2;\n"
+    "    FUNCTION CF_AGNT_ARBC_NAMEFormula (P_CNTNR_MRK VARCHAR2, P_MFST_DT DATE, P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2, P_MFST_NBR VARCHAR2) RETURN VARCHAR2;\n"
+    "    FUNCTION CF_CNTNR_TYPEFormula (P_CNTNR_TYPE_CD VARCHAR2) RETURN VARCHAR2;\n"
+    "    FUNCTION CF_DPTR_DTFormula (P_CNTNR_MRK VARCHAR2, P_MFST_DT DATE, P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2, P_MFST_NBR VARCHAR2) RETURN DATE;\n"
+    "    PROCEDURE CF_BL_DCLTNFormula (P_PORT_CD VARCHAR2, P_MFST_TYPE VARCHAR2, P_MFST_NBR1 VARCHAR2, P_MFST_DT1 DATE, P_BL_SEQ VARCHAR2, P_ITEM_SEQ VARCHAR2, P_BL_NBR OUT VARCHAR2, P_BL_DESC OUT VARCHAR2, P_DCLTN_NBR OUT VARCHAR2, P_DCLTN_DT OUT DATE);\n")
+
+SPSS8726 = dict(
+    name='SPSS8726', folder='SPSS8726', file='SPSS8726.xml', date='2026-12-16', size='A4 landscape',
+    query='Q_1 (VSSL_CNTNRS x VSSL_BL_ITEMS x VSSL_BLS, MFST_TYPE 2, MFST_DT in the period, declaration status 5) -> '
+          'G1 container (manifest, vessel, agent, type, departure) / G_MFST_NBR BL items (BL, goods, declaration)',
+    title='إحصائية بالمعاملات المفسوحة',
+    caller='page 8726 through SPSS8726.PRINT_CHECK_VAL (ardpdf link; plsql/SPSS8726/spss8726_body.sql).',
+    params=[('P_CURR_PORT_CD', 'جمرك المستخدم (لاسم الجمرك في رأس التقرير بس؛ الاستعلام مش بيفلتر بالجمرك - review D2)'),
+            ('START_DT', "من تاريخ مانفيست هجري 'YYYY-MM-MI' (إجباري)"),
+            ('END_DT', "حتى تاريخ مانفيست هجري 'YYYY-MM-MI' (إجباري)"),
+            ('P_MODULE_NAME', 'عنوان التقرير'),
+            ('P_REPORT_NO', 'رقم التقرير')],
+    notes=['Q_1 بالحرف (الكويري الثاني غير المعلق) و :START_DT / :END_DT بقوا متغيرات DATE.',
+           'G1 بيتكسر على MFST_NBR, MFST_DT, CNTNR_MRK, CNTNR_TYPE_CD (ترتيب تصاعدي زي الـ Reports break order).',
+           'فورمولات G1 بتستعمل :PORT_CD / :MFST_TYPE من أول صف في المجموعة (review D3).',
+           'CF_DCLTN_STATUS و CF_BRKR_MSTR مش ظاهرين في الـ layout: مش متحولين. CG$SuppressFrame / BeforeReport مش لازمين.'],
+    decls=impr.PORT_NAME_TRIGGER_DECL + SPSS8726_DECLS,
+    layout=['Layout of SPSS8726.rdf (landscape, right to left):',
+            '  margin : port name, title P_MODULE_NAME + V_TIT (period), footer report number / date + page',
+            '  R_1 (CG$G_G1): رقم المانفيست, تاريخ المانفيست, اسم الباخرة, وكيل الشحن, نوع الحاوية, تاريخ المغادرة',
+            '  R_CG$G_G1 (G_MFST_NBR): رقم البوليصة, وصف البضاعة بالبوليصة, رقم البيان, تاريخ البيان, رقم الحاوية'],
+    formulas=impr.PORT_NAME_TRIGGER + SPSS8726_FORMULAS,
+    vars=r"""        v_p_curr_port_cd       VARCHAR2 (100) := TRIM (P_PARAMETER1);
+        v_start_dt             DATE := TO_DATE (TRIM (P_PARAMETER2), 'YYYY-MM-MI');   -- Hijri, as the RDF START_DT
+        v_end_dt               DATE := TO_DATE (TRIM (P_PARAMETER3), 'YYYY-MM-MI');
+        v_p_module_name        VARCHAR2 (4000) := P_PARAMETER4;
+        v_p_report_no          VARCHAR2 (4000) := P_PARAMETER5;
+        v_port_name            VARCHAR2 (100);   -- V_PORT_NAME_SEC1 (GET_PORT_NAME)
+        v_title                VARCHAR2 (500);   -- V_TIT
+        v_prev_key             VARCHAR2 (4000);
+        v_key                  VARCHAR2 (4000);
+        v_bl_nbr               VARCHAR2 (100);
+        v_bl_desc              VARCHAR2 (1000);
+        v_dcltn_nbr            VARCHAR2 (100);
+        v_dcltn_dt             DATE;
+        v_open                 VARCHAR2 (1) := 'N';
+""",
+    init=r"""
+        v_port_name := V_PORT_NAME_SEC1FormatTrigger (v_p_curr_port_cd);
+        IF v_start_dt IS NOT NULL THEN   -- V_TITFormula
+            v_title := ' فى خلال الفترة من تاريخ ' || TO_CHAR (v_start_dt, 'MI-MM-YYYY') || ' الى تاريخ  ' || TO_CHAR (v_end_dt, 'MI-MM-YYYY');
+        END IF;
+""",
+    header=impr.standard_header(subtitle='v_title'),
+    data=r"""
+        -- Q_1 (verbatim) ordered by the G1 break columns
+        FOR q IN (SELECT CNT.MFST_NBR,
+                         CNT.MFST_DT,
+                         ITMS.PORT_CD,
+                         ITMS.MFST_TYPE,
+                         ITMS.MFST_NBR MFST_NBR1,
+                         ITMS.MFST_DT MFST_DT1,
+                         ITMS.BL_SEQ,
+                         ITMS.ITEM_SEQ,
+                         CNT.CNTNR_MRK,
+                         cnt.CNTNR_TYPE_CD,
+                         bls.dcltn_isn,
+                         CNT.CNTNR_MRK CNTNR_MRK1
+                    FROM VSSL_CNTNRS CNT, VSSL_BL_ITEMS ITMS, VSSL_BLS bls
+                   WHERE     itms.PORT_CD = bls.PORT_CD
+                         AND itms.MFST_TYPE = bls.MFST_TYPE
+                         AND itms.MFST_NBR = bls.MFST_NBR
+                         AND itms.MFST_DT = bls.MFST_DT
+                         AND itms.BL_SEQ = bls.BL_SEQ
+                         AND ITMS.PORT_CD = CNT.PORT_CD
+                         AND ITMS.MFST_NBR = CNT.MFST_NBR
+                         AND ITMS.MFST_TYPE = CNT.MFST_TYPE
+                         AND ITMS.MFST_DT = CNT.MFST_DT
+                         AND ITMS.CNTNR_SEQ = CNT.CNTNR_SEQ
+                         AND ITMS.MFST_TYPE = 2
+                         AND ITMS.MFST_DT BETWEEN v_start_dt AND v_end_dt
+                         and exists (select 1 from declarations where dcltn_isn= bls.dcltn_isn and port_cd=ITMS.PORT_CD and DCLTN_STA_CD=5 )
+                ORDER BY CNT.MFST_NBR, CNT.MFST_DT, CNT.CNTNR_MRK, cnt.CNTNR_TYPE_CD)
+        LOOP
+            v_key := q.mfst_nbr || '|' || TO_CHAR (q.mfst_dt, 'YYYYMMDD') || '|' || q.cntnr_mrk || '|' || q.cntnr_type_cd;
+            IF v_prev_key IS NULL OR v_prev_key <> v_key THEN
+                IF v_open = 'Y' THEN
+                    dbms_lob.append (retVal, '</tbody></table>');
+                END IF;
+                v_prev_key := v_key;
+                v_open := 'Y';
+                -- R_1 (CG$G_G1)
+                dbms_lob.append (retVal, '<table class="data" dir="rtl" style="margin-top:8px;"><thead><tr>'
+                    || '<th>رقم المانفيست</th><th>تاريخ المانفيست</th><th>اسم الباخرة</th><th>وكيل الشحن</th>'
+                    || '<th>نوع الحاوية</th><th>تاريخ المغادرة</th></tr></thead><tbody><tr>'
+                    || HTML_CELL (TO_CHAR (q.mfst_nbr)) || HTML_CELL (TO_CHAR (q.mfst_dt, 'MI-MM-YYYY'))
+                    || HTML_CELL (CF_VSSL_ARBC_NAMEFormula (q.cntnr_mrk, q.mfst_dt, q.port_cd, q.mfst_type, q.mfst_nbr), 'text-align:right;')
+                    || HTML_CELL (CF_AGNT_ARBC_NAMEFormula (q.cntnr_mrk, q.mfst_dt, q.port_cd, q.mfst_type, q.mfst_nbr), 'text-align:right;')
+                    || HTML_CELL (CF_CNTNR_TYPEFormula (TO_CHAR (q.cntnr_type_cd)), 'text-align:right;')
+                    || HTML_CELL (TO_CHAR (CF_DPTR_DTFormula (q.cntnr_mrk, q.mfst_dt, q.port_cd, q.mfst_type, q.mfst_nbr), 'MI-MM-YYYY'))
+                    || '</tr></tbody></table>'
+                    || '<table class="data" dir="rtl"><thead><tr><th>رقم البوليصة</th><th>وصف البضاعة بالبوليصة</th>'
+                    || '<th>رقم البيان</th><th>تاريخ البيان</th><th>رقم الحاوية</th></tr></thead><tbody>');
+            END IF;
+            -- R_CG$G_G1 (G_MFST_NBR)
+            v_bl_nbr := NULL; v_bl_desc := NULL; v_dcltn_nbr := NULL; v_dcltn_dt := NULL;
+            CF_BL_DCLTNFormula (q.port_cd, TO_CHAR (q.mfst_type), TO_CHAR (q.mfst_nbr1), q.mfst_dt1, TO_CHAR (q.bl_seq),
+                                TO_CHAR (q.item_seq), v_bl_nbr, v_bl_desc, v_dcltn_nbr, v_dcltn_dt);
+            dbms_lob.append (retVal, '<tr>' || HTML_CELL (v_bl_nbr) || HTML_CELL (v_bl_desc, 'text-align:right;')
+                || HTML_CELL (v_dcltn_nbr) || HTML_CELL (TO_CHAR (v_dcltn_dt, 'MI-MM-YYYY'))
+                || HTML_CELL (q.cntnr_mrk1) || '</tr>');
+        END LOOP;
+        IF v_open = 'Y' THEN
+            dbms_lob.append (retVal, '</tbody></table>');
+        END IF;
+""")
+
+
+REPORTS = [SPSS8115, SPSS8116, SPSS8680, SPSS8809, SPSS8110, SPSS8120, SPSS8130, SPSS8140, SPSS8150, SPSS8160, SPSS8170, SPSS8180, SPSS8190, SPSS8191, SPSS8192, SPSS8193, SPSS8194, SPSS8195, SPSS8196, SPSS8198, SPSS8220, SPSS8230, SPSS8280, SPSS8240, SPSS8250, SPSS8260, SPSS8270, SPSS8304, SPSS8305, SPSS8306, SPSS8307, SPSS8308, SPSS8309, SPSS8311, SPSS8312, SPSS8313, SPSS8411, SPSS8412, SPSS8413, SPSS8414, SPSS8415, SPSS8416, SPSS8417, SPSS8421, SPSS8422, SPSS8423, SPSS8424, SPSS8425, SPSS8426, SPSS8427, SPSS8501, SPSS8610, SPSS8620, SPSS8650, SPSS8660, SPSS8670, SPSS8690, SPSS8801, SPSS8802, SPSS8803, SPSS8804, SPSS8805, SPSS8806, SPSS8808, SPSS8811, SPSS8812, SPSS8813, SPSS8814, SPSS6610, SPSS8956, SPSS8951, SPSS8952, SPSS8953, SPSS8954, SPSS8955, SPSS8957, SPSS8958, SPSS8961, SPSS8959, SPSS8960, SPSS8963, SPSS8965, SPSS8966, SPSS8967, SPSS8968, SPSS9201, SPSS9202, SPSS9203, SPSS9204, SPSS9205, SPSS9206, SPSS9207, SPSS9209, SPSS9210, SPSS8726]
 
 
 def fix_header(text, r):

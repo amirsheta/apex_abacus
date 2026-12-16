@@ -1,0 +1,9 @@
+[
+ "IG Select List column on a shared LOV without null entry (MFST_TYPE; as SPSS2110 VISA_TYPE_CD)",
+ "NATIVE_RADIOGROUP with an inline STATIC2 LOV, p_attribute_01 (columns) / 02 (page action NONE) - no radio group in f345 / f202604",
+ "create_ig_report p_rows_per_page (Forms Records Displayed; not in f345; IMPR1120 / IMPR1140 use it)",
+ "editable IG VSSL_BLS with the non-database column CHECK_BL (Query Only by query_only.py): the PL/SQL code of NATIVE_IG_DML still binds :CHECK_BL - check at import (as SPSS6100 INCLUDE_FLAG)",
+ "page branch REDIRECT_URL &P6050_CALL_URL. with condition ITEM_IS_NOT_NULL",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

@@ -1,0 +1,11 @@
+[
+ "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
+ "IG Selection Change DA: p_triggering_element_type REGION + p_bind_event_type 'NATIVE_IG|REGION TYPE|interactivegridselectionchange' (21.2 export form; not in f345)",
+ "IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog",
+ "NATIVE_CLEAR with p_affected_elements_type ITEM (IMPR1120 uses it)",
+ "NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)",
+ "Region Display Selector without display condition (inquiry page, no P0_PAGE_PK; as SPSS6100 otherwise)",
+ "button DA: p_triggering_button_id (as page 113001 SEARCH; IMPR1110 uses it)",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

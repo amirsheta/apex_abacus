@@ -186,12 +186,12 @@ def header():
 --               analysis/SPSS6050/SPSS6050_apex_page_spec.md, %s, form SPSS6050 (%s)
 -- Target      : Oracle APEX 21.2 (export version 2021.10.15), Oracle Database 12.1.0.2,
 --               application 203530 (SPSS) built from the reference application f345 (apex/Reference/f345.sql)
--- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: fetch-only native Form region on
---               VSSL_MFSTS (key ROWID) + read-only Interactive Grid MFST_BLS (BL counts per status), side-menu
+-- Standard    : CLAUDE.md 4b / 4c / 4d, docs/f345_reference_standard.md 3-9: Static region SD_PORTS + editable
+--               Interactive Grid VSSL_BLS (CHECK_BL only, collection SPSS6050_SELECTED_BLS), side-menu
 --               functions (custom events, EXECUTE_FUNCTION), one-line calls into package SPSS6050 (version 001),
---               FORMS_APX and LOV_APX (030, unchanged).
+--               FORMS_APX and LOV_APX (060, unchanged).
 -- Contents    : component export INTO application 203530: LOVs %s,
---               pages 6300 (main), 630001 (search = LOV_VSSL_MFSTS).
+--               page 6050 (main; no search page: no master record).
 --               Reuses the page group SPSS (SPSS1100) and the LOVs %s.
 --               Imported through the full application apex/f203530_full.sql only.
 -- Placeholders: __WORKSPACE_ID__, __APP_ID__, __SCHEMA_NAME__, __ID_OFFSET__ (filled by scripts/build_full_app.py)

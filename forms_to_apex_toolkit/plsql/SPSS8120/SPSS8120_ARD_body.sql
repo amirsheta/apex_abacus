@@ -67,7 +67,7 @@ AS
     end;
 
     -- CF_TITLEFormula من الـ RDF: [نوع المانفيست] أو [جميع أنواع المانفيست]
-    function CF_TITLEFormula (P_MFST_TYPE NUMBER) return VARCHAR2 is
+    function CF_TITLEFormula (P_MFST_TYPE VARCHAR2) return VARCHAR2 is
     X  VARCHAR2(100);
     begin
     	IF CF_TITLEFormula.P_MFST_TYPE IS NOT NULL THEN

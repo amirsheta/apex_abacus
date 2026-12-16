@@ -87,7 +87,7 @@ AS
               FROM declarations d
              WHERE d.port_cd = PARAMETERS_ENTRY.P_DCLTN_PORT_CD AND d.dcltn_isn = PARAMETERS_ENTRY.P_DCLTN_ISN;
             IF v_sta_cd = 3 AND v_recp_flag <> 1 THEN
-                SELECT dea.spcl_dept_id_from INTO v_dept_from
+                SELECT de.spcl_dept_id_from INTO v_dept_from
                   FROM dcltn_explain de, dcltn_explain_action dea
                  WHERE de.port_cd = PARAMETERS_ENTRY.P_DCLTN_PORT_CD AND de.dcltn_isn = PARAMETERS_ENTRY.P_DCLTN_ISN
                    AND de.port_cd = dea.port_cd AND de.explain_seq = dea.explain_seq AND dea.daction_id = c_explain_action;

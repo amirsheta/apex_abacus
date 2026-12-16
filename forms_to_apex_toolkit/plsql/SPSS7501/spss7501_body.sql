@@ -90,6 +90,17 @@ AS
     -- add_message / add_activity / setting_number moved to FORMS_APX 009 (ADD_MESSAGE, ADD_ACTIVITY,
     -- CUSTOMS_SETTING_NUMBER); the helpers below read this form's tables.
 
+    -- (declared before the first subprogram: a package body allows no declaration after one - PLS-00103)
+    -- the parameters PU CALL_PENDING_RSLTS_LOV passes, read again from the container (P_PAGE_PK)
+    TYPE t_pending_parameters IS RECORD (
+        vc            vssl_cntnrs%ROWTYPE,
+        inspct_seq    NUMBER,          -- P_INSPCT_ACTN_SEQ: MAX(INSPCT_ACTN_SEQ) of the container
+        xray_scan_id  VARCHAR2(500),   -- P_XRAY_SCAN_ID of that action
+        dcltn_nbr     NUMBER,          -- P_DCLTN_ISN = SEA_DLVY_ITEMS.DCLTN_NBR (a declaration number, as Forms)
+        dcltn_dt      DATE,            -- P_DCLTN_DT
+        mfst_port_cd  NUMBER,          -- P_MFST_PORT_CD
+        req_cnt       NUMBER);         -- P_REQ_CNT: BOUND_STRG_REQ rows of the BL (CR-7154)
+
     -- the container shown (P0_PAGE_PK = ROWID of VSSL_CNTNRS); NULL row when none
     FUNCTION cntnr_row (p_page_pk IN VARCHAR2) RETURN vssl_cntnrs%ROWTYPE
     IS
@@ -2159,16 +2170,6 @@ AS
     -- Opened by CALL_FUNCTION ADD_INTL_RSLT / ADD_INTL_RSLT_S (PU CALL_PENDING_RSLTS_LOV, P_PORT_TYPE = 1): only the
     -- sea branches (P_PORT_TYPE = 1) of the called form are converted; land (3) / air (4) are never reached (spec D18).
     -- =========================================================================
-
-    -- the parameters PU CALL_PENDING_RSLTS_LOV passes, read again from the container (P_PAGE_PK)
-    TYPE t_pending_parameters IS RECORD (
-        vc            vssl_cntnrs%ROWTYPE,
-        inspct_seq    NUMBER,          -- P_INSPCT_ACTN_SEQ: MAX(INSPCT_ACTN_SEQ) of the container
-        xray_scan_id  VARCHAR2(500),   -- P_XRAY_SCAN_ID of that action
-        dcltn_nbr     NUMBER,          -- P_DCLTN_ISN = SEA_DLVY_ITEMS.DCLTN_NBR (a declaration number, as Forms)
-        dcltn_dt      DATE,            -- P_DCLTN_DT
-        mfst_port_cd  NUMBER,          -- P_MFST_PORT_CD
-        req_cnt       NUMBER);         -- P_REQ_CNT: BOUND_STRG_REQ rows of the BL (CR-7154)
 
     FUNCTION pending_parameters (p_page_pk IN VARCHAR2) RETURN t_pending_parameters
     IS

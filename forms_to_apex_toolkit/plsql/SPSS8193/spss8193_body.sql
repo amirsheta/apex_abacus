@@ -41,6 +41,17 @@ AS
         RETURN TRIM(p_value);
     END page_value;
 
+    -- a key that must be a number (the DCLTN_ISN Additional Output): NULL when empty or not digits, no ORA-01722
+    FUNCTION number_or_null (p_value IN VARCHAR2)
+       RETURN NUMBER
+    IS
+    BEGIN
+        IF REGEXP_LIKE(TRIM(p_value), c_number_pattern) THEN
+            RETURN TO_NUMBER(TRIM(p_value));
+        END IF;
+        RETURN NULL;
+    END number_or_null;
+
     -- ardpdf parameter: &P_PARAMETER<n>=<value>, URL-escaped (UTF-8)
     FUNCTION ard_parameter (p_n IN PLS_INTEGER, p_value IN VARCHAR2)
        RETURN VARCHAR2
@@ -191,7 +202,7 @@ AS
         FORMS_APX.CHECK_ERROR(FORMS_APX.HIJRI_DATE_ERROR(P_START_DT));
         v_dcltn_dt := FORMS_APX.HIJRI_TEXT_TO_DATE(P_START_DT);
         -- if :DCLTN_TYPE in (1,2) then v_dcltn_mode := 1; if in (3,4) then 2 (other types: NULL = import branch)
-        v_dcltn_mode := CASE WHEN v_dcltn_type IN (1, 2) THEN 1 WHEN v_dcltn_type IN (3, 4) THEN 2 END;
+        v_dcltn_mode := CASE WHEN v_dcltn_type IN ('1', '2') THEN 1 WHEN v_dcltn_type IN ('3', '4') THEN 2 END;
         -- the declaration chosen in the Popup LOV (R = DCLTN_ISN); it must still match the page values (spec D3)
         SELECT COUNT(1)
           INTO v_found

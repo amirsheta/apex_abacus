@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 057
+-- Version     : 058
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -256,11 +256,14 @@
 --               2026-12-16 Claude Code 057 SPSS8958: LOV_BROKERS P_IMPR_ITEM optional (DEFAULT NULL = no importer
 --                          filter; SPSS8958 LOV form LOV_BRKR has no importer). Other functions unchanged.
 --                          Previous version: rollback/LOV_APX/v056/
+--               2026-12-16 Claude Code 058 SPSS8965: LOV_DECLARATION_STATUS_NAMES new optional P_STATUS_CODES
+--                          (DEFAULT NULL = every status; SPSS8965 PU DCLTN_STA: DCLTN_STA_CD IN (7,15,3,17)).
+--                          Other functions unchanged. Previous version: rollback/LOV_APX/v057/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '057';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '058';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -877,7 +880,9 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     -- Source: SPSS8957 PU DCLTN_STA (record group DCLN_STA populating the List Item P_DCLTN_STA: SELECT DISTINCT
     --         DCLTN_STA_DESC, TO_CHAR(DCLTN_STA_CD) FROM DCLTN_STATUS WHERE DCLTN_TYPE_CD = 1 ORDER BY DCLTN_STA_DESC)
     --         (version 056). Select List: D = DCLTN_STA_DESC, R = DCLTN_STA_CD.
-    FUNCTION LOV_DECLARATION_STATUS_NAMES (P_DECLARATION_TYPE IN VARCHAR2)
+    --         version 058: P_STATUS_CODES optional comma list of status codes (SPSS8965: '3,7,15,17'), NULL = all.
+    FUNCTION LOV_DECLARATION_STATUS_NAMES (P_DECLARATION_TYPE IN VARCHAR2,
+                                           P_STATUS_CODES     IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -2232,12 +2237,18 @@ AS
     END LOV_INSPECTORS;
 
     -- Source: SPSS8957 PU DCLTN_STA (see the spec, version 056)
-    FUNCTION LOV_DECLARATION_STATUS_NAMES (P_DECLARATION_TYPE IN VARCHAR2)
+    FUNCTION LOV_DECLARATION_STATUS_NAMES (P_DECLARATION_TYPE IN VARCHAR2,
+                                           P_STATUS_CODES     IN VARCHAR2 DEFAULT NULL)
        RETURN VARCHAR2
     IS
     BEGIN
+       -- version 058: P_STATUS_CODES digits and commas only (a fixed list written by the generator)
+       IF P_STATUS_CODES IS NOT NULL AND NOT REGEXP_LIKE (P_STATUS_CODES, '^[0-9]+(,[0-9]+)*$') THEN
+          RAISE_APPLICATION_ERROR (-20001, 'LOV_DECLARATION_STATUS_NAMES: wrong P_STATUS_CODES');
+       END IF;
        RETURN    c_lov_select || 'DISTINCT ds.dcltn_sta_desc d, TO_CHAR(ds.dcltn_sta_cd) r FROM dcltn_status ds'
               || ' WHERE ds.dcltn_type_cd = ' || DBMS_ASSERT.ENQUOTE_LITERAL (P_DECLARATION_TYPE)
+              || CASE WHEN P_STATUS_CODES IS NOT NULL THEN ' AND ds.dcltn_sta_cd IN (' || P_STATUS_CODES || ')' END
               || ' ORDER BY ds.dcltn_sta_desc';
     END LOV_DECLARATION_STATUS_NAMES;
 

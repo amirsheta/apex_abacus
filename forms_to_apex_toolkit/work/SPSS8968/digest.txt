@@ -1,0 +1,234 @@
+# DIGEST SPSS8968 (scripts/forms_digest.py; source = the XML)
+PARAMETERS: FLAGEXCEL=0, P_REP_NO=1111, P_SYS_ID=SYS, P_INST_TYPE, P_INST_ISN, P_MODULE_ID=1143, P_APPLICATION_NAME=إسم النظام, P_CLASS_CD=1, P_JOB_ID, P_CURRENT_ITEM, P_GROUP_CD=1, P_USER_TYPE=1, P_PORT_TYPE=2, P_USER_ID=SYSADMIN, P_WS_ID=TRMFETO_01, P_REPORT_NO, CG$STARTUP_MODE=NORMAL, ST=0, PORT_SELECT=00, P_CURR_PORT_CD=98, P_REPORT_PATH=D:\PROD\GCC_CLAIMS\REP\, P_REPORT_FILE=SPSS8968.rep, P_MODULE_FILE_NAME=m:\Messages, P_MODULE_CODE, P_USER_NAME=اسم المستخدم, P_MODULE_NAME, P_SHPG_AGNT_NBR, P_CTRL_LAST_EXEC_CD, P_BANK_CD, P_BANK_BRNCH_CD, P_BRKR_PORT_CD=99, P_LIC_TYPE=2, P_BRKR_NBR=1365
+CANVASES: CG$PAGE_1
+
+# BLOCKS  (flags I/U/D/Q = insert / update / delete / query allowed; items: type db req flags canvas lov)
+BLOCK ZATCA_LOGOS src=(control) rows=1 IUDQ where=- order=-
+  ZATCA_LOGO | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  ZATCA_COMPANY | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+BLOCK CALLING_PARAMETERS src=(control) rows=1 IUD where=- order=-
+  MFST_NBR | Text Item(Number10) | db=Y req=N iq | CG$PAGE_1/- | lov=- | رقم المانفيست 
+  MFST_DT | Text Item(Date10) | db=Y req=N iq | CG$PAGE_1/- | lov=- | تاريخ المانفيست
+  FROM_INSPCT_DATE | Text Item(Date10) | db=Y req=Y iq | CG$PAGE_1/- | lov=- | من تاريخ فحص 
+  TO_INSPCT_DATE | Text Item(Date10) | db=Y req=Y iq | CG$PAGE_1/- | lov=- | إلى تاريخ فحص
+
+# LOVS / RECORD GROUPS
+
+# ALERTS
+ALERT CFG_SYSTEM_ERROR [موافق/]: 
+ALERT CFG_ERROR [موافق/]: 
+ALERT CFG_INFORMATION [موافق/]: 
+ALERT CFG_WARNING_A [موافق/]: 
+ALERT USR_WARNING_B [موافق/إلغاء]: 
+ALERT USR_CONFIRM [نعم/لا]: 
+
+# CODE  (FORM triggers, block / item triggers, program units)
+## FORM.WHEN-NEW-FORM-INSTANCE
+SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW,WINDOW_STATE,MAXIMIZE);
+SET_WINDOW_PROPERTY('CGSO$WINDOW_1',WINDOW_STATE,MAXIMIZE);
+:title.user_name := :PARAMETER.P_USER_NAME;
+:title.SCREEN_NAME := :PARAMETER.P_MODULE_NAME;
+:title.SYSTEM_DATE := HIJDATE.Cur_Hij_Date;
+:REPORT_NO := :parameter.p_sys_id ||'-'||:parameter.p_rep_no;
+:parameter.P_REPORT_NO:=:REPORT_NO ;
+SELECT TO_CHAR(SYSDATE,'rrrr-mm-dd') INTO :title.SYSTEM_G_DATE FROM DUAL;
+SELECT port_name INTO :PORT_title FROM SD_PORTS WHERE PORT_CD = :parameter.P_CURR_PORT_CD;
+:CALLING_PARAMETERS.FROM_INSPCT_DATE := To_Char(Hijdate_Db.Add_Hij_Days(Hijdate_Db.Cur_Hij_Date, -30), 'RRRR-MM-MI');
+:CALLING_PARAMETERS.TO_INSPCT_DATE := To_Char(Hijdate_Db.Cur_Hij_Date, 'RRRR-MM-MI');
+LOAD_ZATCA_LOGOS;
+## FORM.PRE-FORM
+declare
+ix pls_integer ;
+BEGIN
+ix := win_api_utility.get_active_window;
+win_api_session.change_mdi_icon(ix,'gamarek.ico',0);
+END;
+BEGIN
+set_window_property('CGSO$WINDOW_1',TITLE,'');
+set_window_property(FORMS_MDI_WINDOW,TITLE,' [ ] - بسم الله الرحمن الرحيم');
+END;
+BEGIN
+set_application_property(DATE_FORMAT_COMPATIBILITY_MODE, '5.0');
+set_application_property(PLSQL_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+set_application_property(BUILTIN_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+forms_ddl('ALTER SESSION SET NLS_DATE_FORMAT = ''YYYY/MM/DD HH24:MI:SS''');
+END;
+## FORM.WHEN-WINDOW-ACTIVATED
+declare
+x number := 0.0;
+y number := 4.96;
+begin
+SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW,WINDOW_STATE,MAXIMIZE);
+SET_WINDOW_PROPERTY('CGSO$WINDOW_1',WINDOW_STATE,MAXIMIZE);
+end;
+## FORM.KEY-F4
+PRINT_CHECK_VAL;
+## FORM.KEY-F5
+CHECK_VAL;
+## CALLING_PARAMETERS.MFST_NBR.WHEN-VALIDATE-ITEM
+DECLARE
+GDATE_YEAR NUMBER;
+GDATE DATE;
+Ret number;
+BEGIN
+IF :System.TRIGGER_ITEM = :System.CURSOR_ITEM THEN
+IF :System.Cursor_Value IS NOT NULL THEN
+GDATE := TO_DATE(:System.Cursor_Value);
+GDATE_YEAR := TO_NUMBER(TO_CHAR(GDATE, 'YYYY'));
+IF GDATE_YEAR < 1950 THEN
+RET := STR.DispAlert('التاريخ الميلادي خارج المدي المسموح به - إتصل بالمساندة الفنية' ,'SYSTEM_ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+END IF;
+END;
+## CALLING_PARAMETERS.MFST_NBR.KEY-LISTVAL
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('G', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('G', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_Calendar('G', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+## CALLING_PARAMETERS.MFST_NBR.KEY-F4
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('G', 2, 1);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('G', 2, 1);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_date_con('G', 2, 1);
+END IF;
+END IF;
+END IF;
+## PU CTRY
+PROCEDURE CTRY IS
+V_RG_ID RECORDGROUP;
+V_STR VARCHAR2(1000);
+BEGIN
+V_RG_ID := FIND_GROUP('GROUP_TYPE');
+IF ID_NULL (V_RG_ID) THEN
+V_STR := 'SELECT '' ''||CRTY_ARBC_NAME,TO_CHAR(CTRY_CD) FROM COUNTRIES WHERE CTRY_CD IN
+(SELECT CTRY_CD FROM CTRY_GROUP_DETAILS WHERE CTRY_GRP_STAT = 1 AND CTRY_GRP_NBR = 1 AND CTRY_CD <>100)';
+V_RG_ID := CREATE_GROUP_FROM_QUERY ('GROUP_TYPE', V_STR);
+END IF;
+IF POPULATE_GROUP (V_RG_ID) = 0 THEN
+POPULATE_LIST ('P_CTRY',V_RG_ID);
+END IF;
+END;
+## PU CHECK_VAL
+PROCEDURE CHECK_VAL IS
+PL_ID ParamList;
+V_REPORT_FILE VARCHAR2(100);
+V_COUNT NUMBER(7);
+DECL_T VARCHAR2(600);
+V_START_DT1 DATE;
+V_END_DT2 DATE;
+BEGIN
+SELECT COUNT(1)
+INTO V_COUNT
+FROM Vssl_Cntnr_Inspcts Vci, Vssl_Cntnrs A, Vssl_Bl_Items B, Sea_Dlvy_Items C, Sea_Dlvy_Orders D, Xray_Cntnr_Inspcts E
+WHERE A.Port_Cd = B.Port_Cd AND A.Mfst_Type = B.Mfst_Type AND A.Mfst_Nbr = B.Mfst_Nbr AND A.Mfst_Dt = B.Mfst_Dt AND A.Cntnr_Seq = B.Cntnr_Seq AND B.Port_Cd = C.Mfst_Port_Cd AND B.Mfst_Type = C.Mfst_Type AND B.Mfst_Nbr = C.Mfst_Nbr AND B.Mfst_Dt = C.Mfst_Dt AND B.Bl_Seq = C.Bl_Seq AND B.Item_Seq = C.Item_Seq AND C.Port_Cd = D.Port_Cd AND C.Shpg_Agnt_Nbr = D.Shpg_Agnt_Nbr AND C.Do_Nbr = D.Do_Nbr AND C.Do_Iss_Dt = D.Do_Iss_Dt AND A.Port_Cd = Vci.Port_Cd AND A.Mfst_Type = Vci.Mfst_Type AND A.Mfst_Nbr = Vci.Mfst_Nbr AND A.Mfst_Dt = Vci.Mfst_Dt AND A.Cntnr_Seq = Vci.Cntnr_Seq And Vci.Port_Cd = E.Port_Cd And Vci.Mfst_Type = E.Mfst_Type And Vci.Mfst_Nbr = E.Mfst_Nbr And Vci.Mfst_Dt = E.Mfst_Dt And Vci.Cntnr_Seq = E.Cntnr_Seq And :Parameter.P_WS_ID In (Select X.Cstms_Ws_Id From Xray_Customs_Stations X
+Where Exists (Select Distinct 1
+From Xray_Customs_Stations Y
+Where X.Xray_Building_Host = Y.Xray_Building_Host And Y.Cstms_Ws_Id = E.Cstms_Ws_Id)) AND D.Dcltn_Isn IS NOT NULL AND Inspct_Actn_Cd = 1 AND Inspct_Result_Cd = 4 AND Reinspct_Rsns = 2 AND Vci.Port_Cd = :PARAMETER.P_CURR_PORT_CD AND Inspct_Actn_Date BETWEEN :FROM_INSPCT_DATE AND :TO_INSPCT_DATE AND Vci.MFST_NBR = NVL(:MFST_NBR, Vci.MFST_NBR);
+IF V_COUNT > 0 THEN
+PL_ID := Get_Parameter_List('tmpdata');
+IF NOT Id_Null(PL_ID) THEN
+Destroy_Parameter_List(PL_ID);
+END IF;
+PL_ID := Create_Parameter_List('tmpdata');
+Add_Parameter(pl_id,'DESTYPE', TEXT_PARAMETER, 'SCREEN');
+Add_Parameter(pl_id,'PARAMFORM', TEXT_PARAMETER, 'NO');
+Add_Parameter(pl_id,'PRINTJOB', TEXT_PARAMETER, 'YES');
+Add_Parameter(pl_id, 'P_MODULE_NAME', TEXT_PARAMETER, :PARAMETER.P_MODULE_NAME);
+Add_Parameter(pl_id, 'P_REPORT_NO', TEXT_PARAMETER, :PARAMETER.P_REPORT_NO);
+Add_Parameter(pl_id, 'P_CURR_PORT_CD', TEXT_PARAMETER, :PARAMETER.P_CURR_PORT_CD);
+Add_Parameter(pl_id, 'P_MFST_NBR', TEXT_PARAMETER, :MFST_NBR);
+Add_Parameter(pl_id, 'P_FROM_INSPCT_DATE', TEXT_PARAMETER, TO_CHAR(:FROM_INSPCT_DATE, 'DD-MM-YYYY'));
+Add_Parameter(pl_id, 'P_TO_INSPCT_DATE', TEXT_PARAMETER, TO_CHAR(:TO_INSPCT_DATE, 'DD-MM-YYYY'));
+Add_Parameter(pl_id, 'P_WS_ID', TEXT_PARAMETER, :Parameter.P_WS_ID);
+ADD_PARAMETER(pl_id, 'MAXIMIZE', TEXT_PARAMETER, 'YES');
+ADD_PARAMETER(pl_id, 'ORACLE_SHUTDOWN', TEXT_PARAMETER, 'YES');
+V_REPORT_FILE := :PARAMETER.P_REPORT_PATH||:PARAMETER.P_REPORT_FILE;
+rep.Run_Product(REPORTS, V_REPORT_FILE, SYNCHRONOUS, RUNTIME, FILESYSTEM, PL_ID, NULL);
+ELSE
+STR.DispArbMsg(1, 100, 'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END ;
+## PU PRINT_CHECK_VAL
+PROCEDURE PRINT_CHECK_VAL IS
+PL_ID ParamList;
+V_REPORT_FILE VARCHAR2(100);
+V_COUNT NUMBER(7);
+DECL_T VARCHAR2(600);
+V_START_DT1 DATE;
+V_END_DT2 DATE;
+BEGIN
+SELECT COUNT(1)
+INTO V_COUNT
+FROM Vssl_Cntnr_Inspcts Vci, Vssl_Cntnrs A, Vssl_Bl_Items B, Sea_Dlvy_Items C, Sea_Dlvy_Orders D, Xray_Cntnr_Inspcts E
+WHERE A.Port_Cd = B.Port_Cd AND A.Mfst_Type = B.Mfst_Type AND A.Mfst_Nbr = B.Mfst_Nbr AND A.Mfst_Dt = B.Mfst_Dt AND A.Cntnr_Seq = B.Cntnr_Seq AND B.Port_Cd = C.Mfst_Port_Cd AND B.Mfst_Type = C.Mfst_Type AND B.Mfst_Nbr = C.Mfst_Nbr AND B.Mfst_Dt = C.Mfst_Dt AND B.Bl_Seq = C.Bl_Seq AND B.Item_Seq = C.Item_Seq AND C.Port_Cd = D.Port_Cd AND C.Shpg_Agnt_Nbr = D.Shpg_Agnt_Nbr AND C.Do_Nbr = D.Do_Nbr AND C.Do_Iss_Dt = D.Do_Iss_Dt AND A.Port_Cd = Vci.Port_Cd AND A.Mfst_Type = Vci.Mfst_Type AND A.Mfst_Nbr = Vci.Mfst_Nbr AND A.Mfst_Dt = Vci.Mfst_Dt AND A.Cntnr_Seq = Vci.Cntnr_Seq And Vci.Port_Cd = E.Port_Cd And Vci.Mfst_Type = E.Mfst_Type And Vci.Mfst_Nbr = E.Mfst_Nbr And Vci.Mfst_Dt = E.Mfst_Dt And Vci.Cntnr_Seq = E.Cntnr_Seq And :Parameter.P_WS_ID In (Select X.Cstms_Ws_Id From Xray_Customs_Stations X
+Where Exists (Select Distinct 1
+From Xray_Customs_Stations Y
+Where X.Xray_Building_Host = Y.Xray_Building_Host And Y.Cstms_Ws_Id = E.Cstms_Ws_Id)) AND D.Dcltn_Isn IS NOT NULL AND Inspct_Actn_Cd = 1 AND Inspct_Result_Cd = 4 AND Reinspct_Rsns = 2 AND Vci.Port_Cd = :PARAMETER.P_CURR_PORT_CD AND Inspct_Actn_Date BETWEEN :FROM_INSPCT_DATE AND :TO_INSPCT_DATE AND Vci.MFST_NBR = NVL(:MFST_NBR, Vci.MFST_NBR);
+IF V_COUNT > 0 THEN
+MESSAGE(2); PAUSE;
+PL_ID := Get_Parameter_List('tmpdata');
+IF NOT Id_Null(PL_ID) THEN
+Destroy_Parameter_List(PL_ID);
+END IF;
+PL_ID := Create_Parameter_List('tmpdata');
+Add_Parameter(pl_id, 'DESTYPE', TEXT_PARAMETER, 'PRINTER');
+Add_Parameter(pl_id, 'PARAMFORM', TEXT_PARAMETER, 'NO');
+Add_Parameter(pl_id, 'PRINTJOB', TEXT_PARAMETER, 'YES');
+Add_Parameter(pl_id, 'P_MODULE_NAME', TEXT_PARAMETER, :PARAMETER.P_MODULE_NAME);
+Add_Parameter(pl_id, 'P_REPORT_NO', TEXT_PARAMETER, :PARAMETER.P_REPORT_NO);
+Add_Parameter(pl_id, 'P_CURR_PORT_CD', TEXT_PARAMETER, :PARAMETER.P_CURR_PORT_CD);
+Add_Parameter(pl_id, 'P_MFST_NBR', TEXT_PARAMETER, :MFST_NBR);
+Add_Parameter(pl_id, 'P_START_DT', TEXT_PARAMETER, TO_CHAR(:FROM_INSPCT_DATE, 'DD-MM-YYYY'));
+Add_Parameter(pl_id, 'P_END_DT', TEXT_PARAMETER, TO_CHAR(:TO_INSPCT_DATE, 'DD-MM-YYYY'));
+Add_Parameter(pl_id, 'P_WS_ID', TEXT_PARAMETER, :Parameter.P_WS_ID);
+ADD_PARAMETER(pl_id, 'MAXIMIZE', TEXT_PARAMETER, 'YES');
+ADD_PARAMETER(pl_id, 'ORACLE_SHUTDOWN', TEXT_PARAMETER, 'YES');
+V_REPORT_FILE := :PARAMETER.P_REPORT_PATH||:PARAMETER.P_REPORT_FILE;
+rep.Run_Product(REPORTS, V_REPORT_FILE, SYNCHRONOUS, RUNTIME, FILESYSTEM, PL_ID, NULL);
+ELSE
+STR.DispArbMsg(1, 100, 'ERROR');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END ;

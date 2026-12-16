@@ -1,0 +1,768 @@
+# DIGEST SPSS8811 (scripts/forms_digest.py; source = the XML)
+PARAMETERS: P_REPORT_FILE=SPSS8811.REP, P_REPORT_PATH=d:\PROD\sea_shpmt\rep\, P_CURR_PORT_CD=34, P_REP_NO=1111, P_CLASS_CD, P_SYS_ID=SYS, P_INST_TYPE, P_INST_ISN, P_PORT_TYPE, P_JOB_ID, P_MODULE_ID=2816, P_APPLICATION_NAME=إسم النظام, P_WS_ID=TRMFETO_01, CG$STARTUP_MODE=NORMAL, P_USER_TYPE=1, P_GROUP_CD=1, P_CURRENT_ITEM, ST=0, PORT_SELECT=00, P_MODULE_FILE_NAME=m:\Messages, P_MODULE_CODE, P_USER_NAME=اسم المستخدم, P_MODULE_NAME=تقرير بوالص تخص وكيل الشحن / مالك على رحلة, P_USER_ID=99, P_SHPG_AGNT_NBR, P_CTRL_LAST_EXEC_CD, P_BANK_CD, P_BANK_BRNCH_CD, P_BRKR_PORT_CD=99, P_LIC_TYPE=2, P_BRKR_NBR=1365
+CANVASES: CG$PAGE_1
+
+# BLOCKS  (flags I/U/D/Q = insert / update / delete / query allowed; items: type db req flags canvas lov)
+BLOCK ZATCA_LOGOS src=(control) rows=1 IUDQ where=- order=-
+  ZATCA_LOGO | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+  ZATCA_COMPANY | Text Item() | db=Y req=N iuq | -/- | lov=- | 
+BLOCK CALLING_PARAMETERS src=(control) rows=1 IUD where=- order=-
+  P_PORT_CD | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | رقـم الـجـمـرك:
+  P_LOV_PORT | Push Button | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  P_PORT_NAME | Text Item() | db=Y req=N iuq!e | CG$PAGE_1/- | lov=- | 
+  LOV_DCLTN_STA_CD | Push Button | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  P_DCLTN_STA_DESC | Text Item(300) | db=Y req=N iuq!e | CG$PAGE_1/- | lov=- | 
+  P_DCLTN_STA_CD1 | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | حالة البيان
+  P_GRP_ID | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  P_GRP_LOV | Push Button | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  P_GRP_DESC | Text Item() | db=Y req=N iuq!e | CG$PAGE_1/- | lov=- | 
+  P_LIC_TYPE | List Item | db=N req=N iuq | CG$PAGE_1/- | lov=- | نوع رخصة المخلص :
+      list LIST455 = 
+  P_LIC_NBR | Text Item(Number) | db=N req=N iu | CG$PAGE_1/- | lov=- | رقم الرخصة :
+  P_DCLTN_STA_CD | List Item | db=Y req=N iuq | CG$PAGE_1/- | lov=- | حــــالة البيان :
+      list 5 = مرحلة انتظار الفسح
+      list 4 = مرحلة انتظار التحصيل
+  START_DT_COLL_DT | Text Item(Datetime10) | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  END_DT_COLL_DT | Text Item(Datetime10) | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  START_DT | Text Item(Datetime10) | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  END_DT | Text Item(Datetime10) | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+
+# LOVS / RECORD GROUPS
+
+# ALERTS
+ALERT CFG_SYSTEM_ERROR [موافق/]: 
+ALERT CFG_ERROR [موافق/]: 
+ALERT CFG_INFORMATION [موافق/]: 
+ALERT CFG_WARNING_A [موافق/]: 
+ALERT USR_WARNING_B [موافق/إلغاء]: 
+ALERT USR_CONFIRM [نعم/لا]: 
+
+# CODE  (FORM triggers, block / item triggers, program units)
+## FORM.WHEN-NEW-FORM-INSTANCE
+SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW,WINDOW_STATE,MAXIMIZE);
+SET_WINDOW_PROPERTY('CGSO$WINDOW_1',WINDOW_STATE,MAXIMIZE);
+:title.user_name := :PARAMETER.P_USER_NAME;
+:title.SCREEN_NAME := :PARAMETER.P_MODULE_NAME;
+:title.SYSTEM_DATE := HIJDATE.Cur_Hij_Date;
+:REPORT_NO := :parameter.p_sys_id ||'-'||:parameter.p_rep_no;
+LOAD_ZATCA_LOGOS;
+SELECT TO_CHAR(SYSDATE,'rrrr-mm-dd') INTO :title.SYSTEM_G_DATE FROM DUAL;
+IF :PARAMETER.P_CURR_PORT_CD != 99 THEN
+SELECT PORT_NAME
+INTO :P_CURR_PORT_NAME
+FROM SD_PORTS
+WHERE PORT_CD = :PARAMETER.P_CURR_PORT_CD ;
+NEXT_ITEM ;
+SET_ITEM_PROPERTY('P_LOV_PORT',VISIBLE,PROPERTY_FALSE);
+SET_ITEM_PROPERTY('P_PORT_NAME',VISIBLE,PROPERTY_FALSE);
+SET_ITEM_PROPERTY('P_PORT_CD',VISIBLE,PROPERTY_FALSE);
+ELSE
+:P_CURR_PORT_NAME := NULL;
+END IF;
+LIC_TYPE;
+## FORM.PRE-FORM
+declare
+ix pls_integer ;
+BEGIN
+ix := win_api_utility.get_active_window;
+win_api_session.change_mdi_icon(ix,'gamarek.ico',0);
+END;
+BEGIN
+set_window_property('CGSO$WINDOW_1',TITLE,'');
+set_window_property(FORMS_MDI_WINDOW,TITLE,' [ ] - بسم الله الرحمن الرحيم');
+END;
+BEGIN
+set_application_property(DATE_FORMAT_COMPATIBILITY_MODE, '5.0');
+set_application_property(PLSQL_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+set_application_property(BUILTIN_DATE_FORMAT, 'YYYY/MM/DD HH24:MI:SS');
+forms_ddl('ALTER SESSION SET NLS_DATE_FORMAT = ''YYYY/MM/DD HH24:MI:SS''');
+END;
+## FORM.WHEN-WINDOW-ACTIVATED
+declare
+x number := 0.0;
+y number := 4.96;
+begin
+SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW,WINDOW_STATE,MAXIMIZE);
+SET_WINDOW_PROPERTY('CGSO$WINDOW_1',WINDOW_STATE,MAXIMIZE);
+end;
+## FORM.KEY-PRINT
+NULL;
+## FORM.KEY-F4
+PRINT_CHECK_VAL;
+## FORM.KEY-F5
+CHECK_VAL;
+## CALLING_PARAMETERS.P_PORT_CD.KEY-LISTVAL
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة إختيار المنافذ السعودية ');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 5.5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+CALL_FORM('REP_LOV_SD_PORTS.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.PORT_CD IS NOT NULL THEN
+:P_PORT_CD := :GLOBAL.PORT_CD ;
+:P_PORT_NAME := :GLOBAL.PORT_NAME ;
+NULL;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already exists!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## CALLING_PARAMETERS.P_PORT_CD.WHEN-VALIDATE-ITEM
+IF :P_PORT_CD IS NOT NULL THEN
+SELECT PORT_NAME
+INTO :P_PORT_NAME
+FROM SD_PORTS
+WHERE PORT_CD = :P_PORT_CD ;
+END IF;
+## CALLING_PARAMETERS.P_LOV_PORT.WHEN-BUTTON-PRESSED = SAME AS CALLING_PARAMETERS.P_PORT_CD.KEY-LISTVAL
+## CALLING_PARAMETERS.LOV_DCLTN_STA_CD.WHEN-BUTTON-PRESSED
+GO_ITEM('P_DCLTN_STA_CD');
+DO_KEY('LIST_VALUES');
+## CALLING_PARAMETERS.P_DCLTN_STA_CD1.KEY-LISTVAL
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, ' ');
+Add_Parameter(pl_id,'DCLTN_TYPE',TEXT_PARAMETER,'1');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 5.5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'ROW_COUNT', TEXT_PARAMETER,5);
+CALL_FORM('LOV_DCLTN_STATUS.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.DCLTN_STA_CD IS NOT NULL THEN
+:P_DCLTN_STA_CD := :GLOBAL.DCLTN_STA_CD ;
+:P_DCLTN_STA_DESC := :GLOBAL.DCLTN_STA_DESC ;
+NULL;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already exists!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## CALLING_PARAMETERS.P_DCLTN_STA_CD1.WHEN-VALIDATE-ITEM = SAME AS CALLING_PARAMETERS.P_PORT_CD.WHEN-VALIDATE-ITEM
+## CALLING_PARAMETERS.P_GRP_ID.KEY-LISTVAL
+DECLARE
+pl_id ParamList;
+pl_name VARCHAR2(100) := 'CONTRIES_PARAM';
+RET NUMBER;
+BEGIN
+pl_id := Get_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+pl_id := Create_Parameter_List(pl_name);
+IF Id_Null(pl_id) THEN
+ret := Str.Dispalert('Error creating parameter list '||pl_name, 'SYSTEM_ERROR');
+RAISE Form_Trigger_Failure;
+END IF;
+Add_Parameter(pl_id, 'WINDOW_TITLE', TEXT_PARAMETER, 'قائمة إختيار مجموعات المعاينة ');
+Add_Parameter(pl_id, 'WINDOW_WIDTH', TEXT_PARAMETER, 6.5);
+Add_Parameter(pl_id, 'WINDOW_X_POS', TEXT_PARAMETER, .5);
+Add_Parameter(pl_id, 'WINDOW_Y_POS', TEXT_PARAMETER, .5);
+CALL_FORM('LOV_GROUP_ID.fmx', no_hide, no_replace, no_query_only, pl_id);
+IF :GLOBAL.GRP_ID IS NOT NULL THEN
+:P_GRP_ID := :GLOBAL.GRP_ID ;
+:P_GRP_DESC := :GLOBAL.GRP_NAME ;
+END IF;
+Destroy_Parameter_List(pl_id);
+ELSE
+ret := Str.DispAlert('Parameter list '||pl_name||' already exists!','INFORMATION');
+RAISE Form_Trigger_Failure;
+END IF;
+END;
+## CALLING_PARAMETERS.P_GRP_ID.WHEN-VALIDATE-ITEM
+DECLARE
+RET NUMBER;
+BEGIN
+IF :P_GRP_ID IS NOT NULL THEN
+SELECT GRP_NAME
+INTO :P_GRP_DESC
+FROM DCLTN_GRPS
+WHERE GRP_ID = :P_GRP_ID;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+RET := STR.DispArbMsg(1,150,'ERROR');
+END ;
+## CALLING_PARAMETERS.P_GRP_LOV.WHEN-BUTTON-PRESSED = SAME AS CALLING_PARAMETERS.P_GRP_ID.KEY-LISTVAL
+## CALLING_PARAMETERS.P_LIC_TYPE.WHEN-LIST-CHANGED
+if :P_LIC_TYPE is NULL then
+:P_LIC_NBR :=NULL;
+SET_ITEM_PROPERTY('P_LIC_NBR',VISIBLE,PROPERTY_FALSE);
+else
+SET_ITEM_PROPERTY('P_LIC_NBR',VISIBLE,PROPERTY_TRUE);
+SET_ITEM_PROPERTY('P_LIC_NBR',ENABLED,PROPERTY_TRUE);
+end if;
+## CALLING_PARAMETERS.P_DCLTN_STA_CD.WHEN-LIST-CHANGED
+if :p_dcltn_sta_cd =5 then
+set_item_property('CALLING_PARAMETERS.START_DT_COLL_DT', ENABLED, PROPERTY_TRUE );
+set_item_property('CALLING_PARAMETERS.START_DT_COLL_DT', NAVIGABLE, PROPERTY_TRUE );
+set_item_property('CALLING_PARAMETERS.START_DT_COLL_DT', INSERT_ALLOWED, PROPERTY_TRUE );
+set_item_property('CALLING_PARAMETERS.START_DT_COLL_DT', UPDATE_ALLOWED, PROPERTY_TRUE );
+set_item_property('CALLING_PARAMETERS.end_DT_COLL_DT', ENABLED, PROPERTY_TRUE );
+set_item_property('CALLING_PARAMETERS.end_DT_COLL_DT', NAVIGABLE, PROPERTY_TRUE );
+set_item_property('CALLING_PARAMETERS.end_DT_COLL_DT', INSERT_ALLOWED, PROPERTY_TRUE );
+set_item_property('CALLING_PARAMETERS.end_DT_COLL_DT', UPDATE_ALLOWED, PROPERTY_TRUE );
+else
+:START_DT_COLL_DT:=NULL;
+:END_DT_COLL_DT:=NULL;
+set_item_property('CALLING_PARAMETERS.START_DT_COLL_DT', ENABLED, PROPERTY_false );
+set_item_property('CALLING_PARAMETERS.START_DT_COLL_DT', NAVIGABLE, PROPERTY_false );
+set_item_property('CALLING_PARAMETERS.START_DT_COLL_DT', INSERT_ALLOWED, PROPERTY_false );
+set_item_property('CALLING_PARAMETERS.START_DT_COLL_DT', UPDATE_ALLOWED, PROPERTY_false );
+set_item_property('CALLING_PARAMETERS.end_DT_COLL_DT', ENABLED, PROPERTY_false );
+set_item_property('CALLING_PARAMETERS.end_DT_COLL_DT', NAVIGABLE, PROPERTY_false );
+set_item_property('CALLING_PARAMETERS.end_DT_COLL_DT', INSERT_ALLOWED, PROPERTY_false );
+set_item_property('CALLING_PARAMETERS.end_DT_COLL_DT', UPDATE_ALLOWED, PROPERTY_false );
+end if;
+## CALLING_PARAMETERS.START_DT_COLL_DT.KEY-LISTVAL
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_Calendar('H', 3, 2, FALSE);
+END IF;
+END IF;
+END IF;
+## CALLING_PARAMETERS.START_DT_COLL_DT.KEY-F4
+IF :SYSTEM.MODE <> 'ENTER-QUERY' THEN
+IF Get_Record_Property(:SYSTEM.CURSOR_RECORD,:SYSTEM.CURSOR_BLOCK,STATUS) IN ('NEW', 'INSERT') THEN
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, INSERT_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, INSERT_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, UPDATE_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, ENABLED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, UPDATE_ALLOWED) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+END IF;
+ELSE
+IF GET_BLOCK_PROPERTY(:SYSTEM.CURSOR_BLOCK, QUERY_ALLOWED) = 'TRUE' THEN
+IF GET_ITEM_PROPERTY(:SYSTEM.CURSOR_ITEM, QUERYABLE) = 'TRUE' THEN
+intrface.Disp_date_con('H', 2, 1);
+END IF;
+END IF;
+END IF;
+## CALLING_PARAMETERS.START_DT_COLL_DT.WHEN-VALIDATE-ITEM
+DECLARE
+HDATE DATE;
+BEGIN
+IF :System.TRIGGER_ITEM = :System.CURSOR_ITEM THEN
+IF :System.Cursor_Value IS NOT NULL THEN
+HDATE := TO_DATE(:System.Cursor_Value);
+IF NOT HIJDATE.VALID_HIJ_DATE(HDATE) THEN
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+END IF;
+END IF;
+END;
+## CALLING_PARAMETERS.END_DT_COLL_DT.KEY-LISTVAL = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.KEY-LISTVAL
+## CALLING_PARAMETERS.END_DT_COLL_DT.KEY-F4 = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.KEY-F4
+## CALLING_PARAMETERS.END_DT_COLL_DT.WHEN-VALIDATE-ITEM = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.WHEN-VALIDATE-ITEM
+## CALLING_PARAMETERS.START_DT.KEY-LISTVAL = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.KEY-LISTVAL
+## CALLING_PARAMETERS.START_DT.KEY-F4 = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.KEY-F4
+## CALLING_PARAMETERS.START_DT.WHEN-VALIDATE-ITEM = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.WHEN-VALIDATE-ITEM
+## CALLING_PARAMETERS.END_DT.KEY-LISTVAL = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.KEY-LISTVAL
+## CALLING_PARAMETERS.END_DT.KEY-F4 = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.KEY-F4
+## CALLING_PARAMETERS.END_DT.WHEN-VALIDATE-ITEM = SAME AS CALLING_PARAMETERS.START_DT_COLL_DT.WHEN-VALIDATE-ITEM
+## PU CHECK_VAL
+PROCEDURE CHECK_VAL IS
+pl_id ParamList;
+V_REPORT_FILE VARCHAR2(100);
+V_COUNT NUMBER(12);
+H_DATE DATE ;
+V_VAL VARCHAR2(100);
+Y NUMBER (7);
+X NUMBER (7);
+G_DATE DATE ;
+G_DATE2 DATE ;
+P_CURR_PORT_CD NUMBER (3);
+FLAG_DT NUMBER ;
+whereord varchar2(5000);
+BEGIN
+HIJDATE.TO_GREG(:START_DT,G_DATE) ;
+HIJDATE.TO_GREG(:END_DT,G_DATE2) ;
+P_CURR_PORT_CD := :P_PORT_CD ;
+IF :P_PORT_CD IS NULL THEN
+P_CURR_PORT_CD := :PARAMETER.P_CURR_PORT_CD ;
+END IF;
+if :P_DCLTN_STA_CD <> 5 then
+SELECT COUNT(1) INTO V_COUNT FROM DUAL WHERE EXISTS ( SELECT DCLTN.DCLTN_NBR
+FROM
+VSSL_CNTNRS VC, VSSL_BL_ITEMS VBI, BRKR_MSTR L_BKM, IMPORTERS L_IMP, DCLTN_STATUS DCLTN_ST, DECLARATIONS DCLTN, SEA_DLVY_ORDERS SDO, SEA_DLVY_ITEMS SDI
+WHERE
+SDO.DCLTN_ISN IS NOT NULL AND
+SDI.PORT_CD = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR = SDO.DO_NBR AND
+SDI.DO_ISS_DT = SDO.DO_ISS_DT AND
+SDO.PORT_CD = DCLTN.PORT_CD (+) AND
+SDO.DCLTN_ISN = DCLTN.DCLTN_ISN (+) AND
+DCLTN.DCLTN_TYPE_CD = DCLTN_ST.DCLTN_TYPE_CD (+) AND
+DCLTN.DCLTN_STA_CD = DCLTN_ST.DCLTN_STA_CD (+) AND
+DCLTN.PORT_CD = L_IMP.PORT_CD (+) AND
+DCLTN.AGENT_NBR = L_IMP.IMPR_NBR (+) AND
+DCLTN.BRKR_PORT_CD = L_BKM.PORT_CD (+) AND
+DCLTN.LIC_TYPE = L_BKM.LIC_TYPE (+) AND
+DCLTN.LIC_NBR = L_BKM.LIC_NBR (+) AND
+DCLTN.DCLTN_NBR is not null AND
+SDI.MFST_PORT_CD = VBI.PORT_CD (+) AND
+SDI.MFST_TYPE = VBI.MFST_TYPE (+) AND
+SDI.MFST_DT = VBI.MFST_DT (+) AND
+SDI.MFST_NBR = VBI.MFST_NBR (+) AND
+SDI.BL_SEQ = VBI.BL_SEQ (+) AND
+SDI.ITEM_SEQ = VBI.ITEM_SEQ (+) AND
+VBI.PORT_CD = VC.PORT_CD (+) AND
+VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+VBI.MFST_NBR = VC.MFST_NBR (+) AND
+VBI.MFST_DT = VC.MFST_DT (+) AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND VC.CNTNR_MRK IS NOT NULL AND (DCLTN_ST.DCLTN_STA_CD = :P_DCLTN_STA_CD OR :P_DCLTN_STA_CD IS NULL ) AND ( TO_CHAR(DCLTN.DCLTN_DT , 'YYYY-MM-MI') BETWEEN TO_CHAR(:START_DT, 'YYYY-MM-MI') AND TO_CHAR(:END_DT,'YYYY-MM-MI') OR (:START_DT IS NULL AND :END_DT IS NULL)) )
+;
+ELSE
+SELECT COUNT(1) INTO V_COUNT FROM DUAL WHERE EXISTS ( SELECT DCLTN.DCLTN_NBR
+FROM
+VSSL_CNTNRS VC, VSSL_BL_ITEMS VBI, BRKR_MSTR L_BKM, IMPORTERS L_IMP, DCLTN_STATUS DCLTN_ST, DECLARATIONS DCLTN, SEA_DLVY_ORDERS SDO, SEA_DLVY_ITEMS SDI,COLL_ORDERS
+WHERE
+SDO.DCLTN_ISN IS NOT NULL AND
+SDI.PORT_CD = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR = SDO.DO_NBR AND
+SDI.DO_ISS_DT = SDO.DO_ISS_DT AND
+SDO.PORT_CD = DCLTN.PORT_CD (+) AND
+SDO.DCLTN_ISN = DCLTN.DCLTN_ISN (+) AND
+DCLTN.DCLTN_TYPE_CD = DCLTN_ST.DCLTN_TYPE_CD (+) AND
+DCLTN.DCLTN_STA_CD = DCLTN_ST.DCLTN_STA_CD (+) AND
+DCLTN.PORT_CD = L_IMP.PORT_CD (+) AND
+DCLTN.AGENT_NBR = L_IMP.IMPR_NBR (+) AND
+DCLTN.BRKR_PORT_CD = L_BKM.PORT_CD (+) AND
+DCLTN.LIC_TYPE = L_BKM.LIC_TYPE (+) AND
+DCLTN.LIC_NBR = L_BKM.LIC_NBR (+) AND
+DCLTN.DCLTN_NBR is not null AND
+SDI.MFST_PORT_CD = VBI.PORT_CD (+) AND
+SDI.MFST_TYPE = VBI.MFST_TYPE (+) AND
+SDI.MFST_DT = VBI.MFST_DT (+) AND
+SDI.MFST_NBR = VBI.MFST_NBR (+) AND
+SDI.BL_SEQ = VBI.BL_SEQ (+) AND
+SDI.ITEM_SEQ = VBI.ITEM_SEQ (+) AND
+VBI.PORT_CD = VC.PORT_CD (+) AND
+VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+VBI.MFST_NBR = VC.MFST_NBR (+) AND
+VBI.MFST_DT = VC.MFST_DT (+) AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND VC.CNTNR_MRK IS NOT NULL AND (DCLTN_ST.DCLTN_STA_CD = :P_DCLTN_STA_CD OR :P_DCLTN_STA_CD IS NULL ) AND ( TO_CHAR(DCLTN.DCLTN_DT , 'YYYY-MM-MI') BETWEEN TO_CHAR(:START_DT, 'YYYY-MM-MI') AND TO_CHAR(:END_DT,'YYYY-MM-MI') OR (:START_DT IS NULL AND :END_DT IS NULL)) AND COLL_ORDERS.COLL_ORDR_NBR = DCLTN.DCLTN_NBR AND
+COLL_ORDERS.COLL_ORDR_DT = DCLTN.DCLTN_DT AND
+(TO_CHAR( COLL_ORDERS.COLL_DT,'YYYY-MM-MI') >=TO_CHAR(:START_DT_COLL_DT,'YYYY-MM-MI') OR :START_DT_COLL_DT IS NULL) AND
+(TO_CHAR( COLL_ORDERS.COLL_DT,'YYYY-MM-MI') <=TO_CHAR(:END_DT_COLL_DT,'YYYY-MM-MI') OR :END_DT_COLL_DT IS NULL) AND
+COLL_ORDERS.COLL_ORDR_CTGRY = DCLTN.DCLTN_TYPE_CD AND
+(COLL_ORDERS.COLL_ORDR_STA = 2 AND (:START_DT_COLL_DT IS NOT NULL OR :END_DT_COLL_DT IS NOT NULL)) AND VC.CNTNR_MRK NOT IN
+(SELECT VC.CNTNR_MRK
+FROM dcltn_gate_trans, sea_dlvy_orders sdo, sea_dlvy_items sdi, vssl_bl_items vss, vssl_cntnrs vc
+WHERE ( (sdo.port_cd = dcltn_gate_trans.port_cd) AND (sdo.shpg_agnt_nbr = dcltn_gate_trans.sea_shpg_agnt_nbr) AND (sdo.do_nbr = dcltn_gate_trans.sea_dlvy_nbr) AND (sdo.do_iss_dt = dcltn_gate_trans.sea_dlvy_dt) AND (sdo.port_cd = sdi.port_cd) AND (sdo.shpg_agnt_nbr = sdi.shpg_agnt_nbr) AND (sdo.do_nbr = sdi.do_nbr) AND (sdo.do_iss_dt = sdi.do_iss_dt) AND (vss.port_cd = sdi.mfst_port_cd) AND (vss.mfst_type = sdi.mfst_type) AND (vss.mfst_nbr = sdi.mfst_nbr) AND (vss.mfst_dt = sdi.mfst_dt) AND (vss.bl_seq = sdi.bl_seq) AND (vss.item_seq = sdi.item_seq) AND (vc.port_cd = vss.port_cd) AND (vc.mfst_type = vss.mfst_type) AND (vc.mfst_nbr = vss.mfst_nbr) AND (vc.mfst_dt = vss.mfst_dt) AND (vc.cntnr_seq = vss.cntnr_seq) AND (dcltn_gate_trans.DGT_TYPE = 2) AND dcltn_gate_trans.DCLTN_ISN=DCLTN.DCLTN_ISN )
+UNION
+( SELECT VC.CNTNR_MRK
+FROM dcltn_gate_trans, sea_dlvy_orders sdo, sea_dlvy_items sdi, vssl_bl_items vss, vssl_cntnrs vc
+WHERE ( (sdi.port_cd = dcltn_gate_trans.port_cd) AND (sdi.shpg_agnt_nbr = dcltn_gate_trans.sea_shpg_agnt_nbr) AND (sdi.do_nbr = dcltn_gate_trans.sea_dlvy_nbr) AND (sdi.do_iss_dt = dcltn_gate_trans.sea_dlvy_dt) AND (sdi.PRCSD_ITEM_SEQ = dcltn_gate_trans.SEA_ITEM_SEQ) AND (vss.port_cd = sdi.mfst_port_cd) AND (vss.mfst_type = sdi.mfst_type) AND (vss.mfst_nbr = sdi.mfst_nbr) AND (vss.mfst_dt = sdi.mfst_dt) AND (vss.bl_seq = sdi.bl_seq) AND (vss.item_seq = sdi.item_seq) AND (vc.port_cd = vss.port_cd) AND (vc.mfst_type = vss.mfst_type) AND (vc.mfst_nbr = vss.mfst_nbr) AND (vc.mfst_dt = vss.mfst_dt) AND (vc.cntnr_seq = vss.cntnr_seq) AND (dcltn_gate_trans.DGT_TYPE = 3) AND (dcltn_gate_trans.DCLTN_ISN=DCLTN.DCLTN_ISN) ))));
+END IF;
+IF V_COUNT > 0 THEN
+pl_id := Get_Parameter_List('tmpdata');
+IF NOT Id_Null(pl_id) THEN
+Destroy_Parameter_List( pl_id );
+END IF;
+pl_id := Create_Parameter_List('tmpdata');
+Add_Parameter(pl_id,'DESTYPE',TEXT_PARAMETER,'SCREEN');
+Add_Parameter(pl_id,'PARAMFORM',TEXT_PARAMETER,'NO');
+Add_Parameter(pl_id,'PRINTJOB',TEXT_PARAMETER,'YES');
+Add_Parameter(pl_id,'P_MODULE_NAME',TEXT_PARAMETER, :PARAMETER.P_MODULE_NAME);
+Add_Parameter(pl_id,'START_DT',TEXT_PARAMETER,TO_CHAR(:START_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'END_DT',TEXT_PARAMETER,TO_CHAR(:END_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'START_DT_COLL_DT',TEXT_PARAMETER,TO_CHAR(:START_DT_COLL_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'END_DT_COLL_DT',TEXT_PARAMETER,TO_CHAR(:END_DT_COLL_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'P_CURR_PORT_CD ', TEXT_PARAMETER,P_CURR_PORT_CD);
+Add_Parameter(pl_id,'P_GRP_ID', TEXT_PARAMETER,:P_GRP_ID);
+Add_Parameter(pl_id,'P_DCLTN_STA_CD ', TEXT_PARAMETER,:P_DCLTN_STA_CD);
+Add_Parameter(pl_id,'P_CURR_PORT_CD2 ', TEXT_PARAMETER,P_CURR_PORT_CD);
+Add_Parameter(pl_id,'P_REPORT_NO',TEXT_PARAMETER, :REPORT_NO);
+Add_Parameter(pl_id,'P_LIC_TYPE',TEXT_PARAMETER, :P_LIC_TYPE);
+Add_Parameter(pl_id,'P_LIC_NBR',TEXT_PARAMETER, :P_LIC_NBR);
+ADD_PARAMETER(pl_id,'MAXIMIZE',TEXT_PARAMETER,'YES');
+ADD_PARAMETER(pl_id,'ORACLE_SHUTDOWN',TEXT_PARAMETER,'YES');
+if :P_DCLTN_STA_CD <> 5 then
+whereord := ' WHERE SDO.DCLTN_ISN IS NOT NULL AND
+SDI.PORT_CD = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR = SDO.DO_NBR AND
+SDI.DO_ISS_DT = SDO.DO_ISS_DT AND
+SDO.PORT_CD = DCLTN.PORT_CD (+) AND
+SDO.DCLTN_ISN = DCLTN.DCLTN_ISN (+) AND
+DCLTN.DCLTN_TYPE_CD = DCLTN_ST.DCLTN_TYPE_CD (+) AND
+DCLTN.DCLTN_STA_CD = DCLTN_ST.DCLTN_STA_CD (+) AND
+DCLTN.PORT_CD = L_IMP.PORT_CD (+) AND
+DCLTN.AGENT_NBR = L_IMP.IMPR_NBR (+) AND
+DCLTN.BRKR_PORT_CD = L_BKM.PORT_CD (+) AND
+DCLTN.LIC_TYPE = L_BKM.LIC_TYPE (+) AND
+DCLTN.LIC_NBR = L_BKM.LIC_NBR (+) AND
+DCLTN.DCLTN_NBR is not null AND
+SDI.MFST_PORT_CD = VBI.PORT_CD (+) AND
+SDI.MFST_TYPE = VBI.MFST_TYPE (+) AND
+SDI.MFST_DT = VBI.MFST_DT (+) AND
+SDI.MFST_NBR = VBI.MFST_NBR (+) AND
+SDI.BL_SEQ = VBI.BL_SEQ (+) AND
+SDI.ITEM_SEQ = VBI.ITEM_SEQ (+) AND
+VBI.PORT_CD = VC.PORT_CD (+) AND
+VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+VBI.MFST_NBR = VC.MFST_NBR (+) AND
+VBI.MFST_DT = VC.MFST_DT (+) AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND VC.CNTNR_MRK IS NOT NULL AND (DCLTN_ST.DCLTN_STA_CD = :P_DCLTN_STA_CD OR :P_DCLTN_STA_CD IS NULL ) AND ( TO_CHAR(DCLTN.DCLTN_DT , ''YYYY-MM-MI'') BETWEEN TO_CHAR(:START_DT, ''YYYY-MM-MI'') AND TO_CHAR(:END_DT,''YYYY-MM-MI'') OR (:START_DT IS NULL AND :END_DT IS NULL))
+ORDER BY
+VC.CNTNR_MRK DESC' ;
+else
+IF :START_DT_COLL_DT IS NOT NULL OR :END_DT_COLL_DT IS NOT NULL THEN
+whereord := ' ,COLL_ORDERS ';
+END IF;
+whereord :=whereord||' WHERE ';
+IF :START_DT_COLL_DT IS NOT NULL OR :END_DT_COLL_DT IS NOT NULL THEN
+whereord :=whereord || ' COLL_ORDERS.COLL_ORDR_NBR = DCLTN.DCLTN_NBR AND ';
+whereord :=whereord ||' COLL_ORDERS.COLL_ORDR_DT = DCLTN.DCLTN_DT AND ';
+IF :START_DT_COLL_DT IS NOT NULL THEN
+whereord :=whereord ||' TO_CHAR( COLL_ORDERS.COLL_DT,''YYYY-MM-MI'') >='''||TO_CHAR(:START_DT_COLL_DT,'YYYY-MM-MI')||''' AND ';
+END IF;
+IF :END_DT_COLL_DT IS NOT NULL THEN
+whereord :=whereord ||' TO_CHAR( COLL_ORDERS.COLL_DT,''YYYY-MM-MI'') <='''||TO_CHAR(:END_DT_COLL_DT,'YYYY-MM-MI')||''' AND ';
+END IF;
+whereord :=whereord ||' COLL_ORDERS.COLL_ORDR_CTGRY = DCLTN.DCLTN_TYPE_CD AND ';
+whereord :=whereord ||' COLL_ORDERS.COLL_ORDR_STA = 2 AND ';
+END IF;
+whereord :=whereord|| '
+SDO.DCLTN_ISN IS NOT NULL AND
+SDI.PORT_CD = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR = SDO.DO_NBR AND
+SDI.DO_ISS_DT = SDO.DO_ISS_DT AND
+SDO.PORT_CD = DCLTN.PORT_CD (+) AND
+SDO.DCLTN_ISN = DCLTN.DCLTN_ISN (+) AND
+DCLTN.DCLTN_TYPE_CD = DCLTN_ST.DCLTN_TYPE_CD (+) AND
+DCLTN.DCLTN_STA_CD = DCLTN_ST.DCLTN_STA_CD (+) AND
+DCLTN.PORT_CD = L_IMP.PORT_CD (+) AND
+DCLTN.AGENT_NBR = L_IMP.IMPR_NBR (+) AND
+DCLTN.BRKR_PORT_CD = L_BKM.PORT_CD (+) AND
+DCLTN.LIC_TYPE = L_BKM.LIC_TYPE (+) AND
+DCLTN.LIC_NBR = L_BKM.LIC_NBR (+) AND
+DCLTN.DCLTN_NBR is not null AND
+SDI.MFST_PORT_CD = VBI.PORT_CD (+) AND
+SDI.MFST_TYPE = VBI.MFST_TYPE (+) AND
+SDI.MFST_DT = VBI.MFST_DT (+) AND
+SDI.MFST_NBR = VBI.MFST_NBR (+) AND
+SDI.BL_SEQ = VBI.BL_SEQ (+) AND
+SDI.ITEM_SEQ = VBI.ITEM_SEQ (+) AND
+VBI.PORT_CD = VC.PORT_CD (+) AND
+VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+VBI.MFST_NBR = VC.MFST_NBR (+) AND
+VBI.MFST_DT = VC.MFST_DT (+) AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND VC.CNTNR_MRK IS NOT NULL AND (DCLTN_ST.DCLTN_STA_CD = :P_DCLTN_STA_CD OR :P_DCLTN_STA_CD IS NULL ) AND ( TO_CHAR(DCLTN.DCLTN_DT , ''YYYY-MM-MI'') BETWEEN TO_CHAR(:START_DT, ''YYYY-MM-MI'') AND TO_CHAR(:END_DT,''YYYY-MM-MI'') OR (:START_DT IS NULL AND :END_DT IS NULL)) AND VC.CNTNR_MRK NOT IN
+(SELECT VC.CNTNR_MRK
+FROM dcltn_gate_trans, sea_dlvy_orders sdo, sea_dlvy_items sdi, vssl_bl_items vss, vssl_cntnrs vc
+WHERE ( (sdo.port_cd = dcltn_gate_trans.port_cd) AND (sdo.shpg_agnt_nbr = dcltn_gate_trans.sea_shpg_agnt_nbr) AND (sdo.do_nbr = dcltn_gate_trans.sea_dlvy_nbr) AND (sdo.do_iss_dt = dcltn_gate_trans.sea_dlvy_dt) AND (sdo.port_cd = sdi.port_cd) AND (sdo.shpg_agnt_nbr = sdi.shpg_agnt_nbr) AND (sdo.do_nbr = sdi.do_nbr) AND (sdo.do_iss_dt = sdi.do_iss_dt) AND (vss.port_cd = sdi.mfst_port_cd) AND (vss.mfst_type = sdi.mfst_type) AND (vss.mfst_nbr = sdi.mfst_nbr) AND (vss.mfst_dt = sdi.mfst_dt) AND (vss.bl_seq = sdi.bl_seq) AND (vss.item_seq = sdi.item_seq) AND (vc.port_cd = vss.port_cd) AND (vc.mfst_type = vss.mfst_type) AND (vc.mfst_nbr = vss.mfst_nbr) AND (vc.mfst_dt = vss.mfst_dt) AND (vc.cntnr_seq = vss.cntnr_seq) AND (dcltn_gate_trans.DGT_TYPE = 2) AND dcltn_gate_trans.DCLTN_ISN=DCLTN.DCLTN_ISN )
+UNION
+( SELECT VC.CNTNR_MRK
+FROM dcltn_gate_trans, sea_dlvy_orders sdo, sea_dlvy_items sdi, vssl_bl_items vss, vssl_cntnrs vc
+WHERE ( (sdi.port_cd = dcltn_gate_trans.port_cd) AND (sdi.shpg_agnt_nbr = dcltn_gate_trans.sea_shpg_agnt_nbr) AND (sdi.do_nbr = dcltn_gate_trans.sea_dlvy_nbr) AND (sdi.do_iss_dt = dcltn_gate_trans.sea_dlvy_dt) AND (sdi.PRCSD_ITEM_SEQ = dcltn_gate_trans.SEA_ITEM_SEQ) AND (vss.port_cd = sdi.mfst_port_cd) AND (vss.mfst_type = sdi.mfst_type) AND (vss.mfst_nbr = sdi.mfst_nbr) AND (vss.mfst_dt = sdi.mfst_dt) AND (vss.bl_seq = sdi.bl_seq) AND (vss.item_seq = sdi.item_seq) AND (vc.port_cd = vss.port_cd) AND (vc.mfst_type = vss.mfst_type) AND (vc.mfst_nbr = vss.mfst_nbr) AND (vc.mfst_dt = vss.mfst_dt) AND (vc.cntnr_seq = vss.cntnr_seq) AND (dcltn_gate_trans.DGT_TYPE = 3) AND (dcltn_gate_trans.DCLTN_ISN=DCLTN.DCLTN_ISN) )))
+ORDER BY
+VC.CNTNR_MRK DESC ' ;
+end if;
+ADD_PARAMETER(pl_id,'whereord',TEXT_PARAMETER,whereord);
+V_REPORT_FILE := :PARAMETER.P_REPORT_PATH||:PARAMETER.P_REPORT_FILE;
+rep.Run_Product( REPORTS , V_REPORT_FILE , SYNCHRONOUS, RUNTIME , FILESYSTEM , pl_id , NULL);
+ELSE
+MESSAGE('لا يوجد سجلات تحقق المطلوب');
+MESSAGE('لا يوجد سجلات تحقق المطلوب');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+MESSAGE('لا يوجد سجلات تحقق المطلوب');
+MESSAGE('لا يوجد سجلات تحقق المطلوب');
+RAISE FORM_TRIGGER_FAILURE;
+END ;
+## PU PRINT_CHECK_VAL
+PROCEDURE PRINT_CHECK_VAL IS
+pl_id ParamList;
+V_REPORT_FILE VARCHAR2(100);
+V_COUNT NUMBER(12);
+H_DATE DATE ;
+V_VAL VARCHAR2(100);
+Y NUMBER (7);
+X NUMBER (7);
+G_DATE DATE ;
+G_DATE2 DATE ;
+P_CURR_PORT_CD NUMBER (3);
+FLAG_DT NUMBER ;
+whereord varchar2(5000);
+BEGIN
+HIJDATE.TO_GREG(:START_DT,G_DATE) ;
+HIJDATE.TO_GREG(:END_DT,G_DATE2) ;
+P_CURR_PORT_CD := :P_PORT_CD ;
+IF :P_PORT_CD IS NULL THEN
+P_CURR_PORT_CD := :PARAMETER.P_CURR_PORT_CD ;
+END IF;
+if :P_DCLTN_STA_CD <> 5 then
+SELECT COUNT(1) INTO V_COUNT FROM DUAL WHERE EXISTS ( SELECT DCLTN.DCLTN_NBR
+FROM
+VSSL_CNTNRS VC, VSSL_BL_ITEMS VBI, BRKR_MSTR L_BKM, IMPORTERS L_IMP, DCLTN_STATUS DCLTN_ST, DECLARATIONS DCLTN, SEA_DLVY_ORDERS SDO, SEA_DLVY_ITEMS SDI
+WHERE
+SDO.DCLTN_ISN IS NOT NULL AND
+SDI.PORT_CD = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR = SDO.DO_NBR AND
+SDI.DO_ISS_DT = SDO.DO_ISS_DT AND
+SDO.PORT_CD = DCLTN.PORT_CD (+) AND
+SDO.DCLTN_ISN = DCLTN.DCLTN_ISN (+) AND
+DCLTN.DCLTN_TYPE_CD = DCLTN_ST.DCLTN_TYPE_CD (+) AND
+DCLTN.DCLTN_STA_CD = DCLTN_ST.DCLTN_STA_CD (+) AND
+DCLTN.PORT_CD = L_IMP.PORT_CD (+) AND
+DCLTN.AGENT_NBR = L_IMP.IMPR_NBR (+) AND
+DCLTN.BRKR_PORT_CD = L_BKM.PORT_CD (+) AND
+DCLTN.LIC_TYPE = L_BKM.LIC_TYPE (+) AND
+DCLTN.LIC_NBR = L_BKM.LIC_NBR (+) AND
+DCLTN.DCLTN_NBR is not null AND
+SDI.MFST_PORT_CD = VBI.PORT_CD (+) AND
+SDI.MFST_TYPE = VBI.MFST_TYPE (+) AND
+SDI.MFST_DT = VBI.MFST_DT (+) AND
+SDI.MFST_NBR = VBI.MFST_NBR (+) AND
+SDI.BL_SEQ = VBI.BL_SEQ (+) AND
+SDI.ITEM_SEQ = VBI.ITEM_SEQ (+) AND
+VBI.PORT_CD = VC.PORT_CD (+) AND
+VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+VBI.MFST_NBR = VC.MFST_NBR (+) AND
+VBI.MFST_DT = VC.MFST_DT (+) AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND VC.CNTNR_MRK IS NOT NULL AND (DCLTN_ST.DCLTN_STA_CD = :P_DCLTN_STA_CD OR :P_DCLTN_STA_CD IS NULL ) AND ( TO_CHAR(DCLTN.DCLTN_DT , 'YYYY-MM-MI') BETWEEN TO_CHAR(:START_DT, 'YYYY-MM-MI') AND TO_CHAR(:END_DT,'YYYY-MM-MI') OR (:START_DT IS NULL AND :END_DT IS NULL)) )
+;
+ELSE
+SELECT COUNT(1) INTO V_COUNT FROM DUAL WHERE EXISTS ( SELECT DCLTN.DCLTN_NBR
+FROM
+VSSL_CNTNRS VC, VSSL_BL_ITEMS VBI, BRKR_MSTR L_BKM, IMPORTERS L_IMP, DCLTN_STATUS DCLTN_ST, DECLARATIONS DCLTN, SEA_DLVY_ORDERS SDO, SEA_DLVY_ITEMS SDI,COLL_ORDERS
+WHERE
+SDO.DCLTN_ISN IS NOT NULL AND
+SDI.PORT_CD = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR = SDO.DO_NBR AND
+SDI.DO_ISS_DT = SDO.DO_ISS_DT AND
+SDO.PORT_CD = DCLTN.PORT_CD (+) AND
+SDO.DCLTN_ISN = DCLTN.DCLTN_ISN (+) AND
+DCLTN.DCLTN_TYPE_CD = DCLTN_ST.DCLTN_TYPE_CD (+) AND
+DCLTN.DCLTN_STA_CD = DCLTN_ST.DCLTN_STA_CD (+) AND
+DCLTN.PORT_CD = L_IMP.PORT_CD (+) AND
+DCLTN.AGENT_NBR = L_IMP.IMPR_NBR (+) AND
+DCLTN.BRKR_PORT_CD = L_BKM.PORT_CD (+) AND
+DCLTN.LIC_TYPE = L_BKM.LIC_TYPE (+) AND
+DCLTN.LIC_NBR = L_BKM.LIC_NBR (+) AND
+DCLTN.DCLTN_NBR is not null AND
+SDI.MFST_PORT_CD = VBI.PORT_CD (+) AND
+SDI.MFST_TYPE = VBI.MFST_TYPE (+) AND
+SDI.MFST_DT = VBI.MFST_DT (+) AND
+SDI.MFST_NBR = VBI.MFST_NBR (+) AND
+SDI.BL_SEQ = VBI.BL_SEQ (+) AND
+SDI.ITEM_SEQ = VBI.ITEM_SEQ (+) AND
+VBI.PORT_CD = VC.PORT_CD (+) AND
+VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+VBI.MFST_NBR = VC.MFST_NBR (+) AND
+VBI.MFST_DT = VC.MFST_DT (+) AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND VC.CNTNR_MRK IS NOT NULL AND (DCLTN_ST.DCLTN_STA_CD = :P_DCLTN_STA_CD OR :P_DCLTN_STA_CD IS NULL ) AND ( TO_CHAR(DCLTN.DCLTN_DT , 'YYYY-MM-MI') BETWEEN TO_CHAR(:START_DT, 'YYYY-MM-MI') AND TO_CHAR(:END_DT,'YYYY-MM-MI') OR (:START_DT IS NULL AND :END_DT IS NULL)) AND COLL_ORDERS.COLL_ORDR_NBR = DCLTN.DCLTN_NBR AND
+COLL_ORDERS.COLL_ORDR_DT = DCLTN.DCLTN_DT AND
+(TO_CHAR( COLL_ORDERS.COLL_DT,'YYYY-MM-MI') >=TO_CHAR(:START_DT_COLL_DT,'YYYY-MM-MI') OR :START_DT_COLL_DT IS NULL) AND
+(TO_CHAR( COLL_ORDERS.COLL_DT,'YYYY-MM-MI') <=TO_CHAR(:END_DT_COLL_DT,'YYYY-MM-MI') OR :END_DT_COLL_DT IS NULL) AND
+COLL_ORDERS.COLL_ORDR_CTGRY = DCLTN.DCLTN_TYPE_CD AND
+(COLL_ORDERS.COLL_ORDR_STA = 2 AND (:START_DT_COLL_DT IS NOT NULL OR :END_DT_COLL_DT IS NOT NULL)) AND VC.CNTNR_MRK NOT IN
+(SELECT VC.CNTNR_MRK
+FROM dcltn_gate_trans, sea_dlvy_orders sdo, sea_dlvy_items sdi, vssl_bl_items vss, vssl_cntnrs vc
+WHERE ( (sdo.port_cd = dcltn_gate_trans.port_cd) AND (sdo.shpg_agnt_nbr = dcltn_gate_trans.sea_shpg_agnt_nbr) AND (sdo.do_nbr = dcltn_gate_trans.sea_dlvy_nbr) AND (sdo.do_iss_dt = dcltn_gate_trans.sea_dlvy_dt) AND (sdo.port_cd = sdi.port_cd) AND (sdo.shpg_agnt_nbr = sdi.shpg_agnt_nbr) AND (sdo.do_nbr = sdi.do_nbr) AND (sdo.do_iss_dt = sdi.do_iss_dt) AND (vss.port_cd = sdi.mfst_port_cd) AND (vss.mfst_type = sdi.mfst_type) AND (vss.mfst_nbr = sdi.mfst_nbr) AND (vss.mfst_dt = sdi.mfst_dt) AND (vss.bl_seq = sdi.bl_seq) AND (vss.item_seq = sdi.item_seq) AND (vc.port_cd = vss.port_cd) AND (vc.mfst_type = vss.mfst_type) AND (vc.mfst_nbr = vss.mfst_nbr) AND (vc.mfst_dt = vss.mfst_dt) AND (vc.cntnr_seq = vss.cntnr_seq) AND (dcltn_gate_trans.DGT_TYPE = 2) AND dcltn_gate_trans.DCLTN_ISN=DCLTN.DCLTN_ISN )
+UNION
+( SELECT VC.CNTNR_MRK
+FROM dcltn_gate_trans, sea_dlvy_orders sdo, sea_dlvy_items sdi, vssl_bl_items vss, vssl_cntnrs vc
+WHERE ( (sdi.port_cd = dcltn_gate_trans.port_cd) AND (sdi.shpg_agnt_nbr = dcltn_gate_trans.sea_shpg_agnt_nbr) AND (sdi.do_nbr = dcltn_gate_trans.sea_dlvy_nbr) AND (sdi.do_iss_dt = dcltn_gate_trans.sea_dlvy_dt) AND (sdi.PRCSD_ITEM_SEQ = dcltn_gate_trans.SEA_ITEM_SEQ) AND (vss.port_cd = sdi.mfst_port_cd) AND (vss.mfst_type = sdi.mfst_type) AND (vss.mfst_nbr = sdi.mfst_nbr) AND (vss.mfst_dt = sdi.mfst_dt) AND (vss.bl_seq = sdi.bl_seq) AND (vss.item_seq = sdi.item_seq) AND (vc.port_cd = vss.port_cd) AND (vc.mfst_type = vss.mfst_type) AND (vc.mfst_nbr = vss.mfst_nbr) AND (vc.mfst_dt = vss.mfst_dt) AND (vc.cntnr_seq = vss.cntnr_seq) AND (dcltn_gate_trans.DGT_TYPE = 3) AND (dcltn_gate_trans.DCLTN_ISN=DCLTN.DCLTN_ISN) ))));
+END IF;
+IF V_COUNT > 0 THEN
+pl_id := Get_Parameter_List('tmpdata');
+IF NOT Id_Null(pl_id) THEN
+Destroy_Parameter_List( pl_id );
+END IF;
+pl_id := Create_Parameter_List('tmpdata');
+Add_Parameter(pl_id,'DESTYPE',TEXT_PARAMETER,'PRINTER');
+Add_Parameter(pl_id,'PARAMFORM',TEXT_PARAMETER,'NO');
+Add_Parameter(pl_id,'PRINTJOB',TEXT_PARAMETER,'YES');
+Add_Parameter(pl_id,'P_MODULE_NAME',TEXT_PARAMETER, :PARAMETER.P_MODULE_NAME);
+Add_Parameter(pl_id,'START_DT',TEXT_PARAMETER,TO_CHAR(:START_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'END_DT',TEXT_PARAMETER,TO_CHAR(:END_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'START_DT_COLL_DT',TEXT_PARAMETER,TO_CHAR(:START_DT_COLL_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'END_DT_COLL_DT',TEXT_PARAMETER,TO_CHAR(:END_DT_COLL_DT,'MI-MM-YYYY'));
+Add_Parameter(pl_id,'P_CURR_PORT_CD ', TEXT_PARAMETER,P_CURR_PORT_CD);
+Add_Parameter(pl_id,'P_GRP_ID', TEXT_PARAMETER,:P_GRP_ID);
+Add_Parameter(pl_id,'P_DCLTN_STA_CD ', TEXT_PARAMETER,:P_DCLTN_STA_CD);
+Add_Parameter(pl_id,'P_CURR_PORT_CD2 ', TEXT_PARAMETER,P_CURR_PORT_CD);
+Add_Parameter(pl_id,'P_REPORT_NO',TEXT_PARAMETER, :REPORT_NO);
+Add_Parameter(pl_id,'P_LIC_TYPE',TEXT_PARAMETER, :P_LIC_TYPE);
+Add_Parameter(pl_id,'P_LIC_NBR',TEXT_PARAMETER, :P_LIC_NBR);
+ADD_PARAMETER(pl_id,'MAXIMIZE',TEXT_PARAMETER,'YES');
+ADD_PARAMETER(pl_id,'ORACLE_SHUTDOWN',TEXT_PARAMETER,'YES');
+if :P_DCLTN_STA_CD <> 5 then
+whereord := ' WHERE SDO.DCLTN_ISN IS NOT NULL AND
+SDI.PORT_CD = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR = SDO.DO_NBR AND
+SDI.DO_ISS_DT = SDO.DO_ISS_DT AND
+SDO.PORT_CD = DCLTN.PORT_CD (+) AND
+SDO.DCLTN_ISN = DCLTN.DCLTN_ISN (+) AND
+DCLTN.DCLTN_TYPE_CD = DCLTN_ST.DCLTN_TYPE_CD (+) AND
+DCLTN.DCLTN_STA_CD = DCLTN_ST.DCLTN_STA_CD (+) AND
+DCLTN.PORT_CD = L_IMP.PORT_CD (+) AND
+DCLTN.AGENT_NBR = L_IMP.IMPR_NBR (+) AND
+DCLTN.BRKR_PORT_CD = L_BKM.PORT_CD (+) AND
+DCLTN.LIC_TYPE = L_BKM.LIC_TYPE (+) AND
+DCLTN.LIC_NBR = L_BKM.LIC_NBR (+) AND
+DCLTN.DCLTN_NBR is not null AND
+SDI.MFST_PORT_CD = VBI.PORT_CD (+) AND
+SDI.MFST_TYPE = VBI.MFST_TYPE (+) AND
+SDI.MFST_DT = VBI.MFST_DT (+) AND
+SDI.MFST_NBR = VBI.MFST_NBR (+) AND
+SDI.BL_SEQ = VBI.BL_SEQ (+) AND
+SDI.ITEM_SEQ = VBI.ITEM_SEQ (+) AND
+VBI.PORT_CD = VC.PORT_CD (+) AND
+VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+VBI.MFST_NBR = VC.MFST_NBR (+) AND
+VBI.MFST_DT = VC.MFST_DT (+) AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND VC.CNTNR_MRK IS NOT NULL AND (DCLTN_ST.DCLTN_STA_CD = :P_DCLTN_STA_CD OR :P_DCLTN_STA_CD IS NULL ) AND ( TO_CHAR(DCLTN.DCLTN_DT , ''YYYY-MM-MI'') BETWEEN TO_CHAR(:START_DT, ''YYYY-MM-MI'') AND TO_CHAR(:END_DT,''YYYY-MM-MI'') OR (:START_DT IS NULL AND :END_DT IS NULL))
+ORDER BY
+VC.CNTNR_MRK DESC' ;
+else
+IF :START_DT_COLL_DT IS NOT NULL OR :END_DT_COLL_DT IS NOT NULL THEN
+whereord := ' ,COLL_ORDERS ';
+END IF;
+whereord :=whereord||' WHERE ';
+IF :START_DT_COLL_DT IS NOT NULL OR :END_DT_COLL_DT IS NOT NULL THEN
+whereord :=whereord || ' COLL_ORDERS.COLL_ORDR_NBR = DCLTN.DCLTN_NBR AND ';
+whereord :=whereord ||' COLL_ORDERS.COLL_ORDR_DT = DCLTN.DCLTN_DT AND ';
+IF :START_DT_COLL_DT IS NOT NULL THEN
+whereord :=whereord ||' TO_CHAR( COLL_ORDERS.COLL_DT,''YYYY-MM-MI'') >='''||TO_CHAR(:START_DT_COLL_DT,'YYYY-MM-MI')||''' AND ';
+END IF;
+IF :END_DT_COLL_DT IS NOT NULL THEN
+whereord :=whereord ||' TO_CHAR( COLL_ORDERS.COLL_DT,''YYYY-MM-MI'') <='''||TO_CHAR(:END_DT_COLL_DT,'YYYY-MM-MI')||''' AND ';
+END IF;
+whereord :=whereord ||' COLL_ORDERS.COLL_ORDR_CTGRY = DCLTN.DCLTN_TYPE_CD AND ';
+whereord :=whereord ||' COLL_ORDERS.COLL_ORDR_STA = 2 AND ';
+END IF;
+whereord :=whereord|| '
+SDO.DCLTN_ISN IS NOT NULL AND
+SDI.PORT_CD = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR = SDO.DO_NBR AND
+SDI.DO_ISS_DT = SDO.DO_ISS_DT AND
+SDO.PORT_CD = DCLTN.PORT_CD (+) AND
+SDO.DCLTN_ISN = DCLTN.DCLTN_ISN (+) AND
+DCLTN.DCLTN_TYPE_CD = DCLTN_ST.DCLTN_TYPE_CD (+) AND
+DCLTN.DCLTN_STA_CD = DCLTN_ST.DCLTN_STA_CD (+) AND
+DCLTN.PORT_CD = L_IMP.PORT_CD (+) AND
+DCLTN.AGENT_NBR = L_IMP.IMPR_NBR (+) AND
+DCLTN.BRKR_PORT_CD = L_BKM.PORT_CD (+) AND
+DCLTN.LIC_TYPE = L_BKM.LIC_TYPE (+) AND
+DCLTN.LIC_NBR = L_BKM.LIC_NBR (+) AND
+DCLTN.DCLTN_NBR is not null AND
+SDI.MFST_PORT_CD = VBI.PORT_CD (+) AND
+SDI.MFST_TYPE = VBI.MFST_TYPE (+) AND
+SDI.MFST_DT = VBI.MFST_DT (+) AND
+SDI.MFST_NBR = VBI.MFST_NBR (+) AND
+SDI.BL_SEQ = VBI.BL_SEQ (+) AND
+SDI.ITEM_SEQ = VBI.ITEM_SEQ (+) AND
+VBI.PORT_CD = VC.PORT_CD (+) AND
+VBI.MFST_TYPE = VC.MFST_TYPE (+) AND
+VBI.MFST_NBR = VC.MFST_NBR (+) AND
+VBI.MFST_DT = VC.MFST_DT (+) AND
+VBI.CNTNR_SEQ = VC.CNTNR_SEQ (+) AND VC.CNTNR_MRK IS NOT NULL AND (DCLTN_ST.DCLTN_STA_CD = :P_DCLTN_STA_CD OR :P_DCLTN_STA_CD IS NULL ) AND ( TO_CHAR(DCLTN.DCLTN_DT , ''YYYY-MM-MI'') BETWEEN TO_CHAR(:START_DT, ''YYYY-MM-MI'') AND TO_CHAR(:END_DT,''YYYY-MM-MI'') OR (:START_DT IS NULL AND :END_DT IS NULL)) AND VC.CNTNR_MRK NOT IN
+(SELECT VC.CNTNR_MRK
+FROM dcltn_gate_trans, sea_dlvy_orders sdo, sea_dlvy_items sdi, vssl_bl_items vss, vssl_cntnrs vc
+WHERE ( (sdo.port_cd = dcltn_gate_trans.port_cd) AND (sdo.shpg_agnt_nbr = dcltn_gate_trans.sea_shpg_agnt_nbr) AND (sdo.do_nbr = dcltn_gate_trans.sea_dlvy_nbr) AND (sdo.do_iss_dt = dcltn_gate_trans.sea_dlvy_dt) AND (sdo.port_cd = sdi.port_cd) AND (sdo.shpg_agnt_nbr = sdi.shpg_agnt_nbr) AND (sdo.do_nbr = sdi.do_nbr) AND (sdo.do_iss_dt = sdi.do_iss_dt) AND (vss.port_cd = sdi.mfst_port_cd) AND (vss.mfst_type = sdi.mfst_type) AND (vss.mfst_nbr = sdi.mfst_nbr) AND (vss.mfst_dt = sdi.mfst_dt) AND (vss.bl_seq = sdi.bl_seq) AND (vss.item_seq = sdi.item_seq) AND (vc.port_cd = vss.port_cd) AND (vc.mfst_type = vss.mfst_type) AND (vc.mfst_nbr = vss.mfst_nbr) AND (vc.mfst_dt = vss.mfst_dt) AND (vc.cntnr_seq = vss.cntnr_seq) AND (dcltn_gate_trans.DGT_TYPE = 2) AND dcltn_gate_trans.DCLTN_ISN=DCLTN.DCLTN_ISN )
+UNION
+( SELECT VC.CNTNR_MRK
+FROM dcltn_gate_trans, sea_dlvy_orders sdo, sea_dlvy_items sdi, vssl_bl_items vss, vssl_cntnrs vc
+WHERE ( (sdi.port_cd = dcltn_gate_trans.port_cd) AND (sdi.shpg_agnt_nbr = dcltn_gate_trans.sea_shpg_agnt_nbr) AND (sdi.do_nbr = dcltn_gate_trans.sea_dlvy_nbr) AND (sdi.do_iss_dt = dcltn_gate_trans.sea_dlvy_dt) AND (sdi.PRCSD_ITEM_SEQ = dcltn_gate_trans.SEA_ITEM_SEQ) AND (vss.port_cd = sdi.mfst_port_cd) AND (vss.mfst_type = sdi.mfst_type) AND (vss.mfst_nbr = sdi.mfst_nbr) AND (vss.mfst_dt = sdi.mfst_dt) AND (vss.bl_seq = sdi.bl_seq) AND (vss.item_seq = sdi.item_seq) AND (vc.port_cd = vss.port_cd) AND (vc.mfst_type = vss.mfst_type) AND (vc.mfst_nbr = vss.mfst_nbr) AND (vc.mfst_dt = vss.mfst_dt) AND (vc.cntnr_seq = vss.cntnr_seq) AND (dcltn_gate_trans.DGT_TYPE = 3) AND (dcltn_gate_trans.DCLTN_ISN=DCLTN.DCLTN_ISN) )))
+ORDER BY
+VC.CNTNR_MRK DESC ' ;
+end if;
+ADD_PARAMETER(pl_id,'whereord',TEXT_PARAMETER,whereord);
+V_REPORT_FILE := :PARAMETER.P_REPORT_PATH||:PARAMETER.P_REPORT_FILE;
+rep.Run_Product( REPORTS , V_REPORT_FILE , SYNCHRONOUS, RUNTIME , FILESYSTEM , pl_id , NULL);
+ELSE
+MESSAGE('لا يوجد سجلات تحقق المطلوب');
+MESSAGE('لا يوجد سجلات تحقق المطلوب');
+RAISE FORM_TRIGGER_FAILURE;
+END IF;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+MESSAGE('لا يوجد سجلات تحقق المطلوب');
+MESSAGE('لا يوجد سجلات تحقق المطلوب');
+RAISE FORM_TRIGGER_FAILURE;
+END ;
+## PU V_MFST_TYPE
+PROCEDURE V_MFST_TYPE IS
+rg_name constant varchar2(30) :=get_item_property('P_MFST_TYPE',item_name);
+rg_id RECORDGROUP;
+BEGIN
+INTRFACE.populate_list_with_query('P_MFST_TYPE', 'select RV_MEANING,to_char(RV_LOW_VALUE)
+FROM CG_REF_CODES
+WHERE RV_DOMAIN= ''MFST_TYPES'' and RV_LOW_VALUE IN(''2'',''5'')');
+END;
+## PU LIC_TYPE
+PROCEDURE LIC_TYPE IS
+V_RG_ID RECORDGROUP;
+BEGIN
+V_RG_ID := FIND_GROUP('GROUP_TYPE4');
+IF ID_NULL (V_RG_ID) THEN
+V_RG_ID := CREATE_GROUP_FROM_QUERY ('GROUP_TYPE4', 'SELECT RV_MEANING, TO_CHAR(RV_LOW_VALUE)
+FROM CG_REF_CODES WHERE RV_DOMAIN = ''LICENSE TYPE''');
+END IF;
+IF POPULATE_GROUP (V_RG_ID) = 0 THEN
+POPULATE_LIST ('P_LIC_TYPE',V_RG_ID);
+END IF;
+END;

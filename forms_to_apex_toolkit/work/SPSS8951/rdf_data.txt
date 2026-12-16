@@ -1,0 +1,576 @@
+<dataSource name="Q_1">
+      <select>
+      <![CDATA[SELECT * FROM
+(
+SELECT
+DISTINCT
+VCI.INSPCT_ACTN_DATE INSPCT_ACTN_DATE,
+VCI.INSPCT_ACTN_TIME INSPCT_ACTN_TIME,
+VCI.INSPCT_RESULT_CD INSPCT_RESULT_CD,
+' '||USR.USR_ANAME USR_ANAME,
+VCNTS.CNTNR_MRK CNTNR_MRK,
+NULL ARBC_IMPR_NAME,
+TO_NUMBER(NULL) DCLTN_DCLTN_NBR,
+TO_DATE(NULL) DCLTN_DCLTN_DT,
+TO_NUMBER(NULL)  DCLTN_TYPE_CD,
+VBS.BL_SHPMT_GNRL_DESC,
+TO_NUMBER(NULL)  LIC_NBR
+
+FROM
+
+VSSL_CNTNR_INSPCTS VCI,
+VSSL_BLS VBS,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO
+WHERE
+:P_REP_SELECT = 1 AND
+VCI. INSPCT_ACTN_CD    = 1 AND
+SDO.DCLTN_ISN IS NULL     AND
+(VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+(VCI.PORT_CD = :P_MFST_PORT_CD) AND               --------------------------------- amer 22/08/1426 ---------------------------------------      
+
+VCI.PORT_CD                    =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                  =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                     =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ AND
+
+VCI.USER_PORT_CD                    = USR.PORT_CD (+) AND
+VCI.USER_ID                     = USR.USER_ID (+) AND
+
+VBI.PORT_CD                  = VCNTS.PORT_CD AND
+VBI.MFST_TYPE              = VCNTS.MFST_TYPE AND
+VBI.MFST_NBR                = VCNTS.MFST_NBR AND
+VBI.MFST_DT                  = VCNTS.MFST_DT AND
+VBI.CNTNR_SEQ             = VCNTS.CNTNR_SEQ AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE AND
+SDI.MFST_DT                    =  VBI.MFST_DT AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ AND
+
+VBS.PORT_CD        =  VBI.PORT_CD AND
+VBS.MFST_TYPE                =  VBI.MFST_TYPE AND
+VBS.MFST_DT                    =  VBI.MFST_DT AND
+VBS.MFST_NBR                 =  VBI.MFST_NBR AND
+VBS.BL_SEQ                       =  VBI.BL_SEQ AND
+
+
+SDI.PORT_CD                   = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR    = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                     = SDO.DO_NBR AND
+SDI.DO_ISS_DT                = SDO.DO_ISS_DT AND
+
+ VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+--------------------------------------------------------
+ UNION
+-----------------------------------------------
+SELECT
+DISTINCT
+VCI.INSPCT_ACTN_DATE INSPCT_ACTN_DATE,
+VCI.INSPCT_ACTN_TIME INSPCT_ACTN_TIME,
+VCI.INSPCT_RESULT_CD INSPCT_RESULT_CD,
+' '||USR.USR_ANAME USR_ANAME,
+VCNTS.CNTNR_MRK CNTNR_MRK,
+' '||IMP.ARBC_IMPR_NAME ARBC_IMPR_NAME,
+DCLTN.DCLTN_NBR DCLTN_DCLTN_NBR,
+DCLTN.DCLTN_DT DCLTN_DCLTN_DT,
+DCLTN.DCLTN_TYPE_CD,
+VBS.BL_SHPMT_GNRL_DESC,
+DCLTN.LIC_NBR
+
+FROM
+
+VSSL_CNTNR_INSPCTS VCI,
+VSSL_BLS VBS,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS DCLTN,
+IMPORTERS IMP
+WHERE
+:P_REP_SELECT = 1 AND
+VCI. INSPCT_ACTN_CD    = 1 AND
+      
+ (DCLTN.IMPR_NBR    =:P_IMPR_NBR  OR :P_IMPR_NBR  IS NULL)AND
+ (DCLTN.LIC_TYPE    =:P_LIC_TYPE  OR :P_LIC_TYPE  IS NULL)AND 
+ (DCLTN.LIC_NBR     =:P_LIC_NBR   OR :P_LIC_NBR   IS NULL)AND 
+(VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+(VCI.PORT_CD = :P_MFST_PORT_CD) AND               --------------------------------- amer 22/08/1426 ---------------------------------------      
+
+VCI.PORT_CD                    =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                  =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                     =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ AND
+
+VCI.USER_PORT_CD                    = USR.PORT_CD AND
+VCI.USER_ID                     = USR.USER_ID AND
+
+VBI.PORT_CD                  = VCNTS.PORT_CD AND
+VBI.MFST_TYPE              = VCNTS.MFST_TYPE AND
+VBI.MFST_NBR                = VCNTS.MFST_NBR AND
+VBI.MFST_DT                  = VCNTS.MFST_DT AND
+VBI.CNTNR_SEQ             = VCNTS.CNTNR_SEQ AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE AND
+SDI.MFST_DT                    =  VBI.MFST_DT AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ AND
+
+VBS.PORT_CD        =  VBI.PORT_CD AND
+VBS.MFST_TYPE                =  VBI.MFST_TYPE AND
+VBS.MFST_DT                    =  VBI.MFST_DT AND
+VBS.MFST_NBR                 =  VBI.MFST_NBR AND
+VBS.BL_SEQ                       =  VBI.BL_SEQ AND
+
+
+SDI.PORT_CD                   = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR    = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                     = SDO.DO_NBR AND
+SDI.DO_ISS_DT                = SDO.DO_ISS_DT AND
+
+SDO.PORT_CD                   =  DCLTN.PORT_CD AND
+SDO.DCLTN_ISN                = DCLTN.DCLTN_ISN AND
+
+DCLTN.PORT_CD              = IMP.PORT_CD AND
+DCLTN.impr_NBR               = IMP.IMPR_NBR
+AND
+ VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+--------------------------------------------------------
+ UNION
+--------------------------------------------------------
+SELECT DISTINCT
+VCI.INSPCT_ACTN_DATE INSPCT_ACTN_DATE,
+VCI.INSPCT_ACTN_TIME INSPCT_ACTN_TIME,
+VCI.INSPCT_RESULT_CD INSPCT_RESULT_CD,
+' '||USR.USR_ANAME USR_ANAME,
+VC.CNTNR_MRK CNTNR_MRK,
+' '||IMP.ARBC_IMPR_NAME ARBC_IMPR_NAME,
+DCLTN.DCLTN_NBR DCLTN_DCLTN_NBR,
+DCLTN.DCLTN_DT DCLTN_DCLTN_DT,
+DCLTN.DCLTN_TYPE_CD,
+VB.BL_SHPMT_GNRL_DESC,
+DCLTN.LIC_NBR
+
+  FROM vssl_bls vb,
+       vssl_bl_items vbi,
+       vssl_cntnrs vc,
+       vssl_cntnr_inspcts vci,
+       SC_USERS USR,
+       DECLARATIONS DCLTN,
+       IMPORTERS IMP
+       
+ WHERE
+ :P_REP_SELECT = 1 AND
+  VCI.INSPCT_ACTN_CD    = 1 AND
+ (DCLTN.agent_NBR    =:P_IMPR_NBR  OR :P_IMPR_NBR  IS NULL)AND
+ (DCLTN.LIC_TYPE    =:P_LIC_TYPE  OR :P_LIC_TYPE  IS NULL)AND 
+ (DCLTN.LIC_NBR     =:P_LIC_NBR   OR :P_LIC_NBR   IS NULL)AND 
+ (VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+ (VCI.PORT_CD = :P_MFST_PORT_CD) AND 
+  (    (vb.port_cd = vbi.port_cd)
+        AND (vb.mfst_type = vbi.mfst_type)
+        AND (vb.mfst_nbr = vbi.mfst_nbr)
+        AND (vb.mfst_dt = vbi.mfst_dt)
+        AND (vb.bl_seq = vbi.bl_seq)
+        AND (vc.port_cd = vbi.port_cd)
+        AND (vc.mfst_type = vbi.mfst_type)
+        AND (vc.mfst_nbr = vbi.mfst_nbr)
+        AND (vc.mfst_dt = vbi.mfst_dt)
+        AND (vc.cntnr_seq = vbi.cntnr_seq)
+        AND (vc.port_cd = vci.port_cd)
+        AND (vc.mfst_type = vci.mfst_type)
+        AND (vc.mfst_nbr = vci.mfst_nbr)
+        AND (vc.mfst_dt = vci.mfst_dt)
+        AND (vc.cntnr_seq = vci.cntnr_seq)
+       )
+       AND DCLTN.PORT_CD       = IMP.PORT_CD
+       AND DCLTN.AGENT_NBR  = IMP.IMPR_NBR
+       AND VCI.USER_PORT_CD = USR.PORT_CD(+)
+       AND VCI.USER_ID      = USR.USER_ID (+)
+       AND (dcltn.port_cd   = vb.port_cd)
+       AND (dcltn.dcltn_isn = vb.dcltn_isn)
+       AND VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD               =VCI.PORT_CD     AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE   AND
+                                  VI2.MFST_NBR              =VCI.MFST_NBR    AND
+                                  VI2.MFST_DT               =VCI.MFST_DT     AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+
+)
+ORDER BY INSPCT_ACTN_DATE,INSPCT_ACTN_TIME]]>
+      </select>
+      <displayInfo x="115.49707" y="9.74707" width="66.89355"
+       height="25.49707"/>
+      <group name="G_INSPCT_ACTN_DATE">
+        <displayInfo x="81.28125" y="56.49609" width="135.33398"
+         height="190.96875"/>
+        <dataItem name="BL_SHPMT_GNRL_DESC" datatype="vchar2" columnOrder="57"
+         width="200" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Bl Shpmt Gnrl Desc">
+          <dataDescriptor expression="BL_SHPMT_GNRL_DESC"
+           descriptiveExpression="BL_SHPMT_GNRL_DESC" order="10" width="200"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_ACTN_DATE" datatype="date"
+         oracleDatatype="date" columnOrder="37" width="9" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Inspct Actn Date">
+          <dataDescriptor expression="INSPCT_ACTN_DATE"
+           descriptiveExpression="INSPCT_ACTN_DATE" order="1"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_ACTN_TIME" datatype="date"
+         oracleDatatype="date" columnOrder="38" width="9" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Inspct Actn Time">
+          <dataDescriptor expression="INSPCT_ACTN_TIME"
+           descriptiveExpression="INSPCT_ACTN_TIME" order="2"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="LIC_NBR" oracleDatatype="number" columnOrder="54"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Lic Nbr">
+          <dataDescriptor expression="LIC_NBR" descriptiveExpression="LIC_NBR"
+           order="11" oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <summary name="CS_COUNT" source="INSPCT_ACTN_DATE" function="count"
+         width="20" precision="10" reset="report" compute="report"
+         defaultWidth="120000" defaultHeight="10000" columnFlags="8"
+         defaultLabel="Cs Count">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </summary>
+        <formula name="V_INSPCT_RESULTS" source="v_inspct_resultsformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="V Inspct Results" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+        <dataItem name="DCLTN_TYPE_CD" oracleDatatype="number"
+         columnOrder="59" width="22" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Dcltn Type Cd"
+         breakOrder="none">
+          <dataDescriptor expression="DCLTN_TYPE_CD"
+           descriptiveExpression="DCLTN_TYPE_CD" order="9"
+           oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_RESULT_CD" oracleDatatype="number"
+         columnOrder="39" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Inspct Result Cd"
+         breakOrder="none">
+          <dataDescriptor expression="INSPCT_RESULT_CD"
+           descriptiveExpression="INSPCT_RESULT_CD" order="3"
+           oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_DCLTN_NBR" oracleDatatype="number"
+         columnOrder="41" width="22" defaultWidth="80000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Dcltn Dcltn Nbr"
+         breakOrder="none">
+          <dataDescriptor expression="DCLTN_DCLTN_NBR"
+           descriptiveExpression="DCLTN_DCLTN_NBR" order="7"
+           oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="USR_ANAME" datatype="vchar2" columnOrder="40"
+         width="41" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Usr Aname" breakOrder="none">
+          <dataDescriptor expression="USR_ANAME"
+           descriptiveExpression="USR_ANAME" order="4" width="41"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="DCLTN_DCLTN_DT" datatype="date" oracleDatatype="date"
+         columnOrder="42" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Dcltn Dcltn Dt" breakOrder="none">
+          <dataDescriptor expression="DCLTN_DCLTN_DT"
+           descriptiveExpression="DCLTN_DCLTN_DT" order="8"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="ARBC_IMPR_NAME" datatype="vchar2" columnOrder="43"
+         width="201" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Arbc Impr Name" breakOrder="none">
+          <dataDescriptor expression="ARBC_IMPR_NAME"
+           descriptiveExpression="ARBC_IMPR_NAME" order="6" width="201"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="CNTNR_MRK" datatype="vchar2" columnOrder="44"
+         width="25" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Cntnr Mrk" breakOrder="none">
+          <dataDescriptor expression="CNTNR_MRK"
+           descriptiveExpression="CNTNR_MRK" order="5" width="25"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <formula name="CF_DCLTN_TYPE_DESC" source="cf_dcltn_type_descformula"
+         datatype="character" width="100" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Dcltn Type Desc" breakOrder="none">
+          <displayInfo x="0.00000" y="0.00000" width="0.00000"
+           height="0.00000"/>
+        </formula>
+      </group>
+    </dataSource>
+    <dataSource name="Q_2">
+      <select>
+      <![CDATA[SELECT
+COUNT(CNTNR_MRK),
+INSPCT_ACTN_DATE
+FROM
+(
+select
+VCNTS.CNTNR_MRK CNTNR_MRK, 
+VCI.INSPCT_ACTN_DATE  INSPCT_ACTN_DATE
+FROM
+
+VSSL_CNTNR_INSPCTS VCI,
+VSSL_BLS VBS,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO
+WHERE
+:P_REP_SELECT = 2 AND
+VCI.INSPCT_ACTN_CD    = 1 AND
+SDO.DCLTN_ISN IS  NULL AND
+(VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+(VCI.PORT_CD = :P_MFST_PORT_CD) AND               --------------------------------- amer 22/08/1426 ---------------------------------------      
+
+VCI.PORT_CD                    =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                  =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                     =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ AND
+
+VCI.USER_PORT_CD                    = USR.PORT_CD (+) AND
+VCI.USER_ID                     = USR.USER_ID (+) AND
+
+VBI.PORT_CD                  = VCNTS.PORT_CD AND
+VBI.MFST_TYPE              = VCNTS.MFST_TYPE AND
+VBI.MFST_NBR                = VCNTS.MFST_NBR AND
+VBI.MFST_DT                  = VCNTS.MFST_DT AND
+VBI.CNTNR_SEQ             = VCNTS.CNTNR_SEQ AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE AND
+SDI.MFST_DT                    =  VBI.MFST_DT AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ AND
+
+VBS.PORT_CD        =  VBI.PORT_CD AND
+VBS.MFST_TYPE                =  VBI.MFST_TYPE AND
+VBS.MFST_DT                    =  VBI.MFST_DT AND
+VBS.MFST_NBR                 =  VBI.MFST_NBR AND
+VBS.BL_SEQ                       =  VBI.BL_SEQ AND
+
+
+SDI.PORT_CD                   = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR    = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                     = SDO.DO_NBR AND
+SDI.DO_ISS_DT                = SDO.DO_ISS_DT AND
+
+ VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+union
+SELECT VCNTS.CNTNR_MRK CNTNR_MRK, 
+VCI.INSPCT_ACTN_DATE  INSPCT_ACTN_DATE
+FROM
+VSSL_CNTNR_INSPCTS VCI,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS DCLTN,
+IMPORTERS IMP
+WHERE
+:P_REP_SELECT = 2 AND
+VCI. INSPCT_ACTN_CD    = 1 AND
+      
+ (DCLTN.IMPR_NBR    =:P_IMPR_NBR  OR :P_IMPR_NBR  IS NULL)AND
+ (DCLTN.LIC_TYPE    =:P_LIC_TYPE  OR :P_LIC_TYPE  IS NULL)AND 
+ (DCLTN.LIC_NBR     =:P_LIC_NBR   OR :P_LIC_NBR   IS NULL)AND 
+(VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+(VCI.PORT_CD = :P_MFST_PORT_CD) AND   ---------------------------------------------------amer 22/08/1426 ----------------------------------------------
+
+VCI.PORT_CD                    =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                  =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                     =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ AND
+
+VCI.USER_PORT_CD                    = USR.PORT_CD AND
+VCI.USER_ID                     = USR.USER_ID AND
+
+VBI.PORT_CD                  = VCNTS.PORT_CD AND
+VBI.MFST_TYPE              = VCNTS.MFST_TYPE AND
+VBI.MFST_NBR                = VCNTS.MFST_NBR AND
+VBI.MFST_DT                  = VCNTS.MFST_DT AND
+VBI.CNTNR_SEQ             = VCNTS.CNTNR_SEQ AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE AND
+SDI.MFST_DT                    =  VBI.MFST_DT AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ AND
+
+SDI.PORT_CD                   = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR    = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                     = SDO.DO_NBR AND
+SDI.DO_ISS_DT                = SDO.DO_ISS_DT AND
+
+SDO.PORT_CD                   =  DCLTN.PORT_CD AND
+SDO.DCLTN_ISN                = DCLTN.DCLTN_ISN AND
+
+DCLTN.PORT_CD              = IMP.PORT_CD AND
+DCLTN.impr_NBR         = IMP.IMPR_NBR
+AND
+ VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ )
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+UNION
+--------------------------------------------------------
+SELECT
+VC.CNTNR_MRK CNTNR_MRK,
+VCI.INSPCT_ACTN_DATE
+
+  FROM vssl_bls vb,
+       vssl_bl_items vbi,
+       vssl_cntnrs vc,
+       vssl_cntnr_inspcts vci,
+       SC_USERS USR,
+       DECLARATIONS DCLTN,
+       IMPORTERS IMP
+       
+ WHERE
+ :P_REP_SELECT = 1 AND
+  VCI.INSPCT_ACTN_CD    = 1 AND
+ (DCLTN.agent_NBR    =:P_IMPR_NBR  OR :P_IMPR_NBR  IS NULL)AND
+ (DCLTN.LIC_TYPE    =:P_LIC_TYPE  OR :P_LIC_TYPE  IS NULL)AND 
+ (DCLTN.LIC_NBR     =:P_LIC_NBR   OR :P_LIC_NBR   IS NULL)AND 
+ (VCI.INSPCT_ACTN_DATE BETWEEN :START_DT AND :END_DT) AND 
+ (VCI.PORT_CD = :P_MFST_PORT_CD) AND 
+  (    (vb.port_cd = vbi.port_cd)
+        AND (vb.mfst_type = vbi.mfst_type)
+        AND (vb.mfst_nbr = vbi.mfst_nbr)
+        AND (vb.mfst_dt = vbi.mfst_dt)
+        AND (vb.bl_seq = vbi.bl_seq)
+        AND (vc.port_cd = vbi.port_cd)
+        AND (vc.mfst_type = vbi.mfst_type)
+        AND (vc.mfst_nbr = vbi.mfst_nbr)
+        AND (vc.mfst_dt = vbi.mfst_dt)
+        AND (vc.cntnr_seq = vbi.cntnr_seq)
+        AND (vc.port_cd = vci.port_cd)
+        AND (vc.mfst_type = vci.mfst_type)
+        AND (vc.mfst_nbr = vci.mfst_nbr)
+        AND (vc.mfst_dt = vci.mfst_dt)
+        AND (vc.cntnr_seq = vci.cntnr_seq)
+       )
+       AND DCLTN.PORT_CD    = IMP.PORT_CD
+       AND DCLTN.AGENT_NBR  = IMP.IMPR_NBR
+       AND VCI.USER_PORT_CD = USR.PORT_CD(+)
+       AND VCI.USER_ID      = USR.USER_ID (+)
+       AND (dcltn.port_cd   = vb.port_cd)
+       AND (dcltn.dcltn_isn = vb.dcltn_isn)
+       AND VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD               =VCI.PORT_CD     AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE   AND
+                                  VI2.MFST_NBR              =VCI.MFST_NBR    AND
+                                  VI2.MFST_DT               =VCI.MFST_DT     AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ    )
+
+
+
+ )
+GROUP BY INSPCT_ACTN_DATE
+]]>
+      </select>
+      <displayInfo x="346.50000" y="90.74707" width="50.39648"
+       height="14.39648"/>
+      <group name="G_COUNT_VCNTS_CNTNR_MRK">
+        <displayInfo x="294.28418" y="141.14355" width="154.83691"
+         height="43.31250"/>
+        <dataItem name="COUNT_CNTNR_MRK" oracleDatatype="number"
+         columnOrder="58" width="22" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Count Cntnr Mrk">
+          <dataDescriptor expression="COUNT ( CNTNR_MRK )"
+           descriptiveExpression="COUNT(CNTNR_MRK)" order="1"
+           oracleDatatype="number" width="22" precision="38"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+        <dataItem name="INSPCT_ACTN_DATE2" datatype="date"
+         oracleDatatype="date" columnOrder="51" width="9" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1"
+         defaultLabel="Inspct Actn Date1">
+          <dataDescriptor expression="INSPCT_ACTN_DATE"
+           descriptiveExpression="INSPCT_ACTN_DATE" order="2"
+           oracleDatatype="date" width="9"/>
+          <dataItemPrivate adtName="" schemaName=""/>
+        </dataItem>
+      </group>
+    </dataSource>
+    <formula name="V_DATE" source="v_dateformula" datatype="character"
+     width="200" precision="10" defaultWidth="0" defaultHeight="0"
+     columnFlags="16" breakOrder="none">
+      <displayInfo x="20.99707" y="37.49414" width="57.59473"
+       height="14.39648"/>
+    </formula>
+    <formula name="CF_IMPR" source="cf_impr_brkrformula" datatype="character"
+     width="400" precision="10" defaultWidth="0" defaultHeight="0"
+     columnFlags="16" breakOrder="none">
+      <displayInfo x="240.75000" y="35.24414" width="57.59473"
+       height="14.39648"/>
+    </formula>
+    <summary name="CS_ALL" source="COUNT_CNTNR_MRK" function="sum" width="22"
+     precision="20" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8">
+      <displayInfo x="364.50000" y="192.74414" width="57.59473"
+       height="14.39648"/>
+    </summary>
+    <formula name="CF_BRKR" source="cf_brkrformula" datatype="character"
+     width="400" precision="10" defaultWidth="0" defaultHeight="0"
+     columnFlags="16" breakOrder="none">
+      <displayInfo x="243.00879" y="54.75586" width="57.59473"
+       height="14.39648"/>
+    </formula>
+  

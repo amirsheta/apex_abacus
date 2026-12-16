@@ -1,0 +1,1165 @@
+-- DATASOURCE Q_1
+SELECT 
+distinct
+VCI.INSPCT_ACTN_DATE INSPCT_ACTN_DATE,
+--VCI.INSPCT_ACTN_TIME INSPCT_ACTN_TIME,
+--VCI.PORT_CD PORT_CD,
+VCI.MFST_TYPE MFST_TYPE,
+VCI.MFST_NBR MFST_NBR,
+VCI.MFST_DT MFST_DT,
+VCI.CNTNR_SEQ CNTNR_SEQ,
+--VCI.INSPCT_ACTN_SEQ INSPCT_ACTN_SEQ,
+--VCI.USER_ID USER_ID2,
+VCI.INSPCT_ACTN_CD   INSPCT_ACTN_CD,
+VCI.INSPCT_RESULT_CD INSPCT_RESULT_CD,
+VCI.INSPCT_STA_CD INSPCT_STA_CD,
+
+' '||USR.USR_ANAME USR_ANAME,
+USR.USER_ID USER_ID,
+
+VCNTS.PORT_CD VCNTS_PORT_CD,
+--VCNTS.MFST_TYPE VCNTS_MFST_TYPE,
+--VCNTS.MFST_NBR VCNTS_MFST_NBR,
+--VCNTS.MFST_DT VCNTS_MFST_DT,
+VCNTS.CNTNR_SEQ VCNTS_CNTNR_SEQ,
+VCNTS.CNTNR_MRK CNTNR_MRK,
+
+' '||IMP.ARBC_IMPR_NAME ARBC_IMPR_NAME,
+---IMP.PORT_CD IMP_PORT_CD,
+--IMP.IMPR_NBR IMP_IMPR_NBR,
+
+DCLTN.DCLTN_NBR DCLTN_DCLTN_NBR,
+DCLTN.DCLTN_DT DCLTN_DCLTN_DT,
+DCLTN.PORT_CD DCLTN_PORT_CD,
+--DCLTN.AGENT_NBR DCLTN_AGENT_NBR,
+DCLTN.DCLTN_ISN DCLTN_ISN,
+DT.TYPE_NAME,
+
+SDI.PORT_CD PORT_CD1,
+--SDI.SHPG_AGNT_NBR SHPG_AGNT_NBR,
+--SDI.DO_NBR DO_NBR2,
+--SDI.DO_ISS_DT DO_ISS_DT2,
+--SDI.PRCSD_ITEM_SEQ PRCSD_ITEM_SEQ,
+--SDI.DLVRD_QTY DLVRD_QTY,
+--SDI.MFST_PORT_CD MFST_PORT_CD,
+--SDI.MFST_TYPE MFST_TYPE1,
+--SDI.MFST_NBR MFST_NBR1,
+--SDI.MFST_DT MFST_DT1,
+--SDI.BL_SEQ BL_SEQ,
+--SDI.ITEM_SEQ ITEM_SEQ2,
+
+--VBI.PORT_CD VBI_PORT_CD,
+--VBI.MFST_TYPE VBI_MFST_TYPE,
+--VBI.MFST_NBR VBI_MFST_NBR,
+--VBI.MFST_DT VBI_MFST_DT,
+--VBI.BL_SEQ VBI_BL_SEQ,
+--VBI.ITEM_SEQ ITEM_SEQ,
+' '||VBI.ITEM_GDS_DESC ITEM_GDS_DESC,
+--VBI.CNTNR_SEQ VBI_CNTNR_SEQ,
+
+SDO.PORT_CD SDO_PORT_CD,
+--SDO.DO_NBR DO_NBR,
+--SDO.DO_ISS_DT DO_ISS_DT,
+--SDO.SHPG_AGNT_NBR SDO_SHPG_AGNT_NBR,
+--SDO.DCLTN_ISN SDO_DCLTN_ISN,
+BRKR_NAME
+   
+FROM
+
+VSSL_CNTNR_INSPCTS VCI,
+SEA_DLVY_ITEMS SDI,
+VSSL_CNTNRS VCNTS,
+SC_USERS USR,
+IMPORTERS IMP,
+DECLARATIONS DCLTN,
+SEA_DLVY_ORDERS SDO,
+VSSL_BL_ITEMS VBI,
+DCLTN_TYPES  DT,
+BRKR_MSTR       BM
+
+WHERE
+
+
+ &P_WHERE 
+-----------------nihad khalil fagem 28/5/2007----------------------------
+----------------for performance----------------------------------------------------
+
+/*
+
+
+--(DCLTN.DCLTN_ISN = nvl(:P_DCLTN_ISN,DCLTN.DCLTN_ISN)) AND
+--DCLTN.DCLTN_STA_CD = 9 AND
+
+--VCI.INSPCT_ACTN_CD    IN  (5,0) AND
+
+--((to_char(VCI.INSPCT_ACTN_DATE,'rrrr-mm-mi') >= nvl(to_char(:START_DT,'rrrr-mm-mi'), to_char(VCI.INSPCT_ACTN_DATE,'rrrr-mm-mi') )) AND 
+ -- to_char(VCI.INSPCT_ACTN_DATE,'rrrr-mm-mi') <= nvl(to_char(:END_DT,'rrrr-mm-mi'),to_char(VCI.INSPCT_ACTN_DATE,'rrrr-mm-mi')   )) AND
+--(VCI.PORT_CD = nvl(:P_MFST_PORT_CD, VCI.PORT_CD)) AND
+
+--(
+--(  DCLTN.LIC_TYPE =      nvl( :P_LIC_TYPE ,DCLTN.LIC_TYPE)) and
+--( DCLTN.LIC_NBR  = nvl( :P_LIC_NBR,DCLTN.LIC_NBR ) ))
+*/
+
+-----------------End nihad khalil fagem 28/5/2007----------------------------
+
+VCI.INSPCT_ACTN_CD    = 5 
+AND
+/*
+  VCI.INSPCT_ACTN_SEQ = 
+                                (SELECT MAX(vi2.INSPCT_ACTN_SEQ) FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ)
+AND
+*/
+
+
+not exists (
+
+SELECT 1  FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VCI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VCI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VCI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VCI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VCI.CNTNR_SEQ   
+                                 --and VI2.INSPCT_ACTN_CD    <> 5 
+                                  and VI2.INSPCT_ACTN_CD    NOT IN ( 5 ,0)
+                                   )
+and
+
+
+
+VCI.PORT_CD                    =  SDI.MFST_PORT_CD AND
+VCI.MFST_TYPE                =  SDI.MFST_TYPE AND
+VCI.MFST_NBR                  =  SDI.MFST_NBR AND
+VCI.MFST_DT                     =  SDI.MFST_DT AND
+
+VCI.PORT_CD                      =  VCNTS.PORT_CD AND
+VCI.MFST_TYPE                  =  VCNTS.MFST_TYPE AND
+VCI.MFST_NBR                    =  VCNTS.MFST_NBR AND
+VCI.MFST_DT                      =  VCNTS.MFST_DT AND
+VCI.CNTNR_SEQ                 = VCNTS.CNTNR_SEQ AND
+
+  VCI.USER_PORT_CD                    = USR.PORT_CD (+) AND
+VCI.USER_ID                     =  USR.USER_ID (+) AND
+
+SDI.MFST_PORT_CD        =  VBI.PORT_CD   AND
+SDI.MFST_TYPE                =  VBI.MFST_TYPE  AND
+SDI.MFST_DT                    =  VBI.MFST_DT  AND
+SDI.MFST_NBR                 =  VBI.MFST_NBR  AND
+SDI.BL_SEQ                       =  VBI.BL_SEQ  AND
+SDI.ITEM_SEQ                  =  VBI.ITEM_SEQ  AND
+
+VBI.PORT_CD                   = VCNTS.PORT_CD  AND
+VBI.MFST_TYPE               = VCNTS.MFST_TYPE  AND
+VBI.MFST_NBR                 = VCNTS.MFST_NBR  AND
+VBI.MFST_DT                    = VCNTS.MFST_DT  AND
+VBI.CNTNR_SEQ               = VCNTS.CNTNR_SEQ  AND
+
+SDI.PORT_CD                    = SDO.PORT_CD AND
+SDI.SHPG_AGNT_NBR     = SDO.SHPG_AGNT_NBR AND
+SDI.DO_NBR                      = SDO.DO_NBR AND
+SDI.DO_ISS_DT                 = SDO.DO_ISS_DT AND
+
+SDO.PORT_CD                  = DCLTN.PORT_CD  AND
+SDO.DCLTN_ISN               = DCLTN.DCLTN_ISN  AND
+
+DCLTN.PORT_CD              = IMP.PORT_CD  (+) AND
+DCLTN.AGENT_NBR         = IMP.IMPR_NBR  (+) AND
+
+DT.TYPE_ID                       = DCLTN.DCLTN_TYPE_CD AND
+
+BM.LIC_TYPE(+)                = DCLTN.LIC_TYPE         AND
+BM.LIC_NBR  (+)                = DCLTN.LIC_NBR
+-- formula  name="CF_DCLTN_CNTNRS" source="cf_choosen_cntnrsformula"
+         datatype="number" width="20" precision="10" defaultWidth="120000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Dcltn Cntnrs"
+         valueIfNull="0" breakOrder="none"
+
+-- summary  name="CS_NOT_CHECED" source="CNTNR_MRK" function="count"
+         width="20" precision="10" reset="G_USER_ID" compute="report"
+         defaultWidth="120000" defaultHeight="10000" columnFlags="8"
+         defaultLabel="Cs Not Checed" valueIfNull="0"
+
+-- formula  name="CF_CHOOSEN_CNTNRS" source="cf_choosen_cnformula"
+         datatype="number" width="20" precision="10" defaultWidth="120000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="Cf Choosen Cntnrs" valueIfNull="0" breakOrder="none"
+
+-- formula  name="CF_UNLD_CNTRS" source="cf_unld_cntrsformula"
+         datatype="number" width="20" precision="10" defaultWidth="120000"
+         defaultHeight="10000" columnFlags="16" defaultLabel="Cf Unld Cntrs"
+         valueIfNull="0" breakOrder="none"
+
+-- formula  name="CF_CHOOSEN_DOOR" source="cf_choosen_doorformula"
+         datatype="number" width="22" precision="20" defaultWidth="0"
+         defaultHeight="0" columnFlags="16" breakOrder="none"
+
+-- formula  name="CF_CHOOSEN_MANUL_XRAY"
+         source="cf_choosen_manul_xrayformula" datatype="number" width="22"
+         precision="20" defaultWidth="0" defaultHeight="0" columnFlags="16"
+         breakOrder="none"
+
+-- summary  name="CS_DCLTN_COUNT" source="DCLTN_ISN" function="count"
+         width="22" precision="20" reset="report" compute="report"
+         defaultWidth="0" defaultHeight="0" columnFlags="8"
+
+-- formula  name="CF_2" source="cf_2formula" datatype="number" width="20"
+         precision="10" defaultWidth="0" defaultHeight="0" columnFlags="16"
+         breakOrder="none"
+
+-- summary  name="CS_COUNT" source="CNTNR_MRK" function="count"
+         width="20" precision="10" reset="G_USER_ID" compute="report"
+         defaultWidth="0" defaultHeight="0" columnFlags="8"
+
+-- formula  name="V_INSPCT_RESULTS" source="v_inspct_resultsformula"
+         datatype="character" width="200" precision="10" defaultWidth="100000"
+         defaultHeight="10000" columnFlags="16"
+         defaultLabel="V Inspct Results" breakOrder="none"
+
+-- formula  name="CF_1" source="cf_1formula" datatype="number" width="20"
+         precision="10" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="16" defaultLabel="Cf 1" breakOrder="none"
+
+-- formula  name="V_DATE" source="v_dateformula" datatype="character"
+     width="200" precision="10" defaultWidth="0" defaultHeight="0"
+     columnFlags="16" breakOrder="none"
+
+-- summary  name="CS_DCLTN_DCLTN_NBR" source="DCLTN_DCLTN_NBR"
+     function="count" width="20" precision="10" reset="report"
+     compute="report" defaultWidth="0" defaultHeight="0" columnFlags="8"
+     valueIfNull="0"
+
+-- summary  name="CS_CS_NOT_CHECED" source="CS_NOT_CHECED" function="sum"
+     width="20" precision="10" reset="report" compute="report"
+     defaultWidth="0" defaultHeight="0" columnFlags="8" valueIfNull="0"
+
+-- summary  name="CS_CF_CHOOSEN_CNTNRS" source="CF_CHOOSEN_CNTNRS"
+     function="sum" width="20" precision="10" reset="report" compute="report"
+     defaultWidth="0" defaultHeight="0" columnFlags="8" valueIfNull="0"
+
+-- summary  name="CS_CF_UNLD_CNTRS" source="CF_UNLD_CNTRS" function="sum"
+     width="20" precision="10" reset="report" compute="report"
+     defaultWidth="0" defaultHeight="0" columnFlags="8" valueIfNull="0"
+
+-- summary  name="CS_TOTAL_CNTNR" source="CF_DCLTN_CNTNRS" function="sum"
+     width="22" precision="20" reset="report" compute="report"
+     defaultWidth="0" defaultHeight="0" columnFlags="8" valueIfNull="0"
+
+-- summary  name="CS_CF_CHOOSEN_DOOR" source="CF_CHOOSEN_DOOR" function="sum"
+     width="22" precision="20" reset="report" compute="report"
+     defaultWidth="0" defaultHeight="0" columnFlags="8" valueIfNull="0"
+
+-- summary  name="CS_CF_CHOOSEN_MANUL_XRAY" source="CF_CHOOSEN_MANUL_XRAY"
+     function="sum" width="22" precision="20" reset="report" compute="report"
+     defaultWidth="0" defaultHeight="0" columnFlags="8" valueIfNull="0"
+
+-- summary  name="CS_1" source="CF_2" function="sum" width="20"
+     precision="10" reset="report" compute="report" defaultWidth="0"
+     defaultHeight="0" columnFlags="8"
+
+-- function  name="beforereport"
+function BeforeReport return boolean is
+
+begin
+
+
+  --                                                          CG$DF0001.WN..INQUIRE_AND_PRINT_DATA_OF_VEHI
+
+
+SRW.DO_SQL('alter session set NLS_DATE_FORMAT=''YYYY/MM/DD HH24:MI:SS''');
+  --                                                          CG$DF0001.WN..INQUIRE_AND_PRINT_DATA_OF_VEHI
+
+
+
+return(TRUE);
+end;
+-- function  name="cg$suppressframe"
+function CG$SuppressFrame (num_recs in Number) return boolean is
+-- TEMPLATE DERIVED CODE
+begin
+  return(num_recs > 0);
+end;
+-- function  name="get_port_name" templateSection="main"
+FUNCTION GET_PORT_NAME RETURN char IS
+	V_PORT_NAME		VARCHAR2(100);
+BEGIN
+	TOOL_ENV.GETVAR('PORT_NAME',V_PORT_NAME);
+	RETURN V_PORT_NAME;
+END;
+-- function  name="f_date4_sec1_sec1_sec2formattr"
+function F_DATE4_SEC1_SEC1_SEC2FormatTr return boolean is
+	
+begin
+  
+	srw.set_field_date(0, HIJDATE.CUR_HIJ_DATE);
+ return (TRUE);
+end;
+-- function  name="v_port_name_sec1formattrigger"
+/*function V_PORT_NAME_SEC2FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+begin
+SELECT PORT_NAME
+INTO   V_NAME
+FROM   SD_PORTS
+ WHERE  PORT_CD = :P_CURR_PORT_CD ;
+ SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ 
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+RETURN(NULL);
+RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;
+*/
+-----------------------------
+function V_PORT_NAME_SEC1FormatTrigger return boolean is
+V_NAME VARCHAR2(100);
+BEGIN
+	IF :P_CURR_PORT_CD = 99 THEN
+	RETURN(TRUE);
+	ELSE
+		
+  SELECT PORT_NAME
+  INTO   V_NAME
+  FROM   SD_PORTS
+  WHERE  PORT_CD = :P_CURR_PORT_CD ;
+  SRW.SET_FIELD_CHAR(0,V_NAME);	
+ 	RETURN(TRUE);
+ END IF;
+EXCEPTION 
+	WHEN NO_DATA_FOUND THEN
+--RETURN(NULL);
+	RETURN(TRUE);
+	
+	
+	RETURN(TRUE);
+END;
+-- function  name="v_inspct_resultsformula" returnType="character"
+function V_INSPCT_RESULTSFormula return Char is
+V_NAME VARCHAR2(200);
+begin
+   SELECT ' '||RV_MEANING
+   INTO   V_NAME
+   FROM   CG_REF_CODES
+   WHERE  RV_LOW_VALUE = TO_CHAR(:INSPCT_RESULT_CD)
+   AND    RV_DOMAIN = 'INSPCT_RESULTS';
+   --AND    RV_DOMAIN LIKE 'V_INSPCT_RESULTS';
+   --AND    RV_DOMAIN LIKE '%INSPCT_RESULTS';
+   RETURN (V_NAME);
+   
+EXCEPTION
+	WHEN NO_DATA_FOUND THEN
+	RETURN (NULL);
+end;
+-- function  name="v_dateformula" returnType="character"
+function V_DATEFormula return Char is
+begin
+  IF :START_DT IS NOT NULL THEN
+  	RETURN ('من تاريخ : '||TO_CHAR(:START_DT,'MI-MM-YYYY')||'   إلى تاريخ : '||TO_CHAR(:END_DT,'MI-MM-YYYY'));
+  ELSE
+  	RETURN (NULL);
+  END IF;
+  
+end;
+-- function  name="get_sea_dlvy_item_remains"
+PROCEDURE GET_SEA_DLVY_ITEM_REMAINS(V_PORT_CD IN NUMBER, V_SHPG_AGNT_NBR IN NUMBER, V_DO_NBR IN NUMBER,
+                                    V_DO_ISS_DT IN DATE, V_PRCSD_ITEM_SEQ IN NUMBER, V_WT OUT NUMBER, V_PKG OUT NUMBER) IS
+----------------------------------------------------------------------------------------------------------------------
+	V_DCLTN_ISN  NUMBER;
+	V_CNT        NUMBER;
+	V_DGT_WT     NUMBER;
+	V_SDI_WT     NUMBER;
+	V_DGT_PKG    NUMBER;
+	V_SDI_PKG    NUMBER;
+BEGIN
+	V_WT  := NULL;
+	V_PKG := NULL;
+
+	BEGIN
+		SELECT DLVRD_WT, DLVRD_QTY
+		INTO   V_SDI_WT, V_SDI_PKG
+		FROM   SEA_DLVY_ITEMS
+		WHERE  PORT_CD        = V_PORT_CD
+		AND    SHPG_AGNT_NBR  = V_SHPG_AGNT_NBR
+		AND    DO_NBR         = V_DO_NBR
+		AND    DO_ISS_DT      = V_DO_ISS_DT
+		AND    PRCSD_ITEM_SEQ = V_PRCSD_ITEM_SEQ
+		;
+	EXCEPTION
+		WHEN NO_DATA_FOUND THEN
+			RETURN;
+	END;
+
+	V_SDI_WT  := NVL(V_SDI_WT , 0);
+	V_SDI_PKG := NVL(V_SDI_PKG, 0);
+
+	BEGIN
+		SELECT DCLTN_ISN
+		INTO   V_DCLTN_ISN
+		FROM   SEA_DLVY_ORDERS
+		WHERE  PORT_CD       = V_PORT_CD
+		AND    SHPG_AGNT_NBR = V_SHPG_AGNT_NBR
+		AND    DO_NBR        = V_DO_NBR
+		AND    DO_ISS_DT     = V_DO_ISS_DT
+		;
+	EXCEPTION
+		WHEN NO_DATA_FOUND THEN
+			V_WT  := V_SDI_WT;
+			V_PKG := V_SDI_PKG;
+			RETURN;
+	END;
+
+	BEGIN
+		SELECT COUNT(*)
+		INTO   V_CNT
+		FROM   DCLTN_GATE_TRANS
+		WHERE  PORT_CD   = V_PORT_CD
+		AND    DCLTN_ISN = V_DCLTN_ISN
+		AND    DGT_TYPE  = 1
+		;
+	EXCEPTION
+		WHEN NO_DATA_FOUND THEN
+			V_CNT := 0;
+	END;
+
+	IF NVL(V_CNT, 0) <> 0 THEN
+		V_WT  := 0;
+		V_PKG := 0;
+		RETURN;
+	END IF;
+
+	BEGIN
+		SELECT COUNT(*)
+		INTO   V_CNT
+		FROM   DCLTN_GATE_TRANS
+		WHERE  PORT_CD           = V_PORT_CD
+		AND    SEA_SHPG_AGNT_NBR = V_SHPG_AGNT_NBR
+		AND    SEA_DLVY_NBR      = V_DO_NBR
+		AND    SEA_DLVY_DT       = V_DO_ISS_DT
+		AND    DGT_TYPE          = 2
+		;
+	EXCEPTION
+		WHEN NO_DATA_FOUND THEN
+			V_CNT := 0;
+	END;
+
+	IF NVL(V_CNT, 0) <> 0 THEN
+		V_WT  := 0;
+		V_PKG := 0;
+		RETURN;
+	END IF;
+
+	BEGIN
+		SELECT SUM(CLRD_WT), SUM(CLRD_QTY)
+		INTO   V_DGT_WT, V_DGT_PKG
+		FROM   DCLTN_GATE_TRANS
+		WHERE  PORT_CD           = V_PORT_CD
+		AND    SEA_SHPG_AGNT_NBR = V_SHPG_AGNT_NBR
+		AND    SEA_DLVY_NBR      = V_DO_NBR
+		AND    SEA_DLVY_DT       = V_DO_ISS_DT
+		AND    SEA_ITEM_SEQ      = V_PRCSD_ITEM_SEQ
+		AND    DGT_TYPE          IN (3, 5, 6)
+		;
+	EXCEPTION
+		WHEN NO_DATA_FOUND THEN
+			V_DGT_WT  := 0;
+			V_DGT_PKG := 0;
+	END;
+	V_DGT_WT  := NVL(V_DGT_WT , 0);
+	V_DGT_PKG := NVL(V_DGT_PKG, 0);
+
+	V_WT  := V_SDI_WT  - V_DGT_WT;
+	V_PKG := V_SDI_PKG - V_DGT_PKG;
+
+	IF V_WT
+-- function  name="cntnr_has_remain"
+FUNCTION CNTNR_HAS_REMAIN(V_CNTNR_PORT_CD IN NUMBER, V_MFST_TYPE IN NUMBER, V_MFST_NBR IN NUMBER,
+                          V_MFST_DT IN DATE, V_CNTNR_SEQ IN NUMBER) RETURN NUMBER IS
+----------------------------------------------------------------------------------------------------------------------
+	V_PKG  NUMBER;
+	V_WT   NUMBER;
+	CURSOR CR IS SELECT SDI.PORT_CD, SDI.SHPG_AGNT_NBR, SDI.DO_NBR, SDI.DO_ISS_DT, SDI.PRCSD_ITEM_SEQ
+	             FROM   SEA_DLVY_ITEMS SDI, VSSL_BL_ITEMS VBI
+	             WHERE SDI.MFST_PORT_CD = VBI.PORT_CD
+	             AND   SDI.MFST_TYPE    = VBI.MFST_TYPE
+	             AND   SDI.MFST_NBR     = VBI.MFST_NBR
+	             AND   SDI.MFST_DT      = VBI.MFST_DT
+	             AND   SDI.BL_SEQ       = VBI.BL_SEQ
+	             AND   SDI.ITEM_SEQ     = VBI.ITEM_SEQ
+	             AND   VBI.PORT_CD   = V_CNTNR_PORT_CD
+	             AND   VBI.MFST_TYPE = V_MFST_TYPE
+	             AND   VBI.MFST_NBR  = V_MFST_NBR
+	             AND   VBI.MFST_DT   = V_MFST_DT
+	             AND   VBI.CNTNR_SEQ = V_CNTNR_SEQ
+	             ;
+BEGIN
+	FOR I IN CR LOOP
+		GET_SEA_DLVY_ITEM_REMAINS(I.PORT_CD, I.SHPG_AGNT_NBR, I.DO_NBR, I.DO_ISS_DT, I.PRCSD_ITEM_SEQ, V_WT, V_PKG);
+		V_PKG := NVL(V_PKG, 0);
+		V_WT  := NVL(V_WT, 0);
+		IF V_WT > 0 THEN
+			EXIT;
+		END IF;
+	END LOOP;
+
+	IF V_WT > 0 THEN
+		RETURN(1);
+	ELSE
+		RETURN(0);
+	END IF;
+END CNTNR_HAS_REMAIN;
+-- function  name="cf_choosen_cntnrsformula" returnType="number"
+function CF_CHOOSEN_CNTNRSFormula return Number is
+V_COUNT   NUMBER(10);
+begin
+  SELECT COUNT(DISTINCT VC.CNTNR_MRK)
+
+INTO V_COUNT
+FROM
+VSSL_CNTNRS VC,
+
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS D
+
+WHERE 
+
+VBI.PORT_CD     =VC.PORT_CD         AND
+VBI.MFST_TYPE =VC.MFST_TYPE     AND
+VBI.MFST_NBR   =VC.MFST_NBR      AND
+VBI.MFST_DT      =VC.MFST_DT        AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+    VBI.PORT_CD      = SDI.MFST_PORT_CD  AND
+    VBI.MFST_TYPE  = SDI.MFST_TYPE          AND
+    VBI.MFST_DT      = SDI.MFST_DT               AND
+    VBI.MFST_NBR   = SDI.MFST_NBR             AND
+    VBI.BL_SEQ         = SDI.BL_SEQ                  AND
+    VBI.ITEM_SEQ     = SDI.ITEM_SEQ             AND
+
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+     
+    SDO.PORT_CD    = D.PORT_CD                   AND
+    SDO.DCLTN_ISN = D.DCLTN_ISN                AND
+    
+    D.PORT_CD      = :P_CURR_PORT_CD AND
+    D.DCLTN_ISN    = :DCLTN_ISN          AND
+     VBI.CNTNR_SEQ IS NOT NULL    
+    ;
+
+RETURN(V_COUNT);
+
+end;
+-- function  name="cf_choosen_cnformula" returnType="number"
+function CF_CHOOSEN_CNFormula return Number is
+V_CNT NUMBER(10);
+begin
+		select count(*) 
+		INTO V_CNT
+		from
+(
+SELECT 
+
+distinct  
+VI.PORT_CD,VI.MFST_TYPE,VI.MFST_NBR,VI.MFST_DT,VI.CNTNR_SEQ
+
+
+	
+--SELECT COUNT(DISTINCT (VI.PORT_CD,VI.MFST_TYPE,VI.MFST_NBR,VI.MFST_DT,VI.CNTNR_SEQ))
+--INTO V_CNT
+FROM
+VSSL_CNTNRS VC,
+VSSL_CNTNR_INSPCTS VI,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS D
+WHERE 
+
+VI.PORT_CD     =VC.PORT_CD         AND
+VI.MFST_TYPE =VC.MFST_TYPE     AND
+VI.MFST_NBR   =VC.MFST_NBR      AND
+VI.MFST_DT      =VC.MFST_DT        AND
+VI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+VBI.PORT_CD     =VC.PORT_CD         AND
+VBI.MFST_TYPE =VC.MFST_TYPE     AND
+VBI.MFST_NBR   =VC.MFST_NBR      AND
+VBI.MFST_DT      =VC.MFST_DT        AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+    VBI.PORT_CD      = SDI.MFST_PORT_CD  AND
+    VBI.MFST_TYPE  = SDI.MFST_TYPE          AND
+    VBI.MFST_DT      = SDI.MFST_DT               AND
+    VBI.MFST_NBR   = SDI.MFST_NBR             AND
+    VBI.BL_SEQ         = SDI.BL_SEQ                  AND
+    VBI.ITEM_SEQ     = SDI.ITEM_SEQ             AND
+
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+
+    SDO.PORT_CD    = D.PORT_CD                   AND
+    SDO.DCLTN_ISN = D.DCLTN_ISN                AND
+    
+(   D.PORT_CD       = :P_CURR_PORT_CD ) AND
+    D.DCLTN_ISN     = :DCLTN_ISN          AND
+    
+    VBI.CNTNR_SEQ IS NOT NULL                  AND
+      VI.INSPCT_ACTN_CD =5 AND VI.INSPCT_RESULT_CD=9  --ONLY X-RAY
+      );
+RETURN(V_CNT);
+end;
+-- function  name="cf_unld_cntrsformula" returnType="number"
+function CF_UNLD_CNTRSFormula return Number is
+V_CNT NUMBER(10);
+begin
+  SELECT 
+COUNT(DISTINCT VC.CNTNR_MRK)
+INTO V_CNT
+FROM
+VSSL_CNTNRS VC,
+VSSL_BL_ITEMS   VBI,
+SEA_DLVY_ITEMS  SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS    D
+
+WHERE 
+
+VBI.PORT_CD   =VC.PORT_CD    AND
+VBI.MFST_TYPE =VC.MFST_TYPE  AND
+VBI.MFST_NBR  =VC.MFST_NBR   AND
+VBI.MFST_DT   =VC.MFST_DT    AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+    VBI.PORT_CD    = SDI.MFST_PORT_CD  AND
+    VBI.MFST_TYPE  = SDI.MFST_TYPE     AND
+    VBI.MFST_DT    = SDI.MFST_DT       AND
+    VBI.MFST_NBR   = SDI.MFST_NBR      AND
+    VBI.BL_SEQ     = SDI.BL_SEQ        AND
+    VBI.ITEM_SEQ   = SDI.ITEM_SEQ      AND
+
+    SDI.PORT_CD       =  SDO.PORT_CD       AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR        =  SDO.DO_NBR        AND
+    SDI.DO_ISS_DT     =  SDO.DO_ISS_DT     AND
+     
+    SDO.PORT_CD   = D.PORT_CD              AND
+    SDO.DCLTN_ISN = D.DCLTN_ISN            AND
+    
+    D.PORT_CD     = :P_CURR_PORT_CD AND
+    D.DCLTN_ISN   = :DCLTN_ISN      AND
+     VBI.CNTNR_SEQ IS NOT NULL    
+    AND 
+(VC.PORT_CD,VC.MFST_TYPE,VC.MFST_NBR,VC.MFST_DT,VC.CNTNR_SEQ)
+NOT IN
+(
+
+SELECT 
+DISTINCT
+VC.PORT_CD,VC.MFST_TYPE,VC.MFST_NBR,VC.MFST_DT,VC.CNTNR_SEQ
+
+FROM
+VSSL_CNTNRS VC,
+VSSL_CNTNR_INSPCTS VI,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS D
+
+WHERE 
+
+VI.PORT_CD     =VC.PORT_CD         AND
+VI.MFST_TYPE =VC.MFST_TYPE     AND
+VI.MFST_NBR   =VC.MFST_NBR      AND
+VI.MFST_DT      =VC.MFST_DT        AND
+VI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+VBI.PORT_CD     =VC.PORT_CD         AND
+VBI.MFST_TYPE =VC.MFST_TYPE     AND
+VBI.MFST_NBR   =VC.MFST_NBR      AND
+VBI.MFST_DT      =VC.MFST_DT        AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+    VBI.PORT_CD      = SDI.MFST_PORT_CD  AND
+    VBI.MFST_TYPE  = SDI.MFST_TYPE          AND
+    VBI.MFST_DT      = SDI.MFST_DT               AND
+    VBI.MFST_NBR   = SDI.MFST_NBR             AND
+    VBI.BL_SEQ         = SDI.BL_SEQ                  AND
+    VBI.ITEM_SEQ     = SDI.ITEM_SEQ             AND
+
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+     
+    SDO.PORT_CD    = D.PORT_CD                   AND
+    SDO.DCLTN_ISN = D.DCLTN_ISN                AND
+    
+    D.PORT_CD      = :P_CURR_PORT_CD AND
+    D.DCLTN_ISN   = :DCLTN_ISN          AND
+     VBI.CNTNR_SEQ IS NOT NULL                  AND
+      VI.INSPCT_ACTN_CD =5
+);
+RETURN(V_CNT);
+end;
+-- function  name="cf_1formula" returnType="number"
+function CF_1Formula return Number is
+	V_COUNT	NUMBER;
+begin
+  SELECT COUNT(*) 
+  INTO V_COUNT
+FROM
+(
+SELECT DISTINCT VBI.PORT_CD, VBI.MFST_TYPE, VBI.MFST_NBR, VBI.MFST_DT, VBI.CNTNR_SEQ
+FROM VSSL_BL_ITEMS VBI,
+(
+(										   
+SELECT SDI.MFST_PORT_CD, SDI.MFST_TYPE, SDI.MFST_NBR, SDI.MFST_DT, SDI.BL_SEQ, SDI.ITEM_SEQ
+FROM SEA_DLVY_ITEMS SDI, DCLTN_GATE_TRANS DGT
+WHERE DGT.PORT_CD                        =   SDI.PORT_CD      
+AND   DGT.SEA_SHPG_AGNT_NBR=  SDI.SHPG_AGNT_NBR
+AND   DGT.SEA_DLVY_NBR             =  SDI.DO_NBR
+AND   DGT.SEA_DLVY_DT                =  SDI.DO_ISS_DT
+AND   DGT.SEA_ITEM_SEQ              =  SDI.PRCSD_ITEM_SEQ 
+AND   DGT.DGT_TYPE                      =  3
+--AND   DGT.CLRNC_DT =:CLRNC_DT
+UNION
+SELECT SDI.MFST_PORT_CD, SDI.MFST_TYPE, SDI.MFST_NBR, SDI.MFST_DT, SDI.BL_SEQ, SDI.ITEM_SEQ
+FROM SEA_DLVY_ITEMS SDI, DCLTN_GATE_TRANS DGT
+WHERE DGT.PORT_CD                        =   SDI.PORT_CD      
+AND   DGT.SEA_SHPG_AGNT_NBR=  SDI.SHPG_AGNT_NBR
+AND   DGT.SEA_DLVY_NBR             =  SDI.DO_NBR
+AND   DGT.SEA_DLVY_DT                =  SDI.DO_ISS_DT
+AND   DGT.DGT_TYPE                      =  2
+--AND   DGT.CLRNC_DT =:CLRNC_DT
+UNION
+SELECT SDI.MFST_PORT_CD, SDI.MFST_TYPE, SDI.MFST_NBR, SDI.MFST_DT, SDI.BL_SEQ, SDI.ITEM_SEQ
+FROM SEA_DLVY_ITEMS SDI, DCLTN_GATE_TRANS DGT, SEA_DLVY_ORDERS SDO
+WHERE DGT.PORT_CD                        =   SDO.PORT_CD      
+AND   DGT.DCLTN_ISN =  SDO.DCLTN_ISN
+AND   DGT.DGT_TYPE                      =  1
+--AND   DGT.CLRNC_DT = :CLRNC_DT
+AND   SDO.PORT_CD                        =   SDI.PORT_CD      
+AND   SDO.SHPG_AGNT_NBR =  SDI.SHPG_AGNT_NBR
+AND   SDO.DO_NBR             =  SDI.DO_NBR
+AND   SDO.DO_ISS_DT                =  SDI.DO_ISS_DT
+)
+) SQ
+WHERE VBI.PORT_CD = SQ.MFST_PORT_CD
+AND   VBI.MFST_TYPE = SQ.MFST_TYPE
+AND   VBI.MFST_NBR = SQ.MFST_NBR
+AND   VBI.MFST_DT = SQ.MFST_DT
+AND   VBI.BL_SEQ = SQ.BL_SEQ
+AND   VBI.ITEM_SEQ = SQ.ITEM_SEQ
+AND   VBI.CNTNR_SEQ IS NOT NULL
+AND VBI.PORT_CD = :VCNTS_PORT_CD
+AND   VBI.MFST_TYPE = :MFST_TYPE
+AND   VBI.MFST_NBR = :MFST_NBR
+AND   VBI.MFST_DT = :MFST_DT
+AND   VBI.CNTNR_SEQ=:CNTNR_SEQ
+);
+	RETURN V_COUNT;
+end;
+-- function  name="beforepform"
+function BeforePForm return boolean is
+ SQL_TEXT VARCHAR2(500);
+begin
+
+--------------------NIHAD KHALIL FAGEM 28/5/2007----------------------------------------------
+-------------------------for performance query ----------------------------------------------
+-----------------------------determine how statemnet be use----------------------------------
+ 	SQL_TEXT:=SQL_TEXT|| '  ';
+
+
+
+IF :P_MFST_PORT_CD IS NOT NULL THEN 
+SQL_TEXT:=SQL_TEXT ||'    VCI.PORT_CD='|| :P_MFST_PORT_CD ||'  AND ';
+END IF;
+
+
+
+IF :P_DCLTN_ISN IS NOT NULL THEN 
+SQL_TEXT:=SQL_TEXT ||'   DCLTN.DCLTN_ISN='|| :P_DCLTN_ISN ||'  AND   ';
+END IF;
+
+
+
+IF :P_LIC_TYPE IS NOT NULL THEN 
+	SQL_TEXT:=SQL_TEXT|| '  DCLTN.LIC_TYPE =  ' || :P_LIC_TYPE ||' AND ';
+END IF;
+
+IF :P_LIC_NBR IS NOT NULL THEN 
+ 	SQL_TEXT:=SQL_TEXT|| '   DCLTN.LIC_NBR =  ' ||  :P_LIC_NBR ||' AND  ';
+END IF;
+
+ IF :START_DT IS NOT NULL THEN 
+	SQL_TEXT:=SQL_TEXT || '    to_char(VCI.INSPCT_ACTN_DATE,''rrrr-mm-mi'') >= '; 
+	SQL_TEXT:=SQL_TEXT||''''||to_char(:START_DT,'rrrr-mm-mi')||'''';
+		SQL_TEXT:=SQL_TEXT || ' AND to_char(VCI.INSPCT_ACTN_DATE,''rrrr-mm-mi'')
+-- function  name="cf_choosen_doorformula" returnType="number"
+function CF_CHOOSEN_DOORFormula return Number is
+V_CNT NUMBER(10);
+begin
+		select count(*) 
+		INTO V_CNT
+		from
+(
+SELECT 
+
+distinct  
+VI.PORT_CD,VI.MFST_TYPE,VI.MFST_NBR,VI.MFST_DT,VI.CNTNR_SEQ
+
+
+	
+--SELECT COUNT(DISTINCT (VI.PORT_CD,VI.MFST_TYPE,VI.MFST_NBR,VI.MFST_DT,VI.CNTNR_SEQ))
+--INTO V_CNT
+FROM
+VSSL_CNTNRS VC,
+VSSL_CNTNR_INSPCTS VI,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS D
+WHERE 
+
+VI.PORT_CD     =VC.PORT_CD         AND
+VI.MFST_TYPE =VC.MFST_TYPE     AND
+VI.MFST_NBR   =VC.MFST_NBR      AND
+VI.MFST_DT      =VC.MFST_DT        AND
+VI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+VBI.PORT_CD     =VC.PORT_CD         AND
+VBI.MFST_TYPE =VC.MFST_TYPE     AND
+VBI.MFST_NBR   =VC.MFST_NBR      AND
+VBI.MFST_DT      =VC.MFST_DT        AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+    VBI.PORT_CD      = SDI.MFST_PORT_CD  AND
+    VBI.MFST_TYPE  = SDI.MFST_TYPE          AND
+    VBI.MFST_DT      = SDI.MFST_DT               AND
+    VBI.MFST_NBR   = SDI.MFST_NBR             AND
+    VBI.BL_SEQ         = SDI.BL_SEQ                  AND
+    VBI.ITEM_SEQ     = SDI.ITEM_SEQ             AND
+
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+
+    SDO.PORT_CD    = D.PORT_CD                   AND
+    SDO.DCLTN_ISN = D.DCLTN_ISN                AND
+    
+(   D.PORT_CD       = :P_CURR_PORT_CD ) AND
+    D.DCLTN_ISN     = :DCLTN_ISN          AND
+    
+    VBI.CNTNR_SEQ IS NOT NULL                  AND
+      VI.INSPCT_ACTN_CD =5 AND VI.INSPCT_RESULT_CD=7 --DOOR AND X-RAY
+      );
+RETURN(V_CNT);
+end;
+-- function  name="cf_choosen_manul_xrayformula" returnType="number"
+function CF_CHOOSEN_MANUL_XRAYFormula return Number is
+V_CNT NUMBER(10);
+begin
+		select count(*) 
+		INTO V_CNT
+		from
+(
+SELECT 
+
+distinct  
+VI.PORT_CD,VI.MFST_TYPE,VI.MFST_NBR,VI.MFST_DT,VI.CNTNR_SEQ
+
+
+	
+--SELECT COUNT(DISTINCT (VI.PORT_CD,VI.MFST_TYPE,VI.MFST_NBR,VI.MFST_DT,VI.CNTNR_SEQ))
+--INTO V_CNT
+FROM
+VSSL_CNTNRS VC,
+VSSL_CNTNR_INSPCTS VI,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS D
+WHERE 
+
+VI.PORT_CD     =VC.PORT_CD         AND
+VI.MFST_TYPE =VC.MFST_TYPE     AND
+VI.MFST_NBR   =VC.MFST_NBR      AND
+VI.MFST_DT      =VC.MFST_DT        AND
+VI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+VBI.PORT_CD     =VC.PORT_CD         AND
+VBI.MFST_TYPE =VC.MFST_TYPE     AND
+VBI.MFST_NBR   =VC.MFST_NBR      AND
+VBI.MFST_DT      =VC.MFST_DT        AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+    VBI.PORT_CD      = SDI.MFST_PORT_CD  AND
+    VBI.MFST_TYPE  = SDI.MFST_TYPE          AND
+    VBI.MFST_DT      = SDI.MFST_DT               AND
+    VBI.MFST_NBR   = SDI.MFST_NBR             AND
+    VBI.BL_SEQ         = SDI.BL_SEQ                  AND
+    VBI.ITEM_SEQ     = SDI.ITEM_SEQ             AND
+
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+
+    SDO.PORT_CD    = D.PORT_CD                   AND
+    SDO.DCLTN_ISN = D.DCLTN_ISN                AND
+    
+(   D.PORT_CD       = :P_CURR_PORT_CD ) AND
+    D.DCLTN_ISN     = :DCLTN_ISN          AND
+    
+    VBI.CNTNR_SEQ IS NOT NULL                  AND
+      VI.INSPCT_ACTN_CD =5 AND VI.INSPCT_RESULT_CD=8  --MANUAL AND X-RAY
+      );
+RETURN(V_CNT);
+end;
+-- function  name="cf_2formula" returnType="number"
+function CF_2Formula return Number is
+V_CNT NUMBER(10);
+begin
+		select count(*) 
+		INTO V_CNT
+		from
+(
+SELECT 
+
+distinct  
+VI.PORT_CD,VI.MFST_TYPE,VI.MFST_NBR,VI.MFST_DT,VI.CNTNR_SEQ
+
+
+	
+--SELECT COUNT(DISTINCT (VI.PORT_CD,VI.MFST_TYPE,VI.MFST_NBR,VI.MFST_DT,VI.CNTNR_SEQ))
+--INTO V_CNT
+FROM
+VSSL_CNTNRS VC,
+VSSL_CNTNR_INSPCTS VI,
+VSSL_BL_ITEMS VBI,
+SEA_DLVY_ITEMS SDI,
+SEA_DLVY_ORDERS SDO,
+DECLARATIONS D
+WHERE 
+
+VI.PORT_CD     =VC.PORT_CD         AND
+VI.MFST_TYPE =VC.MFST_TYPE     AND
+VI.MFST_NBR   =VC.MFST_NBR      AND
+VI.MFST_DT      =VC.MFST_DT        AND
+VI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+VBI.PORT_CD     =VC.PORT_CD         AND
+VBI.MFST_TYPE =VC.MFST_TYPE     AND
+VBI.MFST_NBR   =VC.MFST_NBR      AND
+VBI.MFST_DT      =VC.MFST_DT        AND
+VBI.CNTNR_SEQ =VC.CNTNR_SEQ  AND
+
+    VBI.PORT_CD      = SDI.MFST_PORT_CD  AND
+    VBI.MFST_TYPE  = SDI.MFST_TYPE          AND
+    VBI.MFST_DT      = SDI.MFST_DT               AND
+    VBI.MFST_NBR   = SDI.MFST_NBR             AND
+    VBI.BL_SEQ         = SDI.BL_SEQ                  AND
+    VBI.ITEM_SEQ     = SDI.ITEM_SEQ             AND
+
+    SDI.PORT_CD                =  SDO.PORT_CD               AND
+    SDI.SHPG_AGNT_NBR =  SDO.SHPG_AGNT_NBR AND
+    SDI.DO_NBR                  =  SDO.DO_NBR                 AND
+    SDI.DO_ISS_DT             =  SDO.DO_ISS_DT            AND
+
+    SDO.PORT_CD    = D.PORT_CD                   AND
+    SDO.DCLTN_ISN = D.DCLTN_ISN                AND
+    
+(   D.PORT_CD       = :P_CURR_PORT_CD ) AND
+    D.DCLTN_ISN     = :DCLTN_ISN          AND
+    
+    VBI.CNTNR_SEQ IS NOT NULL                  AND
+      VI.INSPCT_ACTN_CD =5 
+      
+     AND  not exists (
+
+SELECT 1  FROM VSSL_CNTNR_INSPCTS VI2 WHERE 
+                                  VI2.PORT_CD                 =VI.PORT_CD           AND
+                                  VI2.MFST_TYPE             =VI.MFST_TYPE       AND
+                                  VI2.MFST_NBR               =VI.MFST_NBR        AND
+                                  VI2.MFST_DT                  =VI.MFST_DT          AND
+                                  VI2.CNTNR_SEQ             =VI.CNTNR_SEQ   
+                                  and VI2.INSPCT_ACTN_CD    NOT IN ( 5 ,0)
+                                   ));
+RETURN(V_CNT);
+end;
+group  name="G_USER_ID"
+dataItem  name="DCLTN_DCLTN_NBR" oracleDatatype="number"
+         columnOrder="41" width="22" defaultWidth="80000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Dcltn Dcltn Nbr"
+dataItem  name="DCLTN_DCLTN_DT" datatype="date" oracleDatatype="date"
+         columnOrder="42" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Dcltn Dcltn Dt" breakOrder="none"
+dataItem  name="ARBC_IMPR_NAME" datatype="vchar2" columnOrder="43"
+         width="201" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Arbc Impr Name" breakOrder="none"
+dataItem  name="DCLTN_ISN" oracleDatatype="number" columnOrder="48"
+         width="22" defaultWidth="120000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Dcltn Isn" breakOrder="none"
+dataItem  name="TYPE_NAME" datatype="vchar2" columnOrder="57"
+         width="20" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Type Name" breakOrder="none"
+dataItem  name="BRKR_NAME" datatype="vchar2" columnOrder="58"
+         width="61" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Brkr Name" breakOrder="none"
+dataItem  name="ITEM_GDS_DESC" datatype="vchar2" columnOrder="51"
+         width="201" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Item Gds Desc" breakOrder="none"
+group  name="G_INSPCT_ACTN_DATE"
+dataItem  name="USR_ANAME" datatype="vchar2" columnOrder="39"
+         width="41" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Usr Aname" breakOrder="none"
+dataItem  name="USER_ID" datatype="vchar2" columnOrder="38" width="30"
+         defaultWidth="100000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="User Id" breakOrder="none"
+dataItem  name="CNTNR_MRK" datatype="vchar2" columnOrder="46"
+         width="25" defaultWidth="100000" defaultHeight="10000"
+         columnFlags="0" defaultLabel="Cntnr Mrk" breakOrder="none"
+dataItem  name="INSPCT_ACTN_CD" oracleDatatype="number"
+         columnOrder="66" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Inspct Actn Cd"
+         breakOrder="none"
+dataItem  name="INSPCT_ACTN_DATE" datatype="date"
+         oracleDatatype="date" columnOrder="37" width="9" defaultWidth="90000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Inspct Actn Date"
+dataItem  name="INSPCT_STA_CD" oracleDatatype="number"
+         columnOrder="40" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Inspct Sta Cd"
+         breakOrder="none"
+dataItem  name="VCNTS_PORT_CD" oracleDatatype="number"
+         columnOrder="44" width="22" defaultWidth="50000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Vcnts Port Cd"
+         breakOrder="none"
+dataItem  name="VCNTS_CNTNR_SEQ" oracleDatatype="number"
+         columnOrder="45" width="22" defaultWidth="60000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Vcnts Cntnr Seq"
+         breakOrder="none"
+dataItem  name="DCLTN_PORT_CD" oracleDatatype="number"
+         columnOrder="47" width="22" defaultWidth="50000"
+         defaultHeight="10000" columnFlags="0" defaultLabel="Dcltn Port Cd"
+         breakOrder="none"
+dataItem  name="PORT_CD1" oracleDatatype="number" columnOrder="49"
+         width="22" defaultWidth="50000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="Port Cd1" breakOrder="none"
+dataItem  name="SDO_PORT_CD" oracleDatatype="number" columnOrder="50"
+         width="22" defaultWidth="50000" defaultHeight="10000" columnFlags="0"
+         defaultLabel="Sdo Port Cd" breakOrder="none"
+group  name="G_ITEM_GDS_DESC"
+dataItem  name="MFST_NBR" oracleDatatype="number" columnOrder="72"
+         width="22" defaultWidth="80000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Mfst Nbr"
+dataItem  name="MFST_DT" datatype="date" oracleDatatype="date"
+         columnOrder="73" width="9" defaultWidth="90000" defaultHeight="10000"
+         columnFlags="1" defaultLabel="Mfst Dt"
+dataItem  name="CNTNR_SEQ" oracleDatatype="number" columnOrder="74"
+         width="22" defaultWidth="60000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Cntnr Seq"
+dataItem  name="MFST_TYPE" oracleDatatype="number" columnOrder="71"
+         width="22" defaultWidth="30000" defaultHeight="10000" columnFlags="1"
+         defaultLabel="Mfst Type"
+dataItem  name="INSPCT_RESULT_CD" oracleDatatype="number"
+         columnOrder="67" width="22" defaultWidth="30000"
+         defaultHeight="10000" columnFlags="1" defaultLabel="Inspct Result Cd"
+field  name="F_DCLTN_DCLTN_NBR1" source="DCLTN_DCLTN_NBR"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_DCLTN_DCLTN_DT1" source="DCLTN_DCLTN_DT"
+         minWidowLines="1" formatMask="MI-MM-YYYY" spacing="0"
+         alignment="center"
+field  name="F_DCLTN_CNTNR_CLRD" source="CF_DCLTN_CNTNRS"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_DCLTN_CNTNR_NOT_CLRD" source="CF_CHOOSEN_CNTNRS"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_DCLTN_CNTNR_NOT_CLRD1" source="CF_UNLD_CNTRS"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_DCLTN_CNTNR_NOT_CLRD2" source="CF_2" minWidowLines="1"
+         spacing="0" alignment="center"
+field  name="F_DCLTN_CNTNR_DOOR" source="CF_CHOOSEN_DOOR"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_DCLTN_CNTNR_MANUAL_XRAY" source="CF_CHOOSEN_MANUL_XRAY"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_DCLTN_COUNT" source="CS_DCLTN_COUNT" minWidowLines="1"
+         spacing="0" alignment="center"
+field  name="F_REP_CNTNR_XRAY" source="CS_CF_CHOOSEN_CNTNRS"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_REP_CNTNR_NOT_CLRD" source="CS_CF_UNLD_CNTRS"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_REP_CNTNR_NOT_CLRD1" source="CS_1" minWidowLines="1"
+         spacing="0" alignment="center"
+field  name="F_REP_CNTNR_CLRD1" source="CS_TOTAL_CNTNR"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_REP_CNTNR_DOOR" source="CS_CF_CHOOSEN_DOOR"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_REP_CNTNR_CLRD3" source="CS_CF_CHOOSEN_MANUL_XRAY"
+         minWidowLines="1" spacing="0" alignment="center"
+field  name="F_DATE4_SEC1_SEC1_SEC2" source="CurrentDate"
+       minWidowLines="1" formatMask="MI-MM-YYYY" spacing="0" alignment="start"
+       templateSection="main"
+field  name="F_1_SEC2_SEC1_SEC2_SEC2" source="CurrentDate"
+       minWidowLines="1" formatMask="DD-MM-YYYY" spacing="0"
+       alignment="center" templateSection="main"
+field  name="F_1_SEC2_SEC1_SEC1_SEC2" source="p_report_no"
+       minWidowLines="1" formatMask="DD-MM-YYYY" spacing="0"
+       alignment="center" templateSection="main"
+field  name="F$PageNum_SEC1_SEC1_SEC1_SEC2" source="PageNumber"
+       minWidowLines="1" spacing="0" alignment="end" templateSection="main"
+field  name="F_1_SEC1_SEC1_SEC1_SEC2" source="TotalPages"
+       minWidowLines="1" spacing="0" alignment="start" templateSection="main"
+field  name="F_1_SEC2" source="P_MODULE_NAME" minWidowLines="1"
+       spacing="0" alignment="center" templateSection="main"
+field  name="V_PORT_NAME_SEC1" source="DESNAME" minWidowLines="1"
+       spacing="0" alignment="center" templateSection="main"
+field  name="F_1_SEC1" source="V_DATE" minWidowLines="1" spacing="0"
+       alignment="center" templateSection="main"
+field  name="PF_P_MFST_PORT_CD1" source="P_MFST_PORT_CD" pageNumber="1"
+   minWidowLines="1" spacing="0"
+field  name="PF_END_DT" source="END_DT" pageNumber="1" minWidowLines="1"
+   spacing="0"
+field  name="PF_START_DT" source="START_DT" pageNumber="1" minWidowLines="1"
+   spacing="0"
+field  name="PF_P_DCLTN_ISN" source="P_DCLTN_ISN" pageNumber="1"
+   minWidowLines="1" spacing="0"
+TEXT B_CNTNR_SEQ15 إجــمــالــي الــتــقــريــر
+TEXT B_CNTNR_SEQ8 رقم البيان
+TEXT B_CNTNR_SEQ3 تاريخ البيان
+TEXT B_CNTNR_SEQ11 عدد حاويات البيان
+TEXT B_CNTNR_SEQ12 فحص اشعة فقط
+TEXT B_CNTNR_SEQ1 تفريغ فقط
+TEXT B_CNTNR_SEQ7 لم ينتهي فحصها
+TEXT B_CNTNR_SEQ19 باب ثم اشعة
+TEXT B_CNTNR_SEQ20 تفريغ ثم اشعة
+TEXT B_CNTNR_SEQ2 م
+TEXT B_3_SEC2_SEC2 التاريــخ :
+TEXT B_2_SEC1_SEC2 المرفقات :
+TEXT B_1_SEC2_SEC2 الـرقــــم :
+TEXT B_2_SEC1_SEC1_SEC2 م
+TEXT B_3_SEC1_SEC1_SEC2 هـ
+TEXT B_3_SEC1_SEC2 تاريخه :
+TEXT B_1_SEC1_SEC2 رقم التقرير :
+TEXT B_3 المملـكــة الـعـــربيـة السـعــــوديـة
+TEXT B_2 وزارة الــمــالــيــــــة
+TEXT B_1 مصــلحة الجمارك
+TEXT PB_3 معاملات التقرير
+TEXT PB_4 أدخل قيم المعاملات
+TEXT PB_P_CURR_PORT_CD1 P MFST Port Cd
+TEXT PB_END_DT End Dt
+TEXT PB_START_DT Start Dt
+TEXT PB_P_MFST_NBR1 P Dcltn Isn

@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 052
+-- Version     : 057
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -234,17 +234,39 @@
 --                          GROUP_TYPE3 = SELECT GRP_NAME, TO_CHAR(GRP_ID) FROM DCLTN_GRPS WHERE PORT_CD = :PORT,
 --                          populates the list P_GROUP_ID; D = GRP_NAME, R = GRP_ID). Existing functions unchanged.
 --                          Previous version: rollback/LOV_APX/v051/
+--               2026-12-16 Claude Code 053 SPSS8951: new LOV_BROKERS (LOV forms LOV_BRKR / LOV_BRKR_IMPR: brokers of
+--                          the licence type, port of the licence or 99, only the brokers of the importer in BRKIMPS
+--                          when an importer is chosen; R = D = LIC_NBR, BRKR_NAME = Additional Output) and
+--                          LOV_BROKER_IMPORTERS (LOV forms LOV_IMPR / LOV_BRKR_IMPR: importers of the port, only the
+--                          importers of the broker in BRKIMPS when a licence is chosen; R = D = IMPR_NBR,
+--                          ARBC_IMPR_NAME = Additional Output). Existing functions unchanged.
+--                          Previous version: rollback/LOV_APX/v052/
+--               2026-12-16 Claude Code 054 SPSS8952: new LOV_DIRECTION_DECLARATIONS (LOV form LOV_DCLTN with
+--                          PORT_CD and ONLY_IMP_OR_EXP: 1 import = DCLTN_TYPE_CD IN (1, 2), 2 export = IN (3, 4, 5, 6);
+--                          R = D = DCLTN_NBR, DCLTN_ISN / DCLTN_DT = Additional Outputs). Existing functions unchanged.
+--                          Previous version: rollback/LOV_APX/v053/
+--               2026-12-16 Claude Code 055 SPSS8953: new LOV_INSPECTORS (LOV form LOV_INSPECTORS with P_REC_STATUS = 1,
+--                          no port / group: users of INSPTR_GRPS with REC_STATUS 1; R = D = USER_ID, USR_ANAME =
+--                          Additional Output). Existing functions unchanged.
+--                          Previous version: rollback/LOV_APX/v054/
+--               2026-12-16 Claude Code 056 SPSS8957: new LOV_DECLARATION_STATUS_NAMES (PU DCLTN_STA record group
+--                          DCLN_STA: DISTINCT DCLTN_STA_DESC, TO_CHAR(DCLTN_STA_CD) of DCLTN_TYPE_CD 1 ORDER BY
+--                          DCLTN_STA_DESC -> Select List, D = DCLTN_STA_DESC, R = DCLTN_STA_CD). Existing functions unchanged.
+--                          Previous version: rollback/LOV_APX/v055/
+--               2026-12-16 Claude Code 057 SPSS8958: LOV_BROKERS P_IMPR_ITEM optional (DEFAULT NULL = no importer
+--                          filter; SPSS8958 LOV form LOV_BRKR has no importer). Other functions unchanged.
+--                          Previous version: rollback/LOV_APX/v056/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '052';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '057';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
    V_PACKAGE_NAME      VARCHAR2 (50) := 'LOV_APX';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '15-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '16-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -814,6 +836,48 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         WHERE PORT_CD = :PORT, populates the list P_GROUP_ID) (version 052). P_PORT_ITEM = the port item.
     --         D = GRP_NAME, R = GRP_ID (text, never TO_NUMBER).
     FUNCTION LOV_PORT_DECLARATION_GROUPS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8951 P_LIC_NBR.KEY-LISTVAL / BRKR_B -> LOV form LOV_BRKR (no importer: PORT_CD, LIC_TYPE, LIC_NBR;
+    --         BRKR_MSTR of the port or 99) or LOV_BRKR_IMPR (importer chosen: BRKIMPS of the port / importer / licence)
+    --         (version 053). P_PORT_ITEM = the port item, P_DEFAULT_PORT_ITEM = used when it is empty,
+    --         P_LIC_TYPE_ITEM = licence type item, P_IMPR_ITEM = importer item (optional filter).
+    --         R = D = LIC_NBR (text), BRKR_NAME (Additional Output), LIC_TYPE.
+    FUNCTION LOV_BROKERS (P_PORT_ITEM         IN VARCHAR2,
+                          P_DEFAULT_PORT_ITEM IN VARCHAR2,
+                          P_LIC_TYPE_ITEM     IN VARCHAR2,
+                          P_IMPR_ITEM         IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8951 P_IMPR_NBR.KEY-LISTVAL / IMPR_NBR_B -> LOV form LOV_IMPR (no licence: importers of the port)
+    --         or LOV_BRKR_IMPR (licence type + number chosen: the importers of the broker in BRKIMPS) (version 053).
+    --         R = D = IMPR_NBR (text), ARBC_IMPR_NAME (Additional Output).
+    FUNCTION LOV_BROKER_IMPORTERS (P_PORT_ITEM         IN VARCHAR2,
+                                   P_DEFAULT_PORT_ITEM IN VARCHAR2,
+                                   P_LIC_TYPE_ITEM     IN VARCHAR2,
+                                   P_LIC_NBR_ITEM      IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8952 DCLTN_NBR.KEY-LISTVAL / LOV_DECLT_NBR -> PU CHECK_LIST_VAL -> LOV form LOV_DCLTN (PORT_CD =
+    --         :PARAMETER.P_CURR_PORT_CD, ONLY_IMP_OR_EXP = :DCLTN_TYPE; 1 = DCLTN_TYPE_CD IN (1, 2), 2 = IN (3, 4, 5, 6))
+    --         (version 054). P_PORT_ITEM = the port item (empty = every port), P_DIRECTION_ITEM = 1 import / 2 export.
+    --         R = D = DCLTN_NBR (text), DCLTN_ISN / DCLTN_DT (Hijri text) = Additional Outputs, TYPE_NAME,
+    --         DCLTN_STA_DESC, IMPR_NAME. ORDER BY DCLTN_DT DESC, DCLTN_NBR DESC as the LOV form.
+    FUNCTION LOV_DIRECTION_DECLARATIONS (P_PORT_ITEM      IN VARCHAR2,
+                                         P_DIRECTION_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8953 P_USER_ID.KEY-LISTVAL / P_USER_LOV -> LOV form LOV_INSPECTORS (block INSPTR_GRPS WHERE PORT_CD /
+    --         GRP_ID NVL (not passed = all), REC_STATUS = :P_REC_STATUS (1); USR_ANAME by SC_USERS USER_ID)
+    --         (version 055). R = D = USER_ID, USR_ANAME (:GLOBAL.USR_ANAME = Additional Output). One row per user
+    --         (a user may be in several groups / ports).
+    FUNCTION LOV_INSPECTORS
+       RETURN VARCHAR2;
+
+    -- Source: SPSS8957 PU DCLTN_STA (record group DCLN_STA populating the List Item P_DCLTN_STA: SELECT DISTINCT
+    --         DCLTN_STA_DESC, TO_CHAR(DCLTN_STA_CD) FROM DCLTN_STATUS WHERE DCLTN_TYPE_CD = 1 ORDER BY DCLTN_STA_DESC)
+    --         (version 056). Select List: D = DCLTN_STA_DESC, R = DCLTN_STA_CD.
+    FUNCTION LOV_DECLARATION_STATUS_NAMES (P_DECLARATION_TYPE IN VARCHAR2)
        RETURN VARCHAR2;
 END LOV_APX;
 /
@@ -2093,6 +2157,89 @@ AS
               || ' WHERE dg.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
               || ' ORDER BY dg.grp_id';
     END LOV_PORT_DECLARATION_GROUPS;
+
+    FUNCTION LOV_BROKERS (P_PORT_ITEM         IN VARCHAR2,
+                          P_DEFAULT_PORT_ITEM IN VARCHAR2,
+                          P_LIC_TYPE_ITEM     IN VARCHAR2,
+                          P_IMPR_ITEM         IN VARCHAR2 DEFAULT NULL)
+       RETURN VARCHAR2
+    IS
+       v_port VARCHAR2 (400) := 'NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', ' || BIND_VARIABLE (P_DEFAULT_PORT_ITEM) || ')';
+       v_type VARCHAR2 (200) := BIND_VARIABLE (P_LIC_TYPE_ITEM);
+       -- version 057: P_IMPR_ITEM optional (SPSS8958 has no importer item): no importer = every broker of the port
+       v_impr VARCHAR2 (200) := CASE WHEN P_IMPR_ITEM IS NULL THEN 'NULL' ELSE BIND_VARIABLE (P_IMPR_ITEM) END;
+    BEGIN
+       RETURN    c_lov_select || 'TO_CHAR(bm.lic_nbr) d, TO_CHAR(bm.lic_nbr) r, bm.brkr_name, bm.lic_type'
+              || ' FROM brkr_mstr bm'
+              || ' WHERE (bm.port_cd = ' || v_port || ' OR bm.port_cd = 99)'
+              || ' AND bm.lic_type = NVL(' || v_type || ', bm.lic_type)'
+              || ' AND (' || v_impr || ' IS NULL OR (bm.port_cd, bm.lic_type, bm.lic_nbr) IN'
+              || ' (SELECT bi.port_cd_brkr, bi.lic_type, bi.lic_nbr FROM brkimps bi'
+              || ' WHERE bi.port_cd = ' || v_port || ' AND bi.impr_nbr = ' || v_impr || '))'
+              || ' ORDER BY bm.lic_nbr';
+    END LOV_BROKERS;
+
+    FUNCTION LOV_BROKER_IMPORTERS (P_PORT_ITEM         IN VARCHAR2,
+                                   P_DEFAULT_PORT_ITEM IN VARCHAR2,
+                                   P_LIC_TYPE_ITEM     IN VARCHAR2,
+                                   P_LIC_NBR_ITEM      IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_port VARCHAR2 (400) := 'NVL(' || BIND_VARIABLE (P_PORT_ITEM) || ', ' || BIND_VARIABLE (P_DEFAULT_PORT_ITEM) || ')';
+       v_type VARCHAR2 (200) := BIND_VARIABLE (P_LIC_TYPE_ITEM);
+       v_nbr  VARCHAR2 (200) := BIND_VARIABLE (P_LIC_NBR_ITEM);
+    BEGIN
+       RETURN    c_lov_select || 'TO_CHAR(im.impr_nbr) d, TO_CHAR(im.impr_nbr) r, im.arbc_impr_name'
+              || ' FROM importers im'
+              || ' WHERE im.port_cd = ' || v_port
+              || ' AND (' || v_type || ' IS NULL OR ' || v_nbr || ' IS NULL OR im.impr_nbr IN'
+              || ' (SELECT bi.impr_nbr FROM brkimps bi WHERE bi.port_cd = ' || v_port
+              || ' AND bi.lic_type = ' || v_type || ' AND bi.lic_nbr = ' || v_nbr || '))'
+              || ' ORDER BY im.impr_nbr';
+    END LOV_BROKER_IMPORTERS;
+
+    FUNCTION LOV_DIRECTION_DECLARATIONS (P_PORT_ITEM      IN VARCHAR2,
+                                         P_DIRECTION_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+       v_port VARCHAR2 (200) := BIND_VARIABLE (P_PORT_ITEM);
+       v_dir  VARCHAR2 (200) := 'NVL(' || BIND_VARIABLE (P_DIRECTION_ITEM) || ', ''0'')';
+    BEGIN
+       RETURN    c_lov_select || 'TO_CHAR(d.dcltn_nbr) d, TO_CHAR(d.dcltn_nbr) r, TO_CHAR(d.dcltn_isn) dcltn_isn, '
+              || HIJRI_TEXT_SQL ('d.dcltn_dt') || ' dcltn_dt, dt.type_name, ds.dcltn_sta_desc,'
+              || ' NVL(imp.arbc_impr_name, ''غير معروف'') impr_name'
+              || ' FROM declarations d, dcltn_types dt, dcltn_status ds, importers imp'
+              || ' WHERE d.port_cd = NVL(' || v_port || ', d.port_cd)'
+              || ' AND ((' || v_dir || ' = ''1'' AND d.dcltn_type_cd IN (1, 2))'
+              || ' OR (' || v_dir || ' = ''2'' AND d.dcltn_type_cd IN (3, 4, 5, 6))'
+              || ' OR ' || v_dir || ' NOT IN (''1'', ''2''))'
+              || ' AND dt.type_id (+) = d.dcltn_type_cd'
+              || ' AND ds.dcltn_sta_cd (+) = d.dcltn_sta_cd AND ds.dcltn_type_cd (+) = d.dcltn_type_cd'
+              || ' AND imp.port_cd (+) = d.port_cd'
+              || ' AND imp.impr_nbr (+) = CASE WHEN d.dcltn_type_cd IN (1, 2) THEN d.impr_nbr ELSE d.agent_nbr END'
+              || ' ORDER BY d.dcltn_dt DESC, d.dcltn_nbr DESC';
+    END LOV_DIRECTION_DECLARATIONS;
+
+    -- Source: SPSS8953 LOV form LOV_INSPECTORS (see the spec, version 055)
+    FUNCTION LOV_INSPECTORS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'u.user_id d, u.user_id r, MAX(u.usr_aname) usr_aname FROM sc_users u'
+              || ' WHERE EXISTS (SELECT 1 FROM insptr_grps g WHERE g.user_id = u.user_id AND g.rec_status = 1)'
+              || ' GROUP BY u.user_id'
+              || ' ORDER BY u.user_id';
+    END LOV_INSPECTORS;
+
+    -- Source: SPSS8957 PU DCLTN_STA (see the spec, version 056)
+    FUNCTION LOV_DECLARATION_STATUS_NAMES (P_DECLARATION_TYPE IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'DISTINCT ds.dcltn_sta_desc d, TO_CHAR(ds.dcltn_sta_cd) r FROM dcltn_status ds'
+              || ' WHERE ds.dcltn_type_cd = ' || DBMS_ASSERT.ENQUOTE_LITERAL (P_DECLARATION_TYPE)
+              || ' ORDER BY ds.dcltn_sta_desc';
+    END LOV_DECLARATION_STATUS_NAMES;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT LOV_APX.PKG_VERSION FROM dual;)

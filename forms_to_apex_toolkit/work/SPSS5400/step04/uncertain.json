@@ -1,0 +1,14 @@
+[
+ "DA action client-side condition p_client_condition_type EQUALS / p_client_condition_element / p_client_condition_expression (Submit EXECUTE_QUERY only when P2110_MFST_EXISTS = Y; not in f345 / f202604)",
+ "DA client-side condition p_triggering_condition_type / p_triggering_expression (not in f345)",
+ "IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog",
+ "NATIVE_FORM region Editable (u) without a NATIVE_FORM_DML process: fetch only, the typed keys enterable",
+ "NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)",
+ "Popup LOV p_attribute_04 Manual Entry Y / p_attribute_05 Search As You Type Y (f202604 shows 04 N / 05 Y; the unique Forms keys BL_SEQ / ITEM_SEQ are also typed)",
+ "Popup LOV p_attribute_10 Additional Outputs COLUMN:ITEM,... (21.2 plugin attribute 10 confirmed in apex_21.2 f4411.sql; not used in f345 / f202604)",
+ "Tabs Container CG_TAB_1 (REGION_TABS) with Form region items placed in its static tab regions (p_item_plug_id = tab, p_item_source_plug_id = the Form region)",
+ "p_read_only_when2 => PLSQL with p_read_only_when_type => EXPRESSION (f345 shows the pattern only for p_display_when)",
+ "region display condition EXPRESSION + p_plug_display_when_cond2 PLSQL (tab pages of SPSS2110)",
+ "shared LOV p_source_type 'FUNC_BODY_RETURNING_SQL' with the function body in p_lov_query (no function-body LOV in f345 or the real 21.2 export f202604; p_function_body_language left out = PL/SQL)",
+ "wwv_flow_api.create_message (Text Message; f345 has none; IMPR1110 / IMPR1120 / IMPR1140 use it) - p_message_language ar-sa"
+]

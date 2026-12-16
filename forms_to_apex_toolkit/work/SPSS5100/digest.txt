@@ -4,18 +4,18 @@ CANVASES: LSIDE, EDI_MSG, TITLE, TOOLBAR, CG$PAGE_1, CG$TAB_9(tab:CG$TAB_PAGE_9,
 
 # BLOCKS  (flags I/U/D/Q = insert / update / delete / query allowed; items: type db req flags canvas lov)
 BLOCK SEA_DLVY_ORDERS src=SEA_DLVY_ORDERS rows=1 IUDQ where=- order=ORDER BY DO_ISS_DT DESC       ,DO_NBR DESC
-  L_SD_STATS_TYPE_CD | Text Item(3) | db=N req=N  | -/- | lov=- | نوع البيان الإحصائي
-  L_SD_BRKR_PORT_CD | Text Item(4) | db=N req=N  | -/- | lov=- | جمرك رخصة المخلص
-  L_SD_LIC_TYPE | Text Item(2) | db=N req=N  | -/- | lov=- | نوع رخصة المخلص
+  L_SD_STATS_TYPE_CD | Text Item(Number3) | db=N req=N  | -/- | lov=- | نوع البيان الإحصائي
+  L_SD_BRKR_PORT_CD | Text Item(Number4) | db=N req=N  | -/- | lov=- | جمرك رخصة المخلص
+  L_SD_LIC_TYPE | Text Item(Number2) | db=N req=N  | -/- | lov=- | نوع رخصة المخلص
   PORT_CD | Text Item(Number4) | db=Y req=Y iq | CG$PAGE_1/- | lov=CGFK$SEA_DLVY_ORDERS_PORT_CD | رمـــز الجمـــرك
-  PORT_CD2 | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
-  PORT_NAME | Text Item(40) | db=N req=N iuq | CG$PAGE_1/- | lov=- | 
-  DO_ISS_LOC_CD | List Item | db=Y req=Y iuq | CG$PAGE_1/- | lov=- | مكان اصدار الاذن init=1
+  PORT_CD2 | Push Button | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  PORT_NAME | Text Item(40) | db=N req=N q!e | CG$PAGE_1/- | lov=- | 
+  DO_ISS_LOC_CD | List Item | db=Y req=Y iuq!e | CG$PAGE_1/- | lov=- | مكان اصدار الاذن init=1
       list 1 = منطقة الشحن بجمرك وصول الباخرة
       list 2 = منطقة الأيداع
       list 3 = الجمرك النهائي لترسيم بضائع منقولة
-  L_STL_DEST_PORT_CD | Text Item(4) | db=N req=N  | -/- | lov=- | رمز جمرك الوصول
-  TVM_VSSL_MFST_TYPE | Text Item(Number2) | db=N req=N  | -/- | lov=- | نوع المانفيست init=1
+  L_STL_DEST_PORT_CD | Text Item(Number4) | db=N req=N  | -/- | lov=- | رمز جمرك الوصول
+  TVM_VSSL_MFST_TYPE | List Item | db=N req=N  | -/- | lov=- | نوع المانفيست init=1
       list 1 = 1
       list 2 = 2
       list 3 = 3
@@ -23,56 +23,56 @@ BLOCK SEA_DLVY_ORDERS src=SEA_DLVY_ORDERS rows=1 IUDQ where=- order=ORDER BY DO_
       list 5 = 5
       list 6 = 6
       list 7 = 7
-  AGNT_STATUS_CD | Text Item(2) | db=N req=N  | -/- | lov=- | حالة وكيل الشحن
-  BRKR_PORT_CD | Text Item(4) | db=N req=N  | -/- | lov=- | ميناء رخصة المخلص
-  LIC_TYPE | Text Item(8) | db=N req=N  | -/- | lov=- | نوع رخصة المخلص
-  BO_IMPR_NBR | Text Item(11) | db=N req=N  | -/- | lov=- | مسلسل المستورد
+  AGNT_STATUS_CD | Text Item(Number2) | db=N req=N  | -/- | lov=- | حالة وكيل الشحن
+  BRKR_PORT_CD | Text Item(Number4) | db=N req=N  | -/- | lov=- | ميناء رخصة المخلص
+  LIC_TYPE | Text Item(Number8) | db=N req=N  | -/- | lov=- | نوع رخصة المخلص
+  BO_IMPR_NBR | Text Item(Number11) | db=N req=N  | -/- | lov=- | مسلسل المستورد
   VSSL_STD_NAME | Text Item(100) | db=N req=N  | -/- | lov=- | اسم قياسي للباخرة
   SHPG_AGNT_NBR | Text Item(Number5) | db=Y req=Y iq | CG$PAGE_1/- | lov=CGFK$SEA_DLVY_ORDERS_SHPG_AGNT | وكيل الشحن
-  SHPG_AGNT_NBR2 | Text Item() | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
-  AGNT_ARBC_NAME | Text Item(200) | db=N req=N iuq | CG$PAGE_1/- | lov=- | 
-  DO_NBR | Text Item(11) | db=Y req=N iq | CG$PAGE_1/- | lov=- | رقم اذن التسليم
-  DO_LOV_BUT | Text Item(2) | db=N req=Y iuq | CG$PAGE_1/- | lov=- | 
-  DO_ISS_DT | Text Item() | db=Y req=Y iq | CG$PAGE_1/- | lov=- | تاريخه
-  MFST_PORT_CD | Text Item(4) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=CGFK$SEA_DLVY_ORDERS_MFST_PORT | جمرك الاصدار init=30
-  MFST_PORT_CD2 | Text Item() | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
-  VSSL_PORT_NAME | Text Item(40) | db=N req=N iu | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
-  VYG_NBR | Text Item(11) | db=N req=N  | -/- | lov=- | رقم الرحلة
-  UB_VYG_NBR | Text Item(Number) | db=N req=N iq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | رقم الرحلة
-  VYG_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
-  UB_VYG_DT | Text Item() | db=N req=N iq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | تاريخ الرحلة
-  VYG_DT | Text Item(Date) | db=N req=N  | -/- | lov=- | تاريخ الرحلة
-  VYG_ARVL_DT | Text Item() | db=N req=N  | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | تاريخ الوصول
-  VYG_UNLD_DT | Text Item() | db=N req=N  | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | تاريخ التفريغ
-  VYG_MFST_NBR | Text Item(11) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | مانفيست النقل
-  VYG_MFST_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
-  VYG_MFST_DT | Text Item() | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | تاريخه
-  VYG_SRC_PORT_NAME | Text Item(40) | db=N req=N iuq | -/- | lov=- | 
-  TVM_VSSL_MFST_NBR | Text Item(7) | db=N req=N  | -/- | lov=- | مانفيست الباخرة
-  TVM_VSSL_MFST_DT | Text Item() | db=N req=N  | -/- | lov=- | تاريخه
+  SHPG_AGNT_NBR2 | Push Button | db=Y req=N iuq | CG$PAGE_1/- | lov=- | 
+  AGNT_ARBC_NAME | Text Item(200) | db=N req=N q!e | CG$PAGE_1/- | lov=- | 
+  DO_NBR | Text Item(Number11) | db=Y req=Y iq | CG$PAGE_1/- | lov=- | رقم اذن التسليم
+  DO_LOV_BUT | Push Button | db=N req=Y iuq | CG$PAGE_1/- | lov=- | 
+  DO_ISS_DT | Text Item(Datetime10) | db=Y req=Y iq | CG$PAGE_1/- | lov=- | تاريخه
+  MFST_PORT_CD | Text Item(Number4) | db=Y req=Y iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=CGFK$SEA_DLVY_ORDERS_MFST_PORT | جمرك الاصدار init=30
+  MFST_PORT_CD2 | Push Button | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
+  VSSL_PORT_NAME | Text Item(40) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
+  VYG_NBR | Text Item(Number11) | db=N req=N  | -/- | lov=- | رقم الرحلة
+  UB_VYG_NBR | Text Item(Number200) | db=N req=N iq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | رقم الرحلة
+  VYG_LOV_BUT | Push Button | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
+  UB_VYG_DT | Text Item(Datetime10) | db=N req=N iq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | تاريخ الرحلة
+  VYG_DT | Text Item(Date10) | db=N req=N  | -/- | lov=- | تاريخ الرحلة
+  VYG_ARVL_DT | Text Item(Datetime10) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | تاريخ الوصول
+  VYG_UNLD_DT | Text Item(Datetime10) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | تاريخ التفريغ
+  VYG_MFST_NBR | Text Item(Number11) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | مانفيست النقل
+  VYG_MFST_LOV_BUT | Push Button | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | 
+  VYG_MFST_DT | Text Item(Datetime10) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_1 | lov=- | تاريخه
+  VYG_SRC_PORT_NAME | Text Item(40) | db=N req=N !e | -/- | lov=- | 
+  TVM_VSSL_MFST_NBR | Text Item(Number7) | db=N req=N  | -/- | lov=- | مانفيست الباخرة
+  TVM_VSSL_MFST_DT | Text Item(Date10) | db=N req=N  | -/- | lov=- | تاريخه
   MFST_NBR | Text Item(Number7) | db=Y req=Y iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | رقم المانفيست
-  VSSL_MFSL_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
-  MFST_DT | Text Item() | db=Y req=Y iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | تاريخ المانفيست
-  SUBMIT_BUT | Text Item(8) | db=N req=N  | -/- | lov=- | تقديم للمراجعة
-  REFUSE_BUT | Text Item(8) | db=N req=N  | -/- | lov=- | رفض الاذن
-  DO_STA_CD | List Item | db=Y req=Y iuq | CG$TAB_1/CG$TAB_PAGE_3 | lov=- | حالة الاذن init=1
+  VSSL_MFSL_LOV_BUT | Push Button | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
+  MFST_DT | Text Item(Datetime10) | db=Y req=Y iuq!e | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | تاريخ المانفيست
+  SUBMIT_BUT | Push Button | db=N req=N  | -/- | lov=- | تقديم للمراجعة
+  REFUSE_BUT | Push Button | db=N req=N  | -/- | lov=- | رفض الاذن
+  DO_STA_CD | List Item | db=Y req=Y iuq!e | CG$TAB_1/CG$TAB_PAGE_3 | lov=- | حالة الاذن init=1
       list 1 = مرحلة تعبئة البيانات
       list 2 = معروض على قسم المانفيست للمراجعة
       list 3 = مرفوض و معاد للتعديل
       list 4 = اذن التسليم مقبول ومنتهى
       list 5 = الاذن ملغي لتعديل بياناته الرئيسية
-  CLRNC_DT | Text Item() | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_3 | lov=- | تاريخ الفسح
-  DCLTN_NBR | Text Item(Number11) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | رقم البيان
-  DCLTN_DT | Text Item() | db=N req=N q | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | تاريخه
-  DCLTN_ISN | Text Item(Number11) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | رقم مبدئي
-  L_SD_STATS_NBR | Text Item(Number11) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | رقم البيان
-  L_SD_STATS_DT | Text Item(Date) | db=N req=N  | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | تاريخه
-  STATS_DCLTN_ISN | Text Item(Number11) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | رقم مبدئي
-  NEW_DO_NBR | Text Item(Number11) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_6 | lov=- | الرقم الجديد لإذن التسليم
-  NEW_DO_ISS_DT | Text Item() | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_6 | lov=- | التاريخ الجديد لإذن التسليم
-  EDI_ACCOUNT_ID | Text Item(4) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_7 | lov=- | رمــــز مستخدم التبـــــــــــادل الإلكترونـــــــــي
-  EDI_DOC_REF_NBR | Text Item(14) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_7 | lov=- | الرقم المرجعي للتبادل الإلكتروني لإذن التسليم
-  EDI_STA_CD | List Item | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_7 | lov=- | حالـــة التبــــــادل الإلكترونـــــــي لإذن التسليم
+  CLRNC_DT | Text Item(Datetime10) | db=Y req=N iuq!e | CG$TAB_1/CG$TAB_PAGE_3 | lov=- | تاريخ الفسح
+  DCLTN_NBR | Text Item(Number11) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | رقم البيان
+  DCLTN_DT | Text Item(Datetime10) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | تاريخه
+  DCLTN_ISN | Text Item(Number11) | db=Y req=N iuq!e | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | رقم مبدئي
+  L_SD_STATS_NBR | Text Item(Number11) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | رقم البيان
+  L_SD_STATS_DT | Text Item(Date10) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | تاريخه
+  STATS_DCLTN_ISN | Text Item(Number11) | db=Y req=N iuq!e | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | رقم مبدئي
+  NEW_DO_NBR | Text Item(Number11) | db=Y req=N iuq!e | CG$TAB_1/CG$TAB_PAGE_6 | lov=- | الرقم الجديد لإذن التسليم
+  NEW_DO_ISS_DT | Text Item(Datetime10) | db=Y req=N iuq!e | CG$TAB_1/CG$TAB_PAGE_6 | lov=- | التاريخ الجديد لإذن التسليم
+  EDI_ACCOUNT_ID | Text Item(4) | db=Y req=N iuq!e | CG$TAB_1/CG$TAB_PAGE_7 | lov=- | رمــــز مستخدم التبـــــــــــادل الإلكترونـــــــــي
+  EDI_DOC_REF_NBR | Text Item(14) | db=Y req=N iuq!e | CG$TAB_1/CG$TAB_PAGE_7 | lov=- | الرقم المرجعي للتبادل الإلكتروني لإذن التسليم
+  EDI_STA_CD | List Item | db=N req=N iu!e | CG$TAB_1/CG$TAB_PAGE_7 | lov=- | حالـــة التبــــــادل الإلكترونـــــــي لإذن التسليم
       list 0 = مستلم و مقبول الكترونيا
       list 1 = مقبول الكترونيا
       list 2 = تمت معالجته الكترونيا
@@ -87,26 +87,26 @@ BLOCK SEA_DLVY_ORDERS src=SEA_DLVY_ORDERS rows=1 IUDQ where=- order=ORDER BY DO_
       list 11 = وصلت جزئيا الجاف-جزء لم يصل
       list 12 = لم يصل للجاف
       list 13 = ايقاف رسالة ال EDI
-  VM_SHIP_CD | Text Item(Number11) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | الباخـــــرة
-  VSSL_ARBC_NAME | Text Item(100) | db=N req=N iu | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
-  ACCPT_BUT | Text Item(8) | db=N req=N  | -/- | lov=- | اعتماد الاذن
-  CNCL_ACPT_BUT | Text Item(8) | db=N req=N  | -/- | lov=- | الغاء الاعتماد
-  VM_VYG_NBR | Text Item(15) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | الرحــــــلة
-  VM_ARRVL_DT | Text Item() | db=N req=N q | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | تاريخ الوصول
-  VM_UNLD_DT | Text Item() | db=N req=N q | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | تاريخ التفريغ
-  OWNER_NBR | Text Item(5) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | مالك البضاعة
-  BO_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
-  OWNER_NAME | Text Item(200) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
-  IMPR_NBR | Text Item(11) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | مستورد رقم
-  IMPR_LOV | Text Item(2) | db=N req=Y iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
+  VM_SHIP_CD | Text Item(Number11) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | الباخـــــرة
+  VSSL_ARBC_NAME | Text Item(100) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
+  ACCPT_BUT | Push Button | db=N req=N  | -/- | lov=- | اعتماد الاذن
+  CNCL_ACPT_BUT | Push Button | db=N req=N  | -/- | lov=- | الغاء الاعتماد
+  VM_VYG_NBR | Text Item(15) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | الرحــــــلة
+  VM_ARRVL_DT | Text Item(Datetime10) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | تاريخ الوصول
+  VM_UNLD_DT | Text Item(Datetime10) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | تاريخ التفريغ
+  OWNER_NBR | Text Item(Number5) | db=Y req=Y iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | مالك البضاعة
+  BO_LOV_BUT | Push Button | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
+  OWNER_NAME | Text Item(200) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
+  IMPR_NBR | Text Item(Number11) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | مستورد رقم
+  IMPR_LOV | Push Button | db=N req=Y iuq | CG$TAB_1/CG$TAB_PAGE_2 | lov=- | 
   PORT_CNTRCTR_CD | Text Item(3) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | متعهد التفريغ
-  PORT_CNTRCTR_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | 
-  L_PC_PORT_CNTRCTR_ANAME | Text Item(50) | db=N req=N iu | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | 
+  PORT_CNTRCTR_LOV_BUT | Push Button | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | 
+  L_PC_PORT_CNTRCTR_ANAME | Text Item(50) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | 
   DSCHRG_AREA_CD | Text Item(Number4) | db=Y req=N iuq | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | منطقة التفريغ
-  DSCHRG_AREA_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | 
-  L_DA_DSCHRG_AREA_ANAME | Text Item(50) | db=N req=N iu | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | 
-  VM_SHPG_AGNT_NBR | Text Item(5) | db=N req=N  | -/- | lov=- | رقم وكيل الشحن
-  MFST_TYPE | Text Item(Number2) | db=Y req=N  | -/- | lov=- | نوع المانفيست init=1
+  DSCHRG_AREA_LOV_BUT | Push Button | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | 
+  L_DA_DSCHRG_AREA_ANAME | Text Item(50) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_8 | lov=- | 
+  VM_SHPG_AGNT_NBR | Text Item(Number5) | db=N req=N  | -/- | lov=- | رقم وكيل الشحن
+  MFST_TYPE | List Item | db=Y req=N  | -/- | lov=- | نوع المانفيست init=1
       list 1 = 1
       list 2 = 2
       list 3 = 3
@@ -114,12 +114,12 @@ BLOCK SEA_DLVY_ORDERS src=SEA_DLVY_ORDERS rows=1 IUDQ where=- order=ORDER BY DO_
       list 5 = 5
       list 6 = 6
       list 7 = 7
-  DCLTN_STA_CD | Text Item(Number3) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | حالة البيان
-  DCLTN_STA_DESC | Text Item(100) | db=N req=N iu | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | 
-  LIC_NBR | Text Item(Number7) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | المخلص
-  BRKR_NAME | Text Item(200) | db=N req=N iu | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | 
-  LAST_DCLTN_ISN | Text Item(11) | db=Y req=N  | -/- | lov=- | Last Dcltn Isn
-  L_SD_STATS_STATUS | List Item | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | حالة البيان init=1
+  DCLTN_STA_CD | Text Item(Number3) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | حالة البيان
+  DCLTN_STA_DESC | Text Item(100) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | 
+  LIC_NBR | Text Item(Number7) | db=N req=N q!e | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | المخلص
+  BRKR_NAME | Text Item(200) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_4 | lov=- | 
+  LAST_DCLTN_ISN | Text Item(Number11) | db=Y req=N  | -/- | lov=- | Last Dcltn Isn
+  L_SD_STATS_STATUS | List Item | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | حالة البيان init=1
       list 1 = مرحلة تسجيل قيد الترانزيت
       list 2 = تحت الإنشاء
       list 3 = تفتيش ومعاينة
@@ -132,27 +132,27 @@ BLOCK SEA_DLVY_ORDERS src=SEA_DLVY_ORDERS rows=1 IUDQ where=- order=ORDER BY DO_
       list 10 = منتهي بمعرفة الجمرك
       list 12 = معروض على مكتب التعليمات
       list 13 = مرحلة انتظار الأقسام المختصة
-  L_SD_LIC_NBR | Text Item(Number7) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | المخلص
-  L_BKM_SD_BRKR_NAME | Text Item(200) | db=N req=N iuq | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | 
+  L_SD_LIC_NBR | Text Item(Number7) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | المخلص
+  L_BKM_SD_BRKR_NAME | Text Item(200) | db=N req=N !e | CG$TAB_1/CG$TAB_PAGE_5 | lov=- | 
 BLOCK SEA_DLVY_ITEMS src=SEA_DLVY_ITEMS rows=1 IDQ where=- order=ORDER BY PRCSD_ITEM_SEQ
-  VC_CNTNR_TYPE_CD | Text Item(3) | db=N req=N  | -/- | lov=- | رمز نوع الحاوية
-  VB_SHPG_AGNT_NBR2 | Text Item(5) | db=N req=N  | -/- | lov=- | رقم وكيل الشحن
-  VB_OWNER_NBR2 | Text Item(5) | db=N req=N  | -/- | lov=- | رقم المالك
-  VBI_CNTNR_SEQ | Text Item(5) | db=N req=N  | -/- | lov=- | مسلسل الحاوية
-  BA_MFST_TYPE | Text Item(2) | db=N req=N  | -/- | lov=- | Mfst Type init=1
-  BA_MFST_NBR | Text Item(7) | db=N req=N  | -/- | lov=- | رقم المانفيست
-  BA_MFST_DT | Text Item() | db=N req=N  | -/- | lov=- | تاريخ المانفيست
-  L_SRI_MFST_TYPE | Text Item(2) | db=N req=N  | -/- | lov=- | Mfst Type init=1
-  L_SRI_MFST_NBR | Text Item(7) | db=N req=N  | -/- | lov=- | رقم المانفست
-  L_SRI_MFST_DT | Text Item() | db=N req=N  | -/- | lov=- | تاريخ المانفيست
-  L_SRI_BL_ITEM_SEQ | Text Item(5) | db=N req=N  | -/- | lov=- | م.صنف البوليصة
-  L_SRI_STRD_CNTNR_SEQ | Text Item(5) | db=N req=N  | -/- | lov=- | الحاوية
+  VC_CNTNR_TYPE_CD | Text Item(Number3) | db=N req=N  | -/- | lov=- | رمز نوع الحاوية
+  VB_SHPG_AGNT_NBR2 | Text Item(Number5) | db=N req=N  | -/- | lov=- | رقم وكيل الشحن
+  VB_OWNER_NBR2 | Text Item(Number5) | db=N req=N  | -/- | lov=- | رقم المالك
+  VBI_CNTNR_SEQ | Text Item(Number5) | db=N req=N  | -/- | lov=- | مسلسل الحاوية
+  BA_MFST_TYPE | Text Item(Number2) | db=N req=N  | -/- | lov=- | Mfst Type init=1
+  BA_MFST_NBR | Text Item(Number7) | db=N req=N  | -/- | lov=- | رقم المانفيست
+  BA_MFST_DT | Text Item(Date10) | db=N req=N  | -/- | lov=- | تاريخ المانفيست
+  L_SRI_MFST_TYPE | Text Item(Number2) | db=N req=N  | -/- | lov=- | Mfst Type init=1
+  L_SRI_MFST_NBR | Text Item(Number7) | db=N req=N  | -/- | lov=- | رقم المانفست
+  L_SRI_MFST_DT | Text Item(Date10) | db=N req=N  | -/- | lov=- | تاريخ المانفيست
+  L_SRI_BL_ITEM_SEQ | Text Item(Number5) | db=N req=N  | -/- | lov=- | م.صنف البوليصة
+  L_SRI_STRD_CNTNR_SEQ | Text Item(Number5) | db=N req=N  | -/- | lov=- | الحاوية
   PRCSD_ITEM_SEQ | Text Item(Number11) | db=Y req=N iq | CG$PAGE_1/- | lov=- | صنف الاذن
-  DI_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$PAGE_1/- | lov=- | 
+  DI_LOV_BUT | Push Button | db=N req=N iuq | CG$PAGE_1/- | lov=- | 
   BL_SEQ2 | Text Item(Number10) | db=Y req=N iq | CG$TAB_9/CG$TAB_PAGE_9 | lov=CGFK$SEA_DLVY_ITEMS_BL_SEQ2 | مسلسل البوليصة
-  BL_SEQ22 | Text Item() | db=Y req=N iuq | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | 
-  BL_NBR | Text Item(25) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | الرقم الأصلي
-  SHPMT_TYPE_CD | Text Item(Number3) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | نوع الارسالية init=1
+  BL_SEQ22 | Push Button | db=Y req=N iuq | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | 
+  BL_NBR | Text Item(25) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | الرقم الأصلي
+  SHPMT_TYPE_CD | List Item | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | نوع الارسالية init=1
       list 1 = حاوية كاملة (FCL)
       list 2 = حاوية مفلولة (LCL)
       list 3 = حاوية مجمعةعدة بوالص لمستفيد واحد (PCL)
@@ -163,56 +163,56 @@ BLOCK SEA_DLVY_ITEMS src=SEA_DLVY_ITEMS rows=1 IDQ where=- order=ORDER BY PRCSD_
       list 8 = حاويات فارغة
       list 9 = صب /شعير /فول صويا /ذره/بترول
       list 10 = ارسالية مواشي
-  BL_TOT_KG_WGT | Text Item(Number22) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | الوزن الأجمالي
-  VB_BL_CNTNRS_QTY | Text Item(Number5) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | عدد الحاويات
-  BL_TOT_ITEMS | Text Item(Number5) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | عدد الأصناف
-  BRKR_DO_NBR | Text Item() | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | إذن تسليم الوكيل
-  BRKR_DO_ISS_DT | Text Item() | db=N req=N  | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | تاريـــــخه
-  ITEM_SEQ2 | Text Item(Number5) | db=Y req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | مسلسل الصنف
-  BLI_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | 
-  ITEM_GDS_DESC | Text Item(200) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | الوصف
-  DLVRD_QTY | Text Item(Number18) | db=Y req=N iuq | -/- | lov=- | الكمية المسلمة
-  MFST_NBR | Text Item(7) | db=Y req=N  | -/- | lov=- | رقم المانفيست
+  BL_TOT_KG_WGT | Text Item(Number22) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | الوزن الأجمالي
+  VB_BL_CNTNRS_QTY | Text Item(Number5) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | عدد الحاويات
+  BL_TOT_ITEMS | Text Item(Number5) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | عدد الأصناف
+  BRKR_DO_NBR | Text Item() | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | إذن تسليم الوكيل
+  BRKR_DO_ISS_DT | Text Item(Datetime10) | db=N req=N  | CG$TAB_9/CG$TAB_PAGE_9 | lov=- | تاريـــــخه
+  ITEM_SEQ2 | Text Item(Number5) | db=Y req=N iq!e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | مسلسل الصنف
+  BLI_LOV_BUT | Push Button | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | 
+  ITEM_GDS_DESC | Text Item(200) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | الوصف
+  DLVRD_QTY | Text Item(Number18) | db=Y req=N !e | -/- | lov=- | الكمية المسلمة
+  MFST_NBR | Text Item(Number7) | db=Y req=N  | -/- | lov=- | رقم المانفيست
   EXIT_REQ_NBR | Text Item(Number7) | db=Y req=N iq | CG$TAB_9/CG$TAB_PAGE_11 | lov=CGFK$SEA_DLVY_ITEMS_EXIT_REQ_N | طلب الاخراج
-  EXIT_REQ_NBR2 | Text Item() | db=Y req=N iuq | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | 
-  EXIT_REQ_DT | Text Item() | db=Y req=N iq | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | تاريخ الاخراج
+  EXIT_REQ_NBR2 | Push Button | db=Y req=N iuq | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | 
+  EXIT_REQ_DT | Text Item(Datetime10) | db=Y req=N iq!e | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | تاريخ الاخراج
   OUT_ITEM_SEQ | Text Item(Number5) | db=Y req=N iq | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | مسلسل الصنف
-  BA_OUT_ITEM_LOV_BUT | Text Item(2) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | 
-  L_OTI_OUT_PKGS_QTY | Text Item(Number18) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | الكمية المسلمة
-  L_OTI_OUT_PKGS_WGT | Text Item(Number18) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | الوزن المسلم
-  L_OTI_STRG_REQ_NBR | Text Item(Number7) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | طلب التخزين
-  L_OTI_STRG_REQ_DT | Text Item() | db=N req=N q | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | تاريخ التخزين
-  L_SRI_REPKG_REQ_NBR | Text Item(Number7) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | طلب التغليف
-  L_SRI_REPKG_REQ_DT | Text Item() | db=N req=N  | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | تاريخ التغليف
-  L_OTI_STRD_ITEM_SEQ | Text Item(5) | db=N req=N  | -/- | lov=- | م. الصنف بالتخزين
-  L_OTI_RSLTD_ITEM_SEQ | Text Item(5) | db=N req=N  | -/- | lov=- | م. باعادة التغليف
-  L_SRI_BL_SEQ | Text Item(10) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | مسلسل البوليصة
-  VB_BL_NBR | Text Item(25) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | رقمها الأصلي
-  BA_ORIGL_VSSL_CNTNR_SEQ | Text Item(Number5) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | الحاوية بالمانفيست
-  VC_CNTNR_MRK | Text Item(25) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | العلامة المميزة
-  BA_CNTNR_TYPE_CD | Text Item(Number3) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | نوع الحاوية
-  BA_CNTT_CNTNR_TYPE | Text Item(40) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | 
-  VBI_CNTNR_SEQ2 | Text Item(Number5) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | مسلسل الحاوية
-  CNTNR_MRK | Text Item(25) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | علاماتها
-  VC_CNTNR_TYPE_CD2 | Text Item(Number3) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | نوعها
-  L_CNTT_CNTNR_TYPE | Text Item(40) | db=N req=N iu | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | 
-  MFST_PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | جمرك اصدار المانفيست
-  VB_DLVRY_PORT_CD | Text Item(4) | db=N req=N  | -/- | lov=- | جمرك التسليم النهائي
-  VB_OWNER_NBR | Text Item(5) | db=N req=N  | -/- | lov=- | رقم المالك
-  VBI_ACTL_WGT | Text Item(Number18) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | الوزن
-  VBI_ACTL_QTY | Text Item(Number18) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | الكمية
-  ITEM_MARK | Text Item(22) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | علامة / شاسيه
-  VBI_PKG_TYPE_CD | Text Item(Number4) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | نوع الطرد
-  L_PT_PKG_TYPE_DESC | Text Item(60) | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | 
-  MFST_DT | Text Item() | db=Y req=N  | -/- | lov=- | تاريخ المانفيست
-  MFST_TYPE | Text Item(2) | db=Y req=N  | -/- | lov=CGDV$SEA_DLVY_ITEMS_MFST_TYPE | Mfst Type init=1
-  MFST_TYPE2 | Text Item() | db=Y req=N iuq | -/- | lov=- | 
-  VB_SHPG_AGNT_NBR | Text Item(5) | db=N req=N  | -/- | lov=- | رقم وكيل الشحن
-  DO_NBR | Text Item(11) | db=Y req=N  | -/- | lov=- | رقم اذن التسليم
-  DO_ISS_DT | Text Item() | db=Y req=N  | -/- | lov=- | تاريخ اصدار الأذن
-  DLVRD_WT | Text Item(Number18) | db=Y req=N iuq | -/- | lov=- | الوزن المسلم
-  SHPG_AGNT_NBR | Text Item(5) | db=Y req=N  | -/- | lov=- | رقم وكيل الشحن
-  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | جمرك التسجيل
+  BA_OUT_ITEM_LOV_BUT | Push Button | db=N req=N iuq | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | 
+  L_OTI_OUT_PKGS_QTY | Text Item(Number18) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | الكمية المسلمة
+  L_OTI_OUT_PKGS_WGT | Text Item(Number18) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | الوزن المسلم
+  L_OTI_STRG_REQ_NBR | Text Item(Number7) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | طلب التخزين
+  L_OTI_STRG_REQ_DT | Text Item(Datetime10) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | تاريخ التخزين
+  L_SRI_REPKG_REQ_NBR | Text Item(Number7) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | طلب التغليف
+  L_SRI_REPKG_REQ_DT | Text Item(Datetime10) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_11 | lov=- | تاريخ التغليف
+  L_OTI_STRD_ITEM_SEQ | Text Item(Number5) | db=N req=N  | -/- | lov=- | م. الصنف بالتخزين
+  L_OTI_RSLTD_ITEM_SEQ | Text Item(Number5) | db=N req=N  | -/- | lov=- | م. باعادة التغليف
+  L_SRI_BL_SEQ | Text Item(Number10) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | مسلسل البوليصة
+  VB_BL_NBR | Text Item(25) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | رقمها الأصلي
+  BA_ORIGL_VSSL_CNTNR_SEQ | Text Item(Number5) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | الحاوية بالمانفيست
+  VC_CNTNR_MRK | Text Item(25) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | العلامة المميزة
+  BA_CNTNR_TYPE_CD | Text Item(Number3) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | نوع الحاوية
+  BA_CNTT_CNTNR_TYPE | Text Item(40) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_12 | lov=- | 
+  VBI_CNTNR_SEQ2 | Text Item(Number5) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | مسلسل الحاوية
+  CNTNR_MRK | Text Item(25) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | علاماتها
+  VC_CNTNR_TYPE_CD2 | Text Item(Number3) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | نوعها
+  L_CNTT_CNTNR_TYPE | Text Item(40) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | 
+  MFST_PORT_CD | Text Item(Number4) | db=Y req=N  | -/- | lov=- | جمرك اصدار المانفيست
+  VB_DLVRY_PORT_CD | Text Item(Number4) | db=N req=N  | -/- | lov=- | جمرك التسليم النهائي
+  VB_OWNER_NBR | Text Item(Number5) | db=N req=N  | -/- | lov=- | رقم المالك
+  VBI_ACTL_WGT | Text Item(Number18) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | الوزن
+  VBI_ACTL_QTY | Text Item(Number18) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | الكمية
+  ITEM_MARK | Text Item(22) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | علامة / شاسيه
+  VBI_PKG_TYPE_CD | Text Item(Number4) | db=N req=N q!e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | نوع الطرد
+  L_PT_PKG_TYPE_DESC | Text Item(60) | db=N req=N !e | CG$TAB_9/CG$TAB_PAGE_10 | lov=- | 
+  MFST_DT | Text Item(Date10) | db=Y req=N  | -/- | lov=- | تاريخ المانفيست
+  MFST_TYPE | Text Item(Number2) | db=Y req=N  | -/- | lov=CGDV$SEA_DLVY_ITEMS_MFST_TYPE | Mfst Type init=1
+  MFST_TYPE2 | Push Button | db=Y req=N iuq | -/- | lov=- | 
+  VB_SHPG_AGNT_NBR | Text Item(Number5) | db=N req=N  | -/- | lov=- | رقم وكيل الشحن
+  DO_NBR | Text Item(Number11) | db=Y req=N  | -/- | lov=- | رقم اذن التسليم
+  DO_ISS_DT | Text Item(Date10) | db=Y req=N  | -/- | lov=- | تاريخ اصدار الأذن
+  DLVRD_WT | Text Item(Number18) | db=Y req=N !e | -/- | lov=- | الوزن المسلم
+  SHPG_AGNT_NBR | Text Item(Number5) | db=Y req=N  | -/- | lov=- | رقم وكيل الشحن
+  PORT_CD | Text Item(Number4) | db=Y req=N  | -/- | lov=- | جمرك التسجيل
 
 # LOVS / RECORD GROUPS
 LOV CGDV$SEA_DLVY_ITEMS_MFST_TYPE rg=CGDV$MFST_TYPES cols=RV_LOW_VALUE->SEA_DLVY_ITEMS.MFST_TYPE

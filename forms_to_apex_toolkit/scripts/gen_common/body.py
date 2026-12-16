@@ -697,6 +697,7 @@ def selfcheck(text):
                 + cic_amsg.check_export(text) + (lock_items.check(text) if hasattr(lock_items, 'check') else []))
     ref_txt = open(REF, encoding='utf-8', errors='replace').read()
     others = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in OTHER_EXPORTS)
+    problems += sql_syntax.check(text, set(re.findall(r"p_name=>'(P\d+_[A-Z0-9_$#]+)'", ref_txt + others)))
     pkg_txt = re.sub(r'--[^\n]*', '', open(PKG, encoding='utf-8').read())
     if 'wwv_flow_imp' in text: problems.append('wwv_flow_imp found')
     allowed = {'__WORKSPACE_ID__', '__APP_ID__', '__SCHEMA_NAME__', '__ID_OFFSET__'}

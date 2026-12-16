@@ -199,7 +199,7 @@ DECLARATIONS D,
 IMPORTERS       IMP,
 BRKR_MSTR       BM
 WHERE
- ((v_p_dcltn_type    = 1 AND D.DCLTN_TYPE_CD IN (1,2)) OR (v_p_dcltn_type IS NULL ) ) AND
+ ((v_p_dcltn_type    = '1' AND D.DCLTN_TYPE_CD IN (1,2)) OR (v_p_dcltn_type IS NULL ) ) AND
 (
 (
 TO_CHAR(D.DCLTN_DT,'RRRR-MM-MI') BETWEEN TO_CHAR(v_start_dt,'RRRR-MM-MI') AND TO_CHAR(v_end_dt,'RRRR-MM-MI') 
@@ -307,7 +307,7 @@ IMPORTERS       IMP,
 BRKR_MSTR       BM
 ------------------------------------------------
 WHERE
- ((v_p_dcltn_type    = 2 AND D.DCLTN_TYPE_CD NOT IN (1,2)) OR (v_p_dcltn_type IS NULL ) ) AND
+ ((v_p_dcltn_type    = '2' AND D.DCLTN_TYPE_CD NOT IN (1,2)) OR (v_p_dcltn_type IS NULL ) ) AND
 (
 (
 TO_CHAR(D.DCLTN_DT,'RRRR-MM-MI') BETWEEN TO_CHAR(v_start_dt,'RRRR-MM-MI') AND TO_CHAR(v_end_dt,'RRRR-MM-MI') 
@@ -387,7 +387,7 @@ AND not exists (
       	AND   VSSL_bl_items.MFST_DT           = VSSL_Cntnrs.MFST_DT
       	AND   VSSL_bl_items.CNTNR_SEQ         = VSSL_Cntnrs.CNTNR_SEQ
       	AND   sea_dlvy_orders.PORT_CD         = q.PORT_CD     -- link G_DCLTN_NBR.PORT_CD = PORT_CD1
-      	AND   sea_dlvy_orders.DCLTN_ISN       = q.DCLTN_ISN   -- link G_DCLTN_NBR.DCLTN_ISN = DCLTN_ISN1)
+      	AND   sea_dlvy_orders.DCLTN_ISN       = q.DCLTN_ISN)  -- link G_DCLTN_NBR.DCLTN_ISN = DCLTN_ISN1
             LOOP
                 v_cntnrs := v_cntnrs || CASE WHEN v_cntnrs IS NOT NULL THEN '<br>' END || APEX_ESCAPE.HTML (c.CNTNR_MRK);
             END LOOP;

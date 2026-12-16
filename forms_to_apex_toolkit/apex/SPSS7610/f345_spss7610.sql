@@ -3749,7 +3749,7 @@ wwv_flow_api.create_page_plug(
 'SELECT x.*',
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(pvpr.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               pvpr.doc_ref_no, pvpr.port_cd, sdp.port_name AS sdp_port_name, pvpr.call_sign, pvpr.vssl_imo_no,',
-'               TO_CHAR(pvpr.eta_dt, :GREGORIAN_DATETIME_FORMAT) AS eta_dt, TO_CHAR(pvpr.etd_dt, :GREGORIAN_DATETIME_FORMAT) AS etd_dt',
+'               TO_CHAR(pvpr.eta_dt, :GREGORIAN_DATETIME_FORMAT) AS eta_dt, TO_CHAR(pvpr.etd_dt, :GREGORIAN_DATETIME_FORMAT) AS etd_dt,',
 '               pvpr.marine_agent_name',
 '          FROM pc_vsl_pre_arvls pvpr, sd_ports sdp',
 '         WHERE sdp.port_cd (+) = pvpr.port_cd) x',

@@ -4,29 +4,29 @@ CANVASES: LSIDE, EDI_MSG, TITLE, TOOLBAR, CG$PAGE_1
 
 # BLOCKS  (flags I/U/D/Q = insert / update / delete / query allowed; items: type db req flags canvas lov)
 BLOCK DECLARATIONS src=DECLARATIONS rows=1 IUQ where=- order=-
-  DCLTN_NBR_OLD | Text Item(11) | db=Y req=N  | -/- | lov=- | رقم البيان
-  DCLTN_NBR | Text Item() | db=N req=N iu | CG$PAGE_1/- | lov=- | رقم البيـــان
-  DCLTN_BUT | Text Item(2) | db=N req=Y iuq | CG$PAGE_1/- | lov=- | 
-  DCLTN_DT_OLD | Text Item() | db=Y req=N  | -/- | lov=- | تاريخ البيان
-  DCLTN_DT | Text Item() | db=N req=Y iu | CG$PAGE_1/- | lov=- | تــاريخ البيـــان
-  U_T | Text Item(6) | db=N req=N  | -/- | lov=- | فصل init=1
+  DCLTN_NBR_OLD | Text Item(Number11) | db=Y req=N  | -/- | lov=- | رقم البيان
+  DCLTN_NBR | Text Item() | db=N req=Y iu | CG$PAGE_1/- | lov=- | رقم البيـــان
+  DCLTN_BUT | Push Button | db=N req=Y iuq | CG$PAGE_1/- | lov=- | 
+  DCLTN_DT_OLD | Text Item(Datetime10) | db=Y req=N !e | -/- | lov=- | تاريخ البيان
+  DCLTN_DT | Text Item(Datetime10) | db=N req=Y iu!e | CG$PAGE_1/- | lov=- | تــاريخ البيـــان
+  U_T | Push Button | db=N req=N  | -/- | lov=- | فصل init=1
 BLOCK SEA_DLVY_ORDERS src=SEA_DLVY_ORDERS rows=4 Q where=- order=-
-  DO_NBR | Text Item(11) | db=Y req=N q | CG$PAGE_1/- | lov=- | رقم اذن التسليم
-  DO_ISS_DT | Text Item() | db=Y req=N q | CG$PAGE_1/- | lov=- | تاريخ اصدار الأذن
-  DELETE_DO_NBR | Text Item(10) | db=N req=N iuq | CG$PAGE_1/- | lov=- | حذف اذن التسليم
-  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | رمز الجمرك التسجيل
-  SHPG_AGNT_NBR | Text Item(5) | db=Y req=N  | -/- | lov=- | رقم وكيل الشحن
+  DO_NBR | Text Item(Number11) | db=Y req=N q | CG$PAGE_1/- | lov=- | رقم اذن التسليم
+  DO_ISS_DT | Text Item(Datetime10) | db=Y req=N q | CG$PAGE_1/- | lov=- | تاريخ اصدار الأذن
+  DELETE_DO_NBR | Push Button | db=N req=N iuq | CG$PAGE_1/- | lov=- | حذف اذن التسليم
+  PORT_CD | Text Item(Number4) | db=Y req=N  | -/- | lov=- | رمز الجمرك التسجيل
+  SHPG_AGNT_NBR | Text Item(Number5) | db=Y req=N  | -/- | lov=- | رقم وكيل الشحن
 BLOCK SEA_DLVY_ITEMS src=SEA_DLVY_ITEMS rows=6 Q where=- order=ORDER BY PRCSD_ITEM_SEQ
-  MFST_TYPE | Text Item(2) | db=Y req=N q | CG$PAGE_1/- | lov=CGDV$SEA_DLVY_ITEMS_MFST_TYPE | نوع المانفيست init=1
-  MFST_NBR | Text Item(7) | db=Y req=N q | CG$PAGE_1/- | lov=- | رقم المانفيست
-  MFST_DT | Text Item(Date) | db=Y req=N q | CG$PAGE_1/- | lov=- | تاريخ المانفيست
-  BL_SEQ | Text Item(10) | db=Y req=N q | CG$PAGE_1/- | lov=- | مسلسل البوليصة
-  ITEM_SEQ | Text Item(5) | db=Y req=N q | CG$PAGE_1/- | lov=- | المسلسل بالبوليصة
-  PRCSD_ITEM_SEQ | Text Item(11) | db=Y req=N  | -/- | lov=- | مسلسل الصنف على اذن التسليم
-  DO_ISS_DT | Text Item() | db=Y req=N  | -/- | lov=- | تاريخ اصدار الأذن
-  PORT_CD | Text Item(4) | db=Y req=N  | -/- | lov=- | رمز الجمرك التسجيل
-  SHPG_AGNT_NBR | Text Item(5) | db=Y req=N  | -/- | lov=- | رقم وكيل الشحن
-  DO_NBR | Text Item(11) | db=Y req=N  | -/- | lov=- | رقم اذن التسليم
+  MFST_TYPE | Text Item(Number2) | db=Y req=N q | CG$PAGE_1/- | lov=CGDV$SEA_DLVY_ITEMS_MFST_TYPE | نوع المانفيست init=1
+  MFST_NBR | Text Item(Number7) | db=Y req=N q | CG$PAGE_1/- | lov=- | رقم المانفيست
+  MFST_DT | Text Item(Date10) | db=Y req=N q | CG$PAGE_1/- | lov=- | تاريخ المانفيست
+  BL_SEQ | Text Item(Number10) | db=Y req=N q | CG$PAGE_1/- | lov=- | مسلسل البوليصة
+  ITEM_SEQ | Text Item(Number5) | db=Y req=N q | CG$PAGE_1/- | lov=- | المسلسل بالبوليصة
+  PRCSD_ITEM_SEQ | Text Item(Number11) | db=Y req=N  | -/- | lov=- | مسلسل الصنف على اذن التسليم
+  DO_ISS_DT | Text Item(Date10) | db=Y req=N  | -/- | lov=- | تاريخ اصدار الأذن
+  PORT_CD | Text Item(Number4) | db=Y req=N  | -/- | lov=- | رمز الجمرك التسجيل
+  SHPG_AGNT_NBR | Text Item(Number5) | db=Y req=N  | -/- | lov=- | رقم وكيل الشحن
+  DO_NBR | Text Item(Number11) | db=Y req=N  | -/- | lov=- | رقم اذن التسليم
 
 # LOVS / RECORD GROUPS
 LOV CGDV$SEA_DLVY_ITEMS_MFST_TYPE rg=CGDV$MFST_TYPES cols=RV_LOW_VALUE->SEA_DLVY_ITEMS.MFST_TYPE

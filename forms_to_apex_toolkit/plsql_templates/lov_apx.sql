@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 059
+-- Version     : 060
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -261,11 +261,14 @@
 --                          Other functions unchanged. Previous version: rollback/LOV_APX/v057/
 --               2026-12-16 Claude Code 059 SPSS9203: new LOV_MANIFEST_CNTNRS (VSSL_CNTNRS of one manifest by its
 --                          keys; LOV form LOV_VSSL_CNTNRS). Other functions unchanged. Previous version: rollback/LOV_APX/v058/
+--               2026-12-16 Claude Code 060 SPSS5100: new LOV_CONTRACTOR_DISCHARGE_AREAS (DISCHARGE_AREAS of one port
+--                          contractor in the port; LOV form LOV_PRT_CNT_DSC_AREA). Other functions unchanged.
+--                          Previous version: rollback/LOV_APX/v059/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '059';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '060';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -850,6 +853,14 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         WHERE PORT_CD = :PORT, populates the list P_GROUP_ID) (version 052). P_PORT_ITEM = the port item.
     --         D = GRP_NAME, R = GRP_ID (text, never TO_NUMBER).
     FUNCTION LOV_PORT_DECLARATION_GROUPS (P_PORT_ITEM IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS5100 SEA_DLVY_ORDERS.DSCHRG_AREA_CD.KEY-LISTVAL -> LOV form LOV_PRT_CNT_DSC_AREA (P_PORT_CNTRCTR_CD:
+    --         the discharge areas of the contractor, PORT_CNTRCTR_DSCHRG_AREAS + DISCHARGE_AREAS, status 1) (version 060).
+    --         P_PORT_ITEM = the port item, P_CONTRACTOR_ITEM = the contractor item. D = R = DSCHRG_AREA_CD (text),
+    --         DSCHRG_AREA_ANAME (Additional Output).
+    FUNCTION LOV_CONTRACTOR_DISCHARGE_AREAS (P_PORT_ITEM       IN VARCHAR2,
+                                             P_CONTRACTOR_ITEM IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: SPSS8951 P_LIC_NBR.KEY-LISTVAL / BRKR_B -> LOV form LOV_BRKR (no importer: PORT_CD, LIC_TYPE, LIC_NBR;
@@ -2187,6 +2198,20 @@ AS
               || ' WHERE dg.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
               || ' ORDER BY dg.grp_id';
     END LOV_PORT_DECLARATION_GROUPS;
+
+    FUNCTION LOV_CONTRACTOR_DISCHARGE_AREAS (P_PORT_ITEM       IN VARCHAR2,
+                                             P_CONTRACTOR_ITEM IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'TO_CHAR(da.dschrg_area_cd) d, TO_CHAR(da.dschrg_area_cd) r, da.dschrg_area_aname'
+              || ' FROM discharge_areas da, port_cntrctr_dschrg_areas pcda'
+              || ' WHERE pcda.port_cd = ' || BIND_VARIABLE (P_PORT_ITEM)
+              || ' AND pcda.port_cntrctr_cd = ' || BIND_VARIABLE (P_CONTRACTOR_ITEM)
+              || ' AND da.port_cd = pcda.port_cd AND da.dschrg_area_cd = pcda.dschrg_area_cd'
+              || ' AND da.dschrg_area_status = 1'
+              || ' ORDER BY da.dschrg_area_cd';
+    END LOV_CONTRACTOR_DISCHARGE_AREAS;
 
     FUNCTION LOV_BROKERS (P_PORT_ITEM         IN VARCHAR2,
                           P_DEFAULT_PORT_ITEM IN VARCHAR2,

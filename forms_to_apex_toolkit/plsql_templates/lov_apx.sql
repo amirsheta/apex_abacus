@@ -10,7 +10,7 @@
 -- Target      : Oracle APEX 21.2 / Oracle Database 12.1.0.2
 -- Author      : Claude Code
 -- Created     : 2026-11-24
--- Version     : 058
+-- Version     : 059
 -- Contract    : every function returns the text of a SELECT with the columns  D (display), R (return), then the
 --               columns shown in the list. The shared LOV sets Return Column R, Display Column D.
 --               Page or application items are NOT read here: the caller passes the NAME of the item
@@ -259,11 +259,13 @@
 --               2026-12-16 Claude Code 058 SPSS8965: LOV_DECLARATION_STATUS_NAMES new optional P_STATUS_CODES
 --                          (DEFAULT NULL = every status; SPSS8965 PU DCLTN_STA: DCLTN_STA_CD IN (7,15,3,17)).
 --                          Other functions unchanged. Previous version: rollback/LOV_APX/v057/
+--               2026-12-16 Claude Code 059 SPSS9203: new LOV_MANIFEST_CNTNRS (VSSL_CNTNRS of one manifest by its
+--                          keys; LOV form LOV_VSSL_CNTNRS). Other functions unchanged. Previous version: rollback/LOV_APX/v058/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '058';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '059';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -607,6 +609,15 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     --         owners BL_OWNERS of one manifest; the manifest date item holds the Hijri text. R = D = OWNER_NBR,
     --         OWNER_NAME = :GLOBAL.OWNER_NAME (Additional Output). Version 035.
     FUNCTION LOV_MANIFEST_OWNERS (P_PORT_ITEM      IN VARCHAR2,
+                                  P_MFST_TYPE_ITEM IN VARCHAR2,
+                                  P_MFST_NBR_ITEM  IN VARCHAR2,
+                                  P_MFST_DT_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- Source: SPSS9203 CNTNR_SEQ KEY-LISTVAL -> LOV form LOV_VSSL_CNTNRS (P_PORT_CD, P_MFST_TYPE, P_MFST_NBR, P_MFST_DT):
+    --         the containers VSSL_CNTNRS of one manifest; the manifest date item holds the Hijri text. R = D =
+    --         CNTNR_SEQ, CNTNR_MRK = :GLOBAL.CNTNR_MRK (Additional Output). Version 059.
+    FUNCTION LOV_MANIFEST_CNTNRS (P_PORT_ITEM      IN VARCHAR2,
                                   P_MFST_TYPE_ITEM IN VARCHAR2,
                                   P_MFST_NBR_ITEM  IN VARCHAR2,
                                   P_MFST_DT_ITEM   IN VARCHAR2)
@@ -1587,6 +1598,20 @@ AS
               || ' WHERE' || manifest_keys ('bo', P_PORT_ITEM, P_MFST_TYPE_ITEM, P_MFST_NBR_ITEM, P_MFST_DT_ITEM)
               || ' ORDER BY bo.owner_nbr';
     END LOV_MANIFEST_OWNERS;
+
+    FUNCTION LOV_MANIFEST_CNTNRS (P_PORT_ITEM      IN VARCHAR2,
+                                  P_MFST_TYPE_ITEM IN VARCHAR2,
+                                  P_MFST_NBR_ITEM  IN VARCHAR2,
+                                  P_MFST_DT_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'vc.cntnr_seq d, vc.cntnr_seq r, vc.cntnr_mrk, ct.cntnr_type, vc.shpg_agnt_nbr'
+              || ' FROM vssl_cntnrs vc, cntnr_types ct'
+              || ' WHERE' || manifest_keys ('vc', P_PORT_ITEM, P_MFST_TYPE_ITEM, P_MFST_NBR_ITEM, P_MFST_DT_ITEM)
+              || ' AND ct.cntnr_type_cd (+) = vc.cntnr_type_cd'
+              || ' ORDER BY vc.cntnr_seq';
+    END LOV_MANIFEST_CNTNRS;
 
 
     FUNCTION LOV_SEA_FOREIGN_PORTS (P_COUNTRY_ITEM IN VARCHAR2)

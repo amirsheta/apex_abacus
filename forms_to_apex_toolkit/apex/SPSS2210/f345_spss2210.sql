@@ -1999,7 +1999,7 @@ wwv_flow_api.create_region_column(
 ,p_data_type=>'VARCHAR2'
 ,p_is_query_only=>false
 ,p_item_type=>'NATIVE_DISPLAY_ONLY'
-,p_heading=>unistr('\0645\0646\062F\0648\0628 \0627\0644\0623\0645\0646 \0627\0644\062C\0645\0631\0643\064A')
+,p_heading=>unistr('\0627\0633\0645 \0645\0646\062F\0648\0628 \0627\0644\0623\0645\0646 \0627\0644\062C\0645\0631\0643\064A')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>80
 ,p_value_alignment=>'CENTER'

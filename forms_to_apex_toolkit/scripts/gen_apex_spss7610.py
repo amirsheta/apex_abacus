@@ -59,7 +59,7 @@ EDITABLE = "NVL(:P7610_APPROVAL_MODE, 'N') = 'Y'"
 S_ = 'PC_VSL_PRE_ARVLS.'
 # items in canvas order: region, name, column, type, label, data type, newline, span, extra
 MASTER_ITEMS = [
-    (R_M, 'PORT_CD', 'PORT_CD', 'NATIVE_DISPLAY_ONLY', 'رمز الجمرك', 'NUMBER', True, 2, dict(src=S_ + 'PORT_CD')),
+    (R_M, 'PORT_CD', 'PORT_CD', 'NATIVE_DISPLAY_ONLY', 'اسم الجمرك', 'NUMBER', True, 2, dict(src=S_ + 'PORT_CD')),
     (R_M, 'SDP_PORT_NAME', None, 'NATIVE_TEXT_FIELD', 'اسم الجمرك', None, False, 4,
      dict(src=S_ + 'SDP_PORT_NAME (non-database, SD_PORTS - POST-QUERY CGFK$QRY_PC_VSL_PRE_ARVLS_PVPR)')),
     (R_M, 'DOC_REF_NO', 'DOC_REF_NO', 'NATIVE_DISPLAY_ONLY', 'رقم الوثيقة', 'VARCHAR2', False, 3, dict(src=S_ + 'DOC_REF_NO')),

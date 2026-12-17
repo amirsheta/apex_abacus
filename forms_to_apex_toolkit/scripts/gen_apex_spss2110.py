@@ -215,7 +215,7 @@ ITEMS = [
      dict(src='VSSL_MFSTS.TRANSMISSION_LOC (non-database; POST-QUERY from ACTIVITY_TRANSACTIONS 18-1-1)')),
     (R_TAB3, 'EDI_ACCOUNT_ID', 'EDI_ACCOUNT_ID', 'NATIVE_DISPLAY_ONLY', 'رمز مستخدم التبادل الإلكتروني', 'VARCHAR2', True, 3,
      dict(send=True, src='VSSL_MFSTS.EDI_ACCOUNT_ID (CGSO$CHAR_ARB_DO, column usage SEL)')),
-    (R_TAB3, 'EDI_DOC_REF_NBR', 'EDI_DOC_REF_NBR', 'NATIVE_DISPLAY_ONLY', 'الرقم المرجعي للتبادل الإلكتروني', 'VARCHAR2', False, 3,
+    (R_TAB3, 'EDI_DOC_REF_NBR', 'EDI_DOC_REF_NBR', 'NATIVE_DISPLAY_ONLY', 'الرقم المرجعي للتبادل الإلكتروني للمانفيست', 'VARCHAR2', False, 3,
      dict(send=True, src='VSSL_MFSTS.EDI_DOC_REF_NBR (CGSO$CHAR_ARB_DO, column usage SEL)')),
     (R_TAB3, 'EDI_STA_CD', None, 'NATIVE_DISPLAY_ONLY', 'حالة التبادل الإلكتروني للمانفيست', None, True, 6,
      dict(lov='LOV_EDI_STAUS_CODES', send=True,

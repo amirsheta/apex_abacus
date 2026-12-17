@@ -85,7 +85,7 @@ DCLTN_SQL = '\n'.join([
     '       d.dcltn_sta_cd,',
     '       (SELECT MAX(st.dcltn_sta_desc) FROM dcltn_status st WHERE st.dcltn_sta_cd = d.dcltn_sta_cd',
     '           AND st.dcltn_type_cd = d.dcltn_type_cd) AS l_dcltn_st_dcltn_sta_desc,',
-    '       d.dcltn_impr_nbr,',
+    '       d.impr_nbr AS dcltn_impr_nbr,',
     '       (SELECT MAX(imp.arbc_impr_name) FROM importers imp WHERE imp.port_cd = d.port_cd',
     '           AND imp.impr_nbr = d.agent_nbr) AS l_imp_arbc_impr_name',
     '  FROM declarations d',

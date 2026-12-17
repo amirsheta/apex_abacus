@@ -2934,7 +2934,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(87610001000030)
 ,p_item_source_plug_id=>wwv_flow_api.id(87610001000030)
-,p_prompt=>unistr('\0631\0645\0632 \0627\0644\062C\0645\0631\0643')
+,p_prompt=>unistr('\0627\0633\0645 \0627\0644\062C\0645\0631\0643')
 ,p_source=>'PORT_CD'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'

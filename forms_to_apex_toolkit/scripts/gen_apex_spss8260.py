@@ -44,7 +44,7 @@ R_HERO, R_PARAMS = '8260:plug:HERO', '8260:plug:CALLING_PARAMETERS'
 S = 'Source: SPSS8260.CALLING_PARAMETERS.'
 
 PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
-    dict(name='P8260_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز جمرك', lov='LOV_SD_PORTS', maxlen=4, span=4,
+    dict(name='P8260_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=4,
          outputs='PORT_NAME:P8260_P_PORT_NAME',
          comment=S + 'P_PORT_CD (Text; KEY-LISTVAL / P_LOV_PORT -> LOV form REP_LOV_SD_PORTS = Popup LOV, :GLOBAL.PORT_NAME '
                      '= Additional Output; optional - empty = user port; starts with the user port - spec D2)'),

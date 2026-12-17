@@ -1325,7 +1325,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(83130001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(83130001000020)
-,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0645\0627\0646\0641\064A\0633\062A')
+,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')
 ,p_format_mask=>'&P3130_HIJRI_DATE_FORMAT.'
 ,p_source=>'MFST_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'

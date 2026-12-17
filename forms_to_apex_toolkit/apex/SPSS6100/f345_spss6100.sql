@@ -1109,7 +1109,7 @@ wwv_flow_api.create_region_column(
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
 ,p_item_type=>'NATIVE_DISPLAY_ONLY'
-,p_heading=>unistr('\0631\0642\0645 \0627\0644\0645\062D\0636\0631')
+,p_heading=>unistr('\0631\0642\0645 \0627\0644\062D\0627\0633\0628')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>90
 ,p_value_alignment=>'CENTER'

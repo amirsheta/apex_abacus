@@ -97,7 +97,7 @@ PERMIT_ITEMS = [
           src='EXIT_CNTNR_PERMITS.STA_CD (list item, Required, InitializeValue 1, CG_REF_CODES EXIT_CNTNR_PERMIT_STATUS; '
               'set by EXEC_FUNS - spec D4)')),
     (R_EC, 'CNTNR_COUNTS', 'CNTNR_COUNTS', 'NATIVE_NUMBER_FIELD', 'عدد الحاويات', 'NUMBER', True, 2,
-     dict(maxlen=5, src='EXIT_CNTNR_PERMITS.CNTNR_COUNTS (checked by CD_ACCEPT)')),
+     dict(maxlen=5, req=True, src='EXIT_CNTNR_PERMITS.CNTNR_COUNTS (checked by CD_ACCEPT)')),
     (R_EC, 'SHPG_AGNT_NBR', 'SHPG_AGNT_NBR', 'NATIVE_POPUP_LOV', 'وكيل الشحن', 'NUMBER', False, 2,
      dict(maxlen=5, lov='LOV_SHPG_AGNTS', manual=True, req_label=True, outputs='AGNT_ARBC_NAME:P6510_SHPG_AGNT_NAME',
           src='EXIT_CNTNR_PERMITS.SHPG_AGNT_NBR (KEY-LISTVAL / LOV_BUT_SHP -> PU CALL_AGNTS_LOV, LOV form LOV_SHPG_AGNTS '
@@ -177,7 +177,7 @@ CD_COLUMNS = [
     dict(name='ENTRY_PORT_CD', kind='POPUP', data_type='NUMBER', heading='جمرك اخر دخول', maxlen=4, lov='LOV_SD_PORTS',
          outputs='PORT_NAME:ENTRY_PORT_NAME',
          comment=S_ + 'ENTRY_PORT_CD (not on the canvas; ENTRY_PORT_NAME / LOV_PORT_BUT LOV form LOV_SD_PORTS = Popup LOV)'),
-    dict(name='ENTRY_PORT_NAME', kind='OUTPUT', data_type='VARCHAR2', heading='اسم جمرك اخر دخول', query_only=True,
+    dict(name='ENTRY_PORT_NAME', kind='OUTPUT', data_type='VARCHAR2', heading='جمرك اخر دخول', query_only=True,
          comment=S_ + 'ENTRY_PORT_NAME (non-database, SD_PORTS.PORT_NAME; Additional Output of ENTRY_PORT_CD)'),
     dict(name='ENTRY_DT', kind='TEXT', data_type='VARCHAR2', heading='تاريخ اخر دخول', maxlen=10,
          comment=S_ + 'ENTRY_DT (Hijri date as text; WHEN-VALIDATE-ITEM HIJDATE.VALID_HIJ_DATE)'),

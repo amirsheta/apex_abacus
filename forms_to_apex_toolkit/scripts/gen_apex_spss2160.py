@@ -80,7 +80,7 @@ ITEMS = [
           src='BILL_TRANSFORM_RQSTS.TRNSFORM_REQ_STATUS (List Item, Enabled = false; set by PU DECISION_STAGING)')),
     ro('SHPG_AGNT_NBR', 'رقـم وكيل الشحن', 3, True, col='SHPG_AGNT_NBR', dt='NUMBER'),
     ro('REP_NBR', 'رقم المعقب', 3, col='REP_NBR', dt='NUMBER'),
-    ro('SALES_IMPR_NBR', 'البائع', 3, True, col='SALES_IMPR_NBR', dt='NUMBER'),
+    ro('SALES_IMPR_NBR', 'البائع', 3, True, col='SALLER_IMPR_NBR', dt='NUMBER'),
     ro('SALLER_CR', 'سجل تجاري', 3),
     ro('SALES_IMPR_NAME', 'اسم البائع', 6),
     ro('BUYER_IMPR_NBR', 'المشتري', 3, True, col='BUYER_IMPR_NBR', dt='NUMBER'),

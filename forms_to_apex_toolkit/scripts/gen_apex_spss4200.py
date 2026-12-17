@@ -131,7 +131,7 @@ REQUEST_ITEMS = [
 ]
 
 ITEM_ITEMS = [
-    (R_ITEM, 'STRD_ITEM_SEQ', 'STRD_ITEM_SEQ', 'NATIVE_POPUP_LOV', 'مسلسل الصنف', 'NUMBER', True, 2,
+    (R_ITEM, 'STRD_ITEM_SEQ', 'STRD_ITEM_SEQ', 'NATIVE_POPUP_LOV', 'مسلسل', 'NUMBER', True, 2,
      dict(maxlen=5, lov='SPSS4200_STORAGE_ITEMS', manual=True, cascade='P4200_PORT_CD,P4200_STRG_REQ_NBR,P4200_STRG_REQ_DT',
           persistent=True,
           src='BA_STRG_REQ_ITEM2.STRD_ITEM_SEQ (Insert / Update Allowed = false: the item is chosen, not entered; '

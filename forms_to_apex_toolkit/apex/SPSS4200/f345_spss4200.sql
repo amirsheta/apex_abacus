@@ -1115,7 +1115,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>120
 ,p_item_plug_id=>wwv_flow_api.id(84200001000040)
 ,p_item_source_plug_id=>wwv_flow_api.id(84200001000040)
-,p_prompt=>unistr('\0645\0633\0644\0633\0644 \0627\0644\0635\0646\0641')
+,p_prompt=>unistr('\0645\0633\0644\0633\0644')
 ,p_source=>'STRD_ITEM_SEQ'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_POPUP_LOV'

@@ -319,7 +319,7 @@ GRIDS = [
          cols=[('ROW_ID', None, 'VARCHAR2', 'pk'), ('MTHD_SEQ', 'مسلسل', 'NUMBER', 'link'),
                ('TRPRT_TYPE_NAME', 'نوع الوسيلة', 'VARCHAR2', 'text'), ('MTHD_MRK_NBR', 'الرقم المميز', 'VARCHAR2', 'text'),
                ('LETR_NBR', 'رقم الخطاب', 'NUMBER', 'text'), ('LETR_DATE', 'تاريخ الخطاب', 'VARCHAR2', 'text'),
-               ('DRIVER_NAME', 'اسم السائق', 'VARCHAR2', 'text'), ('GUARD_NAME', 'مندوب الأمن الجمركي', 'VARCHAR2', 'text'),
+               ('DRIVER_NAME', 'اسم السائق', 'VARCHAR2', 'text'), ('GUARD_NAME', 'اسم مندوب الأمن الجمركي', 'VARCHAR2', 'text'),
                ('REMARKS', 'ملاحظات', 'VARCHAR2', 'text')]),
 ]
 ADD_BUTTONS = [   # button, label, icon, block, condition, source

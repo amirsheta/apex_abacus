@@ -117,7 +117,7 @@ HEADER_ITEMS = [
               'LOV_VSSL_MFSTS = Popup LOV on the column, no _PK item (user 2026-12-02); the number repeats every year: '
               'no manual entry (a typed number opens the list searched by it), :GLOBAL.MFST_DT = Additional Output; '
               'cascading parent PORT_CD)')),
-    (R_FORM, 'MFST_DT', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ المانفيست', 'DATE', False, 2,
+    (R_FORM, 'MFST_DT', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخه', 'DATE', False, 2,
      dict(mask=HIJRI, send=True, src='VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB Required, Hijri; :GLOBAL.MFST_DT of the LOV form '
                                      '= Additional Output of the P3130_MFST_NBR Popup LOV; its change submits EXECUTE_QUERY)')),
     (R_FORM, 'VYG_NBR', 'VYG_NBR', 'NATIVE_DISPLAY_ONLY', 'رقم الرحلة', 'VARCHAR2', False, 2,

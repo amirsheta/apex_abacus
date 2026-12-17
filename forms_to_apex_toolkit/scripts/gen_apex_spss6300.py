@@ -87,7 +87,7 @@ MANIFEST_ITEMS = [
      dict(src='VSSL_MFSTS.L_CTRY_CRTY_ARBC_NAME (non-database, CGFK VM_SHP_FK: POST-QUERY)')),
     (R_MFST, 'VYG_NBR', 'VYG_NBR', 'NATIVE_DISPLAY_ONLY', 'رقم الرحلة', 'VARCHAR2', True, 4,
      dict(src='VSSL_MFSTS.VYG_NBR (query only)')),
-    (R_MFST, 'ARRVL_DT', 'ARRVL_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ الوصول', 'DATE', False, 4,
+    (R_MFST, 'ARRVL_DT', 'ARRVL_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ وصول', 'DATE', False, 4,
      dict(mask=HIJRI, src='VSSL_MFSTS.ARRVL_DT (Hijri, query only)')),
     (R_MFST, 'UNLD_DT', 'UNLD_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ التفريغ', 'DATE', False, 4,
      dict(mask=HIJRI, src='VSSL_MFSTS.UNLD_DT (Hijri, query only)')),

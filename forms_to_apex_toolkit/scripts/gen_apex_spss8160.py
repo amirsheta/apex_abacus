@@ -54,7 +54,7 @@ R_HERO, R_PARAMS = '8160:plug:HERO', '8160:plug:CALLING_PARAMETERS'
 S = 'Source: SPSS8160.CALLING_PARAMETERS.'
 
 PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
-    dict(name='P8160_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رقم الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
+    dict(name='P8160_P_PORT_CD', kind='NATIVE_POPUP_LOV', label='رمز الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
          req_label=True, outputs='PORT_NAME:P8160_P_PORT_NAME',
          comment=S + 'P_PORT_CD (P_LOV_PORT / KEY-LISTVAL -> REP_LOV_SD_PORTS = Popup LOV, name = Additional Output; '
                      'hidden outside head office and set to P_CURR_PORT_CD there - WHEN-NEW-FORM-INSTANCE / PU CHECK_VAL; '

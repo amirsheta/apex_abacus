@@ -241,7 +241,7 @@ HIST_COLUMNS = [
     ('ROW_ID', None, 'VARCHAR2', 'pk'), ('BL_SEQ', 'مسلسل البوليصة', 'NUMBER', 'text'), ('ACTN_CD', 'رمز', 'NUMBER', 'text'),
     ('ACTN_DESC', 'نــــوع الأجراء', 'VARCHAR2', 'text'), ('ACTN_DT', 'تــــــــــــــاريخه', 'VARCHAR2', 'text'),
     ('ACTN_RSN', 'سبـــب الأجراء', 'VARCHAR2', 'text'), ('ACTN_NOTE', 'ملاحظــــــــــات', 'VARCHAR2', 'text'),
-    ('RPT_TYPE_DESC', 'نـــوع المحضر', 'VARCHAR2', 'text'), ('RPT_NBR', 'رقم المحضر', 'NUMBER', 'text'),
+    ('RPT_TYPE_DESC', 'نـــوع المحضر', 'VARCHAR2', 'text'), ('RPT_NBR', 'رقم الحاسب', 'NUMBER', 'text'),
     ('RPT_DT', 'تاريخ المحضر', 'VARCHAR2', 'text'), ('ACTN_STA_CD', 'حالة الإجراء', 'NUMBER', 'text')]
 
 HIST_GRID = dict(key=R_HIST, block='SEA_BL_ACTNS_HISTORY', title='الإجراءات على بوالص المانفيست', seq=50,

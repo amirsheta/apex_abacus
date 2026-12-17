@@ -102,7 +102,7 @@ HEADER_ITEMS = [
      dict(maxlen=7, read_only=RECORD, req=False,
           src='VSSL_MFSTS.MFST_NBR (CGSO$CHAR_ARB Required, Update Allowed = false; KEY-NEXT-ITEM queries the manifest; '
               'KEY-LISTVAL / VSSL_BLS_LOV_BUT -> CALL_MFSTS_LOV = page 0 SEARCH)')),
-    (R_FORM, 'MFST_DT', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخ المانفيست', 'DATE', False, 2,
+    (R_FORM, 'MFST_DT', 'MFST_DT', 'NATIVE_DISPLAY_ONLY', 'تاريخه', 'DATE', False, 2,
      dict(mask=HIJRI, send=True, src='VSSL_MFSTS.MFST_DT (CGSO$HDATE_ARB Required, Hijri; set by KEY-NEXT-ITEM / the LOV)')),
     (R_FORM, 'VYG_NBR', 'VYG_NBR', 'NATIVE_DISPLAY_ONLY', 'رقم الرحلة', 'VARCHAR2', False, 2,
      dict(send=True, src='VSSL_MFSTS.VYG_NBR (Insert / Update Allowed = false)')),

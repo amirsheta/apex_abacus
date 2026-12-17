@@ -667,7 +667,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>130
 ,p_item_plug_id=>wwv_flow_api.id(86300001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(86300001000020)
-,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
+,p_prompt=>unistr('\062A\0627\0631\064A\062E \0648\0635\0648\0644')
 ,p_format_mask=>'&P6300_HIJRI_DATE_FORMAT.'
 ,p_source=>'ARRVL_DT'
 ,p_source_type=>'REGION_SOURCE_COLUMN'

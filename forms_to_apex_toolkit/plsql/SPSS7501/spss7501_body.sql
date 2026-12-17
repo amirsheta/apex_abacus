@@ -1903,7 +1903,7 @@ AS
     BEGIN
         INSERT INTO vssl_cntnr_inspcts (port_cd, mfst_type, mfst_nbr, mfst_dt, cntnr_seq, inspct_actn_seq,
                                         inspct_actn_date, inspct_actn_time, inspct_actn_cd, inspct_result_cd,
-                                        reinspct_rsns, inspct_rmrks, inspct_sta_cd, user_id, xray_scan_id,
+                                        reinspct_rsns, intrnl_inspct_remarks, inspct_sta_cd, user_id, xray_scan_id,
                                         user_port_cd, auto_select_flag, dcltn_isn)
         VALUES (v_vc.port_cd, v_vc.mfst_type, v_vc.mfst_nbr, v_vc.mfst_dt, v_vc.cntnr_seq,
                 VC_INSPCTS_INSERT.P_INSPCT_ACTN_SEQ, FORMS_APX.CUR_HIJ_DATE, SYSDATE,

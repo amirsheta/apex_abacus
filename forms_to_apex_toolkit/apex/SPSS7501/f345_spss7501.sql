@@ -2996,7 +2996,7 @@ unistr('            WHEN 11 THEN ''\0623\0644\063A\0627\0621 \0641\062D\0635-\06
 unistr('            WHEN 13 THEN ''\0644\0627 \064A\0645\0643\0646 \0641\062D\0635\0647\0627 \0628\0627\0644\0648\0633\0627\0626\0644 \0627\0644\062D\064A\0629'' END AS inspct_result,'),
 unistr('       CASE vci.reinspct_rsns WHEN 1 THEN ''\0639\062F\0645 \0648\0636\0648\062D \0627\0644\0635\0648\0631\0629'' WHEN 2 THEN ''\0628\064A\0627\0646\0627\062A \063A\064A\0631 \0645\0643\062A\0645\0644\0629'''),
 unistr('            WHEN 3 THEN ''\0633\0631\0639\0629 \0627\0644\0633\0627\0626\0642 \0632\0627\0626\062F\0629'' WHEN 4 THEN ''\062A\0639\0627\062F \0644\0644\0641\062D\0635 \0628\0627\062C\0647\0632\0629 \062B\0627\0628\062A\0629'' END AS reinspct_rsn,'),
-'       vci.inspct_rmrks, rc.rv_meaning AS mean_inspct_sta_cd, vci.user_id,',
+'       vci.intrnl_inspct_remarks AS inspct_rmrks, rc.rv_meaning AS mean_inspct_sta_cd, vci.user_id,',
 '       ''<span class="cg-result-color" style="display:inline-block;width:1.2em;height:1.2em;border-radius:50%;background:'' ||',
 '       CASE vci.inspct_result_cd WHEN 0 THEN CASE WHEN vci.inspct_sta_cd = 1 THEN ''yellow'' ELSE ''gray'' END',
 '            WHEN 1 THEN ''green'' WHEN 2 THEN ''red'' WHEN 3 THEN ''green'' WHEN 4 THEN ''orange''',
@@ -4138,7 +4138,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_02=>'N'
 ,p_attribute_03=>'N'
 ,p_attribute_04=>'BOTH'
-,p_item_comment=>'Source: SPSS7501.VC_INSPCTS.INSPCT_RMRKS'
+,p_item_comment=>'Source: SPSS7501.VC_INSPCTS.INSPCT_RMRKS (column INTRNL_INSPCT_REMARKS)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87501004000310)

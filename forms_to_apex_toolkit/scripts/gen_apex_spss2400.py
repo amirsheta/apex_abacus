@@ -119,7 +119,7 @@ HEADER_ITEMS = [
     (R_BL, 'MFST_TYPE', 'MFST_TYPE', 'NATIVE_DISPLAY_ONLY', 'نوعه', 'NUMBER', False, 3,
      dict(lov='LOV_MFST_TYPES', default='1', send=True,
           src='VSSL_BLS.MFST_TYPE (list item, InitializeValue 1, CGDV$ CG_REF_CODES MFST_TYPES)')),
-    (R_BL, 'BL_SEQ', 'BL_SEQ', 'NATIVE_NUMBER_FIELD', 'مسلسل البوليصة', 'NUMBER', True, 2,
+    (R_BL, 'BL_SEQ', 'BL_SEQ', 'NATIVE_NUMBER_FIELD', 'مسلسل بوليصة', 'NUMBER', True, 2,
      dict(req=True, maxlen=10, read_only=RECORD,
           src='VSSL_BLS.BL_SEQ (Required, Update Allowed = false; WHEN-VALIDATE-ITEM -> EXECUTE_QUERY; KEY-LISTVAL / '
               'BL_LOV_BUT -> CALL_BLS_LOV = page 0 SEARCH)')),

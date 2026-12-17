@@ -214,10 +214,10 @@ CREATE OR REPLACE PACKAGE BODY LIB_APX_USR.SPSS2160 AS
                   FROM cg_ref_codes crc
                  WHERE crc.rv_domain = 'MFST_TYPES' AND crc.rv_low_value = TO_CHAR(v_row.mfst_type);
             END IF;
-            IF v_row.sales_impr_nbr IS NOT NULL THEN
+            IF v_row.saller_impr_nbr IS NOT NULL THEN
                 SELECT imp.arbc_impr_name, imp.bus_id INTO POST_QUERY.P_SALES_IMPR_NAME, POST_QUERY.P_SALLER_CR
                   FROM importers imp
-                 WHERE imp.port_cd = v_row.port_cd AND imp.impr_nbr = v_row.sales_impr_nbr;
+                 WHERE imp.port_cd = v_row.port_cd AND imp.impr_nbr = v_row.saller_impr_nbr;
             END IF;
             IF v_row.buyer_impr_nbr IS NOT NULL THEN
                 SELECT imp.arbc_impr_name, imp.bus_id INTO POST_QUERY.P_BUYER_IMPR_NAME, POST_QUERY.P_BUYER_CR

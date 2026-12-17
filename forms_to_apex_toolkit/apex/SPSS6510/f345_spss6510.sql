@@ -600,7 +600,7 @@ wwv_flow_api.create_region_column(
 ,p_data_type=>'VARCHAR2'
 ,p_is_query_only=>false
 ,p_item_type=>'NATIVE_TEXT_FIELD'
-,p_heading=>unistr('\0627\0633\0645 \062C\0645\0631\0643 \0627\062E\0631 \062F\062E\0648\0644')
+,p_heading=>unistr('\062C\0645\0631\0643 \0627\062E\0631 \062F\062E\0648\0644')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>100
 ,p_value_alignment=>'CENTER'
@@ -917,6 +917,7 @@ wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(86510004000060)
 ,p_name=>'P6510_CNTNR_COUNTS'
 ,p_source_data_type=>'NUMBER'
+,p_is_required=>true
 ,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(86510001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(86510001000020)
@@ -930,7 +931,7 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_field_template=>wwv_flow_api.id(11621983529556869749)
+,p_field_template=>wwv_flow_api.id(11621984380233869750)
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_is_persistent=>'N'
 ,p_attribute_03=>'right'

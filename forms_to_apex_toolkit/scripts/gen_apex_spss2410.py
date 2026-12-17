@@ -115,7 +115,7 @@ ITEMS = [
      dict(mask=HIJRI, send=True, src='VSSL_BL_ITEMS.MFST_DT (Hijri, Insert / Update Allowed = false; := P_MFST_DT)')),
     (R, 'L_SHP_VSSL_ARBC_NAME', None, 'NATIVE_DISPLAY_ONLY', 'الباخرة', None, True, 4,
      dict(src='VSSL_BL_ITEMS.L_SHP_VSSL_ARBC_NAME (non-database; POST-QUERY / WHEN-NEW-RECORD-INSTANCE SHIPS)')),
-    (R, 'BL_SEQ', 'BL_SEQ', 'NATIVE_DISPLAY_ONLY', 'مسلسل البوليصة', 'NUMBER', False, 2,
+    (R, 'BL_SEQ', 'BL_SEQ', 'NATIVE_DISPLAY_ONLY', 'مسلسل بوليصة', 'NUMBER', False, 2,
      D_('VSSL_BL_ITEMS.BL_SEQ (display only; := :PARAMETER.P_BL_SEQ)')),
     (R, 'L_VB_BL_NBR', None, 'NATIVE_DISPLAY_ONLY', 'رقم البوليصة', None, False, 3,
      dict(src='VSSL_BL_ITEMS.L_VB_BL_NBR (non-database; POST-QUERY / WHEN-NEW-RECORD-INSTANCE VSSL_BLS)')),

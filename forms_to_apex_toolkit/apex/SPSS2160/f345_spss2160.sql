@@ -336,7 +336,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(82160001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(82160001000020)
 ,p_prompt=>unistr('\0627\0644\0628\0627\0626\0639')
-,p_source=>'SALES_IMPR_NBR'
+,p_source=>'SALLER_IMPR_NBR'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30

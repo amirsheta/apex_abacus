@@ -463,7 +463,7 @@ DELETED_SQL = '\n'.join([
 DELETED_COLUMNS = [
     ('SUSPN_STRT_DT', 'بداية الإيقاف', 'VARCHAR2'), ('SUSPN_END_DT', 'نهاية الإيقاف', 'VARCHAR2'),
     ('SUSPN_RLSE_DT', 'حذف الإيقاف', 'VARCHAR2'), ('SUSPN_SIDE_CD', 'جهة التوقيف', 'VARCHAR2'),
-    ('SUSPN_RSN_CD', 'سبب التوقيف', 'VARCHAR2'), ('SUSPN_RSN_TEXT', 'المــلاحـظات', 'VARCHAR2'), ('SUSPN_SEQ', None, 'NUMBER')]
+    ('SUSPN_RSN_CD', 'السبب', 'VARCHAR2'), ('SUSPN_RSN_TEXT', 'المــلاحـظات', 'VARCHAR2'), ('SUSPN_SEQ', None, 'NUMBER')]
 CONFIRM_TEXT = ' توجد إيقافات محذوفة من على هذا المستورد , هل تود أستعراضها ؟ '
 
 # the master key comes from the master form when the row has none (new row): Forms CopyValueFrom HQ_IMPRS.HQ_IMPR_NBR

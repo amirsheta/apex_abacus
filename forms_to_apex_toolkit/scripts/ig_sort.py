@@ -39,6 +39,10 @@ def _terms(order_by, where):
     return terms
 
 
+# heading of a hidden sort key made Display Only: shown in Actions > Columns, never the column name (2026-12-17)
+HEADING = u'\u0645\u0633\u0644\u0633\u0644'   # مسلسل
+
+
 def _sortable(body, column_id, name):
     """A Hidden-type column cannot be sorted in an IG: the sort key becomes Display Only, sortable (Sort / Group By
     enabled), and stays hidden in the report (p_is_visible=>false). Key, value and DML are unchanged."""
@@ -49,7 +53,7 @@ def _sortable(body, column_id, name):
             raise SystemExit('ig_sort: column %s is the sort key but sorting is disabled' % name)
         return body
     new = rc.replace(",p_item_type=>'NATIVE_HIDDEN'\n",
-                     ",p_item_type=>'NATIVE_DISPLAY_ONLY'\n,p_heading=>'%s'\n,p_heading_alignment=>'CENTER'\n" % name)
+                     ",p_item_type=>'NATIVE_DISPLAY_ONLY'\n,p_heading=>'%s'\n,p_heading_alignment=>'CENTER'\n" % HEADING)
     new = re.sub(r"(,p_display_sequence=>\d+\n),p_attribute_01=>'[YN]'\n",
                  r"\1,p_value_alignment=>'CENTER'\n,p_attribute_02=>'VALUE'\n,p_attribute_05=>'PLAIN'\n", new)
     new = new.replace(',p_enable_sort_group=>false\n', ',p_enable_sort_group=>true\n,p_enable_control_break=>false\n'

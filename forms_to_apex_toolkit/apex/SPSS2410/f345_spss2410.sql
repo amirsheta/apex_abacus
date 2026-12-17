@@ -316,7 +316,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(82410001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(82410001000020)
-,p_prompt=>unistr('\0645\0633\0644\0633\0644 \0627\0644\0628\0648\0644\064A\0635\0629')
+,p_prompt=>unistr('\0645\0633\0644\0633\0644 \0628\0648\0644\064A\0635\0629')
 ,p_source=>'BL_SEQ'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'

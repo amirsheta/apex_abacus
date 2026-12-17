@@ -192,7 +192,7 @@ NEW_ITEMS = [
      dict(persistent=True, src='VC_INSPCTS.USER_ID (Required, CGSO$CHAR_EN_DO: locked; the user - WHEN-CREATE-RECORD; '
                                 'saved from SSO_APP_USER)')),
     (R_NEW, 'INSPCT_RMRKS', None, 'NATIVE_TEXTAREA', 'ملاحظات داخلية', None, True, 12,
-     dict(maxlen=2000, persistent=True, src='VC_INSPCTS.INSPCT_RMRKS')),
+     dict(maxlen=2000, persistent=True, src='VC_INSPCTS.INSPCT_RMRKS (column INTRNL_INSPCT_REMARKS)')),
 ]
 
 HIDDEN = [   # region, name, column, data type, value protected, default, source
@@ -345,7 +345,7 @@ VCI_SQL = '\n'.join([
     "            WHEN 13 THEN 'لا يمكن فحصها بالوسائل الحية' END AS inspct_result,",
     "       CASE vci.reinspct_rsns WHEN 1 THEN 'عدم وضوح الصورة' WHEN 2 THEN 'بيانات غير مكتملة'",
     "            WHEN 3 THEN 'سرعة السائق زائدة' WHEN 4 THEN 'تعاد للفحص باجهزة ثابتة' END AS reinspct_rsn,",
-    '       vci.inspct_rmrks, rc.rv_meaning AS mean_inspct_sta_cd, vci.user_id',
+    '       vci.intrnl_inspct_remarks AS inspct_rmrks, rc.rv_meaning AS mean_inspct_sta_cd, vci.user_id',
     '  FROM vssl_cntnrs vc, vssl_cntnr_inspcts vci, cg_ref_codes rc',
     ' WHERE vc.ROWID = CHARTOROWID(:P0_PAGE_PK)',
     '   AND vci.port_cd = vc.port_cd AND vci.mfst_type = vc.mfst_type AND vci.mfst_nbr = vc.mfst_nbr',

@@ -1526,7 +1526,7 @@ wwv_flow_api.create_region_column(
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
 ,p_item_type=>'NATIVE_DISPLAY_ONLY'
-,p_heading=>unistr('\0639\062F\062F \0627\0644\0623\0635\0646\0627\0641')
+,p_heading=>unistr('\0639\062F\062F \0627\0644\0623\0635\0646\0627\0641 \0628\0627\0644\0628\0648\0644\064A\0635\0629')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>100
 ,p_value_alignment=>'CENTER'
@@ -1554,7 +1554,7 @@ wwv_flow_api.create_region_column(
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
 ,p_item_type=>'NATIVE_DISPLAY_ONLY'
-,p_heading=>unistr('\0639\062F\062F \0627\0644\062D\0627\0648\064A\0627\062A')
+,p_heading=>unistr('\0639\062F\062F \0627\0644\062D\0627\0648\064A\0627\062A \0644\0644\0628\0648\0644\064A\0635\0629')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>110
 ,p_value_alignment=>'CENTER'
@@ -1582,7 +1582,7 @@ wwv_flow_api.create_region_column(
 ,p_data_type=>'NUMBER'
 ,p_is_query_only=>false
 ,p_item_type=>'NATIVE_DISPLAY_ONLY'
-,p_heading=>unistr('\0627\0644\0648\0632\0646')
+,p_heading=>unistr('\0627\062C\0645\0627\0644\064A \0648\0632\0646 \0627\0644\0628\0648\0644\064A\0635\0629')
 ,p_heading_alignment=>'CENTER'
 ,p_display_sequence=>120
 ,p_value_alignment=>'CENTER'

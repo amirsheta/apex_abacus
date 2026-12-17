@@ -132,7 +132,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P8240_START_DT'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(88240001000020)
-,p_prompt=>unistr('\0627\0644\0641\062A\0631\0629 \0645\0646')
+,p_prompt=>unistr('\0645\0646 \062A\0627\0631\064A\062E')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10
@@ -155,7 +155,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P8240_END_DT'
 ,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(88240001000020)
-,p_prompt=>unistr('\0625\0644\0649')
+,p_prompt=>unistr('\0627\0644\0649 \062A\0627\0631\064A\062E')
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
 ,p_cMaxlength=>10

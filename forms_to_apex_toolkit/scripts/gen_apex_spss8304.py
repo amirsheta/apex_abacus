@@ -55,7 +55,7 @@ R_HERO, R_PARAMS = '8304:plug:HERO', '8304:plug:CALLING_PARAMETERS'
 S = 'Source: SPSS8304.CALLING_PARAMETERS.'
 
 PARAM_ITEMS = [   # Forms navigation order (canvas CG$PAGE_1)
-    dict(name='P8304_PORT', kind='NATIVE_POPUP_LOV', label='رقم الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
+    dict(name='P8304_PORT', kind='NATIVE_POPUP_LOV', label='الجمرك', lov='LOV_SD_PORTS', maxlen=4, span=3,
          req_label=True, outputs='PORT_NAME:P8304_PORT_NAME',
          comment=S + 'PORT (List Item of SD_PORTS - PU PORTS - = Popup LOV, name = Additional Output; hidden outside '
                      'head office and set to P_CURR_PORT_CD there - WHEN-NEW-FORM-INSTANCE / WHEN-CREATE-RECORD; '

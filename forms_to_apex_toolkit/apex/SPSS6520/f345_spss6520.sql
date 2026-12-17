@@ -973,7 +973,7 @@ wwv_flow_api.create_page_item(
 ,p_item_plug_id=>wwv_flow_api.id(86520001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(86520001000020)
 ,p_prompt=>unistr('\0627\0644\0645\0644\0627\062D\0638\0627\062A')
-,p_source=>'REMARK'
+,p_source=>'REMARKS'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>30
@@ -988,7 +988,7 @@ wwv_flow_api.create_page_item(
 ,p_attribute_02=>'N'
 ,p_attribute_04=>'TEXT'
 ,p_attribute_05=>'BOTH'
-,p_item_comment=>'Source: SPSS6520.CNTNR_REGS.REMARK'
+,p_item_comment=>'Source: SPSS6520.CNTNR_REGS.REMARKS (Forms item REMARK, ColumnName REMARKS)'
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(86520004000170)
@@ -1640,13 +1640,13 @@ wwv_flow_api.create_page_plug(
 'SELECT x.*',
 '  FROM (SELECT TRANSLATE(ROWIDTOCHAR(cr.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
 '               cr.reg_nbr, FORMS_APX.HIJRI_TEXT(cr.reg_dt) AS reg_dt, cr.port_cd, ot.rv_meaning AS owner_type,',
-'               cr.owner_name, op.rv_meaning AS own_prove, cr.coll_ordr_nbr, cr.remark',
+'               cr.owner_name, op.rv_meaning AS own_prove, cr.coll_ordr_nbr, cr.remarks',
 '          FROM cntnr_regs cr, cg_ref_codes ot, cg_ref_codes op',
 '         WHERE ot.rv_domain (+) = ''CNTNR_OWNER_TYPE'' AND ot.rv_low_value (+) = TO_CHAR(cr.owner_type)',
 '           AND op.rv_domain (+) = ''CNTNR_OWN_PROVE'' AND op.rv_low_value (+) = TO_CHAR(cr.own_prove)) x',
 ' WHERE (:P652001_SEARCH IS NULL OR INSTR(UPPER(x.reg_nbr || ''|'' || x.reg_dt || ''|'' || x.port_cd || ''|'' ||',
 '                   x.owner_type || ''|'' || x.owner_name || ''|'' || x.own_prove || ''|'' || x.coll_ordr_nbr || ''|'' ||',
-'                   x.remark), UPPER(TRIM(:P652001_SEARCH))) > 0)'))
+'                   x.remarks), UPPER(TRIM(:P652001_SEARCH))) > 0)'))
 ,p_plug_source_type=>'NATIVE_IG'
 ,p_ajax_items_to_submit=>'P652001_SEARCH'
 ,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
@@ -1868,10 +1868,10 @@ wwv_flow_api.create_region_column(
 );
 wwv_flow_api.create_region_column(
  p_id=>wwv_flow_api.id(8652001002000090)
-,p_name=>'REMARK'
-,p_static_id=>'REMARK'
+,p_name=>'REMARKS'
+,p_static_id=>'REMARKS'
 ,p_source_type=>'DB_COLUMN'
-,p_source_expression=>'REMARK'
+,p_source_expression=>'REMARKS'
 ,p_data_type=>'VARCHAR2'
 ,p_is_query_only=>false
 ,p_item_type=>'NATIVE_DISPLAY_ONLY'

@@ -113,8 +113,8 @@ ITEMS = [
     (R_CR, 'COLL_ORDR_DT', 'COLL_ORDR_DT', 'NATIVE_TEXT_FIELD', 'تاريخه', 'DATE', False, 2,
      dict(mask=HIJRI, hijri=True, maxlen=10,
           src='CNTNR_REGS.COLL_ORDR_DT (Hijri; WHEN-VALIDATE-ITEM HIJDATE.VALID_HIJ_DATE)')),
-    (R_CR, 'REMARK', 'REMARK', 'NATIVE_TEXT_FIELD', 'الملاحظات', 'VARCHAR2', True, 12,
-     dict(maxlen=60, src='CNTNR_REGS.REMARK')),
+    (R_CR, 'REMARK', 'REMARKS', 'NATIVE_TEXT_FIELD', 'الملاحظات', 'VARCHAR2', True, 12,
+     dict(maxlen=60, src='CNTNR_REGS.REMARKS (Forms item REMARK, ColumnName REMARKS)')),
 ]
 
 HIDDEN = [   # region, name, column, data type, value protected, default, source
@@ -259,20 +259,20 @@ SEARCH_SQL = '\n'.join([
     'SELECT x.*',
     "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(cr.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
     '               cr.reg_nbr, FORMS_APX.HIJRI_TEXT(cr.reg_dt) AS reg_dt, cr.port_cd, ot.rv_meaning AS owner_type,',
-    '               cr.owner_name, op.rv_meaning AS own_prove, cr.coll_ordr_nbr, cr.remark',
+    '               cr.owner_name, op.rv_meaning AS own_prove, cr.coll_ordr_nbr, cr.remarks',
     '          FROM cntnr_regs cr, cg_ref_codes ot, cg_ref_codes op',
     "         WHERE ot.rv_domain (+) = 'CNTNR_OWNER_TYPE' AND ot.rv_low_value (+) = TO_CHAR(cr.owner_type)",
     "           AND op.rv_domain (+) = 'CNTNR_OWN_PROVE' AND op.rv_low_value (+) = TO_CHAR(cr.own_prove)) x",
     " WHERE (:P652001_SEARCH IS NULL OR INSTR(UPPER(x.reg_nbr || '|' || x.reg_dt || '|' || x.port_cd || '|' ||",
     "                   x.owner_type || '|' || x.owner_name || '|' || x.own_prove || '|' || x.coll_ordr_nbr || '|' ||",
-    "                   x.remark), UPPER(TRIM(:P652001_SEARCH))) > 0)"])
+    "                   x.remarks), UPPER(TRIM(:P652001_SEARCH))) > 0)"])
 
 SEARCH_COLUMNS = [
     ('ROW_ID', None, 'VARCHAR2', 'pk'), ('REG_NBR', 'رقم التسجيل', 'NUMBER', 'link'),
     ('REG_DT', 'تاريخ التسجيل', 'VARCHAR2', 'text'), ('PORT_CD', 'رمز الجمرك', 'NUMBER', 'text'),
     ('OWNER_TYPE', 'نوع المالك', 'VARCHAR2', 'text'), ('OWNER_NAME', 'المالك', 'VARCHAR2', 'text'),
     ('OWN_PROVE', 'نوع إثبات الملكية', 'VARCHAR2', 'text'), ('COLL_ORDR_NBR', 'رقم الفاتورة', 'NUMBER', 'text'),
-    ('REMARK', 'الملاحظات', 'VARCHAR2', 'text')]
+    ('REMARKS', 'الملاحظات', 'VARCHAR2', 'text')]
 
 def fos(code, submit, ret=()):
     return dict(action='FOS', code=code, submit=list(submit), ret=list(ret))

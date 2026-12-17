@@ -917,7 +917,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
 ,p_item_source_plug_id=>wwv_flow_api.id(83120001000020)
-,p_prompt=>unistr('\0645\0633\0644\0633\0644 \0627\0644\0628\0648\0644\064A\0635\0629')
+,p_prompt=>unistr('\0645\0633\0644\0633\0644 \0628\0648\0644\064A\0635\0629')
 ,p_source=>'BL_SEQ'
 ,p_source_type=>'REGION_SOURCE_COLUMN'
 ,p_display_as=>'NATIVE_POPUP_LOV'
@@ -1306,7 +1306,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>240
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
 ,p_item_default=>'0'
-,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0643\0645\064A\0629 \0627\0644\0645\062F\062E\0644\0629')
+,p_prompt=>unistr('\0627\062C\0645\0627\0644\064A \0643\0645\064A\0629 \0645\062F\062E\0644\0629')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>3
@@ -1344,7 +1344,7 @@ wwv_flow_api.create_page_item(
 ,p_item_sequence=>260
 ,p_item_plug_id=>wwv_flow_api.id(83120001000020)
 ,p_item_default=>'0'
-,p_prompt=>unistr('\0625\062C\0645\0627\0644\064A \0627\0644\0648\0632\0646 \0627\0644\0645\062F\062E\0644')
+,p_prompt=>unistr('\0627\062C\0645\0627\0644\064A \0648\0632\0646 \0645\062F\062E\0644')
 ,p_display_as=>'NATIVE_DISPLAY_ONLY'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3

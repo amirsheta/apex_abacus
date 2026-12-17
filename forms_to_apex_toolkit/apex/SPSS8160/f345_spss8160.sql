@@ -157,7 +157,7 @@ wwv_flow_api.create_page_item(
 ,p_name=>'P8160_P_PORT_CD'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(88160001000020)
-,p_prompt=>unistr('\0631\0642\0645 \0627\0644\062C\0645\0631\0643')
+,p_prompt=>unistr('\0631\0645\0632 \0627\0644\062C\0645\0631\0643')
 ,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_named_lov=>'LOV_SD_PORTS'
 ,p_lov_display_null=>'YES'

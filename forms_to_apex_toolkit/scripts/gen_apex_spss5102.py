@@ -239,6 +239,7 @@ DAS = [   # name, event, selection, client condition, fire on init, actions, sou
 ]
 
 gen_common.load(globals(), 'body')   # q, page_item, da, process, grids, shared_components, selfcheck
+gen_common.load(globals(), 'search')   # search page <page>01 (user request 2026-12-17)
 
 def rds_child(text):
     """the first create_page_plug of text gets p_include_in_reg_disp_sel_yn Y (detail of the Region Display Selector)"""
@@ -386,6 +387,7 @@ def gen():
     W = out.append
     out.extend(shared_components())
     W(main_page())
+    W(search_page_for(declaration_search('d.dcltn_type_cd IN (1, 2)', note='import types 1 / 2, as LOV_DIRECTION_DECLARATIONS direction 1')))
     W('''prompt --application/end_environment
 begin
 wwv_flow_api.component_end;

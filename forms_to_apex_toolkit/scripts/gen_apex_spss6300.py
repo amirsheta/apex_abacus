@@ -104,7 +104,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_MFST, 'CALL_URL', None, None, 'N', None, 'URL of SPSS6100 for OPEN_UNCLM_FRM (FOS SPSS6300.CALL_FUNCTION)'),
     (R_MFST, 'CALL_TARGET', None, None, 'N', None, 'how to open P6300_CALL_URL (SUBMIT / REDIRECT)'),
     (R_MFST, 'FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS (PU SHOW_GLOBALS)'),
-    (R_MFST, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS6300.ADJ_FUNS)'),
     (R_MFST, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_MFST, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     (R_MFST, 'HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'),
@@ -171,9 +170,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'SPSS6300.WHEN_CREATE_RECORD(P_CURR_PORT_CD => :P_CURR_PORT_CD, P_PORT_CD => :P6300_PORT_CD, '
      'P_L_SDP_PORT_NAME => :P6300_L_SDP_PORT_NAME);',
      ':P6300_ROW_ID IS NULL', 'VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE (port of the user)', None, None),
-    ('BEFORE_HEADER', 100, 'ADJ_FUNS',
-     ':P6300_ADJ_FUNS := SPSS6300.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_CLASS_CD => :P_CLASS_CD);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
     ('BEFORE_HEADER', 110, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P6300_MODULE_ID, P_HERO_TITLE => :P6300_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),

@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2400   (matches spss2400_spec.sql - f345 standard)
--- Source form : SPSS2400.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
+-- Source form : SPSS2400.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003
 -- Author      : Claude Code     Created: 2026-12-01
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -761,11 +761,11 @@ AS
     -- =========================================================================
     FUNCTION ADJ_FUNS (P_PAGE_PK    IN VARCHAR2,
                        P_RPT_ROW_ID IN VARCHAR2,
-                       P_JOB_ID     IN NUMBER)
+                       V_JOB_ID     IN NUMBER)          -- 003: named as the f345 application item V_JOB_ID
        RETURN VARCHAR2
     IS
     BEGIN
-        RETURN allowed_functions(bl_row(P_PAGE_PK), report_row(P_RPT_ROW_ID), P_JOB_ID);
+        RETURN allowed_functions(bl_row(P_PAGE_PK), report_row(P_RPT_ROW_ID), V_JOB_ID);
     END ADJ_FUNS;
 
     PROCEDURE CHECK_FUNCTION (FUNCTION_CODE  IN     VARCHAR2,

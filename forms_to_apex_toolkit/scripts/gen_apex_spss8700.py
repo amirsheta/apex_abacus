@@ -78,6 +78,9 @@ HERO_ITEMS = [
     dict(name='P8700_BL_ROW_ID', kind='NATIVE_HIDDEN', value_protected='N',
          comment='Source: SPSS8700.VSSL_BLS current record (ROWID of the row selected in the BL grid; Forms record of '
                  'the block whose POST-QUERY fills the tab canvas CG$TAB_1)'),
+    dict(name='P8700_CURRENT_TAB', kind='NATIVE_HIDDEN', value_protected='N',
+         comment='Source: SPSS8700 :GLOBAL.CUR_TAB (static id of the active tab of CG_M_TAB_1; read by SPSS8700.ADJ_FUNS '
+                 'through the page 0 process ADJ_FUNS)'),
     dict(name='P8700_MODULE_ID', kind='NATIVE_HIDDEN', value_protected='Y', protect='S',
          comment='Source: SPSS8700 :PARAMETER.P_MODULE_ID (f345)'),
     dict(name='P8700_HERO_TITLE', kind='NATIVE_HIDDEN', value_protected='Y',
@@ -262,6 +265,8 @@ def DATE_CHECK(item):
     return FOS('FORMS_APX.CHECK_ERROR(FORMS_APX.HIJRI_DATE_ERROR(:%s));' % item, [item])
 
 DAS = [
+    ('CURRENT TAB', 'ready', None, None, True, [dict(action='JS', code='var t = ["VSSL_MFSTS", "VSSL_CNTNRS", "VSSL_BLS", "VSSL_BL_ITEMS", "BL_OWNER"], f = function () { var v = ""; $(".t-Tabs-item.is-active .t-Tabs-link").each(function () { var h = (this.getAttribute("href") || "").replace(/^#SR_/, ""); if (t.indexOf(h) > -1) { v = h; } }); $s("P8700_CURRENT_TAB", v); }; setTimeout(f, 0); $(document).on("click", ".t-Tabs-link", function () { setTimeout(f, 0); });')],
+     'CG$M_TAB_1 WHEN-TAB-PAGE-CHANGED (:GLOBAL.CUR_TAB) -> P8700_CURRENT_TAB, read by PU ADJ_FUNS (functions menu)'),
     ('PORT_CD WHEN-VALIDATE-ITEM', 'change', ('ITEM', 'P8700_PORT_CD'), None, False,
      [dict(action='NATIVE_CLEAR', items='P8700_PORT_NAME')],
      'SEARCH_PERIOD.PORT_CD.WHEN-VALIDATE-ITEM (name = Additional Output; the port check runs in SEARCH_CHECK)'),

@@ -148,7 +148,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_LTR, 'CALL_URL', None, None, 'N', None, 'URL of the list dialog of a function (FOS SPSS6200.CALL_FUNCTION)'),
     (R_LTR, 'CALL_TARGET', None, None, 'N', None, 'how to open P6200_CALL_URL (SUBMIT / DIALOG / NONE)'),
     (R_LTR, 'FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS / SAVE_ACTION (Forms 18-159)'),
-    (R_LTR, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS6200.ADJ_FUNS)'),
     (R_LTR, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_LTR, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     (R_LTR, 'HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'),
@@ -300,10 +299,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
     ('BEFORE_HEADER', 70, 'SELECTED BLS RESET',
      'SPSS6200.SELECTED_BLS_RESET(P_PAGE_PK => :P0_PAGE_PK, P_BLS_DOMAIN => :P6200_BLS_DOMAIN);', None,
      'EXECUTE_QUERY of TRNFR_ITEMS (another voyage / domain: no BL is ticked)', None, None),
-    ('BEFORE_HEADER', 100, 'ADJ_FUNS',
-     ':P6200_ADJ_FUNS := SPSS6200.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_BL_ROW_ID => NULL, P_BLS_DOMAIN => :P6200_BLS_DOMAIN, '
-     'P_JOB_ID => :P_JOB_ID, P_CLASS_CD => :P_CLASS_CD);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu; the current BL is tested by CHECK_FUNCTION)', None, None),
     ('BEFORE_HEADER', 110, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P6200_MODULE_ID, P_HERO_TITLE => :P6200_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),

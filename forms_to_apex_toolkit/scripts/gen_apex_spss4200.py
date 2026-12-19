@@ -163,7 +163,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_REQ, 'CALL_URL', None, None, 'N', None, 'URL of the module / report of a function (FOS SPSS4200.CALL_FUNCTION)'),
     (R_REQ, 'CALL_TARGET', None, None, 'N', None, 'how to open P4200_CALL_URL (SUBMIT / REDIRECT / _blank / NONE)'),
     (R_REQ, 'FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS (Forms commit message)'),
-    (R_REQ, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS4200.ADJ_FUNS)'),
     (R_REQ, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_REQ, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     (R_REQ, 'HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'),
@@ -287,8 +286,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'SPSS4200.BA_STRG_REQ_ITEM2_POST_QUERY(P_PKG_TYPE_CD => :P4200_PKG_TYPE_CD, '
      'P_PT_PKG_TYPE_DESC => :P4200_PT_PKG_TYPE_DESC);',
      ':P4200_ITEM_ROW_ID IS NOT NULL', 'BA_STRG_REQ_ITEM2.POST-QUERY (package type name)', None, None),
-    ('BEFORE_HEADER', 100, 'ADJ_FUNS', ':P4200_ADJ_FUNS := SPSS4200.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
     ('BEFORE_HEADER', 110, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P4200_MODULE_ID, P_HERO_TITLE => :P4200_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),

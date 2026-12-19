@@ -264,11 +264,14 @@
 --               2026-12-16 Claude Code 060 SPSS5100: new LOV_CONTRACTOR_DISCHARGE_AREAS (DISCHARGE_AREAS of one port
 --                          contractor in the port; LOV form LOV_PRT_CNT_DSC_AREA). Other functions unchanged.
 --                          Previous version: rollback/LOV_APX/v059/
+--               2026-12-17 Claude Code 061 SPSS7501: new LOV_CNTNR_BZMS_DATA (LOV form LOV_CNTNR_BZMS_DATA, function
+--                          DSP_CNTNR_DATA_CMPLT_BZMS; port = customs setting PORT_CD, needs EXECUTE on GNRL). Other
+--                          functions unchanged. Previous version: rollback/LOV_APX/v060/
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '060';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '061';
    V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '034';
    FUNCTION PKG_VERSION
@@ -774,6 +777,11 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.LOV_APX AS
     FUNCTION LOV_CNTNR_TRNST_DATA (P_PORT_ITEM      IN VARCHAR2,
                                    P_FROM_DATE_ITEM IN VARCHAR2,
                                    P_TO_DATE_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2;
+
+    -- SPSS7501 (version 061): LOV form LOV_CNTNR_BZMS_DATA (function DSP_CNTNR_DATA_CMPLT_BZMS)
+    FUNCTION LOV_CNTNR_BZMS_DATA (P_FROM_DATE_ITEM IN VARCHAR2,
+                                  P_TO_DATE_ITEM   IN VARCHAR2)
        RETURN VARCHAR2;
 
     -- Source: LOV form LOV_MANUAL_INSP_RSN (block MANUAL_INSPCT_RESONS WHERE STATUS = 1 ORDER BY ORDER_BY_COL), called by
@@ -2043,6 +2051,56 @@ AS
               || ' AND e.mfst_dt = vci.mfst_dt AND e.cntnr_seq = vci.cntnr_seq)'
               || ' ORDER BY vci.inspct_actn_date DESC';
     END LOV_CNTNR_TRNST_DATA;
+
+    -- Source: LOV form LOV_CNTNR_BZMS_DATA (SPSS7501 PU DISP_CMPLT_CNTNRS_BZMS), block VSSL_CNTNR_INSPCTS: the
+    -- LOV_CNTNR_TRNST_DATA query with BZMS_VSSL_BLS (deposit areas) in place of TRNST_SHPMNTS. Port: WHEN-NEW-FORM-INSTANCE
+    -- replaces P_PORT_CD with NVL(GNRL.GET_CUSTOMS_SETTING('PORT_CD', 999), 0). POST-QUERY columns: ENTRY_TICKET_REF
+    -- (DCLTN_ISN, "entry note") and BL_NBR of the first BL with a BZMS row (Forms SELECT DISTINCT INTO returns nothing
+    -- for two BLs - SUGGESTION), last inspection date, CSTMS_WS_ID of the newest XRAY_CNTNR_INSPCTS row.
+    FUNCTION LOV_CNTNR_BZMS_DATA (P_FROM_DATE_ITEM IN VARCHAR2,
+                                  P_TO_DATE_ITEM   IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+       RETURN    c_lov_select || 'vc.cntnr_mrk d, vc.cntnr_mrk r, vc.cntnr_mrk, vci.mfst_nbr, ' || HIJRI_TEXT_SQL ('vci.mfst_dt')
+              || ' mfst_dt,'
+              || ' (SELECT MAX(ts.entry_ticket_ref) KEEP (DENSE_RANK LAST ORDER BY ts.insert_date)'
+              || ' FROM vssl_bl_items b, bzms_vssl_bls ts WHERE b.port_cd = vci.port_cd AND b.mfst_type = vci.mfst_type'
+              || ' AND b.mfst_nbr = vci.mfst_nbr AND b.mfst_dt = vci.mfst_dt AND b.cntnr_seq = vci.cntnr_seq'
+              || ' AND ts.port_cd = b.port_cd AND ts.mfst_type = b.mfst_type AND ts.mfst_nbr = b.mfst_nbr'
+              || ' AND ts.mfst_dt = b.mfst_dt AND ts.bl_seq = b.bl_seq) dcltn_isn,'
+              || ' TO_CHAR((SELECT MAX(l.inspct_actn_date) FROM vssl_cntnr_inspcts l WHERE l.port_cd = vci.port_cd'
+              || ' AND l.mfst_type = vci.mfst_type AND l.mfst_nbr = vci.mfst_nbr AND l.mfst_dt = vci.mfst_dt'
+              || ' AND l.cntnr_seq = vci.cntnr_seq AND l.inspct_actn_cd = 1 AND l.inspct_result_cd = 4),'
+              || ' (SELECT FORMS_APX.HIJRI_DATE_FORMAT FROM dual)) last_inspct_dt,'
+              || ' (SELECT MIN(vb.bl_nbr) KEEP (DENSE_RANK FIRST ORDER BY vb.bl_seq)'
+              || ' FROM vssl_bl_items b, vssl_bls vb WHERE b.port_cd = vci.port_cd AND b.mfst_type = vci.mfst_type'
+              || ' AND b.mfst_nbr = vci.mfst_nbr AND b.mfst_dt = vci.mfst_dt AND b.cntnr_seq = vci.cntnr_seq'
+              || ' AND vb.port_cd = b.port_cd AND vb.mfst_type = b.mfst_type AND vb.mfst_nbr = b.mfst_nbr'
+              || ' AND vb.mfst_dt = b.mfst_dt AND vb.bl_seq = b.bl_seq'
+              || ' AND EXISTS (SELECT 1 FROM bzms_vssl_bls t2 WHERE t2.port_cd = b.port_cd AND t2.mfst_type = b.mfst_type'
+              || ' AND t2.mfst_nbr = b.mfst_nbr AND t2.mfst_dt = b.mfst_dt AND t2.bl_seq = b.bl_seq)) bl_nbr,'
+              || ' (SELECT MAX(xr.cstms_ws_id) KEEP (DENSE_RANK LAST ORDER BY xr.entry_date_time)'
+              || ' FROM xray_cntnr_inspcts xr WHERE xr.port_cd = vci.port_cd AND xr.mfst_type = vci.mfst_type'
+              || ' AND xr.mfst_nbr = vci.mfst_nbr AND xr.mfst_dt = vci.mfst_dt AND xr.cntnr_seq = vci.cntnr_seq) cstms_ws_id'
+              || ' FROM vssl_cntnr_inspcts vci, vssl_cntnrs vc'
+              || ' WHERE vc.port_cd = vci.port_cd AND vc.mfst_type = vci.mfst_type AND vc.mfst_nbr = vci.mfst_nbr'
+              || ' AND vc.mfst_dt = vci.mfst_dt AND vc.cntnr_seq = vci.cntnr_seq'
+              || ' AND vci.port_cd = (SELECT NVL(gnrl.get_customs_setting(''PORT_CD'', 999), 0) FROM dual)'
+              || ' AND vci.inspct_actn_cd = 1 AND vci.inspct_result_cd = 4 AND vci.reinspct_rsns = 2'
+              || ' AND vci.inspct_actn_date BETWEEN ' || HIJRI_DATE_SQL (P_FROM_DATE_ITEM) || ' AND ' || HIJRI_DATE_SQL (P_TO_DATE_ITEM)
+              || ' AND vci.inspct_actn_seq = (SELECT MAX(x.inspct_actn_seq) FROM vssl_cntnr_inspcts x'
+              || ' WHERE x.port_cd = vci.port_cd AND x.mfst_type = vci.mfst_type AND x.mfst_nbr = vci.mfst_nbr'
+              || ' AND x.mfst_dt = vci.mfst_dt AND x.cntnr_seq = vci.cntnr_seq AND x.inspct_actn_cd = 1)'
+              || ' AND EXISTS (SELECT 1 FROM vssl_bl_items b, xray_cntnr_inspcts e, bzms_vssl_bls ts'
+              || ' WHERE b.port_cd = vci.port_cd AND b.mfst_type = vci.mfst_type AND b.mfst_nbr = vci.mfst_nbr'
+              || ' AND b.mfst_dt = vci.mfst_dt AND b.cntnr_seq = vci.cntnr_seq'
+              || ' AND b.mfst_type = ts.mfst_type AND b.mfst_nbr = ts.mfst_nbr AND b.mfst_dt = ts.mfst_dt'
+              || ' AND b.bl_seq = ts.bl_seq'
+              || ' AND e.port_cd = vci.port_cd AND e.mfst_type = vci.mfst_type AND e.mfst_nbr = vci.mfst_nbr'
+              || ' AND e.mfst_dt = vci.mfst_dt AND e.cntnr_seq = vci.cntnr_seq)'
+              || ' ORDER BY vci.inspct_actn_date DESC';
+    END LOV_CNTNR_BZMS_DATA;
 
     FUNCTION MANUAL_INSPECTION_REASONS
        RETURN VARCHAR2

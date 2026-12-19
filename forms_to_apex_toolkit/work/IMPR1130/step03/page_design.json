@@ -1135,24 +1135,6 @@
    "submit": "No (server value)"
   },
   {
-   "name": "P1130_ADJ_FUNS",
-   "column": "-",
-   "type": "Hidden (Value Protected = Yes)",
-   "label": "-",
-   "required": "No",
-   "mask": "-",
-   "default": "-",
-   "lov": "-",
-   "parents": "-",
-   "maxlen": "-",
-   "layout": "hidden",
-   "read_only": "-",
-   "condition": "",
-   "source": "-",
-   "notes": "PU ADJ_FUNS: enabled functions of the Page Functions list",
-   "submit": "No (server value)"
-  },
-  {
    "name": "P1130_SUPPORT_URL",
    "column": "-",
    "type": "Hidden (Value Protected = No)",
@@ -1648,13 +1630,6 @@
    "expression": "CASE WHEN :P1130_FORM_OPEN IS NULL THEN 'Y' ELSE 'N' END",
    "condition": "-",
    "source": "FORM.WHEN-NEW-FORM-INSTANCE CALL_FORM(SUPPORT_ENTRY) on the first view (computations run before the processes)"
-  },
-  {
-   "item": "P1130_ADJ_FUNS",
-   "point": "After Header",
-   "expression": "IMPR1130.ADJ_FUNS(P_IMPR_TYPE_CD => :P1130_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1130_BUS_ID_TYPE_CD, G_ALLOW_MCI => :G_ALLOW_MCI, G_ALLOW_MOI => :G_ALLOW_MOI)",
-   "condition": "-",
-   "source": "PU ADJ_FUNS (TMPLT.ENABLE_FUN / DISABLE_FUN), filter of the f345 Page Functions list"
   }
  ],
  "das": [

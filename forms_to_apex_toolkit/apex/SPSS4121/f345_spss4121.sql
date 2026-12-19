@@ -896,6 +896,536 @@ wwv_flow_api.create_page_process(
 ,p_process_success_message=>unistr('\062A\0645 \0627\0644\062D\0641\0638 \0628\0646\062C\0627\062D')
 ,p_process_comment=>'Source: SPSS4121 block BA_STRG_REQ_ITEMS DML (update only; TOOLBAR.SAVE / FORM.KEY-F5 COMMIT) / spec 8'
 );
+wwv_flow_api.create_page_process(
+ p_id=>wwv_flow_api.id(84121007000100)
+,p_process_sequence=>12
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'P0_PAGE_PK FROM URL'
+,p_process_sql_clob=>':P0_PAGE_PK := FORMS_APX.ROWID_FROM_URL(:P0_PAGE_PK);'
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>':P0_PAGE_PK IS NOT NULL'
+,p_process_when_type=>'EXPRESSION'
+,p_process_when2=>'PLSQL'
+,p_process_comment=>'Source: SPSS4121 search page 412101 link: URL-safe ROWID back to the ROWID (user request 2026-12-17) / spec 8'
+);
+end;
+/
+
+prompt --application/pages/page_412101
+begin
+wwv_flow_api.remove_page (p_flow_id=>wwv_flow.g_flow_id, p_page_id=>412101);
+-- Source: f345 search page <page>01 (page 0 SEARCH)
+wwv_flow_api.create_page(
+ p_id=>412101
+,p_user_interface_id=>wwv_flow_api.id(11622010846008869795)
+,p_name=>'SPSS4121_SEARCH'
+,p_alias=>'SPSS4121-SEARCH'
+,p_page_mode=>'MODAL'
+,p_step_title=>'&SYS_ANAME.'
+,p_warn_on_unsaved_changes=>'N'
+,p_autocomplete_on_off=>'OFF'
+,p_group_id=>wwv_flow_api.id(8110000000010)
+,p_page_css_classes=>'zf'
+,p_page_template_options=>'#DEFAULT#'
+,p_dialog_height=>'800'
+,p_dialog_width=>'1800'
+,p_protection_level=>'C'
+,p_first_item=>'AUTO_FIRST_ITEM'
+,p_page_comment=>'Source: page 0 SEARCH of SPSS4121 (user request 2026-12-17: search page for a page without one; pattern 510001)'
+,p_last_upd_yyyymmddhh24miss=>'20261217000000'
+);
+wwv_flow_api.create_page_plug(
+ p_id=>wwv_flow_api.id(8412101001000010)
+,p_plug_name=>unistr('\0637\0644\0628\0627\062A \0627\0644\0625\064A\062F\0627\0639')
+,p_region_name=>'BA_STRG_REQS_SEARCH_CRITERIA'
+,p_region_css_classes=>'zatca-forms cg-form'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>wwv_flow_api.id(11621859120066869682)
+,p_plug_display_sequence=>10
+,p_attribute_01=>'N'
+,p_attribute_02=>'TEXT'
+,p_attribute_03=>'Y'
+,p_plug_comment=>'Source: one search text over all columns (pattern 510001)'
+);
+wwv_flow_api.create_page_plug(
+ p_id=>wwv_flow_api.id(8412101001000020)
+,p_plug_name=>unistr('\0637\0644\0628\0627\062A \0627\0644\0625\064A\062F\0627\0639')
+,p_region_name=>'BA_STRG_REQS_SEARCH'
+,p_region_css_classes=>'cg-card cg-grid'
+,p_region_template_options=>'#DEFAULT#:t-Region--noPadding'
+,p_plug_template=>wwv_flow_api.id(11621913486616869708)
+,p_plug_display_sequence=>20
+,p_query_type=>'SQL'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'-- storage requests of the port of the user (99 = every port), as 412001 (LOV_BA_STRG_REQS). One optional',
+'-- search text; no ORDER BY and no sorting (search page rule).',
+'SELECT x.*',
+'  FROM (SELECT TRANSLATE(ROWIDTOCHAR(bsr.ROWID), ''+/'', ''-_'') AS row_id,   -- URL-safe: a ''+'' in f?p arrives as a space',
+'               bsr.strg_req_nbr, FORMS_APX.HIJRI_TEXT(bsr.strg_req_dt) AS strg_req_dt, bsr.owner_name,',
+'               gdo.rv_meaning AS goods_origin, dir.rv_meaning AS strg_direction, sta.rv_meaning AS req_sta',
+'          FROM ba_strg_reqs bsr, cg_ref_codes gdo, cg_ref_codes dir, cg_ref_codes sta',
+'         WHERE bsr.port_cd = NVL(:P412101_P_PORT_CD, bsr.port_cd)',
+'           AND gdo.rv_domain (+) = ''BA_GDS_ORIGINS'' AND gdo.rv_low_value (+) = TO_CHAR(bsr.goods_origin_cd)',
+'           AND dir.rv_domain (+) = ''BA_DIRECTION_TYPES'' AND dir.rv_low_value (+) = TO_CHAR(bsr.strg_direction_cd)',
+'           AND sta.rv_domain (+) = ''REQUEST_STATUS'' AND sta.rv_low_value (+) = TO_CHAR(bsr.req_sta_cd)) x',
+' WHERE (:P412101_SEARCH IS NULL OR INSTR(UPPER(x.strg_req_nbr || ''|'' || x.strg_req_dt || ''|'' || x.owner_name || ''|'' ||',
+'                   x.goods_origin || ''|'' || x.strg_direction || ''|'' || x.req_sta), UPPER(TRIM(:P412101_SEARCH))) > 0)'))
+,p_plug_source_type=>'NATIVE_IG'
+,p_ajax_items_to_submit=>'P412101_SEARCH,P412101_P_PORT_CD'
+,p_plug_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_plug_comment=>'Source: BA_STRG_REQS of the port of the user (as 412001); one search text over all columns, every row until a search narrows it / spec 3'
+);
+wwv_flow_api.create_region_column(
+ p_id=>wwv_flow_api.id(8412101002000010)
+,p_name=>'ROW_ID'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'ROW_ID'
+,p_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_HIDDEN'
+,p_display_sequence=>10
+,p_attribute_01=>'N'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>false
+,p_is_primary_key=>true
+,p_duplicate_value=>true
+,p_include_in_export=>false
+);
+wwv_flow_api.create_region_column(
+ p_id=>wwv_flow_api.id(8412101002000020)
+,p_name=>'STRG_REQ_NBR'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'STRG_REQ_NBR'
+,p_data_type=>'NUMBER'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_LINK'
+,p_heading=>unistr('\0631\0642\0645 \0627\0644\0637\0644\0628')
+,p_heading_alignment=>'CENTER'
+,p_display_sequence=>20
+,p_value_alignment=>'CENTER'
+,p_link_target=>'f?p=&APP_ID.:4121:&SESSION.::&DEBUG.:4121:P0_PAGE_PK:&ROW_ID.'
+,p_link_text=>'&STRG_REQ_NBR.'
+,p_link_attributes=>'target="_top"'
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_is_required=>false
+,p_filter_text_case=>'MIXED'
+,p_filter_lov_type=>'NONE'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>true
+);
+wwv_flow_api.create_region_column(
+ p_id=>wwv_flow_api.id(8412101002000030)
+,p_name=>'STRG_REQ_DT'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'STRG_REQ_DT'
+,p_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>unistr('\062A\0627\0631\064A\062E \0627\0644\0637\0644\0628')
+,p_heading_alignment=>'CENTER'
+,p_display_sequence=>30
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_is_required=>false
+,p_filter_text_case=>'MIXED'
+,p_filter_lov_type=>'NONE'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>true
+);
+wwv_flow_api.create_region_column(
+ p_id=>wwv_flow_api.id(8412101002000040)
+,p_name=>'OWNER_NAME'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'OWNER_NAME'
+,p_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>unistr('\0627\0633\0645 \0627\0644\0645\0627\0644\0643')
+,p_heading_alignment=>'CENTER'
+,p_display_sequence=>40
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_is_required=>false
+,p_filter_text_case=>'MIXED'
+,p_filter_lov_type=>'NONE'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>true
+);
+wwv_flow_api.create_region_column(
+ p_id=>wwv_flow_api.id(8412101002000050)
+,p_name=>'GOODS_ORIGIN'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'GOODS_ORIGIN'
+,p_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>unistr('\062C\0647\0629 \0648\0631\0648\062F \0627\0644\0628\0636\0627\0639\0629')
+,p_heading_alignment=>'CENTER'
+,p_display_sequence=>50
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_is_required=>false
+,p_filter_text_case=>'MIXED'
+,p_filter_lov_type=>'NONE'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>true
+);
+wwv_flow_api.create_region_column(
+ p_id=>wwv_flow_api.id(8412101002000060)
+,p_name=>'STRG_DIRECTION'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'STRG_DIRECTION'
+,p_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>unistr('\0627\0644\063A\0631\0636 \0645\0646 \0627\0644\0627\064A\062F\0627\0639')
+,p_heading_alignment=>'CENTER'
+,p_display_sequence=>60
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_is_required=>false
+,p_filter_text_case=>'MIXED'
+,p_filter_lov_type=>'NONE'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>true
+);
+wwv_flow_api.create_region_column(
+ p_id=>wwv_flow_api.id(8412101002000070)
+,p_name=>'REQ_STA'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'REQ_STA'
+,p_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_DISPLAY_ONLY'
+,p_heading=>unistr('\062D\0627\0644\0629 \0627\0644\0637\0644\0628')
+,p_heading_alignment=>'CENTER'
+,p_display_sequence=>70
+,p_value_alignment=>'CENTER'
+,p_attribute_02=>'VALUE'
+,p_attribute_05=>'PLAIN'
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_is_required=>false
+,p_filter_text_case=>'MIXED'
+,p_filter_lov_type=>'NONE'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>true
+);
+wwv_flow_api.create_interactive_grid(
+ p_id=>wwv_flow_api.id(8412101003000010)
+,p_internal_uid=>412101000201
+,p_is_editable=>false
+,p_lazy_loading=>true
+,p_requires_filter=>false
+,p_select_first_row=>true
+,p_fixed_row_height=>true
+,p_pagination_type=>'SET'
+,p_show_total_row_count=>false
+,p_no_data_found_message=>unistr('\0644\0627 \062A\0648\062C\062F \0646\062A\0627\0626\062C')
+,p_show_toolbar=>true
+,p_toolbar_buttons=>'ACTIONS_MENU:RESET'
+,p_enable_save_public_report=>false
+,p_enable_subscriptions=>true
+,p_enable_flashback=>true
+,p_define_chart_view=>true
+,p_enable_download=>true
+,p_download_formats=>'CSV:HTML:XLSX:PDF'
+,p_enable_mail_download=>true
+,p_fixed_header=>'PAGE'
+,p_show_icon_view=>false
+,p_show_detail_view=>false
+);
+wwv_flow_api.create_ig_report(
+ p_id=>wwv_flow_api.id(8412101003000020)
+,p_interactive_grid_id=>wwv_flow_api.id(8412101003000010)
+,p_static_id=>'412101000202'
+,p_type=>'PRIMARY'
+,p_default_view=>'GRID'
+,p_show_row_number=>false
+,p_settings_area_expanded=>true
+);
+wwv_flow_api.create_ig_report_view(
+ p_id=>wwv_flow_api.id(8412101003000030)
+,p_report_id=>wwv_flow_api.id(8412101003000020)
+,p_view_type=>'GRID'
+,p_stretch_columns=>true
+,p_srv_exclude_null_values=>false
+,p_srv_only_display_columns=>true
+,p_edit_mode=>false
+);
+wwv_flow_api.create_ig_report_column(
+ p_id=>wwv_flow_api.id(8412101003000040)
+,p_view_id=>wwv_flow_api.id(8412101003000030)
+,p_display_seq=>10
+,p_column_id=>wwv_flow_api.id(8412101002000010)
+,p_is_visible=>false
+,p_is_frozen=>false
+);
+wwv_flow_api.create_ig_report_column(
+ p_id=>wwv_flow_api.id(8412101003000050)
+,p_view_id=>wwv_flow_api.id(8412101003000030)
+,p_display_seq=>20
+,p_column_id=>wwv_flow_api.id(8412101002000020)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_api.create_ig_report_column(
+ p_id=>wwv_flow_api.id(8412101003000060)
+,p_view_id=>wwv_flow_api.id(8412101003000030)
+,p_display_seq=>30
+,p_column_id=>wwv_flow_api.id(8412101002000030)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_api.create_ig_report_column(
+ p_id=>wwv_flow_api.id(8412101003000070)
+,p_view_id=>wwv_flow_api.id(8412101003000030)
+,p_display_seq=>40
+,p_column_id=>wwv_flow_api.id(8412101002000040)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_api.create_ig_report_column(
+ p_id=>wwv_flow_api.id(8412101003000080)
+,p_view_id=>wwv_flow_api.id(8412101003000030)
+,p_display_seq=>50
+,p_column_id=>wwv_flow_api.id(8412101002000050)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_api.create_ig_report_column(
+ p_id=>wwv_flow_api.id(8412101003000090)
+,p_view_id=>wwv_flow_api.id(8412101003000030)
+,p_display_seq=>60
+,p_column_id=>wwv_flow_api.id(8412101002000060)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_api.create_ig_report_column(
+ p_id=>wwv_flow_api.id(8412101003000100)
+,p_view_id=>wwv_flow_api.id(8412101003000030)
+,p_display_seq=>70
+,p_column_id=>wwv_flow_api.id(8412101002000070)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_api.create_page_item(
+ p_id=>wwv_flow_api.id(8412101004000010)
+,p_name=>'P412101_SEARCH'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_api.id(8412101001000010)
+,p_prompt=>unistr('\0628\062D\062B \0641\064A \0643\0644 \0627\0644\0623\0639\0645\062F\0629')
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
+,p_cMaxlength=>200
+,p_post_element_text=>'<span class="cg-ic fa fa-search" aria-hidden="true"></span>'
+,p_begin_on_new_line=>'YES'
+,p_colspan=>6
+,p_field_template=>wwv_flow_api.id(11621983529556869749)
+,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_is_persistent=>'N'
+,p_attribute_01=>'N'
+,p_attribute_02=>'N'
+,p_attribute_04=>'TEXT'
+,p_attribute_05=>'BOTH'
+,p_item_comment=>'Source: search text over every shown column (pattern 510001)'
+);
+wwv_flow_api.create_page_item(
+ p_id=>wwv_flow_api.id(8412101004000020)
+,p_name=>'P412101_P_PORT_CD'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_api.id(8412101001000010)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_is_persistent=>'N'
+,p_attribute_01=>'Y'
+,p_item_comment=>'Source: search parameter P_PORT_CD (process PARAMETERS)'
+);
+wwv_flow_api.create_page_process(
+ p_id=>wwv_flow_api.id(8412101007000010)
+,p_process_sequence=>20
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'PARAMETERS'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'-- search parameters of SPSS4121 (after CLEAR SEARCH)',
+':P412101_P_PORT_CD := CASE WHEN NVL(:P_CURR_PORT_CD, 99) <> 99 THEN :P_CURR_PORT_CD END;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_comment=>'Source: SPSS4121 search parameters (user request 2026-12-17)'
+);
+wwv_flow_api.create_page_button(
+ p_id=>wwv_flow_api.id(8412101002000080)
+,p_button_sequence=>20
+,p_button_plug_id=>wwv_flow_api.id(8412101001000010)
+,p_button_name=>'SEARCH'
+,p_button_action=>'DEFINED_BY_DA'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>wwv_flow_api.id(11621986167597869752)
+,p_button_image_alt=>unistr('\0628\062D\062B')
+,p_button_position=>'BODY'
+,p_icon_css_classes=>'fa-search'
+,p_button_css_classes=>'cg-b-search'
+,p_button_comment=>'Source: SPSS4121 search page SEARCH (pattern 510001)'
+);
+wwv_flow_api.create_page_button(
+ p_id=>wwv_flow_api.id(8412101002000090)
+,p_button_sequence=>30
+,p_button_plug_id=>wwv_flow_api.id(8412101001000010)
+,p_button_name=>'CLEAR'
+,p_button_action=>'DEFINED_BY_DA'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>wwv_flow_api.id(11621986167597869752)
+,p_button_image_alt=>unistr('\0645\0633\062D \0627\0644\0628\062D\062B')
+,p_button_position=>'BODY'
+,p_icon_css_classes=>'fa-eraser'
+,p_button_css_classes=>'cg-b-clear'
+,p_button_comment=>'Source: SPSS4121 search page CLEAR (pattern 510001)'
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(8412101008000010)
+,p_name=>'SEARCH'
+,p_event_sequence=>10
+,p_triggering_element_type=>'BUTTON'
+,p_triggering_button_id=>wwv_flow_api.id(8412101002000080)
+,p_bind_type=>'bind'
+,p_bind_event_type=>'click'
+,p_da_event_comment=>'Source: search (pattern 510001)'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(8412101009000010)
+,p_event_id=>wwv_flow_api.id(8412101008000010)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(8412101001000020)
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(8412101008000020)
+,p_name=>'SEARCH KEY-ENTER'
+,p_event_sequence=>12
+,p_triggering_element_type=>'ITEM'
+,p_triggering_element=>'P412101_SEARCH'
+,p_triggering_condition_type=>'JAVASCRIPT_EXPRESSION'
+,p_triggering_expression=>'this.browserEvent.which === 13'
+,p_bind_type=>'bind'
+,p_bind_event_type=>'keyup'
+,p_da_event_comment=>'Source: Enter in the search text (f345 AGR1100_SEARCH keyup pattern)'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(8412101009000020)
+,p_event_id=>wwv_flow_api.id(8412101008000020)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(8412101001000020)
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(8412101008000030)
+,p_name=>'CLEAR WHEN-BUTTON-PRESSED'
+,p_event_sequence=>15
+,p_triggering_element_type=>'BUTTON'
+,p_triggering_button_id=>wwv_flow_api.id(8412101002000090)
+,p_bind_type=>'bind'
+,p_bind_event_type=>'click'
+,p_da_event_comment=>'Source: new search criteria (pattern 510001)'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(8412101009000030)
+,p_event_id=>wwv_flow_api.id(8412101008000030)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_CLEAR'
+,p_affected_elements_type=>'ITEM'
+,p_affected_elements=>'P412101_SEARCH'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(8412101009000040)
+,p_event_id=>wwv_flow_api.id(8412101008000030)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(8412101001000020)
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(8412101008000040)
+,p_name=>'Hide'
+,p_event_sequence=>20
+,p_bind_type=>'bind'
+,p_bind_event_type=>'ready'
+,p_da_event_comment=>'Source: f345 AGR1100_SEARCH "Hide" (page 0 toolbar not used in a dialog)'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(8412101009000050)
+,p_event_id=>wwv_flow_api.id(8412101008000040)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'Y'
+,p_action=>'NATIVE_HIDE'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(73488102084440079322)
+);
+wwv_flow_api.create_page_process(
+ p_id=>wwv_flow_api.id(41210107999990)
+,p_process_sequence=>10
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_SESSION_STATE'
+,p_process_name=>'CLEAR SEARCH'
+,p_attribute_01=>'CLEAR_CACHE_CURRENT_PAGE'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_comment=>'Source: Forms Enter-Query (empty criteria on entry); clears P412101_SEARCH on every opening of the dialog, so it shows every row (user requests 2026-11-26, scripts/search_page.py)'
+);
 end;
 /
 

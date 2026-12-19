@@ -37,7 +37,9 @@ AS
     c_msg_xray_tech     CONSTANT VARCHAR2(200) := 'يوجد خطأ فني لا يمكن لنظام الفحص قبول حاوية جديدة .... راجع المساندة الفنية ';
     c_msg_no_host       CONSTANT VARCHAR2(200) := 'لا يمكن التعرف على مبنى الفحص بالأشعة لهذا الجهاز..رجاء مراجعة المساندة الفنية';
     c_msg_aeo           CONSTANT VARCHAR2(200) := 'هذا البيان يخص المشغل الاقتصادي المعتمد AEO';
-    c_msg_not_selected  CONSTANT VARCHAR2(200) := '.....عفواً هذه الحاوية لم يتم اختيارها ';
+    c_msg_not_selected  CONSTANT VARCHAR2(200) := '..... هذه الحاوية لم يتم اختيارها للأشعة ';   -- 013 (Forms 77)
+    c_msg_no_data       CONSTANT VARCHAR2(200) := 'لا يوجد بيانات لعرضها';
+    c_msg_bzms_service  CONSTANT VARCHAR2(200) := 'يوجد مشكلة بخدمة الاستعراض..سوف يتم حلها في اقرب وقت';
     c_msg_wrong_stage   CONSTANT VARCHAR2(200) := 'لا يمكن التعامل مع هذه الحاوية في المرحلة الحالية ، تأكد من صحة البيانات';
     c_msg_xray_result   CONSTANT VARCHAR2(200) := 'تسجيل نتيجة الاشعة للحاوية';
     c_msg_door_first    CONSTANT VARCHAR2(200) := 'لا يمكن إدخال الحاوية للإشعة قبل تسجيل نتيجة الفحص من الباب لحاويات البيان المحددة للفحص من الباب';
@@ -331,7 +333,8 @@ AS
         RETURN 0;
     END must_pay_first;
 
-    -- PU CHK_PENDING_RSLT (0 none / reopened, 1 under review, 2 analysed, 3 wrong manual entry)
+    -- PU CHK_PENDING_RSLT (0 none / reopened, 1 under review, 2 analysed, 3 wrong manual entry); 013: PU
+    -- CHK_PENDING_RSLT_EXP (export, Forms 77) has the same body and is this function
     FUNCTION chk_pending_rslt (p_vc IN vssl_cntnrs%ROWTYPE) RETURN NUMBER
     IS
         v_seq    NUMBER;
@@ -401,6 +404,8 @@ AS
     BEGIN
         IF p_oprtn_mode = 3 AND FORMS_APX.CUSTOMS_SETTING_NUMBER('PENDING_RSLT_SETTING', 21) = 1 AND p_vc.mfst_type = 1 THEN
             RETURN chk_pending_rslt(p_vc);
+        ELSIF p_oprtn_mode = 3 AND FORMS_APX.CUSTOMS_SETTING_NUMBER('PENDING_RSLT_EXP', 21) = 1 AND p_vc.mfst_type = 2 THEN
+            RETURN chk_pending_rslt(p_vc);                 -- 013: CHK_PENDING_RSLT_EXP (Forms 77)
         ELSIF p_oprtn_mode = 4 AND FORMS_APX.CUSTOMS_SETTING_NUMBER('PENDING_RSLT_SPRVISR', 21) = 1 AND p_vc.mfst_type = 1 THEN
             IF chk_pending_rslt_sprvsr(p_vc) = 0 THEN
                 RETURN 0;
@@ -655,7 +660,8 @@ AS
                       FROM vssl_cntnr_inspcts i2, vssl_cntnrs c2
                      WHERE c2.cntnr_mrk = p_mark AND c2.port_cd = i2.port_cd AND c2.mfst_type = i2.mfst_type
                        AND c2.mfst_dt = i2.mfst_dt AND c2.mfst_nbr = i2.mfst_nbr AND c2.cntnr_seq = i2.cntnr_seq
-                       AND i2.inspct_actn_cd = 5 AND NVL(c2.cntnr_sta_cd, 0) <> 2
+                       AND i2.inspct_actn_cd = 5 AND i2.inspct_result_cd IN (9, 8)   -- 013 (Forms 77)
+                       AND NVL(c2.cntnr_sta_cd, 0) <> 2
                        AND ((v_has_dc = 1 AND c2.mfst_type = 1) OR v_has_dc = 0)
                        AND ((c2.mfst_type IN (2, 6) AND p_dcltn_mode = 2) OR (c2.mfst_type = 1 AND p_dcltn_mode <> 2))
                        AND i2.mfst_dt = (SELECT MAX(v3.mfst_dt) FROM vssl_cntnrs v3
@@ -983,13 +989,44 @@ AS
         END LOOP;
     END check_can_cancel_xray;
 
+    -- 013 EXEC_FUNS INBOUND_SEA (CR-8838 BZMS, Forms 77): the newest ENTRY_TICKET_REF of the BL in BZMS_VSSL_BLS, then
+    -- APEX_WS_BZMS.GET_ENTRY_TICKET_DETAILS; STR.DISPALERT + TERMINATE_FUN = failure. :VBI = the first BL of the container.
+    PROCEDURE inbound_sea_check (p_vc IN vssl_cntnrs%ROWTYPE)
+    IS
+        v_ticket  VARCHAR2(100);
+        v_status  NUMBER;
+        v_message VARCHAR2(3000);
+    BEGIN
+        BEGIN
+            SELECT a.entry_ticket_ref INTO v_ticket
+              FROM bzms_vssl_bls a,
+                   (SELECT vbi.port_cd, vbi.mfst_type, vbi.mfst_nbr, vbi.mfst_dt, vbi.bl_seq
+                      FROM vssl_bl_items vbi
+                     WHERE vbi.port_cd = p_vc.port_cd AND vbi.mfst_type = p_vc.mfst_type AND vbi.mfst_nbr = p_vc.mfst_nbr
+                       AND vbi.mfst_dt = p_vc.mfst_dt AND vbi.cntnr_seq = p_vc.cntnr_seq AND ROWNUM = 1) bl
+             WHERE a.port_cd = bl.port_cd AND a.mfst_type = bl.mfst_type AND a.mfst_nbr = bl.mfst_nbr
+               AND a.mfst_dt = bl.mfst_dt AND a.bl_seq = bl.bl_seq
+               AND a.insert_date = (SELECT MAX(b.insert_date) FROM bzms_vssl_bls b
+                                     WHERE b.port_cd = a.port_cd AND b.mfst_type = a.mfst_type AND b.mfst_nbr = a.mfst_nbr
+                                       AND b.mfst_dt = a.mfst_dt AND b.bl_seq = a.bl_seq);
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_no_data);
+        END;
+        apex_ws_bzms.get_entry_ticket_details(p_vc.port_cd, v_ticket, v_status, v_message);
+        IF NVL(v_status, 0) <> 0 THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_bzms_service);
+        END IF;
+    END inbound_sea_check;
+
     -- the functions that may run now (PU ADJ_FUNS)
     FUNCTION allowed_functions (p_vc               IN vssl_cntnrs%ROWTYPE,
                                 p_module_id        IN NUMBER,
                                 p_result_enterable IN VARCHAR2) RETURN VARCHAR2
     IS
         v_list     VARCHAR2(1000) := ':SWITCH_AUTO:SWITCH_MANUAL:INBOUND_REQ:DSP_DEC_CNTNRS_LOV:PRINT_INSPCT_RESULT:'
-                                     || 'DSP_CNTNR_XRAY_IMG:MOD_CALL_BACK:CANCEL_ENTRY:CD01_DEL_CNTNR_IMG:';
+                                     || 'DSP_CNTNR_XRAY_IMG:MOD_CALL_BACK:CANCEL_ENTRY:CD01_DEL_CNTNR_IMG:'
+                                     || 'INBOUND_SEA:DSP_CNTNR_DATA_CMPLT_BZMS:';   -- 013 (Forms 77, CR-8838 BZMS)
         -- 012 (user 2026-12-15): the menu codes of SC_SYSTEM_OBJECTS - DSP_DEC_CNTNRS_LOV (Forms EXEC_FUNS tested
         -- DSP_DEC_CNTNR_LOV, never matched) and CANCEL_ENTRY (= the Forms branch CANCEL_CNTNR_XRAY, which had no menu row)
         v_has_cntnr BOOLEAN := p_vc.cntnr_seq IS NOT NULL;
@@ -1002,6 +1039,9 @@ AS
         END IF;
         IF v_has_cntnr AND FORMS_APX.CUSTOMS_SETTING_NUMBER('PENDING_RSLT_SPRVISR', 21) <> 0 AND p_result_enterable = 'Y' THEN
             v_list := v_list || 'ADD_INTL_RSLT_S:';
+        END IF;
+        IF v_has_cntnr AND FORMS_APX.CUSTOMS_SETTING_NUMBER('PENDING_RSLT_EXP', 21) <> 0 AND p_result_enterable = 'Y' THEN
+            v_list := v_list || 'ADD_INTL_RSLT_EXP:';     -- 013 (Forms 77)
         END IF;
         IF FORMS_APX.CUSTOMS_SETTING_NUMBER('NEW_OCR_IMG', 14) = 1 THEN
             v_list := v_list || 'SHOW_OCR:';
@@ -1318,6 +1358,11 @@ AS
             FORMS_APX.ADD_MESSAGE(P_MESSAGE, c_msg_xray_result);
         ELSIF P_OPRTN_MODE = 3 AND FORMS_APX.CUSTOMS_SETTING_NUMBER('PENDING_RSLT_SETTING', 21) = 1 AND v_vc.mfst_type = 1 THEN
             v_pending := chk_pending_rslt(v_vc);
+            IF v_pending IN (0, 1, 2) OR (v_pending = 3 AND FORMS_APX.CUSTOMS_SETTING_NUMBER('WRONG_ENTRY', 21) = 0) THEN
+                FORMS_APX.ADD_MESSAGE(P_MESSAGE, pending_text(v_pending));
+            END IF;
+        ELSIF P_OPRTN_MODE = 3 AND FORMS_APX.CUSTOMS_SETTING_NUMBER('PENDING_RSLT_EXP', 21) = 1 AND v_vc.mfst_type = 2 THEN
+            v_pending := chk_pending_rslt(v_vc);           -- 013: CHK_PENDING_RSLT_EXP (Forms 77)
             IF v_pending IN (0, 1, 2) OR (v_pending = 3 AND FORMS_APX.CUSTOMS_SETTING_NUMBER('WRONG_ENTRY', 21) = 0) THEN
                 FORMS_APX.ADD_MESSAGE(P_MESSAGE, pending_text(v_pending));
             END IF;
@@ -1968,7 +2013,7 @@ AS
         IF INSTR(allowed_functions(v_vc, P_MODULE_ID, P_RESULT_ENTERABLE), ':' || v_code || ':') = 0 THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_fun_disabled);
         END IF;
-        IF v_code IN ('CANCEL_ENTRY', 'ADD_INTL_RSLT', 'ADD_INTL_RSLT_S', 'INBOUND_REQ', 'PRINT_INSPCT_RESULT',
+        IF v_code IN ('CANCEL_ENTRY', 'ADD_INTL_RSLT', 'ADD_INTL_RSLT_S', 'ADD_INTL_RSLT_EXP', 'INBOUND_REQ', 'INBOUND_SEA', 'PRINT_INSPCT_RESULT',
                       'DSP_CNTNR_XRAY_IMG', 'CD01_DEL_CNTNR_IMG', 'DSP_DEC_CNTNRS_LOV')
            AND v_vc.cntnr_seq IS NULL THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_no_record);
@@ -2000,6 +2045,9 @@ AS
         ELSIF v_code = 'DSP_CNTNR_DATA_CMPLT_TRNST' THEN -- PU DISP_CMPLT_CNTNRS_TRNST: LOV form LOV_CNTNR_TRNST_DATA
             P_CALL_TARGET := 'SHOW:CNTNR_LISTS:P7501_SEARCH_TRNST_CNTNR';
             RETURN;
+        ELSIF v_code = 'DSP_CNTNR_DATA_CMPLT_BZMS' THEN  -- 013 PU DISP_CMPLT_CNTNRS_BZMS: LOV form LOV_CNTNR_BZMS_DATA
+            P_CALL_TARGET := 'SHOW:CNTNR_LISTS:P7501_SEARCH_BZMS_CNTNR';
+            RETURN;
         ELSIF v_code = 'CD01_DEL_CNTNR_IMG' THEN         -- PU SHOW_LOV_XRAY_CNTNR_IMG_HANG: dialog 750102
             P_CALL_URL := APEX_PAGE.GET_URL(p_page => 750102, p_clear_cache => '750102',
                                             p_triggering_element => 'apex.jQuery(document)');
@@ -2013,7 +2061,7 @@ AS
             P_CALL_TARGET := 'URL';
             RETURN;
         END IF;
-        IF v_code IN ('ADD_INTL_RSLT', 'ADD_INTL_RSLT_S') THEN
+        IF v_code IN ('ADD_INTL_RSLT', 'ADD_INTL_RSLT_S', 'ADD_INTL_RSLT_EXP') THEN
             -- EXEC_FUNS: :GLOBAL.CAN_ADD_RSLT_JOB + CHK_PENDING_RSLT(_SPRVSR); 0 = PU CALL_PENDING_RSLTS_LOV -> dialog 750104
             DECLARE
                 v_vc  vssl_cntnrs%ROWTYPE := open_cntnr(P_PAGE_PK);
@@ -2022,8 +2070,8 @@ AS
                 IF P_RESULT_ENTERABLE <> 'Y' THEN
                     FORMS_APX.DISPLAY_ARABIC_ERROR(18, 75);
                 END IF;
-                v_ret := CASE WHEN v_code = 'ADD_INTL_RSLT' THEN chk_pending_rslt(v_vc) ELSE chk_pending_rslt_sprvsr(v_vc) END;
-                IF v_ret IN (1, 2) OR (v_ret = 3 AND v_code = 'ADD_INTL_RSLT') THEN
+                v_ret := CASE WHEN v_code = 'ADD_INTL_RSLT_S' THEN chk_pending_rslt_sprvsr(v_vc) ELSE chk_pending_rslt(v_vc) END;
+                IF v_ret IN (1, 2) OR (v_ret = 3 AND v_code IN ('ADD_INTL_RSLT', 'ADD_INTL_RSLT_EXP')) THEN
                     FORMS_APX.FORM_TRIGGER_FAILURE(pending_text(v_ret));
                 END IF;
                 P_CALL_URL := APEX_PAGE.GET_URL(p_page => 750104, p_clear_cache => '750104',
@@ -2085,7 +2133,10 @@ AS
             END IF;
             RETURN;
         END IF;
-        IF v_code IN ('INBOUND_REQ', 'MOD_CALL_BACK') THEN
+        IF v_code = 'INBOUND_SEA' THEN              -- 013 EXEC_FUNS CR-8838 BZMS: the entry ticket of the BL first
+            inbound_sea_check(open_cntnr(P_PAGE_PK));
+        END IF;
+        IF v_code IN ('INBOUND_REQ', 'INBOUND_SEA', 'MOD_CALL_BACK') THEN
             -- the called forms / reports of TMPLT_MOD_CALL (spec D4)
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_not_converted);
         END IF;
@@ -2150,13 +2201,13 @@ AS
                     P_CLEAR_CONTAINER := 'Y';           -- clear_form; GO_ITEM SEARCH_CNTNR
                 END IF;
             END IF;
-        ELSIF v_code IN ('ADD_INTL_RSLT', 'ADD_INTL_RSLT_S') THEN
+        ELSIF v_code IN ('ADD_INTL_RSLT', 'ADD_INTL_RSLT_S', 'ADD_INTL_RSLT_EXP') THEN
             -- :GLOBAL.CAN_ADD_RSLT_JOB = the result is enterable (WHEN-NEW-RECORD-INSTANCE)
             IF P_RESULT_ENTERABLE <> 'Y' THEN
                 FORMS_APX.DISPLAY_ARABIC_ERROR(18, 75);
             END IF;
-            v_ret := CASE WHEN v_code = 'ADD_INTL_RSLT' THEN chk_pending_rslt(v_vc) ELSE chk_pending_rslt_sprvsr(v_vc) END;
-            IF v_ret IN (1, 2) OR (v_ret = 3 AND v_code = 'ADD_INTL_RSLT') THEN
+            v_ret := CASE WHEN v_code = 'ADD_INTL_RSLT_S' THEN chk_pending_rslt_sprvsr(v_vc) ELSE chk_pending_rslt(v_vc) END;
+            IF v_ret IN (1, 2) OR (v_ret = 3 AND v_code IN ('ADD_INTL_RSLT', 'ADD_INTL_RSLT_EXP')) THEN
                 FORMS_APX.FORM_TRIGGER_FAILURE(pending_text(v_ret));
             END IF;                                     -- 0: CALL_FUNCTION opened dialog 750104 (LOV_PENDING_RSLTS)
         ELSE
@@ -2203,6 +2254,26 @@ AS
             WHEN NO_DATA_FOUND THEN
                 NULL;
         END;
+        IF v_par.vc.mfst_type = 2 THEN
+            -- 013 (Forms 77): export = E_VSSL_BL_ITEMS.L_DCLTN_DCLTN_NBR / _DT (STATS_DCLTNS of the first BL, POST-QUERY)
+            v_par.dcltn_nbr := NULL;
+            v_par.dcltn_dt := NULL;
+            BEGIN
+                SELECT sd.stats_nbr, sd.stats_dt INTO v_par.dcltn_nbr, v_par.dcltn_dt
+                  FROM (SELECT vbi.port_cd, vbi.mfst_type, vbi.mfst_nbr, vbi.mfst_dt, vbi.bl_seq
+                          FROM vssl_bl_items vbi
+                         WHERE vbi.port_cd = v_par.vc.port_cd AND vbi.mfst_type = v_par.vc.mfst_type
+                           AND vbi.mfst_nbr = v_par.vc.mfst_nbr AND vbi.mfst_dt = v_par.vc.mfst_dt
+                           AND vbi.cntnr_seq = v_par.vc.cntnr_seq AND ROWNUM = 1) bl,
+                       vssl_bls vb, stats_dcltns sd
+                 WHERE vb.port_cd = bl.port_cd AND vb.mfst_type = bl.mfst_type AND vb.mfst_nbr = bl.mfst_nbr
+                   AND vb.mfst_dt = bl.mfst_dt AND vb.bl_seq = bl.bl_seq
+                   AND sd.port_cd = bl.port_cd AND sd.stats_isn = vb.stats_dcltn_isn AND ROWNUM = 1;
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    NULL;
+            END;
+        END IF;
         SELECT COUNT(*) INTO v_par.req_cnt
           FROM bound_strg_req b,
                (SELECT y.port_cd, y.mfst_type, y.mfst_nbr, y.mfst_dt, y.bl_seq

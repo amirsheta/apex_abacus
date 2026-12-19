@@ -4008,18 +4008,8 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000730)
-,p_name=>'P5100_ADJ_FUNS'
-,p_item_sequence=>1200
-,p_item_plug_id=>wwv_flow_api.id(85100001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS5100 - f345 Page Functions allow-list (PU ADJ_FUNS: SPSS5100.ADJ_FUNS)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(85100004000740)
 ,p_name=>'P5100_MODULE_ID'
-,p_item_sequence=>1210
+,p_item_sequence=>1200
 ,p_item_plug_id=>wwv_flow_api.id(85100001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -4028,9 +4018,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS5100 - f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(85100004000750)
+ p_id=>wwv_flow_api.id(85100004000740)
 ,p_name=>'P5100_HERO_TITLE'
-,p_item_sequence=>1220
+,p_item_sequence=>1210
 ,p_item_plug_id=>wwv_flow_api.id(85100001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -4412,17 +4402,6 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(85100007000100)
-,p_process_sequence=>100
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'ADJ_FUNS'
-,p_process_sql_clob=>':P5100_ADJ_FUNS := SPSS5100.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, V_USR_TYPE => :V_USR_TYPE);'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_comment=>'Source: SPSS5100 PU ADJ_FUNS (allow-list of the side menu) / spec 8'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000110)
 ,p_process_sequence=>110
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4433,7 +4412,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 f345 hero title (module title) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000120)
+ p_id=>wwv_flow_api.id(85100007000110)
 ,p_process_sequence=>2
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4447,7 +4426,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 DO_ISS_DT.WHEN-VALIDATE-ITEM (typed key of an existing order: EXECUTE_QUERY) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000130)
+ p_id=>wwv_flow_api.id(85100007000120)
 ,p_process_sequence=>4
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4462,7 +4441,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 PU EXEC_FUNS (TMPLT EXECUTE_FUNCTION of the Page Functions list) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000140)
+ p_id=>wwv_flow_api.id(85100007000130)
 ,p_process_sequence=>6
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4477,7 +4456,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 SEA_DLVY_ITEMS.PRE-INSERT / ON-INSERT (ATTCH_BL_ITEMS + UPDT_BL_STATUS, or ATTACH_BA_OUT_ITEMS) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000150)
+ p_id=>wwv_flow_api.id(85100007000140)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4491,7 +4470,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 SEA_DLVY_ORDERS.PRE-INSERT (EDI manifest 18-399, contractor / area from EDI_START_DATE, ACTIVITY 7-1) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000160)
+ p_id=>wwv_flow_api.id(85100007000150)
 ,p_process_sequence=>20
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4505,7 +4484,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 SEA_DLVY_ORDERS.PRE-UPDATE (contractor / area, ENABLE_DEOAME, ACTIVITY 7-2) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000170)
+ p_id=>wwv_flow_api.id(85100007000160)
 ,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4519,7 +4498,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 SEA_DLVY_ORDERS.KEY-DELREC / PRE-DELETE (EDI of the agent, 18-184, ACTIVITY 7-3) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000180)
+ p_id=>wwv_flow_api.id(85100007000170)
 ,p_process_sequence=>40
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_region_id=>wwv_flow_api.id(85100001000020)
@@ -4537,7 +4516,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 block SEA_DLVY_ORDERS DML (TOOLBAR.SAVE COMMIT, KEY-DELREC) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000190)
+ p_id=>wwv_flow_api.id(85100007000180)
 ,p_process_sequence=>50
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4551,7 +4530,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 f345 key of the inserted order (the record stays current after COMMIT_FORM) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000200)
+ p_id=>wwv_flow_api.id(85100007000190)
 ,p_process_sequence=>55
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -4565,7 +4544,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS5100 KEY-DELREC: no record after the delete / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(85100007000210)
+ p_id=>wwv_flow_api.id(85100007000200)
 ,p_process_sequence=>60
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_region_id=>wwv_flow_api.id(85100001000130)

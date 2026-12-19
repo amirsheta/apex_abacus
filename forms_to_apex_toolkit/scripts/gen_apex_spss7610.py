@@ -99,7 +99,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_M, 'CONFIRM_TEXT', None, None, 'N', None, 'confirm text of a function'),
     (R_M, 'CALL_URL', None, None, 'N', None, 'URL of a function (FOS SPSS7610.CALL_FUNCTION)'),
     (R_M, 'CALL_TARGET', None, None, 'N', None, 'how to run the function'),
-    (R_M, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS7610.ADJ_FUNS)'),
     (R_M, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_M, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
 ]
@@ -216,9 +215,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'SPSS7610.POST_QUERY(P_PAGE_PK => :P0_PAGE_PK, ' + ', '.join(
          'P_%s => :P7610_%s' % (n, n) for n in POST_QUERY_ITEMS) + ', P_MESSAGE => :P7610_PAGE_MESSAGE);',
      ':P7610_ROW_ID IS NOT NULL', 'PC_VSL_PRE_ARVLS.POST-QUERY (port name; vessel info PC_VSL_INFO - spec D2)', None, None),
-    ('BEFORE_HEADER', 100, 'ADJ_FUNS',
-     ':P7610_ADJ_FUNS := SPSS7610.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7610_MODULE_ID);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
     ('BEFORE_HEADER', 110, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P7610_MODULE_ID, P_HERO_TITLE => :P7610_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),

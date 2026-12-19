@@ -32,13 +32,14 @@
 --               INSERT / UPDATE / DELETE on BA_STRG_CNTNRS, BA_STRG_REQ_ITEMS; EXECUTE on ACTIVITY_DB, STR_DB
 --               (FORMS_APX.ARABIC_MESSAGE).
 -- History     : 2026-12-05 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-19 Claude Code 003 ADJ_FUNS: functions of the selected container / item row (PU ADJ_FUNS)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4140 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -270,6 +271,15 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS4140 AS
     --         18-74). The selected grid rows P4140_SELECTED_CNTNR_SEQ / P4140_SELECTED_ITEM_SEQ are the Forms current
     --         records; the alternate container P4140_NEW_CNTNR_SEQ is the choice of the LOV form LOV_BA_STRG_CNTNRS.
     -- APEX  : DA "<code> EXECUTE-FUNCTION" (FOS) -> P4140_CONFIRM_TEXT, then apex.message.confirm
+    -- Source: PU ADJ_FUNS (block BA_STRG_REQ_ITEMS: MV_ITEM_TO_NEW_CNTNR; block BA_STRG_CNTNRS: CNTNR_UNPACK,
+    --         ADD_NEW_CNTNR, MV_ALL_ITEMS_TO_NEW_CNTNR by their rules). Both grids are on the page: the Forms current
+    --         block = the grid with a selected row (P4140_SELECTED_ITEM_SEQ / P4140_SELECTED_CNTNR_SEQ).
+    -- APEX  : page 0 application process ADJ_FUNS (FUNCS button) -> codes separated by ','
+    FUNCTION ADJ_FUNS (P_PAGE_PK            IN VARCHAR2,
+                       P_SELECTED_CNTNR_SEQ IN NUMBER,
+                       P_SELECTED_ITEM_SEQ  IN NUMBER)
+       RETURN VARCHAR2;
+
     PROCEDURE CHECK_FUNCTION (FUNCTION_CODE        IN     VARCHAR2,
                               P_PAGE_PK            IN     VARCHAR2,
                               P_SELECTED_CNTNR_SEQ IN     NUMBER,

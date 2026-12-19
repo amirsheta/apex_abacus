@@ -39,6 +39,12 @@
 --                    grants: SELECT / UPDATE on OCR_CNTNR_IMAGES
 --               2026-12-15 Claude Code 012 functions review: the menu codes of SC_SYSTEM_OBJECTS - DSP_DEC_CNTNRS_LOV
 --               (dialog 750103; Forms tested DSP_DEC_CNTNR_LOV) and CANCEL_ENTRY (the Forms branch CANCEL_CNTNR_XRAY)
+--               2026-12-17 Claude Code 013 Forms version 77: X-ray selection = action 5 with result 9 / 8 (+ text
+--                    'لم يتم اختيارها للأشعة'); export pending result (PENDING_RSLT_EXP, CHK_PENDING_RSLT_EXP) in
+--                    POST-QUERY / result checks / PRE-INSERT; function ADD_INTL_RSLT_EXP (dialog 750104, export
+--                    declaration from STATS_DCLTNS); INBOUND_SEA (BZMS entry-ticket checks, screen D4) and
+--                    DSP_CNTNR_DATA_CMPLT_BZMS (LOV form LOV_CNTNR_BZMS_DATA -> Popup LOV P7501_SEARCH_BZMS_CNTNR, LOV_APX 061); needs SELECT on BZMS_VSSL_BLS,
+--                    STATS_DCLTNS and EXECUTE on APEX_WS_BZMS
 --               2026-12-09 Claude Code 002 P0_PAGE_PK_CHECK decodes the URL-safe ROWID ('-_' -> '+/'):
 --               the grids / Form region read CHARTOROWID(:P0_PAGE_PK) (ORA-01410 for a ROWID with + or /)
 --               2026-12-13 Claude Code 003 review 13-12-2026: INSPCT_ACTN_CD / INSPCT_RESULT_CD / REINSPCT_RSNS
@@ -61,9 +67,9 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7501 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '012';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '013';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '013';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '013';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

@@ -228,8 +228,6 @@ HEADER_HIDDEN = [   # name, column, data type, value protected, default, source
      ':VSSL_BLS.BL_SEQ of the current BL record = BL row selected in the grid (DA VSSL_BLS SELECTION CHANGE; items grid, '
      'dialogs 212003 - 212005)'),
     ('CALL_URL', None, None, 'N', None, 'URL of the dialog of an add button (FOS SPSS2120.OPEN_DIALOG; set by Ajax)'),
-    ('ADJ_FUNS', None, None, 'Y', None,
-     'f345 Page Functions filter (PU ADJ_FUNS, manifest part: SPSS2120.ADJ_FUNS; record part when a function is chosen)'),
     ('FUNCTION_CODE', None, None, 'N', None, 'function being executed (FOS CHECK_FUNCTION; process EXECUTE-FUNCTION)'),
     ('FUNCTION_PENDING', None, None, 'N', None, 'support function waiting for the SUPPORT_ENTRY dialog 9001 (CHOSEN_DIALOG)'),
     ('FUNCTION_MESSAGE', None, None, 'N', None, 'INFORMATION text of the function (success message of EXECUTE-FUNCTION)'),
@@ -2064,10 +2062,6 @@ PROCESSES = [   # point, seq, name, code, condition, source
     ('BEFORE_HEADER', 80, 'Initialize form', None, None, 'block VSSL_MFSTS fetch (query only)'),
     ('BEFORE_HEADER', 82, 'POST-QUERY', POST_QUERY, ':P2120_ROW_ID IS NOT NULL', 'VSSL_MFSTS.POST-QUERY + PRE-RECORD CHECK_MFST_CNTNRS'),
     ('BEFORE_HEADER', 84, 'WHEN-CREATE-RECORD', WCR, ':P2120_ROW_ID IS NULL', 'VSSL_MFSTS.WHEN-CREATE-RECORD -> INIT_REC'),
-    ('BEFORE_HEADER', 88, 'ADJ_FUNS',
-     ':P2120_ADJ_FUNS := SPSS2120.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_FRAME_CNTNRS => :P2120_FRAME_CNTNRS, '
-     'P_MOSAFANEH => :P_MOSAFANEH);', ':P2120_ROW_ID IS NOT NULL',
-     'PU ADJ_FUNS (manifest part; the record part is CHECK_FUNCTION)'),
     ('BEFORE_HEADER', 100, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P2120_MODULE_ID, P_HERO_TITLE => :P2120_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)'),

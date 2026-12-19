@@ -160,7 +160,6 @@ HIDDEN = [   # name, column, data type, value protected, default, source
     ('EXIT_REQ_MESSAGE', None, None, 'N', None, 'alert of CALL_OUT_REQ_NBR_LOV (FOS EXIT_REQ_NBR_VALIDATE_ITEM)'),
     ('FUNCTION_CODE', None, None, 'N', None, 'function being executed (drawer DA; process EXECUTE-FUNCTION)'),
     ('FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS (STR.DISPALERT INFORMATION)'),
-    ('ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions filter (PU ADJ_FUNS: SPSS3140.ADJ_FUNS)'),
     ('MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID'),
     ('HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     ('HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'),
@@ -254,8 +253,6 @@ PROCESSES = [   # point, seq, name, code, condition, source[, success]
      'P_JOIN_DCLTN_DT => :P3140_JOIN_DCLTN_DT, P_JOIN_IMPR_NAME => :P3140_JOIN_IMPR_NAME);', None,
      'SEARCH_BLK.SEARCH_CNTNR.KEY-NEXT-ITEM after EXECUTE_QUERY (JOIN_EXP_DEC_DATA: statistical declaration of the '
      'container for the VBI record; empty without a container)'),
-    ('BEFORE_HEADER', 88, 'ADJ_FUNS', ':P3140_ADJ_FUNS := SPSS3140.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK);', None,
-     'PU ADJ_FUNS (NULL: nothing disabled)'),
     ('BEFORE_HEADER', 100, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P3140_MODULE_ID, P_HERO_TITLE => :P3140_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)'),

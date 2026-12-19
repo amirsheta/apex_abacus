@@ -822,18 +822,8 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(86300004000230)
-,p_name=>'P6300_ADJ_FUNS'
-,p_item_sequence=>1070
-,p_item_plug_id=>wwv_flow_api.id(86300001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6300 - f345 Page Functions allow-list (PU ADJ_FUNS: SPSS6300.ADJ_FUNS)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(86300004000240)
 ,p_name=>'P6300_MODULE_ID'
-,p_item_sequence=>1080
+,p_item_sequence=>1070
 ,p_item_plug_id=>wwv_flow_api.id(86300001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -842,9 +832,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS6300 - f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(86300004000250)
+ p_id=>wwv_flow_api.id(86300004000240)
 ,p_name=>'P6300_HERO_TITLE'
-,p_item_sequence=>1090
+,p_item_sequence=>1080
 ,p_item_plug_id=>wwv_flow_api.id(86300001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -852,9 +842,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS6300 - f345 hero title (FORMS_APX.HEADER_TITLE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(86300004000260)
+ p_id=>wwv_flow_api.id(86300004000250)
 ,p_name=>'P6300_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1100
+,p_item_sequence=>1090
 ,p_item_plug_id=>wwv_flow_api.id(86300001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1014,17 +1004,6 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(86300007000080)
-,p_process_sequence=>100
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'ADJ_FUNS'
-,p_process_sql_clob=>':P6300_ADJ_FUNS := SPSS6300.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_CLASS_CD => :P_CLASS_CD);'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_comment=>'Source: SPSS6300 PU ADJ_FUNS (allow-list of the side menu) / spec 8'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86300007000090)
 ,p_process_sequence=>110
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1035,7 +1014,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6300 f345 hero title (module title) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86300007000100)
+ p_id=>wwv_flow_api.id(86300007000090)
 ,p_process_sequence=>2
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1049,7 +1028,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6300 VSSL_MFSTS.PRE-QUERY / MFST_NBR.KEY-NEXT-ITEM (EXECUTE_QUERY of the chosen manifest) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86300007000110)
+ p_id=>wwv_flow_api.id(86300007000100)
 ,p_process_sequence=>20
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'

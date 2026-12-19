@@ -209,8 +209,6 @@ HEADER_HIDDEN = [   # name, column, data type, value protected, default, source
     ('CALL_URL', None, None, 'N', None, 'URL of the dialog of an add button (FOS SPSS2210.OPEN_DIALOG; set by Ajax)'),
     ('CONFIRM_TEXT', None, None, 'N', None, 'SHPMTS_TRNFR_ITEMS_CNTNR.KEY-DELREC STR.DISPALERT CONFIRM text'),
     ('MESSAGE', None, None, 'N', None, 'INFORMATION text of the container attach / detach (success message)'),
-    ('ADJ_FUNS', None, None, 'Y', None,
-     'f345 Page Functions filter (PU ADJ_FUNS, voyage part: SPSS2210.ADJ_FUNS; block part checked by CHECK_FUNCTION)'),
     ('FUNCTION_CODE', None, None, 'N', None, 'function being executed (FOS CHECK_FUNCTION; process EXECUTE-FUNCTION)'),
     ('FUNCTION_MESSAGE', None, None, 'N', None, 'INFORMATION text of the function (success message of EXECUTE-FUNCTION)'),
     ('CALL_TARGET', None, None, 'N', None, 'how to open P2210_CALL_URL (SUBMIT / REDIRECT / _blank)'),
@@ -1284,9 +1282,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message
     ('BEFORE_HEADER', 100, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P2210_MODULE_ID, P_HERO_TITLE => :P2210_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None),
-    ('BEFORE_HEADER', 88, 'ADJ_FUNS',
-     ':P2210_ADJ_FUNS := SPSS2210.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, V_USR_TYPE => :V_USR_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD);',
-     ':P2210_ROW_ID IS NOT NULL', 'PU ADJ_FUNS (voyage part; the block part is CHECK_FUNCTION)', None),
     ('AFTER_SUBMIT', 4, 'EXECUTE-FUNCTION',
      'SPSS2210.EXEC_FUNS(FUNCTION_CODE => :P2210_FUNCTION_CODE, P_PAGE_PK => :P0_PAGE_PK, V_USR_TYPE => :V_USR_TYPE, '
      '%s, P_MESSAGE => :P2210_FUNCTION_MESSAGE);' % USERS,

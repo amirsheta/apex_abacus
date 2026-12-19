@@ -21,13 +21,14 @@
 -- Status      : NOT COMPILED. Needs SELECT on DECLARATIONS, SEA_DLVY_ITEMS; SELECT, UPDATE on SEA_DLVY_ORDERS;
 --               EXECUTE on GNRL (GET_CUSTOMS_SETTING), LIB_USR.MWANI (INSERT_MWANI_DCLTN_TRANS_FRM) and FORMS_APX.
 -- History     : 2026-12-16 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-19 Claude Code 002 ADJ_FUNS (Forms TMPLT.DISABLE_ALL_FUNS: no function)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS5102 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -117,6 +118,13 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS5102 AS
                                   P_ORDER_PK      IN     VARCHAR2,
                                   P_CURR_PORT_CD  IN     VARCHAR2,
                                   P_MESSAGE          OUT VARCHAR2);
+
+    -- =========================================================================
+    -- FUNCTIONS (side menu)
+    -- =========================================================================
+    -- Source: PU ADJ_FUNS (TMPLT.DISABLE_ALL_FUNS)   APEX: page 0 application process ADJ_FUNS (FUNCS button)
+    FUNCTION ADJ_FUNS
+       RETURN VARCHAR2;
 END SPSS5102;
 /
 SHOW ERRORS

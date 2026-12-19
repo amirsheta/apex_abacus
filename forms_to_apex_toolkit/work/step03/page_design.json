@@ -1351,24 +1351,6 @@
    "submit": "No (server value)"
   },
   {
-   "name": "P1110_ADJ_FUNS",
-   "column": "-",
-   "type": "Hidden (Value Protected = Yes)",
-   "label": "-",
-   "required": "No",
-   "mask": "-",
-   "default": "-",
-   "lov": "-",
-   "parents": "-",
-   "maxlen": "-",
-   "layout": "hidden",
-   "read_only": "-",
-   "condition": "",
-   "source": "-",
-   "notes": "f345 Page Functions filter (comma list of SYS_OS_FILE_NAME)",
-   "submit": "No (server value)"
-  },
-  {
    "name": "P1110_MOBILE_URL",
    "column": "-",
    "type": "Hidden (Value Protected = Yes)",
@@ -2201,13 +2183,6 @@
    "expression": "FORMS_APX.HIJRI_DATE_FORMAT",
    "condition": "-",
    "source": "Hijri date format from one place: Application Setting HIJRI_DATE_FORMAT (Forms mask MI-MM-YYYY)"
-  },
-  {
-   "item": "P1110_ADJ_FUNS",
-   "point": "After Header",
-   "expression": "IMPR1110.ADJ_FUNS(P_IMPR_NBR => :P1110_IMPR_NBR, P_IMPR_TYPE_CD => :P1110_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1110_BUS_ID_TYPE_CD, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_CLASS_CD => :P_CLASS_CD, V_USR_TYPE => :V_USR_TYPE)",
-   "condition": "-",
-   "source": "PU ADJ_FUNS"
   },
   {
    "item": "P1110_BROKER_USER",

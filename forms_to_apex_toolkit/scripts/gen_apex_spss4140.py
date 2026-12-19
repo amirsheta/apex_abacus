@@ -412,6 +412,8 @@ PROCESSES = [   # point, seq, name, code, condition, source[, success]
     ('AFTER_SUBMIT', 120, 'BA_STRG_CNTNRS - Save Interactive Grid Data', 'IG:' + R_CNTNRS,
      ":P0_PAGE_PK IS NOT NULL AND :REQUEST = 'SAVE'",
      'block BA_STRG_CNTNRS DML (ON-INSERT while ADD_NEW_CNTNR, PRE-INSERT sequence; TOOLBAR.SAVE COMMIT)', SAVED),
+    ('BEFORE_HEADER', 12, 'P0_PAGE_PK FROM URL', ':P0_PAGE_PK := FORMS_APX.ROWID_FROM_URL(:P0_PAGE_PK);', ':P0_PAGE_PK IS NOT NULL',
+     'search page 414001 link: URL-safe ROWID back to the ROWID (user request 2026-12-17)'),
 ]
 VALIDATIONS = []
 COMPUTATIONS = [
@@ -1306,11 +1308,15 @@ def main_page():
     return block('application/pages/page_04140', '\n'.join(P_))
 
 
+import gen_common     # search page part (user request 2026-12-17)
+gen_common.load(globals(), 'search')
+
 def gen():
     out = [header()]
     W = out.append
     out.extend(shared_components())
     W(main_page())
+    W(search_page_for(storage_request_search()))
     W('''prompt --application/end_environment
 begin
 wwv_flow_api.component_end;

@@ -50,6 +50,7 @@ CSS = ''.join([
     D, ' .t-MediaList-itemWrap{padding:12px 10px}',
     D, ' .t-MediaList-title{font-size:15px}',
     D, ' .t-MediaList-iconWrap .t-Icon{width:32px;height:32px;line-height:32px;font-size:15px}',
+    D, ' .t-MediaList-item.cg-fun-off{display:none!important}',
     '@keyframes cg-funcs-in{from{transform:translateX(-100%)}to{transform:none}}',
     '@media (prefers-reduced-motion:reduce){', D, '{animation:none}}'])
 # search box (header) and "no function" message (footer); every text of the drawer is Arabic
@@ -64,7 +65,7 @@ CLOSE_TEXT = 'إغلاق'
 JS = ('$(document).off(".cgFuncs").on("input.cgFuncs", "#FUNCS .cg-funcs-search", function () { '
       'var n = function (s) { return (s || "").replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0649/g, "\u064A")'
       '.replace(/\u0629/g, "\u0647").replace(/\\s+/g, " ").trim(); }, s = n(this.value), any = false; '
-      '$("#FUNCS .t-MediaList-item").each(function () { var ok = !s || n($(this).text()).indexOf(s) > -1; '
+      '$("#FUNCS .t-MediaList-item:not(.cg-fun-off)").each(function () { var ok = !s || n($(this).text()).indexOf(s) > -1; '
       '$(this).toggle(ok); any = any || ok; }); $("#FUNCS .cg-funcs-empty").prop("hidden", any); })'
       '.on("dialogopen.cgFuncs", "#FUNCS", function () { $(this).dialog("option", "closeText", "\u0625\u063A\u0644\u0627\u0642"); '
       '$(this).find(".cg-funcs-search").val("").trigger("input").trigger("focus"); });')
@@ -149,3 +150,155 @@ def patch_list_query(ref):
         raise SystemExit('f345.sql: the screen condition of the list Page Functions was not found exactly once')
     i = ref.index(LIST_MODULE_ANCHOR) + LIST_MODULE_ANCHOR.index("'and SOF.ROLE_ID")
     return ref[:i] + LIST_MODULE_FILTER + ref[i:]
+
+
+# =====================================================================================================================
+# ADJ_FUNS before the drawer opens (user request 2026-12-17): as Forms TMPLT calls the form's program unit ADJ_FUNS
+# before it shows the functions menu, the page 0 button FUNCS now first calls the On Demand application process
+# ADJ_FUNS. It calls <PAGE_NAME>.ADJ_FUNS of the current page dynamically (the page name = the form = the package)
+# and returns the allowed codes separated by ','; the drawer hides every other function, then opens.
+#   - the parameters of ADJ_FUNS are read from ALL_ARGUMENTS and filled from session state by the project naming rule:
+#     P_PAGE_PK -> P0_PAGE_PK; P_X -> P<page>_X, else P<page>_P_X, else the application item P_X / X;
+#     prefix I_ is dropped first (IMPR I_P<page>_MODULE_ID); APP_X = the application item X only (SPSS2110 /
+#     SPSS7200 APP_P_SHPG_AGNT_NBR, never the page item P<page>_SHPG_AGNT_NBR). Unknown -> NULL.
+#   - no package / no ADJ_FUNS function on the page -> '*' (every function of the user, as before).
+#   - an error in ADJ_FUNS -> '*' and APEX debug error; CHECK_FUNCTION still refuses a disabled function when run.
+#   - the DA sends P0_PAGE_PK and every P<page>_ item of the page (pageItems) with the call, so Per Request items
+#     (p_is_persistent N, e.g. P7501_MODULE_ID, not in session state after the render) and values changed in the
+#     browser reach ADJ_FUNS - as the FOS calls list them in Items to Submit (checked on SPSS7501, 2026-12-17).
+# The list Page Functions no longer filters by P<page>_ADJ_FUNS on page load (a function hidden at load could never
+# come back); each row carries its code in data-fun (IMAGE_ATTRIBUTE) for the filter.
+# =====================================================================================================================
+ADJ_PROCESS_ID = '900021000070'
+ADJ_PROCESS_NAME = 'ADJ_FUNS'
+ADJ_PROCESS = r"""declare
+    l_page  varchar2(30) := to_char(:APP_PAGE_ID);
+    l_pkg   varchar2(128);
+    l_owner varchar2(128);
+    l_ovl   varchar2(40);
+    l_call  varchar2(32767);
+    l_sep   varchar2(2);
+    l_item  varchar2(128);
+    l_list  varchar2(32767);
+    function item_of (p_arg in varchar2) return varchar2 is
+        l_name varchar2(128) := regexp_replace(p_arg, '^(I_|APP_)', '');
+        l_cand apex_t_varchar2;
+        l_cnt  number;
+        l_one  varchar2(128);
+    begin
+        if l_name = 'P_PAGE_PK' then
+            return 'P0_PAGE_PK';
+        end if;
+        if p_arg like 'APP\_%' escape '\' then                 -- APP_<item> = the application item <item>
+            select count(*) into l_cnt from apex_application_items ai
+             where ai.application_id = :APP_ID and ai.item_name = l_name;
+            return case when l_cnt > 0 then l_name end;
+        end if;
+        l_cand := apex_t_varchar2('P' || l_page || '_' || regexp_replace(l_name, '^P_', ''),
+                                  'P' || l_page || '_' || l_name, l_name, regexp_replace(l_name, '^P_', ''));
+        for k in 1 .. l_cand.count loop
+            l_one := l_cand(k);
+            select count(*) into l_cnt
+              from (select pi.item_name from apex_application_page_items pi
+                     where pi.application_id = :APP_ID and pi.page_id in (:APP_PAGE_ID, 0) and pi.item_name = l_one
+                    union all
+                    select ai.item_name from apex_application_items ai
+                     where ai.application_id = :APP_ID and ai.item_name = l_one);
+            if l_cnt > 0 then
+                return l_one;
+            end if;
+        end loop;
+        return null;
+    end item_of;
+begin
+    select upper(regexp_replace(p.page_name, '\..*$', '')) into l_pkg
+      from apex_application_pages p
+     where p.application_id = :APP_ID and p.page_id = :APP_PAGE_ID;
+    begin
+        select x.owner, x.overload into l_owner, l_ovl
+          from (select a.owner, a.overload from all_arguments a
+                 where a.package_name = l_pkg and a.object_name = 'ADJ_FUNS' and a.position = 0
+                 order by case a.owner when sys_context('userenv', 'current_schema') then 0 else 1 end, a.overload) x
+         where rownum = 1;
+    exception
+        when no_data_found then
+            htp.prn('*');
+            return;
+    end;
+    l_call := 'begin :r := ' || dbms_assert.enquote_name(l_owner) || '.' || dbms_assert.enquote_name(l_pkg) || '.ADJ_FUNS(';
+    for a in (select a.argument_name from all_arguments a
+               where a.owner = l_owner and a.package_name = l_pkg and a.object_name = 'ADJ_FUNS'
+                 and nvl(a.overload, '0') = nvl(l_ovl, '0') and a.data_level = 0 and a.position > 0
+               order by a.position) loop
+        l_item := item_of(a.argument_name);
+        l_call := l_call || l_sep || dbms_assert.simple_sql_name(a.argument_name) || ' => '
+                  || case when l_item is null then 'null' else 'v(' || dbms_assert.enquote_literal(l_item) || ')' end;
+        l_sep := ', ';
+    end loop;
+    l_call := l_call || '); end;';
+    execute immediate l_call using out l_list;
+    htp.prn(l_list);
+exception
+    when others then
+        apex_debug.error('ADJ_FUNS %s: %s', l_pkg, sqlerrm);
+        htp.prn('*');
+end;"""
+ADJ_COMMENT = ('Source: Claude Code - Forms TMPLT calls the program unit ADJ_FUNS before it shows the functions menu: '
+               'the page 0 DA FUNCS OPEN calls this process, which runs <PAGE_NAME>.ADJ_FUNS with the page items '
+               '(scripts/functions_drawer.py, user request 2026-12-17)')
+# page 0 DA FUNCS OPEN, new code (ASCII only, < 4000 bytes)
+OPEN_OLD = ",p_attribute_01=>'apex.theme.openRegion(''FUNCS'');'"
+OPEN_JS = ('var o = function () { apex.theme.openRegion("FUNCS"); }; '
+           'var p = $v("pFlowStepId"), re = new RegExp("^P" + p + "_[A-Z0-9_$#]+$"), it = ["P0_PAGE_PK"]; '
+           '$("#wwvFlowForm [name]").each(function () { var n = this.name; '
+           'if (re.test(n) && it.indexOf(n) < 0 && apex.item(n).node) { it.push(n); } }); '
+           'apex.server.process("ADJ_FUNS", {pageItems: it}, {dataType: "text"}).done(function (r) { '
+           'r = (r || "").replace(/\\s+/g, "").toUpperCase(); var all = r === "*", s = "," + r + ","; '
+           '$("#FUNCS .t-MediaList-item").each(function () { var c = ($(this).find("[data-fun]").attr("data-fun") || "").toUpperCase(); '
+           '$(this).toggleClass("cg-fun-off", !(all || s.indexOf("," + c + ",") > -1)); }); o(); }).fail(o);')
+LIST_ADJ_OLD = ("'and (not exists (select 1 from APEX_APPLICATION_PAGE_ITEMS I',\n"
+                "'where I.APPLICATION_ID = :APP_ID and I.PAGE_ID = :APP_PAGE_ID',\n"
+                "'and I.ITEM_NAME = ''P'' || :APP_PAGE_ID || ''_ADJ_FUNS'')',\n"
+                "'or upper(trim(FUN.SYS_OS_FILE_NAME)) in',\n"
+                "'(select upper(trim(column_value))',\n"
+                "'from table(apex_string.split(v(''P'' || :APP_PAGE_ID || ''_ADJ_FUNS''), '',''))))) X) F',\n")
+LIST_ADJ_NEW = "') X) F',\n"
+IMAGE_ATTR_OLD = "'null IMAGE_ATTRIBUTE,',\n"
+IMAGE_ATTR_NEW = "'''data-fun=\"'' || replace(F.EVENT_NAME, ''\"'', '''') || ''\"'' IMAGE_ATTRIBUTE,',\n"
+
+
+def adj_process():
+    lines = ADJ_PROCESS.split('\n')
+    return '\n'.join([
+        'prompt --application/shared_components/logic/application_processes/adj_funs',
+        'begin',
+        'wwv_flow_api.create_flow_process(',
+        ' p_id=>wwv_flow_api.id(%s)' % ADJ_PROCESS_ID,
+        ',p_process_sequence=>1',
+        ",p_process_point=>'ON_DEMAND'",
+        ",p_process_type=>'NATIVE_PLSQL'",
+        ",p_process_name=>'%s'" % ADJ_PROCESS_NAME,
+        ',p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(',
+        ',\n'.join(q(line) for line in lines) + '))',
+        ",p_process_clob_language=>'PLSQL'",
+        ',p_process_comment=>%s' % q(ADJ_COMMENT),
+        ');',
+        'end;',
+        '/'])
+
+
+def patch_adj_funs(ref):
+    """f345 text: On Demand process ADJ_FUNS, page 0 DA FUNCS OPEN calls it, list rows carry data-fun, no load filter"""
+    if "p_process_name=>'%s'" % ADJ_PROCESS_NAME in ref or 'wwv_flow_api.id(%s)' % ADJ_PROCESS_ID in ref:
+        raise SystemExit('f345.sql already has the application process ADJ_FUNS / its id')
+    for old, new, what in [(LIST_ADJ_OLD, LIST_ADJ_NEW, 'the ADJ_FUNS filter of the list Page Functions'),
+                           (IMAGE_ATTR_OLD, IMAGE_ATTR_NEW, 'IMAGE_ATTRIBUTE of the list Page Functions'),
+                           (OPEN_OLD, ',p_attribute_01=>%s' % q(OPEN_JS), 'the code of the page 0 DA FUNCS OPEN')]:
+        if ref.count(old) != 1:
+            raise SystemExit('f345.sql: %s was not found exactly once' % what)
+        ref = ref.replace(old, new)
+    marker = 'prompt --application/shared_components/logic/application_processes/'
+    i = ref.find(marker)
+    if i < 0:
+        raise SystemExit('f345.sql: %s not found' % marker)
+    return ref[:i] + adj_process() + '\n' + ref[i:]

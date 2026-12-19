@@ -51,6 +51,13 @@ LOVS = [   # name, LOV_APX call, list columns (Popup LOV), source
       ('LAST_INSPCT_DT', 'تاريخ آخر فحص', 'VARCHAR2')],
      'function DSP_CNTNR_DATA_CMPLT_TRNST -> PU DISP_CMPLT_CNTNRS_TRNST -> LOV form LOV_CNTNR_TRNST_DATA (R = '
      ':GLOBAL.CNTNR_MRK, :GLOBAL.EXCEPTION_RESULT_4 := 1)'),
+    ('LOV_CNTNR_BZMS_DATA', lov_apx.call('LOV_CNTNR_BZMS_DATA', P_FROM_DATE_ITEM='P7501_INSPCT_FROM_DATE',
+                                         P_TO_DATE_ITEM='P7501_INSPCT_TO_DATE'),
+     [('D', 'رقم الحاوية', 'VARCHAR2'), ('MFST_NBR', 'رقم المانفيست', 'NUMBER'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2'),
+      ('DCLTN_ISN', 'مذكرة الادخال', 'VARCHAR2'), ('LAST_INSPCT_DT', 'تاريخ آخر فحص', 'VARCHAR2'),
+      ('BL_NBR', 'رقم البوليصة', 'VARCHAR2'), ('CSTMS_WS_ID', 'رقم الجهاز', 'VARCHAR2')],
+     'function DSP_CNTNR_DATA_CMPLT_BZMS -> PU DISP_CMPLT_CNTNRS_BZMS -> LOV form LOV_CNTNR_BZMS_DATA (R = '
+     ':GLOBAL.CNTNR_MRK, :GLOBAL.EXCEPTION_RESULT_4 := 1; Forms 77, pkg 013)'),
     ('LOV_PENDING_RESULTS', lov_apx.call('REFERENCE_CODES', P_DOMAIN='INSPCT_RESULTS', P_VALUES_ITEM='P750104_RESULT_LIST'),
      None,
      'LOV form LOV_PENDING_RSLTS CTR_BLK.RESULT_CD (WHEN-NEW-FORM-INSTANCE populate_list_with_query INSPCT_RESULTS '
@@ -163,6 +170,9 @@ LIST_ITEMS = [   # functions DSP_CNTNR_DATA_CMPLT / DSP_CNTNR_DATA_CMPLT_TRNST (
     (R_LISTS, 'SEARCH_TRNST_CNTNR', None, 'NATIVE_POPUP_LOV', 'الحاويات التي اكتملت بياناتها - ترانزيت', None, False, 4,
      dict(lov='LOV_CNTNR_TRNST_DATA', cascade='P7501_INSPCT_FROM_DATE,P7501_INSPCT_TO_DATE',
           src='LOV form LOV_CNTNR_TRNST_DATA (the choice -> SEARCH_CNTNR + EXECUTE_QUERY, EXCEPTION_RESULT_4 = 1)')),
+    (R_LISTS, 'SEARCH_BZMS_CNTNR', None, 'NATIVE_POPUP_LOV', 'الحاويات التي اكتملت بياناتها - مناطق ايداع', None, True, 4,
+     dict(lov='LOV_CNTNR_BZMS_DATA', cascade='P7501_INSPCT_FROM_DATE,P7501_INSPCT_TO_DATE',
+          src='LOV form LOV_CNTNR_BZMS_DATA (the choice -> SEARCH_CNTNR + EXECUTE_QUERY, EXCEPTION_RESULT_4 = 1; Forms 77)')),
 ]
 
 NEW_ITEMS = [
@@ -227,7 +237,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_VC, 'CALL_TARGET', None, None, 'N', None, 'how to run the function (SUBMIT / SHOW / URL / _blank = report SPSS8956)'),
     (R_VC, 'PRINT_URL', None, None, 'N', None, 'FORM.POST-DATABASE-COMMIT: ardpdf link of SPSS8956_ARD after the save (opened on page load)'),
     (R_VC, 'FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS / the search / the save'),
-    (R_VC, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS7501.ADJ_FUNS)'),
     (R_VC, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_VC, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
 ]
@@ -481,10 +490,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'P_XRAY_SCAN_ID => :P7501_XRAY_SCAN_ID, P_INSPECTION_ALLOWED => :P7501_INSPECTION_ALLOWED, '
      'P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE, P_MESSAGE => :P7501_PAGE_MESSAGE);' % MODES,
      None, 'VC_INSPCTS.WHEN-CREATE-RECORD + WHEN-NEW-RECORD-INSTANCE (the new record of the mode - spec D2)', None, None),
-    ('BEFORE_HEADER', 100, 'ADJ_FUNS',
-     ':P7501_ADJ_FUNS := SPSS7501.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7501_MODULE_ID, '
-     'P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
     ('BEFORE_HEADER', 110, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P7501_MODULE_ID, P_HERO_TITLE => :P7501_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),
@@ -566,7 +571,8 @@ I = lambda *names: [PI + n for n in names]
 
 FUNCTIONS = ['SWITCH_AUTO', 'SWITCH_MANUAL', 'CANCEL_ENTRY', 'ADD_INTL_RSLT', 'ADD_INTL_RSLT_S', 'SHOW_OCR',
              'INBOUND_REQ', 'DSP_DEC_CNTNRS_LOV', 'DSP_CNTNR_DATA_CMPLT', 'DSP_CNTNR_DATA_CMPLT_TRNST', 'PRINT_INSPCT_RESULT',
-             'DSP_CNTNR_XRAY_IMG', 'MOD_CALL_BACK', 'CD01_DEL_CNTNR_IMG']
+             'DSP_CNTNR_XRAY_IMG', 'MOD_CALL_BACK', 'CD01_DEL_CNTNR_IMG',
+             'ADD_INTL_RSLT_EXP', 'INBOUND_SEA', 'DSP_CNTNR_DATA_CMPLT_BZMS']   # 013: Forms version 77
 
 FUN_ARGS = 'P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7501_MODULE_ID, P_RESULT_ENTERABLE => :P7501_RESULT_ENTERABLE'
 
@@ -610,6 +616,10 @@ DAS = [   # name, event, selection, client condition, fire on init, actions, sou
      [dict(action='JS', code="$s('P7501_EXCEPTION_RESULT_4', '1'); $s('P7501_SEARCH_CNTNR', $v('P7501_SEARCH_TRNST_CNTNR'));\n"
                              + ENTER_JS)],
      'PU DISP_CMPLT_CNTNRS_TRNST (:SEARCH_CNTNR := :GLOBAL.CNTNR_MRK; LOV form sets :GLOBAL.EXCEPTION_RESULT_4 := 1)'),
+    ('SEARCH_BZMS_CNTNR CHANGE', 'change', ('ITEM', 'P7501_SEARCH_BZMS_CNTNR'), ('NOT_NULL', None), False,
+     [dict(action='JS', code="$s('P7501_EXCEPTION_RESULT_4', '1'); $s('P7501_SEARCH_CNTNR', $v('P7501_SEARCH_BZMS_CNTNR'));\n"
+                             + ENTER_JS)],
+     'PU DISP_CMPLT_CNTNRS_BZMS (:SEARCH_CNTNR := :GLOBAL.CNTNR_MRK; LOV form sets :GLOBAL.EXCEPTION_RESULT_4 := 1)'),
     ('SEARCH_CNTNR LOCK', 'ready', None, ('SERVER', AUTO), True, [dict(action='LOCK', items='P7501_SEARCH_CNTNR')],
      'SEARCH_BLK.SEARCH_CNTNR (automatic work mode 1: the mark comes from the work station; locked, still submitted)'),
     ('INSPCT_RESULT_CD LOCK', 'ready', None, ('SERVER', NO_RESULT), True,

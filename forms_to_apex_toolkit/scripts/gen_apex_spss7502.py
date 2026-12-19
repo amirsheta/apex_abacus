@@ -421,6 +421,7 @@ DAS = [   # name, event, selection, client condition, fire on init, actions, sou
     for code in FUNCTIONS]
 
 gen_common.load(globals(), 'body')   # q, page_item, da, process, grids, shared_components, selfcheck
+gen_common.load(globals(), 'search')   # search page <page>01 (user request 2026-12-17)
 
 def static_lovs():
     """static shared LOVs (Forms list items), as gen_apex_spss7501.py"""
@@ -576,6 +577,7 @@ def gen():
     out.extend(static_lovs())
     out.extend(shared_components())
     W(main_page())
+    W(search_page_for(declaration_search('1 = 1', note='every type, as DCLTN_EXECUTE_QUERY of the port')))
     W('''prompt --application/end_environment
 begin
 wwv_flow_api.component_end;

@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS8700   (matches spss8700_spec.sql - f345 standard)
--- Source form : SPSS8700.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS8700.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-16   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK, no V('...'),
 --        parameters named after their binds without I_ / IO_ / O_; inside SQL every parameter is qualified with its
@@ -26,6 +26,19 @@ AS
     BEGIN
         RETURN TRIM(p_value);   -- LOV value: text, never TO_NUMBER
     END page_value;
+
+    -- =========================================================================
+    -- FUNCTIONS (side menu)
+    -- =========================================================================
+    FUNCTION ADJ_FUNS (P_CURRENT_TAB IN VARCHAR2)
+       RETURN VARCHAR2
+    IS
+    BEGIN
+        RETURN CASE UPPER(P_CURRENT_TAB)
+                   WHEN 'VSSL_BLS' THEN 'DSP_BL_CNTNRS'
+                   WHEN 'VSSL_CNTNRS' THEN 'DSP_CNTNR_BLS'
+               END;                                      -- other tabs: both disabled (Forms DISABLE_FUN x 2)
+    END ADJ_FUNS;
 
     -- =========================================================================
     -- VERSION

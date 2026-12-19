@@ -20,13 +20,14 @@
 --               SEA_DLVY_ORDERS, DECLARATIONS, DCLTN_TYPES, DCLTN_STATUS, STATS_DCLTNS, CG_REF_CODES (granted to
 --               CUSTOMS too: the grid queries of page 8700 run in the parsing schema); EXECUTE on FORMS_APX.
 -- History     : 2026-12-16 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-19 Claude Code 002 ADJ_FUNS by the current tab (P8700_CURRENT_TAB = :GLOBAL.CUR_TAB)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8700 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -100,6 +101,14 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS8700 AS
                           P_STRG_REQ_DT           OUT VARCHAR2,
                           P_PERMIT_NBR            OUT VARCHAR2,
                           P_PERMIT_DT             OUT VARCHAR2);
+
+    -- =========================================================================
+    -- FUNCTIONS (side menu)
+    -- =========================================================================
+    -- Source: PU ADJ_FUNS (DSP_BL_CNTNRS on the tab VSSL_BLS, DSP_CNTNR_BLS on the tab VSSL_CNTNRS, :GLOBAL.CUR_TAB)
+    -- APEX  : page 0 application process ADJ_FUNS (FUNCS button); P_CURRENT_TAB = P8700_CURRENT_TAB (static id of the tab)
+    FUNCTION ADJ_FUNS (P_CURRENT_TAB IN VARCHAR2)
+       RETURN VARCHAR2;
 END SPSS8700;
 /
 SHOW ERRORS

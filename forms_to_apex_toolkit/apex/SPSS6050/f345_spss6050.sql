@@ -623,18 +623,8 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(86050004000080)
-,p_name=>'P6050_ADJ_FUNS'
-,p_item_sequence=>1050
-,p_item_plug_id=>wwv_flow_api.id(86050001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6050 - f345 Page Functions allow-list (PU ADJ_FUNS: SPSS6050.ADJ_FUNS)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(86050004000090)
 ,p_name=>'P6050_MODULE_ID'
-,p_item_sequence=>1060
+,p_item_sequence=>1050
 ,p_item_plug_id=>wwv_flow_api.id(86050001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -643,9 +633,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS6050 - f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(86050004000100)
+ p_id=>wwv_flow_api.id(86050004000090)
 ,p_name=>'P6050_HERO_TITLE'
-,p_item_sequence=>1070
+,p_item_sequence=>1060
 ,p_item_plug_id=>wwv_flow_api.id(86050001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -676,17 +666,6 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(86050007000030)
-,p_process_sequence=>100
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'ADJ_FUNS'
-,p_process_sql_clob=>':P6050_ADJ_FUNS := SPSS6050.ADJ_FUNS(P_CLASS_CD => :P_CLASS_CD);'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_comment=>'Source: SPSS6050 PU ADJ_FUNS (allow-list of the side menu) / spec 8'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86050007000040)
 ,p_process_sequence=>110
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -697,7 +676,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6050 f345 hero title (module title) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86050007000050)
+ p_id=>wwv_flow_api.id(86050007000040)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_region_id=>wwv_flow_api.id(86050001000030)
@@ -712,7 +691,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6050 block VSSL_BLS: CHECK_BL.WHEN-VALIDATE-ITEM (ticked BLs of one manifest) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86050007000060)
+ p_id=>wwv_flow_api.id(86050007000050)
 ,p_process_sequence=>20
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'

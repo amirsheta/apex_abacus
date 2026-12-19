@@ -128,7 +128,6 @@ HEADER_HIDDEN = [   # name, column, data type, value protected, default, source
      ':VSSL_BLS.BL_SEQ of the current BL = row selected in the grid VSSL_BLS (BL_ITEMS of the BL, the functions)'),
     ('CALL_URL', None, None, 'N', None, 'URL of the list dialog of a function (FOS SPSS2130.CALL_FUNCTION)'),
     ('CALL_TARGET', None, None, 'N', None, 'how to open P2130_CALL_URL (DIALOG / SUBMIT / NONE; FOS SPSS2130.CALL_FUNCTION)'),
-    ('ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions filter (PU ADJ_FUNS: SPSS2130.ADJ_FUNS)'),
     ('MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID'),
     ('HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     ('HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'),
@@ -265,8 +264,6 @@ PROCESSES = [   # point, seq, name, code, condition, source[, success]
      'SPSS2130.WHEN_CREATE_RECORD(P_CURR_PORT_CD => :P_CURR_PORT_CD, APP_P_MFST_TYPE => :P_MFST_TYPE, '
      'P_PORT_CD => :P2130_PORT_CD, P_PORT_NAME => :P2130_PORT_NAME, P_MFST_TYPE => :P2130_MFST_TYPE);',
      ':P2130_ROW_ID IS NULL', 'FORM.WHEN-NEW-FORM-INSTANCE (MFST_TYPE) + VSSL_MFSTS.WHEN-NEW-RECORD-INSTANCE (PORT_CD, PORT_NAME)'),
-    ('BEFORE_HEADER', 88, 'ADJ_FUNS', ':P2130_ADJ_FUNS := SPSS2130.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK);', None,
-     'PU ADJ_FUNS (the list functions need a BL; the selected BL is checked by CALL_FUNCTION)'),
     ('BEFORE_HEADER', 100, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P2130_MODULE_ID, P_HERO_TITLE => :P2130_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)'),

@@ -30,15 +30,16 @@
 --               VSSL_CNTNRS; EXECUTE on GNRL, ACTIVITY_DB, FORMS_APX; SELECT on APEX_APPLICATION_PAGE_ITEMS /
 --               APEX_APPLICATION_PAGES.
 -- History     : 2026-12-01 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-17 Claude Code 003 ADJ_FUNS parameter P_JOB_ID -> V_JOB_ID (page 0 process ADJ_FUNS maps it to the application item)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2400 AS
    -- 002 2026-12-15 Claude Code: links to other form pages send request CALLER_PARAMETERS (SCREEN ENTRY RESET
    --     keeps the caller parameters of the URL; scripts/screen_entry_reset.py)
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '003';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -267,7 +268,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2400 AS
     -- APEX  : Process "ADJ_FUNS" (Before Header) -> P2400_ADJ_FUNS (allow-list of the f345 Page Functions)
     FUNCTION ADJ_FUNS (P_PAGE_PK    IN VARCHAR2,
                        P_RPT_ROW_ID IN VARCHAR2,
-                       P_JOB_ID     IN NUMBER)
+                       V_JOB_ID     IN NUMBER)          -- 003: named as the f345 application item V_JOB_ID
        RETURN VARCHAR2;
 
     -- Source: TMPLT EXECUTE_FUNCTION (function enabled) + the STR.DISPARBMSG(18, n, 'CONFIRM') of PU EXEC_FUNS

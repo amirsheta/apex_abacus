@@ -269,7 +269,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_REQ, 'CALL_URL', None, None, 'N', None, 'URL of the module / report of a function (FOS SPSS4120.CALL_FUNCTION)'),
     (R_REQ, 'CALL_TARGET', None, None, 'N', None, 'how to open P4120_CALL_URL (SUBMIT / REDIRECT / _blank / NONE)'),
     (R_REQ, 'FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS (Forms commit message)'),
-    (R_REQ, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS4120.ADJ_FUNS)'),
     (R_REQ, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID'),
     (R_REQ, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     (R_REQ, 'HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'),
@@ -369,8 +368,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'SPSS4120.EXT_TRNFR_SHPMTS_POST_QUERY(P_SRCE_SAUDI_PORT_CD => :P4120_SRCE_SAUDI_PORT_CD, '
      'P_SDP_PORT_NAME2 => :P4120_SDP_PORT_NAME2);',
      ':P4120_SHPMT_ROW_ID IS NOT NULL', 'EXT_TRNFR_SHPMTS.POST-QUERY (source port name)', None, None),
-    ('BEFORE_HEADER', 140, 'ADJ_FUNS', ':P4120_ADJ_FUNS := SPSS4120.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
     ('BEFORE_HEADER', 150, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P4120_MODULE_ID, P_HERO_TITLE => :P4120_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),

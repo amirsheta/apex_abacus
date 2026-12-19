@@ -1250,18 +1250,8 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(86510004000240)
-,p_name=>'P6510_ADJ_FUNS'
-,p_item_sequence=>1090
-,p_item_plug_id=>wwv_flow_api.id(86510001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS6510 - f345 Page Functions allow-list (PU ADJ_FUNS: SPSS6510.ADJ_FUNS)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(86510004000250)
 ,p_name=>'P6510_MODULE_ID'
-,p_item_sequence=>1100
+,p_item_sequence=>1090
 ,p_item_plug_id=>wwv_flow_api.id(86510001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1270,9 +1260,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS6510 - f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(86510004000260)
+ p_id=>wwv_flow_api.id(86510004000250)
 ,p_name=>'P6510_HERO_TITLE'
-,p_item_sequence=>1110
+,p_item_sequence=>1100
 ,p_item_plug_id=>wwv_flow_api.id(86510001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1280,9 +1270,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS6510 - f345 hero title (FORMS_APX.HEADER_TITLE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(86510004000270)
+ p_id=>wwv_flow_api.id(86510004000260)
 ,p_name=>'P6510_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1120
+,p_item_sequence=>1110
 ,p_item_plug_id=>wwv_flow_api.id(86510001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1538,17 +1528,6 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(86510007000070)
-,p_process_sequence=>100
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'ADJ_FUNS'
-,p_process_sql_clob=>':P6510_ADJ_FUNS := SPSS6510.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK);'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_comment=>'Source: SPSS6510 PU ADJ_FUNS (allow-list of the side menu) / spec 8'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86510007000080)
 ,p_process_sequence=>110
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1559,7 +1538,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6510 f345 hero title (module title) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86510007000090)
+ p_id=>wwv_flow_api.id(86510007000080)
 ,p_process_sequence=>4
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1574,7 +1553,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6510 PU EXEC_FUNS (data functions; TMPLT EXECUTE_FUNCTION of the Page Functions list) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86510007000100)
+ p_id=>wwv_flow_api.id(86510007000090)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1588,7 +1567,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6510 EXIT_CNTNR_PERMITS.PRE-INSERT (number in the fiscal year) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86510007000110)
+ p_id=>wwv_flow_api.id(86510007000100)
 ,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1602,7 +1581,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6510 EXIT_CNTNR_PERMITS.KEY-DELREC + CGRI$CHK_EXIT_CNTNR_PERMITS / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86510007000120)
+ p_id=>wwv_flow_api.id(86510007000110)
 ,p_process_sequence=>40
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_region_id=>wwv_flow_api.id(86510001000020)
@@ -1620,7 +1599,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6510 block EXIT_CNTNR_PERMITS DML (TOOLBAR.SAVE / KEY-F5 COMMIT, KEY-DELREC) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86510007000130)
+ p_id=>wwv_flow_api.id(86510007000120)
 ,p_process_sequence=>50
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1634,7 +1613,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6510 f345 key of the inserted permit (the record stays current after COMMIT_FORM) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86510007000140)
+ p_id=>wwv_flow_api.id(86510007000130)
 ,p_process_sequence=>110
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_region_id=>wwv_flow_api.id(86510001000030)
@@ -1653,7 +1632,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS6510 block EXIT_CNTNR_DETAILS DML (PRE-INSERT sequence; TOOLBAR.SAVE COMMIT) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(86510007000150)
+ p_id=>wwv_flow_api.id(86510007000140)
 ,p_process_sequence=>120
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'

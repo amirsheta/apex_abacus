@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS4140   (matches spss4140_spec.sql - f345 standard)
--- Source form : SPSS4140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
+-- Source form : SPSS4140.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 003
 -- Author      : Claude Code     Created: 2026-12-05
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -1047,6 +1047,38 @@ AS
     -- =========================================================================
     -- FUNCTIONS
     -- =========================================================================
+    FUNCTION ADJ_FUNS (P_PAGE_PK            IN VARCHAR2,
+                       P_SELECTED_CNTNR_SEQ IN NUMBER,
+                       P_SELECTED_ITEM_SEQ  IN NUMBER)
+       RETURN VARCHAR2
+    IS
+        v_req   ba_strg_reqs%ROWTYPE := request_row(P_PAGE_PK);
+        v_cntnr ba_strg_cntnrs%ROWTYPE;
+        v_count NUMBER;
+        v_list  VARCHAR2(200);
+    BEGIN
+        IF v_req.strg_req_nbr IS NULL THEN
+            RETURN NULL;
+        END IF;
+        IF P_SELECTED_CNTNR_SEQ IS NOT NULL THEN                -- block BA_STRG_CNTNRS
+            v_list := v_list || ',CNTNR_UNPACK';
+            v_cntnr := cntnr_row(v_req, P_SELECTED_CNTNR_SEQ);
+            SELECT COUNT(*) INTO v_count FROM ba_strg_req_items sri
+             WHERE sri.port_cd = v_req.port_cd AND sri.strg_req_nbr = v_req.strg_req_nbr AND sri.strg_req_dt = v_req.strg_req_dt
+               AND sri.strd_cntnr_seq = P_SELECTED_CNTNR_SEQ AND sri.new_strd_cntnr_seq IS NULL;
+            IF v_count > 0 AND NVL(v_cntnr.strd_cntnr_sta, 0) = c_cntnr_unpacked AND NOT request_is_closed(v_req.req_sta_cd) THEN
+                v_list := v_list || ',MV_ALL_ITEMS_TO_NEW_CNTNR';
+            END IF;
+        END IF;
+        IF new_cntnr_allowed(v_req) THEN                        -- adds a row to the containers grid
+            v_list := v_list || ',ADD_NEW_CNTNR';
+        END IF;
+        IF P_SELECTED_ITEM_SEQ IS NOT NULL THEN                 -- block BA_STRG_REQ_ITEMS
+            v_list := v_list || ',MV_ITEM_TO_NEW_CNTNR';
+        END IF;
+        RETURN LTRIM(v_list, ',');
+    END ADJ_FUNS;
+
     PROCEDURE CHECK_FUNCTION (FUNCTION_CODE        IN     VARCHAR2,
                               P_PAGE_PK            IN     VARCHAR2,
                               P_SELECTED_CNTNR_SEQ IN     NUMBER,

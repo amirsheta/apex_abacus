@@ -4230,8 +4230,18 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(88700004000260)
-,p_name=>'P8700_MODULE_ID'
+,p_name=>'P8700_CURRENT_TAB'
 ,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_api.id(88700001000010)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_is_persistent=>'N'
+,p_attribute_01=>'N'
+,p_item_comment=>'Source: SPSS8700 :GLOBAL.CUR_TAB (static id of the active tab of CG_M_TAB_1; read by SPSS8700.ADJ_FUNS through the page 0 process ADJ_FUNS)'
+);
+wwv_flow_api.create_page_item(
+ p_id=>wwv_flow_api.id(88700004000270)
+,p_name=>'P8700_MODULE_ID'
+,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(88700001000010)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -4240,9 +4250,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS8700 :PARAMETER.P_MODULE_ID (f345)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(88700004000270)
+ p_id=>wwv_flow_api.id(88700004000280)
 ,p_name=>'P8700_HERO_TITLE'
-,p_item_sequence=>30
+,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(88700001000010)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -4295,8 +4305,25 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(88700008000010)
-,p_name=>'PORT_CD WHEN-VALIDATE-ITEM'
+,p_name=>'CURRENT TAB'
 ,p_event_sequence=>10
+,p_bind_type=>'bind'
+,p_bind_event_type=>'ready'
+,p_da_event_comment=>'Source: SPSS8700.CG$M_TAB_1 WHEN-TAB-PAGE-CHANGED (:GLOBAL.CUR_TAB) -> P8700_CURRENT_TAB, read by PU ADJ_FUNS (functions menu) / spec 10'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88700009000010)
+,p_event_id=>wwv_flow_api.id(88700008000010)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'Y'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
+,p_attribute_01=>'var t = ["VSSL_MFSTS", "VSSL_CNTNRS", "VSSL_BLS", "VSSL_BL_ITEMS", "BL_OWNER"], f = function () { var v = ""; $(".t-Tabs-item.is-active .t-Tabs-link").each(function () { var h = (this.getAttribute("href") || "").replace(/^#SR_/, ""); if (t.indexOf(h) > -1) { v = h; } }); $s("P8700_CURRENT_TAB", v); }; setTimeout(f, 0); $(document).on("click", ".t-Tabs-link", function () { setTimeout(f, 0); });'
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(88700008000020)
+,p_name=>'PORT_CD WHEN-VALIDATE-ITEM'
+,p_event_sequence=>20
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8700_PORT_CD'
 ,p_bind_type=>'bind'
@@ -4304,8 +4331,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8700.SEARCH_PERIOD.PORT_CD.WHEN-VALIDATE-ITEM (name = Additional Output; the port check runs in SEARCH_CHECK) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000010)
-,p_event_id=>wwv_flow_api.id(88700008000010)
+ p_id=>wwv_flow_api.id(88700009000020)
+,p_event_id=>wwv_flow_api.id(88700008000020)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -4314,9 +4341,9 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_elements=>'P8700_PORT_NAME'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(88700008000020)
+ p_id=>wwv_flow_api.id(88700008000030)
 ,p_name=>'PERIOD_STRT WHEN-VALIDATE-ITEM'
-,p_event_sequence=>20
+,p_event_sequence=>30
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8700_PERIOD_STRT'
 ,p_bind_type=>'bind'
@@ -4324,8 +4351,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8700.SEARCH_PERIOD.PERIOD_STRT.WHEN-VALIDATE-ITEM (HIJDATE.VALID_HIJ_DATE) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000020)
-,p_event_id=>wwv_flow_api.id(88700008000020)
+ p_id=>wwv_flow_api.id(88700009000030)
+,p_event_id=>wwv_flow_api.id(88700008000030)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -4337,9 +4364,9 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(88700008000030)
+ p_id=>wwv_flow_api.id(88700008000040)
 ,p_name=>'PERIOD_END WHEN-VALIDATE-ITEM'
-,p_event_sequence=>30
+,p_event_sequence=>40
 ,p_triggering_element_type=>'ITEM'
 ,p_triggering_element=>'P8700_PERIOD_END'
 ,p_bind_type=>'bind'
@@ -4347,8 +4374,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8700.SEARCH_PERIOD.PERIOD_END.WHEN-VALIDATE-ITEM (HIJDATE.VALID_HIJ_DATE) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000030)
-,p_event_id=>wwv_flow_api.id(88700008000030)
+ p_id=>wwv_flow_api.id(88700009000040)
+,p_event_id=>wwv_flow_api.id(88700008000040)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -4360,9 +4387,9 @@ wwv_flow_api.create_page_da_action(
 ,p_wait_for_result=>'Y'
 );
 wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(88700008000040)
+ p_id=>wwv_flow_api.id(88700008000050)
 ,p_name=>'SEARCH'
-,p_event_sequence=>40
+,p_event_sequence=>50
 ,p_triggering_element_type=>'BUTTON'
 ,p_triggering_button_id=>wwv_flow_api.id(88700002000010)
 ,p_bind_type=>'bind'
@@ -4370,8 +4397,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8700.KEY-EXEQRY / EXECUTE_QUERY of the blocks with the SEARCH_PERIOD criteria (CG$M_TAB_1 blocks) / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000040)
-,p_event_id=>wwv_flow_api.id(88700008000040)
+ p_id=>wwv_flow_api.id(88700009000050)
+,p_event_id=>wwv_flow_api.id(88700008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -4381,84 +4408,9 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_05=>'#SQLERRM#'
 ,p_attribute_15=>'suppressChangeEvent:escape-message'
 ,p_wait_for_result=>'Y'
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000050)
-,p_event_id=>wwv_flow_api.id(88700008000040)
-,p_event_result=>'TRUE'
-,p_action_sequence=>20
-,p_execute_on_page_init=>'N'
-,p_action=>'NATIVE_REFRESH'
-,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(88700001000040)
 );
 wwv_flow_api.create_page_da_action(
  p_id=>wwv_flow_api.id(88700009000060)
-,p_event_id=>wwv_flow_api.id(88700008000040)
-,p_event_result=>'TRUE'
-,p_action_sequence=>30
-,p_execute_on_page_init=>'N'
-,p_action=>'NATIVE_REFRESH'
-,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(88700001000050)
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000070)
-,p_event_id=>wwv_flow_api.id(88700008000040)
-,p_event_result=>'TRUE'
-,p_action_sequence=>40
-,p_execute_on_page_init=>'N'
-,p_action=>'NATIVE_REFRESH'
-,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(88700001000060)
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000080)
-,p_event_id=>wwv_flow_api.id(88700008000040)
-,p_event_result=>'TRUE'
-,p_action_sequence=>50
-,p_execute_on_page_init=>'N'
-,p_action=>'NATIVE_REFRESH'
-,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(88700001000070)
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000090)
-,p_event_id=>wwv_flow_api.id(88700008000040)
-,p_event_result=>'TRUE'
-,p_action_sequence=>60
-,p_execute_on_page_init=>'N'
-,p_action=>'NATIVE_REFRESH'
-,p_affected_elements_type=>'REGION'
-,p_affected_region_id=>wwv_flow_api.id(88700001000080)
-);
-wwv_flow_api.create_page_da_event(
- p_id=>wwv_flow_api.id(88700008000050)
-,p_name=>'ITEM_MARK KEY-NEXT-ITEM'
-,p_event_sequence=>50
-,p_triggering_element_type=>'ITEM'
-,p_triggering_element=>'P8700_ITEM_MARK'
-,p_triggering_condition_type=>'JAVASCRIPT_EXPRESSION'
-,p_triggering_expression=>'this.browserEvent.which === 13'
-,p_bind_type=>'bind'
-,p_bind_event_type=>'keyup'
-,p_da_event_comment=>'Source: SPSS8700.SEARCH_PERIOD.ITEM_MARK.KEY-NEXT-ITEM (EXECUTE_QUERY of the marked block) / spec 10'
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000100)
-,p_event_id=>wwv_flow_api.id(88700008000050)
-,p_event_result=>'TRUE'
-,p_action_sequence=>10
-,p_execute_on_page_init=>'N'
-,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
-,p_attribute_01=>'SPSS8700.SEARCH_CHECK(P_PORT_CD => :P8700_PORT_CD, P_MFST_TYPE => :P8700_MFST_TYPE, P_PERIOD_STRT => :P8700_PERIOD_STRT, P_PERIOD_END => :P8700_PERIOD_END);'
-,p_attribute_02=>'P8700_PORT_CD,P8700_MFST_TYPE,P8700_PERIOD_STRT,P8700_PERIOD_END'
-,p_attribute_05=>'#SQLERRM#'
-,p_attribute_15=>'suppressChangeEvent:escape-message'
-,p_wait_for_result=>'Y'
-);
-wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000110)
 ,p_event_id=>wwv_flow_api.id(88700008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
@@ -4468,7 +4420,7 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_region_id=>wwv_flow_api.id(88700001000040)
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000120)
+ p_id=>wwv_flow_api.id(88700009000070)
 ,p_event_id=>wwv_flow_api.id(88700008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>30
@@ -4478,7 +4430,7 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_region_id=>wwv_flow_api.id(88700001000050)
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000130)
+ p_id=>wwv_flow_api.id(88700009000080)
 ,p_event_id=>wwv_flow_api.id(88700008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>40
@@ -4488,7 +4440,7 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_region_id=>wwv_flow_api.id(88700001000060)
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000140)
+ p_id=>wwv_flow_api.id(88700009000090)
 ,p_event_id=>wwv_flow_api.id(88700008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>50
@@ -4498,7 +4450,7 @@ wwv_flow_api.create_page_da_action(
 ,p_affected_region_id=>wwv_flow_api.id(88700001000070)
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000150)
+ p_id=>wwv_flow_api.id(88700009000100)
 ,p_event_id=>wwv_flow_api.id(88700008000050)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>60
@@ -4509,8 +4461,83 @@ wwv_flow_api.create_page_da_action(
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(88700008000060)
-,p_name=>'VSSL_BLS SELECTION'
+,p_name=>'ITEM_MARK KEY-NEXT-ITEM'
 ,p_event_sequence=>60
+,p_triggering_element_type=>'ITEM'
+,p_triggering_element=>'P8700_ITEM_MARK'
+,p_triggering_condition_type=>'JAVASCRIPT_EXPRESSION'
+,p_triggering_expression=>'this.browserEvent.which === 13'
+,p_bind_type=>'bind'
+,p_bind_event_type=>'keyup'
+,p_da_event_comment=>'Source: SPSS8700.SEARCH_PERIOD.ITEM_MARK.KEY-NEXT-ITEM (EXECUTE_QUERY of the marked block) / spec 10'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88700009000110)
+,p_event_id=>wwv_flow_api.id(88700008000060)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'PLUGIN_COM.FOS.EXECUTE_PLSQL_CODE'
+,p_attribute_01=>'SPSS8700.SEARCH_CHECK(P_PORT_CD => :P8700_PORT_CD, P_MFST_TYPE => :P8700_MFST_TYPE, P_PERIOD_STRT => :P8700_PERIOD_STRT, P_PERIOD_END => :P8700_PERIOD_END);'
+,p_attribute_02=>'P8700_PORT_CD,P8700_MFST_TYPE,P8700_PERIOD_STRT,P8700_PERIOD_END'
+,p_attribute_05=>'#SQLERRM#'
+,p_attribute_15=>'suppressChangeEvent:escape-message'
+,p_wait_for_result=>'Y'
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88700009000120)
+,p_event_id=>wwv_flow_api.id(88700008000060)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(88700001000040)
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88700009000130)
+,p_event_id=>wwv_flow_api.id(88700008000060)
+,p_event_result=>'TRUE'
+,p_action_sequence=>30
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(88700001000050)
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88700009000140)
+,p_event_id=>wwv_flow_api.id(88700008000060)
+,p_event_result=>'TRUE'
+,p_action_sequence=>40
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(88700001000060)
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88700009000150)
+,p_event_id=>wwv_flow_api.id(88700008000060)
+,p_event_result=>'TRUE'
+,p_action_sequence=>50
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(88700001000070)
+);
+wwv_flow_api.create_page_da_action(
+ p_id=>wwv_flow_api.id(88700009000160)
+,p_event_id=>wwv_flow_api.id(88700008000060)
+,p_event_result=>'TRUE'
+,p_action_sequence=>60
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_api.id(88700001000080)
+);
+wwv_flow_api.create_page_da_event(
+ p_id=>wwv_flow_api.id(88700008000070)
+,p_name=>'VSSL_BLS SELECTION'
+,p_event_sequence=>70
 ,p_triggering_element_type=>'REGION'
 ,p_triggering_region_id=>wwv_flow_api.id(88700001000060)
 ,p_bind_type=>'bind'
@@ -4518,8 +4545,8 @@ wwv_flow_api.create_page_da_event(
 ,p_da_event_comment=>'Source: SPSS8700.VSSL_BLS.POST-QUERY (PU FILL_STRG_REQ / FILL_VYG / FILL_LOAD_PERMIT / FILL_DLVY_ORDER / FILL_DCLTN) of the current BL / spec 10'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000160)
-,p_event_id=>wwv_flow_api.id(88700008000060)
+ p_id=>wwv_flow_api.id(88700009000170)
+,p_event_id=>wwv_flow_api.id(88700008000070)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
@@ -4527,8 +4554,8 @@ wwv_flow_api.create_page_da_action(
 ,p_attribute_01=>'var r = this.data && this.data.selectedRecords && this.data.selectedRecords[0]; $s(''P8700_BL_ROW_ID'', r ? this.data.model.getValue(r, ''ROW_ID'') : '''', null, true);'
 );
 wwv_flow_api.create_page_da_action(
- p_id=>wwv_flow_api.id(88700009000170)
-,p_event_id=>wwv_flow_api.id(88700008000060)
+ p_id=>wwv_flow_api.id(88700009000180)
+,p_event_id=>wwv_flow_api.id(88700008000070)
 ,p_event_result=>'TRUE'
 ,p_action_sequence=>20
 ,p_execute_on_page_init=>'N'

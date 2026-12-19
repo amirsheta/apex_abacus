@@ -84,6 +84,8 @@ def main(argv):
     # the list Page Functions: functions of the current module P<page>_MODULE_ID only (one function was shown once
     # per screen row of the form, user report 2026-11-30)
     ref = functions_drawer.patch_list_query(ref)
+    # Forms TMPLT calls ADJ_FUNS before the menu: FUNCS OPEN -> On Demand process ADJ_FUNS -> <PAGE_NAME>.ADJ_FUNS
+    ref = functions_drawer.patch_adj_funs(ref)
     # page 0 toolbar on report pages (P<page>_REPORT): PRINT, CLEAR, BACK only (user request 2026-11-25, DEC-018,
     # scripts/report_toolbar.py): CREATE / SEARCH not on report pages, REPORT_SHOW Never
     ref = report_toolbar.patch_page0(ref)

@@ -173,6 +173,8 @@ PROCESSES = [   # point, seq, name, code, condition, source[, success]
      'blocks BA_STRG_REQS / BA_STRG_REQ_ITEMS Delete Allowed = false (FORM.KEY-DELREC, page 0 DELETE)'),
     ('AFTER_SUBMIT', 110, 'BA_STRG_REQ_ITEMS - Save Interactive Grid Data', "'IG'", ":P0_PAGE_PK IS NOT NULL AND :REQUEST = 'SAVE'",
      'block BA_STRG_REQ_ITEMS DML (update only; TOOLBAR.SAVE / FORM.KEY-F5 COMMIT)', SAVED),
+    ('BEFORE_HEADER', 12, 'P0_PAGE_PK FROM URL', ':P0_PAGE_PK := FORMS_APX.ROWID_FROM_URL(:P0_PAGE_PK);', ':P0_PAGE_PK IS NOT NULL',
+     'search page 412101 link: URL-safe ROWID back to the ROWID (user request 2026-12-17)'),
 ]
 VALIDATIONS = []
 COMPUTATIONS = [
@@ -909,10 +911,14 @@ def main_page():
     return block('application/pages/page_04121', '\n'.join(P_))
 
 
+import gen_common     # search page part (user request 2026-12-17)
+gen_common.load(globals(), 'search')
+
 def gen():
     out = [header()]
     W = out.append
     W(main_page())
+    W(search_page_for(storage_request_search()))
     W('''prompt --application/end_environment
 begin
 wwv_flow_api.component_end;

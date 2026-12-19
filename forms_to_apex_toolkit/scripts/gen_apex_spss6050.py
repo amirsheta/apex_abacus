@@ -58,7 +58,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_PORT, 'CONFIRM_TEXT', None, None, 'N', None, 'confirm text of the function (none in PU EXEC_FUNS)'),
     (R_PORT, 'CALL_URL', None, None, 'N', None, 'URL of SPSS6100 (process EXECUTE-FUNCTION; branch CALL SPSS6100)'),
     (R_PORT, 'CALL_TARGET', None, None, 'N', None, 'how the function runs (SUBMIT)'),
-    (R_PORT, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS6050.ADJ_FUNS)'),
     (R_PORT, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_PORT, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
 ]
@@ -125,8 +124,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'SPSS6050.WHEN_NEW_FORM_INSTANCE(P_CURR_PORT_CD => :P_CURR_PORT_CD, P_PORT_CD => :P6050_PORT_CD, '
      'P_PORT_NAME => :P6050_PORT_NAME);', None,
      'FORM.WHEN-NEW-FORM-INSTANCE / WHEN-WINDOW-ACTIVATED (SD_PORTS of P_CURR_PORT_CD, no BL ticked)', None, None),
-    ('BEFORE_HEADER', 100, 'ADJ_FUNS', ':P6050_ADJ_FUNS := SPSS6050.ADJ_FUNS(P_CLASS_CD => :P_CLASS_CD);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
     ('BEFORE_HEADER', 110, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P6050_MODULE_ID, P_HERO_TITLE => :P6050_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),

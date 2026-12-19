@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS7504   (matches spss7504_spec.sql - f345 standard)
--- Source form : SPSS7504.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS7504.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-09
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits; Forms COMMIT points are the
 --        page requests SAVE / EXECUTE_FUNCTION), parameters named after their binds without I_ / IO_ / O_;
@@ -1191,6 +1191,49 @@ AS
     -- =========================================================================
     -- FUNCTIONS (side menu)
     -- =========================================================================
+    FUNCTION ADJ_FUNS (P_PAGE_PK         IN VARCHAR2,
+                       P_CNTNR_PK        IN VARCHAR2,
+                       P_OPRTN_MODE      IN NUMBER,
+                       P_DCLTN_MODE      IN NUMBER,
+                       P_PORT_CNTRCTR_CD IN NUMBER)
+       RETURN VARCHAR2
+    IS
+        TYPE t_codes IS TABLE OF VARCHAR2(30);
+        v_codes t_codes := t_codes(
+                                 'DISPLAY_BL_ROUTES',
+                                 'SELECT_ALL_CNTNRS',
+                                 'CANCEL_ALL_CNTNRS',
+                                 'PRINT_DEC_CNTNRS',
+                                 'CANCEL_XRAY_AFTER_DOOR',
+                                 'CANCEL_XRAY_AFTER_MANUAL',
+                                 'XRAY_AFTER_MANUAL',
+                                 'XRAY_AFTER_DOOR',
+                                 'TRNFR_DCLTN_TO_BANK1',
+                                 'TRNFR_DCLTN_TO_BANK2',
+                                 'UPDT_PORT_CONTR',
+                                 'CHANGE_2_XRAY_MANUAL',
+                                 'CHANGE_2_XRAY_ISD',
+                                 'MANUAL_AFTER_DXRAY',
+                                 'ISD_AFTER_DXRAY',
+                                 'CANCEL_MANUAL_ISD',
+                                 'DISP_MANUAL_RESONS',
+                                 'CHNG_MANUAL_RESONS');
+        v_d     declarations%ROWTYPE := dcltn_row(P_PAGE_PK);
+        v_vc    vssl_cntnrs%ROWTYPE := cntnr_row(P_CNTNR_PK);
+        v_list  VARCHAR2(1000);
+    BEGIN
+        -- f345 Page Functions list: apex_string.split(P7504_ADJ_FUNS, ',') - the same rules as CHECK_FUNCTION
+        IF v_d.dcltn_isn IS NULL THEN
+            RETURN NULL;
+        END IF;
+        FOR i IN 1 .. v_codes.COUNT LOOP
+            IF function_enabled(v_codes(i), v_d, v_vc, P_OPRTN_MODE, P_DCLTN_MODE, P_PORT_CNTRCTR_CD) THEN
+                v_list := v_list || ',' || v_codes(i);
+            END IF;
+        END LOOP;
+        RETURN LTRIM(v_list, ',');
+    END ADJ_FUNS;
+
     PROCEDURE CHECK_FUNCTION (FUNCTION_CODE    IN     VARCHAR2,
                               P_PAGE_PK        IN     VARCHAR2,
                               P_CNTNR_PK       IN     VARCHAR2,

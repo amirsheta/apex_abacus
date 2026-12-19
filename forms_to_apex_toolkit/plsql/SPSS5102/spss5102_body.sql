@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS5102   (matches spss5102_spec.sql - f345 standard)
--- Source form : SPSS5102.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS5102.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002
 -- Author      : Claude Code     Created: 2026-12-16
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits; only ROLLBACK TO SAVEPOINT
 --        of the Mawani call), parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -237,6 +237,16 @@ AS
             END;
         END IF;
     END ATTACH_DECLARATION;
+
+    -- =========================================================================
+    -- FUNCTIONS (side menu)
+    -- =========================================================================
+    FUNCTION ADJ_FUNS
+       RETURN VARCHAR2
+    IS
+    BEGIN
+        RETURN NULL;                                     -- TMPLT.DISABLE_ALL_FUNS: the screen has no function
+    END ADJ_FUNS;
 
     -- =========================================================================
     -- PACKAGE VERSION   (SELECT SPSS5102.PKG_VERSION FROM dual;)

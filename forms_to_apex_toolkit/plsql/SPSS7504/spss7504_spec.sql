@@ -26,13 +26,14 @@
 --               VSSL_CNTNR_INSPCTS; SELECT, UPDATE on SEA_DLVY_ORDERS, DCLTN_ITEMS; EXECUTE on GNRL, EDI_TRG, SAS_UTL,
 --               ACTIVITY_DB, FORMS_APX, APEX_COLLECTION.
 -- History     : 2026-12-09 Claude Code 001 Initial migration (steps 02 - 04)
+--               2026-12-17 Claude Code 002 ADJ_FUNS: allow-list of the f345 Page Functions drawer (P7504_ADJ_FUNS)
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7504 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
@@ -182,6 +183,14 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS7504 AS
     -- =========================================================================
     -- FUNCTIONS (side menu)
     -- =========================================================================
+    -- Source: PU ADJ_FUNS              APEX: Before Header process ADJ_FUNS -> P7504_ADJ_FUNS (codes separated by ',')
+    FUNCTION ADJ_FUNS (P_PAGE_PK         IN VARCHAR2,
+                       P_CNTNR_PK        IN VARCHAR2,
+                       P_OPRTN_MODE      IN NUMBER,
+                       P_DCLTN_MODE      IN NUMBER,
+                       P_PORT_CNTRCTR_CD IN NUMBER)
+       RETURN VARCHAR2;
+
     -- Source: TMPLT EXECUTE_FUNCTION + PU ADJ_FUNS (enabled functions) + the alerts of PU EXEC_FUNS
     -- APEX  : FOS of DA "<CODE> EXECUTE-FUNCTION"
     PROCEDURE CHECK_FUNCTION (FUNCTION_CODE     IN     VARCHAR2,

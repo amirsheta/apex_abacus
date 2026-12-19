@@ -277,7 +277,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_SDO, 'CALL_URL', None, None, 'N', None, 'URL of a function (none here)'),
     (R_SDO, 'CALL_TARGET', None, None, 'N', None, 'how to run the function (SUBMIT)'),
     (R_SDO, 'FUNCTION_MESSAGE', None, None, 'N', None, 'success message of EXEC_FUNS / ADD ITEMS'),
-    (R_SDO, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS5100.ADJ_FUNS)'),
     (R_SDO, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_SDO, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
 ]
@@ -413,9 +412,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'SPSS5100.RECORD_STATE(P_PAGE_PK => :P0_PAGE_PK, V_USR_TYPE => :V_USR_TYPE, P_QUERY_ONLY => :P5100_QUERY_ONLY, '
      'P_ITEMS_LOCKED => :P5100_ITEMS_LOCKED);',
      None, 'PU SET_ALWD_DLVY_OPRTNS (MAKE_BLOCK_QUERY_ONLY of the header / the items)', None, None),
-    ('BEFORE_HEADER', 100, 'ADJ_FUNS',
-     ':P5100_ADJ_FUNS := SPSS5100.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, V_USR_TYPE => :V_USR_TYPE);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
     ('BEFORE_HEADER', 110, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P5100_MODULE_ID, P_HERO_TITLE => :P5100_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),

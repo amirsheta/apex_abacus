@@ -1,5 +1,6 @@
 [
  "IG column read-only condition EXPRESSION / PLSQL with p_readonly_for_each_row false (one test for the grid - MAKE_BLOCK_QUERY_ONLY for REQ_STA_CD 4 / 6, as SPSS3120)",
+ "IG link column to a modal page (p_link_target f?p=...): APEX opens it as a dialog",
  "IG popup LOV column on a shared LOV: p_lov_type => SHARED + p_lov_id (f345 shows only SQL_QUERY; IMPR1120 / IMPR1140 / SPSS2110 use it)",
  "IG row validations: p_tabular_form_region_id + p_exec_cond_for_each_row + p_associated_column (as SPSS1600)",
  "NATIVE_IG_DML Target Type PL/SQL Code: p_attribute_01 => PLSQL_CODE, code in p_attribute_04 (as SPSS1600 / IMPR1140)",

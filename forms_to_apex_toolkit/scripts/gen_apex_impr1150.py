@@ -114,7 +114,6 @@ HIDDEN = [   # name, column, data type, value protected, source
     ('MODULE_ID', None, None, 'Y', 'f345 Page Functions: P<page>_MODULE_ID'),
     ('HIJRI_DATE_FORMAT', None, None, 'Y', 'FORMS_APX.HIJRI_DATE_FORMAT (format mask of BUS_ID_EXPRD_DT)'),
     ('HERO_TITLE', None, None, 'Y', 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
-    ('ADJ_FUNS', None, None, 'Y', 'PU ADJ_FUNS: enabled functions of the Page Functions list'),
 ]
 LOVS = [   # name, LOV_APX call, source
     ('LOV_PENDING_ACTIVE', lov_apx.call('REFERENCE_CODES', P_DOMAIN='PENDING_ACTIVE'),
@@ -171,8 +170,6 @@ PROCESSES = [
 COMPUTATIONS = [   # item, point, expression, source
     ('HIJRI_DATE_FORMAT', 'BEFORE_HEADER', 'FORMS_APX.HIJRI_DATE_FORMAT',
      'Hijri date format from one place: Application Setting HIJRI_DATE_FORMAT'),
-    ('ADJ_FUNS', 'AFTER_HEADER', 'IMPR1150.ADJ_FUNS(P_PENDING_ACTIVE => :P1150_PENDING_ACTIVE)',
-     'PU ADJ_FUNS (IMPORTERS_CENTRAL.WHEN-NEW-RECORD-INSTANCE, KEY-F9): filter of the f345 Page Functions list'),
 ]
 def fos(code, submit, ret=()):
     return dict(action='FOS', code=code, submit=list(submit), ret=list(ret))

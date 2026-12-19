@@ -1680,18 +1680,8 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(113004000640)
-,p_name=>'P1130_ADJ_FUNS'
-,p_item_sequence=>2640
-,p_item_plug_id=>wwv_flow_api.id(113001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: IMPR1130 - PU ADJ_FUNS: enabled functions of the Page Functions list'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000650)
 ,p_name=>'P1130_SUPPORT_URL'
-,p_item_sequence=>2650
+,p_item_sequence=>2640
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1699,9 +1689,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - URL of page 9001 returned by SUPPORT_ENTRY.OPEN_DIALOG'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000660)
+ p_id=>wwv_flow_api.id(113004000650)
 ,p_name=>'P1130_CONFIRM_TEXT'
-,p_item_sequence=>2660
+,p_item_sequence=>2650
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1709,9 +1699,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - question computed on the server (CITY_CODE_OF_ID 9-120, UPDATE_IMPORTER)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000670)
+ p_id=>wwv_flow_api.id(113004000660)
 ,p_name=>'P1130_ANSWER'
-,p_item_sequence=>2670
+,p_item_sequence=>2660
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1719,9 +1709,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - answer of the question: 1 = ALERT_BUTTON1, 2 = ALERT_BUTTON2'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000680)
+ p_id=>wwv_flow_api.id(113004000670)
 ,p_name=>'P1130_COMM_RGSTRTN_TYPE_LOCKED'
-,p_item_sequence=>2680
+,p_item_sequence=>2670
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1730,9 +1720,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - READ_ONLY_FLAGS: Y = COMM_RGSTRTN_TYPE read-only'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000690)
+ p_id=>wwv_flow_api.id(113004000680)
 ,p_name=>'P1130_CTRY_CD_LOCKED'
-,p_item_sequence=>2690
+,p_item_sequence=>2680
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1741,9 +1731,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - READ_ONLY_FLAGS: Y = CTRY_CD read-only'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000700)
+ p_id=>wwv_flow_api.id(113004000690)
 ,p_name=>'P1130_ADD_CTRY_CD_LOCKED'
-,p_item_sequence=>2700
+,p_item_sequence=>2690
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1752,9 +1742,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - READ_ONLY_FLAGS: Y = ADD_CTRY_CD read-only'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000710)
+ p_id=>wwv_flow_api.id(113004000700)
 ,p_name=>'P1130_CITY_CODE_OF_ID_LOCKED'
-,p_item_sequence=>2710
+,p_item_sequence=>2700
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1763,9 +1753,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - READ_ONLY_FLAGS: Y = CITY_CODE_OF_ID read-only'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000720)
+ p_id=>wwv_flow_api.id(113004000710)
 ,p_name=>'P1130_BUS_ID_LOCKED'
-,p_item_sequence=>2720
+,p_item_sequence=>2710
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1774,9 +1764,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - READ_ONLY_FLAGS: Y = BUS_ID read-only'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000730)
+ p_id=>wwv_flow_api.id(113004000720)
 ,p_name=>'P1130_BUS_ID_BRNCH_LOCKED'
-,p_item_sequence=>2730
+,p_item_sequence=>2720
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1785,9 +1775,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - READ_ONLY_FLAGS: Y = BUS_ID_BRNCH read-only'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000740)
+ p_id=>wwv_flow_api.id(113004000730)
 ,p_name=>'P1130_BUS_ID_EXPRD_DT_LOCKED'
-,p_item_sequence=>2740
+,p_item_sequence=>2730
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1796,9 +1786,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: IMPR1130 - READ_ONLY_FLAGS: Y = BUS_ID_EXPRD_DT read-only'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(113004000750)
+ p_id=>wwv_flow_api.id(113004000740)
 ,p_name=>'P1130_REGISTER_ITEMS_LOCKED'
-,p_item_sequence=>2750
+,p_item_sequence=>2740
 ,p_item_plug_id=>wwv_flow_api.id(113001000020)
 ,p_item_default=>'N'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -1825,16 +1815,6 @@ wwv_flow_api.create_page_computation(
 ,p_computation_language=>'PLSQL'
 ,p_computation=>'CASE WHEN :P1130_FORM_OPEN IS NULL THEN ''Y'' ELSE ''N'' END'
 ,p_computation_comment=>'Source: FORM.WHEN-NEW-FORM-INSTANCE CALL_FORM(SUPPORT_ENTRY) on the first view (computations run before the processes) / spec 9'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(113005000030)
-,p_computation_sequence=>30
-,p_computation_item=>'P1130_ADJ_FUNS'
-,p_computation_point=>'AFTER_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'IMPR1130.ADJ_FUNS(P_IMPR_TYPE_CD => :P1130_IMPR_TYPE_CD, P_BUS_ID_TYPE_CD => :P1130_BUS_ID_TYPE_CD, G_ALLOW_MCI => :G_ALLOW_MCI, G_ALLOW_MOI => :G_ALLOW_MOI)'
-,p_computation_comment=>'Source: PU ADJ_FUNS (TMPLT.ENABLE_FUN / DISABLE_FUN), filter of the f345 Page Functions list / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(113006000010)

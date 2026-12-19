@@ -243,7 +243,6 @@ HIDDEN = [
      'grid (DA MFST_FRAMES SELECTION CHANGE; ACCPT_EXCESS_BLS, APPROVE_EXCESS_BLS, CD40 / CD45 lists)'),
     ('CALL_URL', None, None, 'N', None, 'URL of a display list / module page / ARD report (FOS SPSS2110.CALL_FUNCTION; set by Ajax)'),
     ('CALL_TARGET', None, None, 'N', None, 'REDIRECT (page or dialog) or _blank (report) for P2110_CALL_URL (FOS SPSS2110.CALL_FUNCTION)'),
-    ('ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions filter (PU ADJ_FUNS, comma list of SYS_OS_FILE_NAME)'),
     ('MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID'),
     ('HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     ('HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'),
@@ -620,10 +619,6 @@ WCR = ('SPSS2110.WHEN_CREATE_RECORD(P_CURR_PORT_CD => :P_CURR_PORT_CD, APP_P_MFS
        'P_MFST_TYPE => :P2110_MFST_TYPE, P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, P_AGNT_ARBC_NAME => :P2110_AGNT_ARBC_NAME, '
        'P_MFST_DT => :P2110_MFST_DT, P_MFST_G_DT => :P2110_MFST_G_DT, P_MFST_YEAR => :P2110_MFST_YEAR, '
        'P_MFST_STG_CD => :P2110_MFST_STG_CD);')
-ADJ = (':P2110_ADJ_FUNS := SPSS2110.ADJ_FUNS(%s, P_MFST_STG_CD => :P2110_MFST_STG_CD, P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, '
-       'P_EDI_ACCOUNT_ID => :P2110_EDI_ACCOUNT_ID, P_CHOSEN_FUN => :P2110_CHOSEN_FUN, P_HEADER_LOCKED => :P2110_HEADER_LOCKED, '
-       'P_PORT_TYPE => :P_PORT_TYPE, V_USR_TYPE => :V_USR_TYPE, APP_P_SHPG_AGNT_NBR => :P_SHPG_AGNT_NBR, '
-       'P_CURR_PORT_CD => :P_CURR_PORT_CD);' % HDR)
 PRE_INSERT = ('SPSS2110.PRE_INSERT(P_PORT_CD => :P2110_PORT_CD, P_MFST_TYPE => :P2110_MFST_TYPE, P_MFST_NBR => :P2110_MFST_NBR, '
               'P_MFST_DT => :P2110_MFST_DT, P_SHPG_AGNT_NBR => :P2110_SHPG_AGNT_NBR, P_ARRVL_DT => :P2110_ARRVL_DT, '
               'P_UNLD_DT => :P2110_UNLD_DT, P_PORT_TYPE => :P_PORT_TYPE, V_USR_TYPE => :V_USR_TYPE, %s);' % USER)
@@ -656,7 +651,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message
      'VSSL_MFSTS.WHEN-CREATE-RECORD -> SET_DFLTS (after Initialize form, which would clear the values)', None),
     ('BEFORE_HEADER', 86, 'WHEN-NEW-RECORD-INSTANCE', WNRI, None,
      'WHEN-NEW-RECORD-INSTANCE of VSSL_MFSTS / MFST_FRAMES / VSSL_PSNGR_STATS / MFST_ROUTES / MFST_PCS (query-only rules)', None),
-    ('BEFORE_HEADER', 88, 'ADJ_FUNS', ADJ, None, 'PU ADJ_FUNS (enabled functions of the record)', None),
     ('BEFORE_HEADER', 90, 'LABELS', LABELS, None, 'WHEN-NEW-FORM-INSTANCE SET_ITEM_PROPERTY PROMPT_TEXT (transferred manifest)', None),
     ('BEFORE_HEADER', 100, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P2110_MODULE_ID, P_HERO_TITLE => :P2110_HERO_TITLE, "

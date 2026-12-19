@@ -2835,18 +2835,8 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(82210004000330)
-,p_name=>'P2210_ADJ_FUNS'
-,p_item_sequence=>1140
-,p_item_plug_id=>wwv_flow_api.id(82210001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2210 - f345 Page Functions filter (PU ADJ_FUNS, voyage part: SPSS2210.ADJ_FUNS; block part checked by CHECK_FUNCTION)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82210004000340)
 ,p_name=>'P2210_FUNCTION_CODE'
-,p_item_sequence=>1150
+,p_item_sequence=>1140
 ,p_item_plug_id=>wwv_flow_api.id(82210001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -2854,9 +2844,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - function being executed (FOS CHECK_FUNCTION; process EXECUTE-FUNCTION)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82210004000350)
+ p_id=>wwv_flow_api.id(82210004000340)
 ,p_name=>'P2210_FUNCTION_MESSAGE'
-,p_item_sequence=>1160
+,p_item_sequence=>1150
 ,p_item_plug_id=>wwv_flow_api.id(82210001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -2864,9 +2854,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - INFORMATION text of the function (success message of EXECUTE-FUNCTION)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82210004000360)
+ p_id=>wwv_flow_api.id(82210004000350)
 ,p_name=>'P2210_CALL_TARGET'
-,p_item_sequence=>1170
+,p_item_sequence=>1160
 ,p_item_plug_id=>wwv_flow_api.id(82210001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -2874,9 +2864,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - how to open P2210_CALL_URL (SUBMIT / REDIRECT / _blank)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82210004000370)
+ p_id=>wwv_flow_api.id(82210004000360)
 ,p_name=>'P2210_ITEM_ROW_ID'
-,p_item_sequence=>1180
+,p_item_sequence=>1170
 ,p_item_plug_id=>wwv_flow_api.id(82210001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -2884,9 +2874,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - current record of SHPMTS_TRNFR_ITEMS = row selected in the items grid (functions)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82210004000380)
+ p_id=>wwv_flow_api.id(82210004000370)
 ,p_name=>'P2210_CURRENT_BLOCK'
-,p_item_sequence=>1190
+,p_item_sequence=>1180
 ,p_item_plug_id=>wwv_flow_api.id(82210001000020)
 ,p_item_default=>'SHPMTS_TRNFR_LETRS'
 ,p_display_as=>'NATIVE_HIDDEN'
@@ -2895,9 +2885,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - :GLOBAL.CURSOR_BLOCK (WHEN-NEW-BLOCK-INSTANCE of the blocks) = the grid clicked last (ADJ_FUNS block part)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82210004000390)
+ p_id=>wwv_flow_api.id(82210004000380)
 ,p_name=>'P2210_MODULE_ID'
-,p_item_sequence=>1200
+,p_item_sequence=>1190
 ,p_item_plug_id=>wwv_flow_api.id(82210001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -2906,9 +2896,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - f345 Page Functions: P<page>_MODULE_ID'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82210004000400)
+ p_id=>wwv_flow_api.id(82210004000390)
 ,p_name=>'P2210_HERO_TITLE'
-,p_item_sequence=>1210
+,p_item_sequence=>1200
 ,p_item_plug_id=>wwv_flow_api.id(82210001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -2916,9 +2906,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2210 - f345 hero title (FORMS_APX.HEADER_TITLE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82210004000410)
+ p_id=>wwv_flow_api.id(82210004000400)
 ,p_name=>'P2210_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1220
+,p_item_sequence=>1210
 ,p_item_plug_id=>wwv_flow_api.id(82210001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -3141,20 +3131,6 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(82210007000090)
-,p_process_sequence=>88
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'ADJ_FUNS'
-,p_process_sql_clob=>':P2210_ADJ_FUNS := SPSS2210.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, V_USR_TYPE => :V_USR_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD);'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>':P2210_ROW_ID IS NOT NULL'
-,p_process_when_type=>'EXPRESSION'
-,p_process_when2=>'PLSQL'
-,p_process_comment=>'Source: SPSS2210 PU ADJ_FUNS (voyage part; the block part is CHECK_FUNCTION) / spec 8'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000100)
 ,p_process_sequence=>4
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3169,7 +3145,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 PU EXEC_FUNS (data functions; TMPLT EXECUTE_FUNCTION of the Page Functions list) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000110)
+ p_id=>wwv_flow_api.id(82210007000100)
 ,p_process_sequence=>8
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3184,7 +3160,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 DUMMY.VAR_CNTNR_MRK.KEY-LISTVAL -> LOV_CNTNRS_MULTI_SEL -> PU ATTACH_BLS_AND_CNTNRS (COMMIT) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000120)
+ p_id=>wwv_flow_api.id(82210007000110)
 ,p_process_sequence=>5
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3198,7 +3174,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 SHPMTS_TRNFR_LETRS.VYG_NBR.WHEN-VALIDATE-ITEM / VYG_DT.WHEN-NEW-ITEM-INSTANCE (EXECUTE_QUERY) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000130)
+ p_id=>wwv_flow_api.id(82210007000120)
 ,p_process_sequence=>6
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3213,7 +3189,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 DUMMY.VAR_CNTNR_MRK.KEY-NEXT-ITEM (every BL of the container into the voyage, COMMIT) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000140)
+ p_id=>wwv_flow_api.id(82210007000130)
 ,p_process_sequence=>7
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3228,7 +3204,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 SHPMTS_TRNFR_ITEMS_CNTNR.KEY-DELREC (detach the BL / the BLs of the container, COMMIT) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000150)
+ p_id=>wwv_flow_api.id(82210007000140)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3242,7 +3218,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 SHPMTS_TRNFR_LETRS.PRE-INSERT / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000160)
+ p_id=>wwv_flow_api.id(82210007000150)
 ,p_process_sequence=>20
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3256,7 +3232,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 SHPMTS_TRNFR_LETRS.PRE-UPDATE / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000170)
+ p_id=>wwv_flow_api.id(82210007000160)
 ,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3270,7 +3246,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 block SHPMTS_TRNFR_LETRS Delete Allowed = false (page 0 DELETE) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000180)
+ p_id=>wwv_flow_api.id(82210007000170)
 ,p_process_sequence=>40
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_region_id=>wwv_flow_api.id(82210001000020)
@@ -3288,7 +3264,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 block SHPMTS_TRNFR_LETRS DML (insert / update) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000190)
+ p_id=>wwv_flow_api.id(82210007000180)
 ,p_process_sequence=>45
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -3302,7 +3278,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2210 SHPMTS_TRNFR_LETRS.POST-UPDATE (SEA_SHPMT.DISABLE_MAFAME) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82210007000200)
+ p_id=>wwv_flow_api.id(82210007000190)
 ,p_process_sequence=>80
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'

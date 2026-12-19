@@ -987,16 +987,6 @@ wwv_flow_api.create_page_item(
 ,p_attribute_01=>'Y'
 ,p_item_comment=>'Source: IMPR1150 - f345 hero title (FORMS_APX.HEADER_TITLE)'
 );
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(115004000290)
-,p_name=>'P1150_ADJ_FUNS'
-,p_item_sequence=>1060
-,p_item_plug_id=>wwv_flow_api.id(115001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: IMPR1150 - PU ADJ_FUNS: enabled functions of the Page Functions list'
-);
 wwv_flow_api.create_page_computation(
  p_id=>wwv_flow_api.id(115005000010)
 ,p_computation_sequence=>10
@@ -1006,16 +996,6 @@ wwv_flow_api.create_page_computation(
 ,p_computation_language=>'PLSQL'
 ,p_computation=>'FORMS_APX.HIJRI_DATE_FORMAT'
 ,p_computation_comment=>'Source: IMPR1150 Hijri date format from one place: Application Setting HIJRI_DATE_FORMAT / spec 9'
-);
-wwv_flow_api.create_page_computation(
- p_id=>wwv_flow_api.id(115005000020)
-,p_computation_sequence=>20
-,p_computation_item=>'P1150_ADJ_FUNS'
-,p_computation_point=>'AFTER_HEADER'
-,p_computation_type=>'EXPRESSION'
-,p_computation_language=>'PLSQL'
-,p_computation=>'IMPR1150.ADJ_FUNS(P_PENDING_ACTIVE => :P1150_PENDING_ACTIVE)'
-,p_computation_comment=>'Source: IMPR1150 PU ADJ_FUNS (IMPORTERS_CENTRAL.WHEN-NEW-RECORD-INSTANCE, KEY-F9): filter of the f345 Page Functions list / spec 9'
 );
 wwv_flow_api.create_page_validation(
  p_id=>wwv_flow_api.id(115006000010)

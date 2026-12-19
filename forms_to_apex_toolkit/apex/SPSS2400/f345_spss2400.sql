@@ -1114,18 +1114,8 @@ wwv_flow_api.create_page_item(
 );
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(82400004000430)
-,p_name=>'P2400_ADJ_FUNS'
-,p_item_sequence=>1140
-,p_item_plug_id=>wwv_flow_api.id(82400001000020)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_is_persistent=>'N'
-,p_attribute_01=>'Y'
-,p_item_comment=>'Source: SPSS2400 - f345 Page Functions allow-list (PU ADJ_FUNS: SPSS2400.ADJ_FUNS)'
-);
-wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82400004000440)
 ,p_name=>'P2400_MODULE_ID'
-,p_item_sequence=>1150
+,p_item_sequence=>1140
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1134,9 +1124,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2400 - f345 Page Functions: P<page>_MODULE_ID'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82400004000450)
+ p_id=>wwv_flow_api.id(82400004000440)
 ,p_name=>'P2400_HERO_TITLE'
-,p_item_sequence=>1160
+,p_item_sequence=>1150
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1144,9 +1134,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2400 - f345 hero title (FORMS_APX.HEADER_TITLE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82400004000460)
+ p_id=>wwv_flow_api.id(82400004000450)
 ,p_name=>'P2400_HIJRI_DATE_FORMAT'
-,p_item_sequence=>1170
+,p_item_sequence=>1160
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1154,9 +1144,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2400 - format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT (computation)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82400004000470)
+ p_id=>wwv_flow_api.id(82400004000460)
 ,p_name=>'P2400_P_MFST_PORT_CD'
-,p_item_sequence=>1180
+,p_item_sequence=>1170
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1164,9 +1154,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2400 - caller parameter :PARAMETER.P_MFST_PORT_CD (Add_Parameter of the calling function; page_url P2400_P_MFST_PORT_CD; WHEN-NEW-FORM-INSTANCE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82400004000480)
+ p_id=>wwv_flow_api.id(82400004000470)
 ,p_name=>'P2400_P_MFST_TYPE'
-,p_item_sequence=>1190
+,p_item_sequence=>1180
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1174,9 +1164,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2400 - caller parameter :PARAMETER.P_MFST_TYPE (Add_Parameter of the calling function; page_url P2400_P_MFST_TYPE; WHEN-NEW-FORM-INSTANCE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82400004000490)
+ p_id=>wwv_flow_api.id(82400004000480)
 ,p_name=>'P2400_P_MFST_NBR'
-,p_item_sequence=>1200
+,p_item_sequence=>1190
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1184,9 +1174,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2400 - caller parameter :PARAMETER.P_MFST_NBR (Add_Parameter of the calling function; page_url P2400_P_MFST_NBR; WHEN-NEW-FORM-INSTANCE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82400004000500)
+ p_id=>wwv_flow_api.id(82400004000490)
 ,p_name=>'P2400_P_MFST_DT'
-,p_item_sequence=>1210
+,p_item_sequence=>1200
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1194,9 +1184,9 @@ wwv_flow_api.create_page_item(
 ,p_item_comment=>'Source: SPSS2400 - caller parameter :PARAMETER.P_MFST_DT (Add_Parameter of the calling function; page_url P2400_P_MFST_DT; WHEN-NEW-FORM-INSTANCE)'
 );
 wwv_flow_api.create_page_item(
- p_id=>wwv_flow_api.id(82400004000510)
+ p_id=>wwv_flow_api.id(82400004000500)
 ,p_name=>'P2400_P_BL_SEQ'
-,p_item_sequence=>1220
+,p_item_sequence=>1210
 ,p_item_plug_id=>wwv_flow_api.id(82400001000020)
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_is_persistent=>'N'
@@ -1489,17 +1479,6 @@ wwv_flow_api.create_page_process(
 );
 wwv_flow_api.create_page_process(
  p_id=>wwv_flow_api.id(82400007000120)
-,p_process_sequence=>94
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'ADJ_FUNS'
-,p_process_sql_clob=>':P2400_ADJ_FUNS := SPSS2400.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_RPT_ROW_ID => :P2400_RPT_ROW_ID, P_JOB_ID => :V_JOB_ID);'
-,p_process_clob_language=>'PLSQL'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_comment=>'Source: SPSS2400 PU ADJ_FUNS (allow-list of the side menu; P_JOB_ID = f345 V_JOB_ID) / spec 8'
-);
-wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82400007000130)
 ,p_process_sequence=>100
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1510,7 +1489,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2400 f345 hero title (module title) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82400007000140)
+ p_id=>wwv_flow_api.id(82400007000130)
 ,p_process_sequence=>4
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1525,7 +1504,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2400 PU EXEC_FUNS (data functions; TMPLT EXECUTE_FUNCTION of the Page Functions list) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82400007000150)
+ p_id=>wwv_flow_api.id(82400007000140)
 ,p_process_sequence=>5
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1542,7 +1521,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2400 VSSL_BLS.BL_SEQ.WHEN-VALIDATE-ITEM + VSSL_BLS.PRE-QUERY (EXECUTE_QUERY of the BL) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82400007000160)
+ p_id=>wwv_flow_api.id(82400007000150)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1556,7 +1535,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2400 SEA_BL_ACTN_RPTS.PRE-INSERT (+ PRE-BLOCK, one report per BL) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82400007000170)
+ p_id=>wwv_flow_api.id(82400007000160)
 ,p_process_sequence=>20
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1570,7 +1549,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2400 SEA_BL_ACTN_RPTS.PRE-UPDATE (payment checks, RPT_STA 3) + Update Allowed of the block / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82400007000180)
+ p_id=>wwv_flow_api.id(82400007000170)
 ,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -1584,7 +1563,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2400 SEA_BL_ACTN_RPTS.KEY-DELREC + PRE-DELETE (SEA_BL_ACTNS, activities) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82400007000190)
+ p_id=>wwv_flow_api.id(82400007000180)
 ,p_process_sequence=>40
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_region_id=>wwv_flow_api.id(82400001000030)
@@ -1602,7 +1581,7 @@ wwv_flow_api.create_page_process(
 ,p_process_comment=>'Source: SPSS2400 block SEA_BL_ACTN_RPTS DML (TOOLBAR.SAVE / KEY-F5 COMMIT, KEY-DELREC) / spec 8'
 );
 wwv_flow_api.create_page_process(
- p_id=>wwv_flow_api.id(82400007000200)
+ p_id=>wwv_flow_api.id(82400007000190)
 ,p_process_sequence=>50
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'

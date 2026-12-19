@@ -117,7 +117,6 @@ HIDDEN = [   # region, name, column, data type, value protected, default, source
     (R_VC, 'CONFIRM_TEXT', None, None, 'N', None, 'confirm text of a function'),
     (R_VC, 'CALL_URL', None, None, 'N', None, 'URL of a function (FOS SPSS7505.CALL_FUNCTION; none here)'),
     (R_VC, 'CALL_TARGET', None, None, 'N', None, 'how to run the function'),
-    (R_VC, 'ADJ_FUNS', None, None, 'Y', None, 'f345 Page Functions allow-list (PU ADJ_FUNS: SPSS7505.ADJ_FUNS)'),
     (R_VC, 'MODULE_ID', None, None, 'Y', None, 'f345 Page Functions: P<page>_MODULE_ID (:PARAMETER.P_MODULE_ID)'),
     (R_VC, 'HERO_TITLE', None, None, 'Y', None, 'f345 hero title (FORMS_APX.HEADER_TITLE)'),
     (R_VC, 'HIJRI_DATE_FORMAT', None, None, 'Y', None, 'format mask of the Hijri items = FORMS_APX.HIJRI_DATE_FORMAT'),
@@ -293,9 +292,6 @@ PROCESSES = [   # point, seq, name, code, condition, source, success message, re
      'P_L_CNTT_CNTNR_TYPE => :P7505_L_CNTT_CNTNR_TYPE, P_CNTNR_STATUS => :P7505_CNTNR_STATUS, '
      'P_MESSAGE => :P7505_PAGE_MESSAGE);',
      ':P7505_ROW_ID IS NOT NULL', 'VC.POST-QUERY (container type, result of the last inspection)', None, None),
-    ('BEFORE_HEADER', 100, 'ADJ_FUNS',
-     ':P7505_ADJ_FUNS := SPSS7505.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_MODULE_ID => :P7505_MODULE_ID);',
-     None, 'PU ADJ_FUNS (allow-list of the side menu)', None, None),
     ('BEFORE_HEADER', 110, 'HEADER TITLE',
      "FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P7505_MODULE_ID, P_HERO_TITLE => :P7505_HERO_TITLE, DEFAULT_TITLE => '%s');" % TITLE,
      None, 'f345 hero title (module title)', None, None),
@@ -357,6 +353,28 @@ DAS = [   # name, event, selection, client condition, fire on init, actions, sou
 ]
 
 gen_common.load(globals(), 'body')   # q, page_item, da, process, grids, shared_components, selfcheck
+gen_common.load(globals(), 'search')   # search page <page>01 (user request 2026-12-17)
+
+SEARCH_SPEC = dict(   # search page 750501 (user request 2026-12-17): containers of the manifests the page searches
+    title='الحاويات', block='VSSL_CNTNRS_SEARCH',
+    sql='\n'.join([
+        '-- containers of the port of the user (99 = every port) on manifests of the type of the module (P_DCLTN_MODE 2 =',
+        '-- export manifests 2, else import 1, as SEARCH_MFST_TYPE). One optional search text; no ORDER BY, no sorting.',
+        'SELECT x.*',
+        "  FROM (SELECT TRANSLATE(ROWIDTOCHAR(vc.ROWID), '+/', '-_') AS row_id,   -- URL-safe: a '+' in f?p arrives as a space",
+        '               vc.cntnr_mrk, vc.mfst_nbr, FORMS_APX.HIJRI_TEXT(vc.mfst_dt) AS mfst_dt, vc.cntnr_seq',
+        '          FROM vssl_cntnrs vc',
+        '         WHERE vc.port_cd = NVL(:P750501_P_PORT_CD, vc.port_cd)',
+        '           AND vc.mfst_type = :P750501_P_MFST_TYPE) x',
+        " WHERE (:P750501_SEARCH IS NULL OR INSTR(UPPER(x.cntnr_mrk || '|' || x.mfst_nbr || '|' || x.mfst_dt || '|' ||",
+        "                   x.cntnr_seq), UPPER(TRIM(:P750501_SEARCH))) > 0)"]),
+    cols=[('ROW_ID', None, 'VARCHAR2', 'pk'), ('CNTNR_MRK', 'رقم الحاوية', 'VARCHAR2', 'link'),
+          ('MFST_NBR', 'المانفيست', 'NUMBER', 'text'), ('MFST_DT', 'تاريخ المانفيست', 'VARCHAR2', 'text'),
+          ('CNTNR_SEQ', 'م.الحاوية', 'NUMBER', 'text')],
+    parameters=[('P_PORT_CD', 'CASE WHEN NVL(:P_CURR_PORT_CD, 99) <> 99 THEN :P_CURR_PORT_CD END'),
+                ('P_MFST_TYPE', 'CASE WHEN :P7505_P_DCLTN_MODE = 2 THEN 2 ELSE 1 END')],
+    link='f?p=&APP_ID.:7505:&SESSION.::&DEBUG.::P0_PAGE_PK:&ROW_ID.',
+    source='VSSL_CNTNRS of the port of the user, manifest type of the module')
 
 # ============================================================================= generation
 def header():
@@ -500,6 +518,7 @@ def gen():
     W = out.append
     out.extend(shared_components())
     W(main_page())
+    W(search_page_for(SEARCH_SPEC))
     W('''prompt --application/end_environment
 begin
 wwv_flow_api.component_end;

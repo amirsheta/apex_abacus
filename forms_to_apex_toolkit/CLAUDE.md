@@ -235,6 +235,14 @@ Rules:
    `P_USER_ID`, `P_USER_NAME`, `P_USER_TYPE`, `P_CLASS_CD`) are set once by the After Login process `USER PARAMETERS`
    (seq 2, after f345 `After Auth`; `scripts/user_parameters.py`, added by `build_full_app.py`), each only when its
    application item exists.
+   **The PL/SQL of these build-script application processes lives in one package per application** (user requests
+   2026-12-20, `scripts/shared_package.py`, called by `build_full_app.py`): SPSS 203530 → `LIB_APX_USR.SPSS_APP`
+   (`plsql/SPSS_APP/`), IMPR 202530 → `LIB_APX_USR.IMPR_APP` (`plsql/IMPR_APP/`), map `PACKAGES` in the script. `PAGE LAST UPDATE`,
+   `FORM VERSION`, `DATE FORMATS`, `USER PARAMETERS`, `MODULE NAME`, `MODULE PARAMETERS` and `ADJ_FUNS` each keep only
+   `<PKG>.<PROCEDURE>(...)` (`SET_PAGE_LAST_UPDATE` / `SET_FORM_VERSION`: a parameter may not have its procedure's
+   name, PLS-00487); packages are `AUTHID CURRENT_USER`. Generated - never edit them by hand; the version rises
+   when the code changes (previous under `rollback/<PKG>/`), compile before importing. f345's own processes and
+   authorizations stay inline.
 6. Every Text Field, Number Field, Popup LOV and Textarea item has an icon as Post Text
    `<span class="cg-ic fa fa-<icon>" aria-hidden="true"></span>` chosen from its name (`scripts/item_icons.py`,
    the convention of the real 21.2 export f202604; f345 styles `.cg-ic`). The generators check it.

@@ -25,6 +25,8 @@ jQuery UI dialog still opens and closes itself. No icon per function (removed 20
 show the f345 list as it is. Rendered on the pages where the FUNCS button is shown (no
 P<page>_REPORT item, not page 100000).
 """
+import re
+
 PAGE0_REGION_ID = '900001000990'      # f345 numbering, the IMPR "9000" range, kind 01 = region
 REGION_DIALOG = '11621894586660869699'   # f345 Inline Dialog region template
 LIST_PAGE_FUNCTIONS = '73054485650159247603'   # f345 list "Page Functions"
@@ -51,6 +53,7 @@ CSS = ''.join([
     D, ' .t-MediaList-title{font-size:15px}',
     D, ' .t-MediaList-iconWrap .t-Icon{width:32px;height:32px;line-height:32px;font-size:15px}',
     D, ' .t-MediaList-item.cg-fun-off{display:none!important}',
+    D, ' .cg-funs-wait .t-MediaList-item,', D, ' .cg-funs-wait .cg-funcs-empty{visibility:hidden}',
     '@keyframes cg-funcs-in{from{transform:translateX(-100%)}to{transform:none}}',
     '@media (prefers-reduced-motion:reduce){', D, '{animation:none}}'])
 # search box (header) and "no function" message (footer); every text of the drawer is Arabic
@@ -211,6 +214,19 @@ ADJ_PROCESS = r"""declare
         return null;
     end item_of;
 begin
+    -- build-time map (scripts/functions_drawer.py fill_adj_map): the call of each page, no dictionary lookup
+    l_call := case :APP_PAGE_ID
+/*ADJ_MAP*/
+              end;
+    if l_call = '*' then
+        htp.prn('*');
+        return;
+    elsif l_call is not null then
+        execute immediate l_call using out l_list;
+        htp.prn(l_list);
+        return;
+    end if;
+    -- fallback: a page whose package is not in plsql/ at build time
     select upper(regexp_replace(p.page_name, '\..*$', '')) into l_pkg
       from apex_application_pages p
      where p.application_id = :APP_ID and p.page_id = :APP_PAGE_ID;
@@ -248,14 +264,19 @@ ADJ_COMMENT = ('Source: Claude Code - Forms TMPLT calls the program unit ADJ_FUN
                '(scripts/functions_drawer.py, user request 2026-12-17)')
 # page 0 DA FUNCS OPEN, new code (ASCII only, < 4000 bytes)
 OPEN_OLD = ",p_attribute_01=>'apex.theme.openRegion(''FUNCS'');'"
-OPEN_JS = ('var o = function () { apex.theme.openRegion("FUNCS"); }; '
-           'var p = $v("pFlowStepId"), re = new RegExp("^P" + p + "_[A-Z0-9_$#]+$"), it = ["P0_PAGE_PK"]; '
-           '$("#wwvFlowForm [name]").each(function () { var n = this.name; '
-           'if (re.test(n) && it.indexOf(n) < 0 && apex.item(n).node) { it.push(n); } }); '
-           'apex.server.process("ADJ_FUNS", {pageItems: it}, {dataType: "text"}).done(function (r) { '
-           'r = (r || "").replace(/\\s+/g, "").toUpperCase(); var all = r === "*", s = "," + r + ","; '
-           '$("#FUNCS .t-MediaList-item").each(function () { var c = ($(this).find("[data-fun]").attr("data-fun") || "").toUpperCase(); '
-           '$(this).toggleClass("cg-fun-off", !(all || s.indexOf("," + c + ",") > -1)); }); o(); }).fail(o);')
+OPEN_JS = ('var p = $v("pFlowStepId"), m = /*ADJ_ITEMS*/, it = m[p], $f = $("#FUNCS"), '
+           'show = function (r) { r = (r || "").replace(/\\s+/g, "").toUpperCase(); var all = r === "*", s = "," + r + ","; '
+           '$f.find(".t-MediaList-item").each(function () { var c = ($(this).find("[data-fun]").attr("data-fun") || "").toUpperCase(); '
+           '$(this).toggleClass("cg-fun-off", !(all || s.indexOf("," + c + ",") > -1)); }); '
+           '$f.removeClass("cg-funs-wait").find(".cg-funcs-search").trigger("input"); }; '
+           'if (it === 0) { show("*"); apex.theme.openRegion("FUNCS"); } else { '
+           'if (!it) { var re = new RegExp("^P" + p + "_[A-Z0-9_$#]+$"); it = ["P0_PAGE_PK"]; '
+           '$("#wwvFlowForm [name]").each(function () { var n = this.name; if (re.test(n) && it.indexOf(n) < 0 && apex.item(n).node) { it.push(n); } }); } '
+           '$f.addClass("cg-funs-wait"); apex.theme.openRegion("FUNCS"); var sp = apex.util.showSpinner($f); '
+           'apex.server.process("ADJ_FUNS", {pageItems: it}, {dataType: "text", error: function (x, t, e) { '
+           'if (window.console) { console.error("ADJ_FUNS", t, e, x && x.responseText); }; show("*"); }}).done(show)'
+           '.always(function () { sp.remove(); }); }')
+
 LIST_ADJ_OLD = ("'and (not exists (select 1 from APEX_APPLICATION_PAGE_ITEMS I',\n"
                 "'where I.APPLICATION_ID = :APP_ID and I.PAGE_ID = :APP_PAGE_ID',\n"
                 "'and I.ITEM_NAME = ''P'' || :APP_PAGE_ID || ''_ADJ_FUNS'')',\n"
@@ -302,3 +323,86 @@ def patch_adj_funs(ref):
     if i < 0:
         raise SystemExit('f345.sql: %s not found' % marker)
     return ref[:i] + adj_process() + '\n' + ref[i:]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# fill_adj_map(out, root): the build knows every page (name + items), the application items and the package specs in
+# plsql/<FORM>/<form>_spec.sql, so the call of <PAGE_NAME>.ADJ_FUNS and the items it reads are fixed here, once:
+#   - process ADJ_FUNS: CASE :APP_PAGE_ID WHEN <page> THEN '<call>' / '*' (package without ADJ_FUNS) - no
+#     ALL_ARGUMENTS / APEX view lookup and a soft-parsed EXECUTE IMMEDIATE at run time;
+#   - DA FUNCS OPEN: {page: [items]} = only the page items ADJ_FUNS reads are sent; 0 = no ADJ_FUNS -> the drawer
+#     opens at once without a server call (most pages, as Forms shows its menu at once).
+# A page whose package is not in plsql/ keeps the run-time lookup (process fallback + all page items).
+# ---------------------------------------------------------------------------------------------------------------------
+def _resolve(arg, page, page_items, app_items):
+    if arg.startswith('APP_'):
+        return arg[4:] if arg[4:] in app_items else None
+    n = re.sub(r'^I_', '', arg)
+    if n == 'P_PAGE_PK':
+        return 'P0_PAGE_PK'
+    for c in ('P%s_%s' % (page, re.sub(r'^P_', '', n)), 'P%s_%s' % (page, n), n, re.sub(r'^P_', '', n)):
+        if c in page_items.get(page, set()) or c in page_items.get('0', set()) or c in app_items:
+            return c
+    return None
+
+
+def _must_send(p):
+    """an item ADJ_FUNS reads is sent with the call only when session state may not hold its current value:
+    Per Request (p_is_persistent N) or an item the user changes (not Hidden). A Value Protected Hidden item stored
+    Per Session is already in session state; posting it in the Ajax call made APEX answer 400 Bad Request (SPSS7504,
+    user report 2026-12-19)."""
+    hidden = "p_display_as=>'NATIVE_HIDDEN'" in p
+    protected = hidden and "p_attribute_01=>'Y'" in p
+    per_request = "p_is_persistent=>'N'" in p
+    if protected and not per_request:
+        return False
+    return per_request or not hidden or "p_attribute_01=>'N'" in p
+
+
+def fill_adj_map(out, root):
+    import glob, json, os
+    app_items = set(re.findall(r"create_flow_item\(\n p_id=>[^\n]*\n,p_name=>'([^']+)'", out))
+    pages, page_items, props = {}, {}, {}
+    for m in re.finditer(r"prompt --application/pages/page_\d+\n(.*?)(?=prompt --application/pages/page_|prompt --application/end_environment|\Z)",
+                         out, re.S):
+        body = m.group(1)
+        pm = re.search(r"create_page\(\n p_id=>(\d+)\n(?:,[^\n]*\n)*?,p_name=>'([^']*)'", body)
+        if not pm:
+            continue
+        pages[pm.group(1)] = pm.group(2).upper()
+        page_items[pm.group(1)] = set(re.findall(r"create_page_item\(\n p_id=>[^\n]*\n,p_name=>'([^']+)'", body))
+        for im in re.finditer(r"create_page_item\(\n p_id=>[^\n]*\n,p_name=>'([^']+)'\n(.*?)\n\);", body, re.S):
+            props[im.group(1)] = im.group(2)
+    cases, items = [], {}
+    for page, name in sorted(pages.items(), key=lambda x: int(x[0])):
+        spec = os.path.join(root, 'plsql', name, name.lower() + '_spec.sql')
+        if page == '0' or not os.path.exists(spec):
+            continue
+        t = re.sub(r'--[^\n]*', '', open(spec, encoding='utf-8', errors='replace').read())   # comments out
+        own = re.search(r'CREATE\s+OR\s+REPLACE\s+PACKAGE\s+([\w$#.]+)\s', t, re.I)
+        pkg = own.group(1).upper() if own else name
+        f = re.search(r'^\s*FUNCTION\s+ADJ_FUNS\b\s*(\((.*?)\))?\s*RETURN\b', t, re.I | re.M | re.S)
+        if not f:
+            cases.append("                  when %s then '*'" % page)
+            items[page] = 0
+            continue
+        args = re.findall(r'(\w+)\s+IN\b', f.group(2) or '', re.I)
+        parts, sent = [], []
+        for a in args:
+            it = _resolve(a.upper(), page, page_items, app_items)
+            parts.append("%s => %s" % (a.upper(), "v(''%s'')" % it if it else 'null'))
+            if it and re.match(r'^P\d+_', it) and it not in sent and _must_send(props.get(it, '')):
+                sent.append(it)
+        call = 'begin :r := %s.ADJ_FUNS%s; end;' % (pkg, '(%s)' % ', '.join(parts) if parts else '')
+        cases.append("                  when %s then '%s'" % (page, call))
+        items[page] = sent
+    if out.count('/*ADJ_MAP*/') != 1 or out.count('/*ADJ_ITEMS*/') != 1:
+        raise SystemExit('fill_adj_map: the ADJ_FUNS markers were not found exactly once')
+    js_map = json.dumps(items, separators=(',', ':'))
+    # the process text sits in wwv_flow_string.join lines: one quoted export line per CASE line
+    out = out.replace("'/*ADJ_MAP*/',\n", ''.join("%s,\n" % q(c) for c in cases), 1)
+    out = out.replace('/*ADJ_ITEMS*/', js_map, 1)
+    m = re.search(r",p_attribute_01=>'var p = \$v\(\"pFlowStepId\"\)[^\n]*", out)
+    if not m or len(m.group(0).encode('utf-8')) > 3900:
+        raise SystemExit('fill_adj_map: the FUNCS OPEN code is missing or over 3900 bytes (%d)' % (len(m.group(0)) if m else 0))
+    return out, len([c for c in items.values() if c != 0]), len([c for c in items.values() if c == 0])

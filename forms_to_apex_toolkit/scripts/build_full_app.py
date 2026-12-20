@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import number_only      # page 0 DA "NUMBER ONLY" (user decision 2026-11-24)
 import functions_drawer # page 0 region FUNCS: the functions side drawer of every page (user request 2026-11-24)
+import shared_package  # PL/SQL of our application processes -> package SPSS (2026-12-20)
 import report_toolbar   # page 0 buttons on report pages: PRINT, CLEAR, BACK only (user request 2026-11-25)
 import form_version     # current Forms version on every page (user request 2026-12-03)
 import page_updated     # date of the last change of each page in its footer (user request 2026-12-03)
@@ -196,6 +197,12 @@ def main(argv):
             '--   f345 reference application as application %s + %s\n'
             '--   Importing it REPLACES application %s completely (remove_flow).\n' % (app_id, ', '.join(comps), app_id))
     out = note + ref.replace(marker, '\n'.join(bodies) + '\n' + marker)
+    # ADJ_FUNS of every page fixed at build time (fast functions drawer, user request 2026-12-19)
+    out, n_call, n_all = functions_drawer.fill_adj_map(out, ROOT)
+    print('functions drawer: ADJ_FUNS call on %d pages, no call on %d pages' % (n_call, n_all))
+    # the PL/SQL of our application processes lives in the shared package SPSS (user request 2026-12-20): each process
+    # keeps only its call; plsql/SPSS is regenerated from registry/shared_package/*.json (scripts/shared_package.py)
+    out = shared_package.patch(out, app_id, ROOT)
     if re.search(r'__[A-Z_]+__', out.replace('__APP_ID__', '')) or '__APP_ID__' in out:
         left = sorted(set(re.findall(r'__[A-Z_]+__', out)))
         sys.exit('placeholders left in merged file: %s' % left)

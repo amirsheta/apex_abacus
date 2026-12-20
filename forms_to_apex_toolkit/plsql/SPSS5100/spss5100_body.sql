@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS5100   (matches spss5100_spec.sql - f345 standard)
--- Source form : SPSS5100.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS5100.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002 (2026-12-20)
 -- Author      : Claude Code     Created: 2026-12-16
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -42,6 +42,7 @@ AS
     c_msg_report        CONSTANT VARCHAR2(200) := 'تقرير إذن التسليم لم يحول بعد إلى APEX';
     c_msg_query_only    CONSTANT VARCHAR2(200) := 'لا يمكن تعديل هذا الإذن في حالته الحالية';
     c_msg_done          CONSTANT VARCHAR2(200) := 'تم التنفيذ بنجاح';
+    c_msg_out_req_dt    CONSTANT VARCHAR2(200) := 'اختر طلب الإخراج من القائمة ليظهر تاريخه';
 
     -- =========================================================================
     -- PRIVATE HELPERS
@@ -352,6 +353,32 @@ AS
          WHERE sdo.port_cd = p_sdo.port_cd AND sdo.shpg_agnt_nbr = p_sdo.shpg_agnt_nbr AND sdo.do_nbr = p_sdo.do_nbr
            AND sdo.do_iss_dt = p_sdo.do_iss_dt;
     END change_status;
+
+    -- SEA_DLVY_ORDERS.PRE-UPDATE (:GLOBAL.NO_UPDATE <> 1): EDI start check 18-406 / 407, ENABLE_DEOAME of an EDI order,
+    -- ACTIVITY 18-7-2. Called by PRE_UPDATE (page SAVE) and by the declaration functions, whose Forms COMMIT fires it
+    -- (review 2026-12-20: the functions updated the order without it)
+    PROCEDURE order_pre_update (p_sdo             IN sea_dlvy_orders%ROWTYPE,
+                                p_port_cntrctr_cd IN VARCHAR2,
+                                p_dschrg_area_cd  IN VARCHAR2,
+                                p_curr_port_cd    IN NUMBER,
+                                p_user_id         IN VARCHAR2,
+                                p_ws_id           IN VARCHAR2)
+    IS
+    BEGIN
+        IF edi_started THEN
+            IF p_port_cntrctr_cd IS NULL THEN
+                FORMS_APX.DISPLAY_ARABIC_ERROR(18, 406);
+            END IF;
+            IF p_dschrg_area_cd IS NULL THEN
+                FORMS_APX.DISPLAY_ARABIC_ERROR(18, 407);
+            END IF;
+        END IF;
+        IF p_sdo.edi_account_id IS NOT NULL THEN
+            sea_shpmt.enable_deoame;
+        END IF;
+        add_activity(c_subject_order, 2, order_key(p_sdo.port_cd, p_sdo.shpg_agnt_nbr, p_sdo.do_nbr, p_sdo.do_iss_dt),
+                     p_curr_port_cd, p_user_id, p_ws_id);
+    END order_pre_update;
 
     -- PU ADJ_FUNS: allowed side-menu functions (',' separated, f345 Page Functions)
     FUNCTION allowed_functions (p_sdo IN sea_dlvy_orders%ROWTYPE, p_usr_type IN NUMBER) RETURN VARCHAR2
@@ -906,19 +933,7 @@ AS
         IF header_query_only(v_sdo, V_USR_TYPE) THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_no_update);
         END IF;
-        IF edi_started THEN
-            IF P_PORT_CNTRCTR_CD IS NULL THEN
-                FORMS_APX.DISPLAY_ARABIC_ERROR(18, 406);
-            END IF;
-            IF P_DSCHRG_AREA_CD IS NULL THEN
-                FORMS_APX.DISPLAY_ARABIC_ERROR(18, 407);
-            END IF;
-        END IF;
-        IF v_sdo.edi_account_id IS NOT NULL THEN
-            sea_shpmt.enable_deoame;
-        END IF;
-        add_activity(c_subject_order, 2, order_key(v_sdo.port_cd, v_sdo.shpg_agnt_nbr, v_sdo.do_nbr, v_sdo.do_iss_dt),
-                     P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
+        order_pre_update(v_sdo, P_PORT_CNTRCTR_CD, P_DSCHRG_AREA_CD, P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
     END PRE_UPDATE;
 
     PROCEDURE PRE_DELETE (P_PAGE_PK          IN VARCHAR2,
@@ -972,7 +987,8 @@ AS
         v_port    NUMBER;
     BEGIN
         v_port := vessel_port(v_sdo, P_ISSUE_LOCATION);
-        IF P_ADD_BL_SEQ IS NULL OR v_sdo.do_nbr IS NULL OR NVL(P_ISSUE_LOCATION, 0) = c_storage_area THEN
+        IF P_ADD_BL_SEQ IS NULL OR v_sdo.do_nbr IS NULL
+           OR NVL(v_sdo.do_iss_loc_cd, NVL(P_ISSUE_LOCATION, 0)) = c_storage_area THEN   -- :DO_ISS_LOC_CD of the order
             RETURN NULL;
         END IF;
         BEGIN
@@ -1035,10 +1051,12 @@ AS
         IF P_ADD_EXIT_REQ_NBR IS NULL OR v_sdo.do_nbr IS NULL THEN
             RETURN NULL;
         END IF;
+        IF FORMS_APX.HIJRI_TEXT_TO_DATE(P_ADD_EXIT_REQ_DT) IS NULL THEN
+            RETURN c_msg_out_req_dt;   -- Forms: the date comes with the request from LOV_BA_OUT_REQS (review 2026-12-20)
+        END IF;
         SELECT COUNT(*) INTO v_cnt FROM ba_out_reqs r
          WHERE r.port_cd = v_sdo.port_cd AND r.out_req_nbr = TRIM(EXIT_REQ_NBR_VALIDATION.P_ADD_EXIT_REQ_NBR)
-           AND (EXIT_REQ_NBR_VALIDATION.P_ADD_EXIT_REQ_DT IS NULL
-                OR r.out_req_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(EXIT_REQ_NBR_VALIDATION.P_ADD_EXIT_REQ_DT))
+           AND r.out_req_dt = FORMS_APX.HIJRI_TEXT_TO_DATE(EXIT_REQ_NBR_VALIDATION.P_ADD_EXIT_REQ_DT)
            AND r.req_sta_cd = 4 AND r.out_direction_cd = 1 AND r.impr_nbr = v_sdo.impr_nbr;
         IF v_cnt = 0 THEN
             RETURN FORMS_APX.ARABIC_MESSAGE(18, 179);
@@ -1072,7 +1090,7 @@ AS
         IF v_sdo.edi_account_id IS NOT NULL THEN
             sea_shpmt.enable_deoame;
         END IF;
-        IF NVL(P_ISSUE_LOCATION, 0) = c_storage_area THEN               -- ON-INSERT: ATTACH_BA_OUT_ITEMS
+        IF NVL(v_sdo.do_iss_loc_cd, NVL(P_ISSUE_LOCATION, 0)) = c_storage_area THEN   -- ON-INSERT: :DO_ISS_LOC_CD = 2
             v_error := EXIT_REQ_NBR_VALIDATION(P_PAGE_PK, P_ADD_EXIT_REQ_NBR, P_ADD_EXIT_REQ_DT);
             IF v_error IS NOT NULL THEN
                 FORMS_APX.FORM_TRIGGER_FAILURE(v_error);
@@ -1246,15 +1264,19 @@ AS
             change_status(v_sdo, 2, TRUE, P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
             P_MESSAGE := FORMS_APX.ARABIC_MESSAGE(18, 435);
         ELSIF v_code = 'DISCNCT_DO_DCLTN' THEN
-            UPDATE sea_dlvy_orders sdo SET sdo.last_dcltn_isn = sdo.dcltn_isn, sdo.dcltn_isn = NULL
-             WHERE sdo.ROWID = CHARTOROWID(FORMS_APX.ROWID_FROM_URL(EXEC_FUNS.P_PAGE_PK));
             add_activity(c_subject_order, 9, v_key, P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
             delete_unpaid_storages(v_sdo.port_cd, v_sdo.dcltn_isn);
+            order_pre_update(v_sdo, v_sdo.port_cntrctr_cd, v_sdo.dschrg_area_cd, P_CURR_PORT_CD, SSO_APP_USER,
+                             P_GLOBAL_V_WS_ID);                          -- COMMIT: SEA_DLVY_ORDERS.PRE-UPDATE
+            UPDATE sea_dlvy_orders sdo SET sdo.last_dcltn_isn = sdo.dcltn_isn, sdo.dcltn_isn = NULL
+             WHERE sdo.ROWID = CHARTOROWID(FORMS_APX.ROWID_FROM_URL(EXEC_FUNS.P_PAGE_PK));
             P_MESSAGE := c_msg_done;
         ELSIF v_code = 'RECNCT_DO_DCLTN' THEN
+            add_activity(c_subject_order, 10, v_key, P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
+            order_pre_update(v_sdo, v_sdo.port_cntrctr_cd, v_sdo.dschrg_area_cd, P_CURR_PORT_CD, SSO_APP_USER,
+                             P_GLOBAL_V_WS_ID);                          -- COMMIT: SEA_DLVY_ORDERS.PRE-UPDATE
             UPDATE sea_dlvy_orders sdo SET sdo.dcltn_isn = sdo.last_dcltn_isn, sdo.last_dcltn_isn = NULL
              WHERE sdo.ROWID = CHARTOROWID(FORMS_APX.ROWID_FROM_URL(EXEC_FUNS.P_PAGE_PK));
-            add_activity(c_subject_order, 10, v_key, P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
             BEGIN                                                         -- MWANI_SEND_DATA (errors ignored as Forms)
                 SELECT COUNT(*) INTO v_cnt FROM mwani_send_data msd
                  WHERE msd.port_cd = v_sdo.port_cd AND msd.dcltn_trans_isn = v_sdo.last_dcltn_isn;
@@ -1268,9 +1290,11 @@ AS
             END;
             P_MESSAGE := c_msg_done;
         ELSIF v_code = 'DISCNCT_LAST_DCLTN' THEN
+            add_activity(c_subject_order, 11, v_key, P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
+            order_pre_update(v_sdo, v_sdo.port_cntrctr_cd, v_sdo.dschrg_area_cd, P_CURR_PORT_CD, SSO_APP_USER,
+                             P_GLOBAL_V_WS_ID);                          -- COMMIT: SEA_DLVY_ORDERS.PRE-UPDATE
             UPDATE sea_dlvy_orders sdo SET sdo.last_dcltn_isn = NULL
              WHERE sdo.ROWID = CHARTOROWID(FORMS_APX.ROWID_FROM_URL(EXEC_FUNS.P_PAGE_PK));
-            add_activity(c_subject_order, 11, v_key, P_CURR_PORT_CD, SSO_APP_USER, P_GLOBAL_V_WS_ID);
             P_MESSAGE := c_msg_done;
         END IF;
     END EXEC_FUNS;

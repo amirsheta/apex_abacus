@@ -123,8 +123,10 @@ KEY_RO = ':P0_PAGE_PK IS NOT NULL'                       # keys: Insert Allowed 
 RO_PORT = KEY_RO + ' OR NVL(:P_CURR_PORT_CD, 99) <> 99'
 RO_AGENT = KEY_RO + ' OR :V_USR_TYPE = 3'
 RO_TRANSFER = QO + ' OR NVL(:P5100_ISSUE_LOCATION, 0) <> 3'
-STORAGE = 'NVL(:P5100_ISSUE_LOCATION, 0) = 2'
-NOT_STORAGE = 'NVL(:P5100_ISSUE_LOCATION, 0) <> 2'
+# the add items follow the open order's DO_ISS_LOC_CD (Forms SEA_DLVY_ITEMS PRE-INSERT / ON-INSERT / ON-DELETE test
+# :DO_ISS_LOC_CD of the record, the block has no location filter); a new order: the module location (review 2026-12-20)
+STORAGE = 'NVL(:P5100_DO_ISS_LOC_CD, NVL(:P5100_ISSUE_LOCATION, 0)) = 2'
+NOT_STORAGE = 'NVL(:P5100_DO_ISS_LOC_CD, NVL(:P5100_ISSUE_LOCATION, 0)) <> 2'
 
 def ro(region, name, label, span, newline=False, col=None, dt='VARCHAR2', s=None, **x):
     """Forms Enabled = false / display item: locked readonly Text Field (sent on submit; CLAUDE.md 3b / 3l)"""

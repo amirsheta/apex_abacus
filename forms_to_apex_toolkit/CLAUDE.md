@@ -198,13 +198,11 @@ Rules:
    region in `REGION_POSITION_05`. Never edit the dates by hand. Modal pages (search pages `<page>01`, dialogs, LOV
    lists) have no hero and no footer: the page 0 region `DIALOG PAGE INFO` shows version + date in the dialog footer
    (`REGION_POSITION_03`), and the hero badge is not shown there.
-   The f345 application process `SCREEN ENTRY RESET` (clears `P0_PAGE_PK` and the page items on entering a screen from
-   another one) **skips dialog pages** (user report 2026-12-03, SPSS3120 `P0_PAGE_PK` null after a function's list
-   dialog): a dialog keeps the caller's record, its own URL parameters and `G_LAST_PAGE`; patched by `build_full_app.py`
-   (`scripts/screen_entry_reset.py`). A dialog URL clears the dialog's cache itself (`p_clear_cache => <dialog page>`).
-   The dialog test is a fixed list `:APP_PAGE_ID in (...)` of the modal pages (`fill_dialog_pages`), and the page 0
-   FUNCS / REPORT_PRINT buttons and FUNCS region test a fixed list of report pages (`report_toolbar.fill_report_pages`):
-   no APEX view query on every page render (review 2026-12-20).
+   The f345 application process `SCREEN ENTRY RESET` is **removed** from both applications (user request 2026-12-20,
+   `scripts/screen_entry_reset.py`, `build_full_app.py` deletes it and refuses it): a screen no longer clears
+   `P0_PAGE_PK` / its items on entry. The application item `G_LAST_PAGE` stays (page processes `G_LAST_PAGE KEEP` write it).
+   The page 0 FUNCS / REPORT_PRINT buttons and FUNCS region test a fixed list of report pages
+   (`report_toolbar.fill_report_pages`): no APEX view query on every page render (review 2026-12-20).
    Header and browser title of every form page are **central in one application process `MODULE NAME`** (user requests
    2026-12-03, `scripts/module_name.py`, added by `build_full_app.py`): the header is the Forms `:PARAMETER.P_MODULE_NAME`
    in the global page 0 item `P0_MODULE_NAME` (hero `&P0_MODULE_NAME!HTML.`), so a form opened from several menu entries
@@ -245,7 +243,7 @@ Rules:
    `<PKG>.<PROCEDURE>(...)` (`SET_PAGE_LAST_UPDATE` / `SET_FORM_VERSION`: a parameter may not have its procedure's
    name, PLS-00487); packages are `AUTHID CURRENT_USER`. Generated - never edit them by hand; the version rises
    when the code changes (previous under `rollback/<PKG>/`), compile before importing. Since 2026-12-20 (user request)
-   the f345 processes `After Auth`, `SCREEN ENTRY RESET` and `SET_THEME_STYLE` are in the package too (`SELECT ... INTO
+   the f345 processes `After Auth` and `SET_THEME_STYLE` are in the package too (`SCREEN ENTRY RESET` removed 2026-12-20) (`SELECT ... INTO
    :X` = IN OUT; non-ASCII literals as `UNISTR`); only the f345 authorizations stay inline. The version block is `CONSTANT` with static expressions only (no `CHR`): the package
    keeps no state, so the recompile after a build gives no ORA-04068 on pooled connections (`FORMAT` in the script).
 6. Every Text Field, Number Field, Popup LOV and Textarea item has an icon as Post Text
@@ -409,7 +407,7 @@ Full rules: `docs/f345_reference_standard.md` §9 and §10. Summary:
    Forms Gregorian date is an item with parent `CGSO$GDATE*` / mask `DD-MM-RRRR` (any non-Hijri Date / Datetime). Format
    masks: Hijri `&HIJRI_DATE_FORMAT.`, Gregorian `&GREGORIAN_DATE_FORMAT.`, with time (Forms mask with `HH`, or
    `date_formats.KEEP_TIME`) `&GREGORIAN_DATETIME_FORMAT.` - application items set by the application process
-   `DATE FORMATS` from `FORMS_APX.HIJRI_DATE_FORMAT` / `GREGORIAN_DATE_FORMAT` / `GREGORIAN_DATETIME_FORMAT` (FORMS_APX
+   `DATE FORMATS` (**On New Instance**, once per session, user request 2026-12-20) from `FORMS_APX.HIJRI_DATE_FORMAT` / `GREGORIAN_DATE_FORMAT` / `GREGORIAN_DATETIME_FORMAT` (FORMS_APX
    008, APEX Application Settings of the same name). No page item `P<page>_HIJRI_DATE_FORMAT` / computation. A date
    shown as text: `TO_CHAR(<date>, :GREGORIAN_DATE_FORMAT)` in the region SQL; packages convert with the FORMS_APX
    functions (never a literal mask), so page and package agree. `scripts/date_formats.py` in `build_full_app.py`

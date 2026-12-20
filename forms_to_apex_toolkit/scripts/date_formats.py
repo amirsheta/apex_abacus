@@ -5,7 +5,7 @@ date_formats.py - one date format for the whole application, not one per page (u
 Forms: a Hijri date (CIC_OLB CGSO$HDATE*, mask MI-MM-RRRR: scripts/hijri_items.is_hijri) and a Gregorian date
 (CGSO$GDATE*, mask DD-MM-RRRR, any other Date / Datetime item).
 
-APEX: three application items, set by the application process DATE FORMATS (Before Header, seq 1, once per session)
+APEX: three application items, set by the application process DATE FORMATS (On New Instance, seq 1: once, when the session starts; user 2026-12-20)
 from the FORMS_APX functions that read the APEX Application Settings of the same name (FORMS_APX 008):
 
     HIJRI_DATE_FORMAT           default YYYY-MM-MI              Hijri dates
@@ -61,7 +61,7 @@ def patch(ref):
         'wwv_flow_api.create_flow_process(',
         ' p_id=>wwv_flow_api.id(%s)' % PROCESS_ID,
         ',p_process_sequence=>1',
-        ",p_process_point=>'BEFORE_HEADER'",
+        ",p_process_point=>'ON_NEW_INSTANCE'",   # once, when the session starts (user request 2026-12-20)
         ",p_process_type=>'NATIVE_PLSQL'",
         ",p_process_name=>'DATE FORMATS'",
         ',p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(',

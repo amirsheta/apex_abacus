@@ -59889,7 +59889,7 @@ begin
 wwv_flow_api.create_flow_process(
  p_id=>wwv_flow_api.id(460633361738563880)
 ,p_process_sequence=>1
-,p_process_point=>'BEFORE_HEADER'
+,p_process_point=>'ON_NEW_INSTANCE'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'DATE FORMATS'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
@@ -59969,20 +59969,6 @@ wwv_flow_api.create_flow_process(
 ,p_process_name=>'After Auth'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'IMPR_APP.AFTER_AUTH(SSO_APP_USER => :SSO_APP_USER, APP_USER => :APP_USER, P_CURR_PORT_CD => :P_CURR_PORT_CD, PORT_NAME => :PORT_NAME, P_GLOBAL_PORT_TYPE => :P_GLOBAL_PORT_TYPE, V_USR_NAME => :V_USR_NAME, V_USR_TYPE => :V_USR_TYPE, V_CLASS_CD => :V_CLASS_CD, V_JOB_ID => :V_JOB_ID, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID, P_CLASS_CD => :P_CLASS_CD, P_PORT_TYPE => :P_PORT_TYPE, DOCNAME => :DOCNAME, G_UP_MAIN => :G_UP_MAIN, G_FULL_PATH_NAME => :G_FULL_PATH_NAME, G_FULL_PATH_NAME_LNK => :G_FULL_PATH_NAME_LNK, G_CLEAR_SETTION => :G_CLEAR_SETTION, DMC_BASED_URL => :DMC_BASED_URL, CURRENT_DMC_SERVER => :CURRENT_DMC_SERVER);'))
-,p_process_clob_language=>'PLSQL'
-);
-end;
-/
-prompt --application/shared_components/logic/application_processes/screen_entry_reset
-begin
-wwv_flow_api.create_flow_process(
- p_id=>wwv_flow_api.id(73505118111877798477)
-,p_process_sequence=>1
-,p_process_point=>'BEFORE_HEADER'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'SCREEN ENTRY RESET'
-,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'IMPR_APP.SCREEN_ENTRY_RESET(APP_PAGE_ID => :APP_PAGE_ID, G_LAST_PAGE => :G_LAST_PAGE, P_PAGE_PK => :P0_PAGE_PK, APP_ID => :APP_ID, REQUEST => :REQUEST);'))
 ,p_process_clob_language=>'PLSQL'
 );
 end;

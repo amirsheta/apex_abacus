@@ -30,7 +30,7 @@ import inherited_required   # Forms Required incl. inherited from CIC_OLB (user 
 import query_only       # Forms Database Item = No -> Query Only = Yes on every page (user request 2026-12-03)
 import conditional_parent_items   # no server condition on an item other components depend on (2026-12-09)
 import ig_popup_lov     # grid Popup LOV: column Static ID = name, settable Additional Output targets (user 2026-12-03)
-import screen_entry_reset  # SCREEN ENTRY RESET skips modal dialogs (user report 2026-12-03: P0_PAGE_PK null on SPSS3120)
+import screen_entry_reset  # f345 SCREEN ENTRY RESET removed (user request 2026-12-20)
 import user_parameters  # Forms login / BUTTON_LAST user parameters P_JOB_ID, P_SHPG_AGNT_NBR ... (user request 2026-12-03)
 import per_request_items  # Per Request items read by Before Header processes: warning (2026-12-05)
 import initialize_value  # Forms Initial Value kept as item / column default (user request 2026-12-14)
@@ -90,8 +90,8 @@ def main(argv):
     # page 0 toolbar on report pages (P<page>_REPORT): PRINT, CLEAR, BACK only (user request 2026-11-25, DEC-018,
     # scripts/report_toolbar.py): CREATE / SEARCH not on report pages, REPORT_SHOW Never
     ref = report_toolbar.patch_page0(ref)
-    # SCREEN ENTRY RESET: a modal dialog keeps the caller's P0_PAGE_PK, its own URL parameters and G_LAST_PAGE
-    ref = screen_entry_reset.patch(ref)
+    # SCREEN ENTRY RESET removed from the application (user request 2026-12-20, scripts/screen_entry_reset.py)
+    ref = screen_entry_reset.remove(ref)
     if screen_entry_reset.check(ref):
         sys.exit('; '.join(screen_entry_reset.check(ref)))
     # hero title of every page = Forms :PARAMETER.P_MODULE_NAME: page 0 item P0_MODULE_NAME + application process
@@ -200,11 +200,9 @@ def main(argv):
     # ADJ_FUNS of every page fixed at build time (fast functions drawer, user request 2026-12-19)
     out, n_call, n_all = functions_drawer.fill_adj_map(out, ROOT)
     print('functions drawer: ADJ_FUNS call on %d pages, no call on %d pages' % (n_call, n_all))
-    # SCREEN ENTRY RESET and the page 0 report conditions on fixed page lists, no APEX view query on every page (review 2026-12-20);
-    # before shared_package: the dialog list is filled while SCREEN ENTRY RESET is still in the export
-    out, n_dlg = screen_entry_reset.fill_dialog_pages(out)
+    # the page 0 report conditions on a fixed page list, no APEX view query on every page (review 2026-12-20)
     out, n_rep = report_toolbar.fill_report_pages(out)
-    print('SCREEN ENTRY RESET: %d dialog pages; page 0 report conditions: %d report pages' % (n_dlg, n_rep))
+    print('page 0 report conditions: %d report pages' % n_rep)
     # the PL/SQL of our application processes lives in the shared package SPSS (user request 2026-12-20): each process
     # keeps only its call; plsql/SPSS is regenerated from registry/shared_package/*.json (scripts/shared_package.py)
     out = shared_package.patch(out, app_id, ROOT)

@@ -8,7 +8,7 @@
 --               region CRRCT_DATA + Tabs Container CG_TAB_1), search page 540001 (LOV_SEA_DLVY_ORDERS).
 -- Author      : Claude Code
 -- Created     : 2026-12-16
--- Version     : 001
+-- Version     : 002
 -- Parameters  : no I_ / IO_ / O_ prefix; page item P5400_X -> P_X; app item clash -> APP_P_X; qualified in SQL.
 -- Owner       : LIB_APX_USR; public synonym + grants at the end.
 -- Status      : NOT COMPILED. Needs SELECT on SD_PORTS, SHPG_AGNTS, VSSL_MFSTS, SHIPS, BL_OWNERS, DECLARATIONS,
@@ -17,19 +17,21 @@
 --               SEA_DLVY_ITEMS; SELECT, UPDATE on DECLARATIONS, DCLTN_GATE_TRANS, DCLTN_DLVY_STRGS;
 --               EXECUTE on ACTIVITY_DB, SEA_SHPMT, DB_JOURNAL, FORMS_APX.
 -- History     : 2026-12-16 Claude Code 001 Initial migration
+--               2026-12-20 Claude Code 002 review: DB_JOURNAL.JOURNALING_ON gets the letter port / title as
+--               they come from the SUPPORT_ENTRY lists (no TO_NUMBER).
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS5400 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS5400';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '16-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '20-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

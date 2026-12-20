@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS5400   (matches spss5400_spec.sql - f345 standard)
--- Source form : SPSS5400.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 001
+-- Source form : SPSS5400.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 002 (2026-12-20)
 -- Author      : Claude Code     Created: 2026-12-16
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (the page commits; an error rolls the whole
 --        correction back), parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -413,7 +413,7 @@ AS
         IF v_new_nbr IS NULL OR v_new_dt IS NULL THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(FORMS_APX.ARABIC_MESSAGE(18, 162));
         END IF;
-        db_journal.journaling_on(TO_NUMBER(G_PORT_CD), TO_NUMBER(G_SUPP_TITLE_CD), G_LETTER_NBR,
+        db_journal.journaling_on(G_PORT_CD, G_SUPP_TITLE_CD, G_LETTER_NBR,   -- LOV values, never TO_NUMBER (as IMPR1110)
                                  FORMS_APX.HIJRI_TEXT_TO_DATE(G_LETTER_DT));
         BEGIN
             IF v_sdo.dcltn_isn IS NOT NULL THEN

@@ -7,7 +7,7 @@
 --               Container CG_TAB_1, add items + IG SEA_DLVY_ITEMS), search page 510001 (LOV_SEA_DLVY_ORDERS).
 -- Author      : Claude Code
 -- Created     : 2026-12-16
--- Version     : 001
+-- Version     : 002
 -- Parameters  : no I_ / IO_ / O_ prefix; page item P5100_X -> P_X; app item clash -> APP_P_X; qualified in SQL.
 -- Owner       : LIB_APX_USR; public synonym + grants at the end.
 -- Status      : NOT COMPILED. Needs SELECT on SD_PORTS, SHPG_AGNTS, VSSL_MFSTS, SHIPS, BL_OWNERS, IMPORTERS,
@@ -18,19 +18,22 @@
 --               DELETE on DCLTN_STRGS, DCLTN_DLVY_STRGS; EXECUTE on ACTIVITY_DB, SEA_SHPMT, STRG, GNRL,
 --               LIB_USR.MWANI, FORMS_APX.
 -- History     : 2026-12-16 Claude Code 001 Initial migration
+--               2026-12-20 Claude Code 002 review: DISCNCT_DO_DCLTN / RECNCT_DO_DCLTN / DISCNCT_LAST_DCLTN run the
+--               SEA_DLVY_ORDERS.PRE-UPDATE of the Forms COMMIT (18-406/407, ENABLE_DEOAME, ACTIVITY 18-7-2);
+--               out request date required in EXIT_REQ_NBR_VALIDATION; add items follow the order's DO_ISS_LOC_CD.
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS5100 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '001';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '002';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS5100';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '16-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '20-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '

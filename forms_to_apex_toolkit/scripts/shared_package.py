@@ -31,7 +31,7 @@ OWNER = 'LIB_APX_USR'
 PROCESSES = ['PAGE LAST UPDATE', 'FORM VERSION', 'DATE FORMATS', 'USER PARAMETERS', 'MODULE NAME',
              'MODULE PARAMETERS', 'ADJ_FUNS',
              # the f345 processes too (user request 2026-12-20 "add 3 process also in related package")
-             'After Auth', 'SCREEN ENTRY RESET', 'SET_THEME_STYLE']
+             'After Auth', 'SET_THEME_STYLE']   # SCREEN ENTRY RESET removed 2026-12-20 (user request)
 GRANTEES = ['LIB_USR', 'SECURITY_DEFAULT', 'SECURITY_PROD', 'CUSTOMS']
 FORMAT = 2   # layout of the generated files (2: version block of CONSTANTs, 2026-12-20); raise it to rewrite them
 SAME_APP_ITEMS = {'APP_ID', 'APP_PAGE_ID', 'APP_USER', 'APP_SESSION'}

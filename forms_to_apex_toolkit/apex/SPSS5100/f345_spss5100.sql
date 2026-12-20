@@ -3706,7 +3706,7 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_display_when=>'NVL(:P5100_ISSUE_LOCATION, 0) <> 2'
+,p_display_when=>'NVL(:P5100_DO_ISS_LOC_CD, NVL(:P5100_ISSUE_LOCATION, 0)) <> 2'
 ,p_display_when2=>'PLSQL'
 ,p_display_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
@@ -3732,7 +3732,7 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>3
-,p_display_when=>'NVL(:P5100_ISSUE_LOCATION, 0) <> 2'
+,p_display_when=>'NVL(:P5100_DO_ISS_LOC_CD, NVL(:P5100_ISSUE_LOCATION, 0)) <> 2'
 ,p_display_when2=>'PLSQL'
 ,p_display_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
@@ -3759,7 +3759,7 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-hashtag" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'YES'
 ,p_colspan=>2
-,p_display_when=>'NVL(:P5100_ISSUE_LOCATION, 0) = 2'
+,p_display_when=>'NVL(:P5100_DO_ISS_LOC_CD, NVL(:P5100_ISSUE_LOCATION, 0)) = 2'
 ,p_display_when2=>'PLSQL'
 ,p_display_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)
@@ -3785,7 +3785,7 @@ wwv_flow_api.create_page_item(
 ,p_post_element_text=>'<span class="cg-ic fa fa-calendar" aria-hidden="true"></span>'
 ,p_begin_on_new_line=>'NO'
 ,p_colspan=>2
-,p_display_when=>'NVL(:P5100_ISSUE_LOCATION, 0) = 2'
+,p_display_when=>'NVL(:P5100_DO_ISS_LOC_CD, NVL(:P5100_ISSUE_LOCATION, 0)) = 2'
 ,p_display_when2=>'PLSQL'
 ,p_display_when_type=>'EXPRESSION'
 ,p_field_template=>wwv_flow_api.id(11621983529556869749)

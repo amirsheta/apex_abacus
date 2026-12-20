@@ -15,17 +15,15 @@ its URL clears its own cache (page_url / apex_page.get_url p_clear_cache => <dia
 9001 / 212002 / 212003 stay harmless. apex/Reference/f345.sql itself stays unchanged (patched in build_full_app.py).
 """
 
+import re
+
 OLD = ("'begin',\n"
        "unistr('    -- \\0623\\0648\\0644 \\062F\\062E\\0648\\0644 \\0644\\0644\\0634\\0627\\0634\\0629")
-NEW = ("'    l_mode varchar2(30);',\n"
-       "'begin',\n"
+NEW = ("'begin',\n"
        "'    -- a modal dialog (search page, list dialog of a function) belongs to the page that opened it: the open record',\n"
        "'    -- of the caller (P0_PAGE_PK), the parameters in the dialog URL and G_LAST_PAGE stay (scripts/screen_entry_reset.py)',\n"
-       "'    select max(p.page_mode) into l_mode',\n"
-       "'      from apex_application_pages p',\n"
-       "'     where p.application_id = :APP_ID',\n"
-       "'       and p.page_id        = :APP_PAGE_ID;',\n"
-       "'    if upper(l_mode) like ''%DIALOG%'' then',\n"
+       "'    -- the dialog pages are listed by the build (fill_dialog_pages): no APEX_APPLICATION_PAGES query on every page',\n"
+       "'    if :APP_PAGE_ID in (/*DIALOG_PAGES*/) then',\n"
        "'        return;',\n"
        "'    end if;',\n"
        "unistr('    -- \\0623\\0648\\0644 \\062F\\062E\\0648\\0644 \\0644\\0644\\0634\\0627\\0634\\0629")
@@ -55,7 +53,34 @@ def patch(ref):
 
 def check(text):
     i = text.index(NAME)
-    return [] if "'    if upper(l_mode) like ''%DIALOG%'' then'," in text[i:text.index('\n);\n', i)] else \
-        ['SCREEN ENTRY RESET resets on modal dialogs (scripts/screen_entry_reset.py not applied)'] + \
-        ([] if "CALLER_PARAMETERS" in text[i:text.index('\n);\n', i)] else
-         ['SCREEN ENTRY RESET clears the caller parameters of request CALLER_PARAMETERS (screen_entry_reset.py)'])
+    block = text[i:text.index('\n);\n', i)]
+    errors = []
+    if '/*DIALOG_PAGES*/' not in block and not re.search(r"'    if :APP_PAGE_ID in \([0-9, ]+\) then'", block):
+        errors.append('SCREEN ENTRY RESET resets on modal dialogs (scripts/screen_entry_reset.py not applied)')
+    if 'CALLER_PARAMETERS' not in block:
+        errors.append('SCREEN ENTRY RESET clears the caller parameters of request CALLER_PARAMETERS (screen_entry_reset.py)')
+    return errors
+
+
+def fill_dialog_pages(out):
+    """the merged export: /*DIALOG_PAGES*/ -> the ids of every modal page (p_page_mode MODAL), fixed at build time"""
+    ids = []
+    for m in re.finditer(r"create_page\(\n p_id=>(\d+)\n(.*?)\n\);", out, re.S):
+        if "\n,p_page_mode=>'MODAL'" in m.group(2):
+            ids.append(int(m.group(1)))
+    if out.count('/*DIALOG_PAGES*/') != 1:
+        raise SystemExit('screen_entry_reset: /*DIALOG_PAGES*/ not found exactly once in SCREEN ENTRY RESET')
+    ids = sorted(set(ids)) or [-1]
+    lines = []                                   # one export line per 12 ids (export lines stay short)
+    for k in range(0, len(ids), 12):
+        lines.append(', '.join(str(x) for x in ids[k:k + 12]))
+    old = "'    if :APP_PAGE_ID in (/*DIALOG_PAGES*/) then',\n"
+    if len(lines) == 1:
+        new = "'    if :APP_PAGE_ID in (%s) then',\n" % lines[0]
+    else:
+        new = ("'    if :APP_PAGE_ID in (%s,',\n" % lines[0]
+               + ''.join("'                        %s,',\n" % l for l in lines[1:-1])
+               + "'                        %s) then',\n" % lines[-1])
+    if old not in out:
+        raise SystemExit('screen_entry_reset: the dialog test line is not as expected')
+    return out.replace(old, new, 1), len(set(ids) - {-1})

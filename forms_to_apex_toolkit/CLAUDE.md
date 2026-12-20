@@ -202,6 +202,9 @@ Rules:
    another one) **skips dialog pages** (user report 2026-12-03, SPSS3120 `P0_PAGE_PK` null after a function's list
    dialog): a dialog keeps the caller's record, its own URL parameters and `G_LAST_PAGE`; patched by `build_full_app.py`
    (`scripts/screen_entry_reset.py`). A dialog URL clears the dialog's cache itself (`p_clear_cache => <dialog page>`).
+   The dialog test is a fixed list `:APP_PAGE_ID in (...)` of the modal pages (`fill_dialog_pages`), and the page 0
+   FUNCS / REPORT_PRINT buttons and FUNCS region test a fixed list of report pages (`report_toolbar.fill_report_pages`):
+   no APEX view query on every page render (review 2026-12-20).
    Header and browser title of every form page are **central in one application process `MODULE NAME`** (user requests
    2026-12-03, `scripts/module_name.py`, added by `build_full_app.py`): the header is the Forms `:PARAMETER.P_MODULE_NAME`
    in the global page 0 item `P0_MODULE_NAME` (hero `&P0_MODULE_NAME!HTML.`), so a form opened from several menu entries
@@ -241,8 +244,10 @@ Rules:
    `FORM VERSION`, `DATE FORMATS`, `USER PARAMETERS`, `MODULE NAME`, `MODULE PARAMETERS` and `ADJ_FUNS` each keep only
    `<PKG>.<PROCEDURE>(...)` (`SET_PAGE_LAST_UPDATE` / `SET_FORM_VERSION`: a parameter may not have its procedure's
    name, PLS-00487); packages are `AUTHID CURRENT_USER`. Generated - never edit them by hand; the version rises
-   when the code changes (previous under `rollback/<PKG>/`), compile before importing. f345's own processes and
-   authorizations stay inline.
+   when the code changes (previous under `rollback/<PKG>/`), compile before importing. Since 2026-12-20 (user request)
+   the f345 processes `After Auth`, `SCREEN ENTRY RESET` and `SET_THEME_STYLE` are in the package too (`SELECT ... INTO
+   :X` = IN OUT; non-ASCII literals as `UNISTR`); only the f345 authorizations stay inline. The version block is `CONSTANT` with static expressions only (no `CHR`): the package
+   keeps no state, so the recompile after a build gives no ORA-04068 on pooled connections (`FORMAT` in the script).
 6. Every Text Field, Number Field, Popup LOV and Textarea item has an icon as Post Text
    `<span class="cg-ic fa fa-<icon>" aria-hidden="true"></span>` chosen from its name (`scripts/item_icons.py`,
    the convention of the real 21.2 export f202604; f345 styles `.cg-ic`). The generators check it.

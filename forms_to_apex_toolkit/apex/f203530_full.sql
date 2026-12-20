@@ -59968,49 +59968,7 @@ wwv_flow_api.create_flow_process(
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'After Auth'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-':SSO_APP_USER := GENERAL_UTILITY.ZATCA_SSO(:APP_USER);',
-'SELECT VAR_VALUE ',
-'INTO :P_CURR_PORT_CD ',
-'FROM SC_PORT_SETTING',
-'WHERE  VAR_NAME =''PORT_CD'';',
-'SELECT p.PORT_NAME , port_type  INTO :PORT_NAME , :P_GLOBAL_PORT_TYPE',
-'FROM sd_ports p',
-'WHERE PORT_CD = :P_CURR_PORT_CD;',
-' BEGIN',
-'     SELECT ',
-'     A.USR_ANAME,',
-'         USR_TYPE_CD,',
-'         CLASS_CD,',
-'         JOB_ID',
-'     INTO   ',
-'     :V_USR_NAME,',
-'         :V_USR_TYPE,',
-'         :V_CLASS_CD,',
-'         :V_JOB_ID',
-'     FROM SC_USERS A',
-'     WHERE UPPER(A.USER_ID) =UPPER(:SSO_APP_USER)',
-'     AND A.PORT_CD = :P_CURR_PORT_CD;',
-' exception when others then null;',
-' end;',
-'',
-':P_GLOBAL_V_WS_ID :=''APEX-WS'';    ',
-':P_CLASS_CD := :V_CLASS_CD;',
-'select max(port_type) into :P_PORT_TYPE from sd_ports ',
-'where port_cd = :P_CURR_PORT_CD;',
-unistr(':DOCNAME := ''\0627\0644\0645\0633\062A\0646\062F'';'),
-':G_UP_MAIN := 999;',
-':G_FULL_PATH_NAME := ''XXX'';',
-':G_FULL_PATH_NAME_LNK := ''NIL'';',
-':G_CLEAR_SETTION := 1 ;',
-'',
-'IF  :P_CURR_PORT_CD =53 AND :P_GLOBAL_PORT_TYPE =1  THEN ',
-'    :P_GLOBAL_PORT_TYPE :=3 ;',
-'    :P_PORT_TYPE        :=3 ;',
-'END IF;',
-':DMC_BASED_URL := ''https://weblogic_dmc_cont4.zatca.gov.sa''  ;',
-'',
-' SELECT RV_LOW_VALUE',
-' INTO :CURRENT_DMC_SERVER FROM CG_REF_CODES WHERE RV_DOMAIN=''DMC_SERVER'';'))
+'SPSS_APP.AFTER_AUTH(SSO_APP_USER => :SSO_APP_USER, APP_USER => :APP_USER, P_CURR_PORT_CD => :P_CURR_PORT_CD, PORT_NAME => :PORT_NAME, P_GLOBAL_PORT_TYPE => :P_GLOBAL_PORT_TYPE, V_USR_NAME => :V_USR_NAME, V_USR_TYPE => :V_USR_TYPE, V_CLASS_CD => :V_CLASS_CD, V_JOB_ID => :V_JOB_ID, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID, P_CLASS_CD => :P_CLASS_CD, P_PORT_TYPE => :P_PORT_TYPE, DOCNAME => :DOCNAME, G_UP_MAIN => :G_UP_MAIN, G_FULL_PATH_NAME => :G_FULL_PATH_NAME, G_FULL_PATH_NAME_LNK => :G_FULL_PATH_NAME_LNK, G_CLEAR_SETTION => :G_CLEAR_SETTION, DMC_BASED_URL => :DMC_BASED_URL, CURRENT_DMC_SERVER => :CURRENT_DMC_SERVER);'))
 ,p_process_clob_language=>'PLSQL'
 );
 end;
@@ -60024,38 +59982,7 @@ wwv_flow_api.create_flow_process(
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'SCREEN ENTRY RESET'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'declare',
-'    l_base number := case when :APP_PAGE_ID >= 100000 then trunc(:APP_PAGE_ID / 100) else :APP_PAGE_ID end;',
-'    l_mode varchar2(30);',
-'begin',
-'    -- a modal dialog (search page, list dialog of a function) belongs to the page that opened it: the open record',
-'    -- of the caller (P0_PAGE_PK), the parameters in the dialog URL and G_LAST_PAGE stay (scripts/screen_entry_reset.py)',
-'    select max(p.page_mode) into l_mode',
-'      from apex_application_pages p',
-'     where p.application_id = :APP_ID',
-'       and p.page_id        = :APP_PAGE_ID;',
-'    if upper(l_mode) like ''%DIALOG%'' then',
-'        return;',
-'    end if;',
-unistr('    -- \0623\0648\0644 \062F\062E\0648\0644 \0644\0644\0634\0627\0634\0629 (\0645\0646 \0627\0644\0645\0646\064A\0648 \0623\0648 \0645\0646 \0634\0627\0634\0629 \062A\0627\0646\064A\0629): \062A\0641\062A\062D \0641\0627\0636\064A\0629'),
-unistr('    -- \0627\0644\0634\0627\0634\0629 \0646\0641\0633\0647\0627 \0648\0634\0627\0634\0629 \0627\0644\0628\062D\062B \0628\062A\0627\0639\062A\0647\0627 (+01) \0628\064A\062D\0627\0641\0638\0648\0627 \0639\0644\0649 \0627\0644\0633\062C\0644 \0627\0644\0645\0641\062A\0648\062D'),
-'    if :APP_PAGE_ID not in (0, 9999)',
-'       and nvl(:G_LAST_PAGE, -1) not in (l_base, l_base * 100 + 1) then',
-'        :P0_PAGE_PK := null;',
-'        for r in (select i.item_name',
-'                    from apex_application_page_items i',
-'                   where i.application_id = :APP_ID',
-'                     and i.page_id        = :APP_PAGE_ID',
-'                     and i.item_name     <> ''P'' || :APP_PAGE_ID || ''_MODULE_ID''',
-'                     -- a form opened by another form keeps the caller parameters of its URL; P0_PAGE_PK',
-'                     -- is still cleared (the key of the caller belongs to another table)',
-'                     and nvl(:REQUEST, ''-'') <> ''CALLER_PARAMETERS'')',
-'        loop',
-'            apex_util.set_session_state(r.item_name, null);',
-'        end loop;',
-'    end if;',
-'    :G_LAST_PAGE := :APP_PAGE_ID;',
-'end;'))
+'SPSS_APP.SCREEN_ENTRY_RESET(APP_PAGE_ID => :APP_PAGE_ID, G_LAST_PAGE => :G_LAST_PAGE, P_PAGE_PK => :P0_PAGE_PK, APP_ID => :APP_ID, REQUEST => :REQUEST);'))
 ,p_process_clob_language=>'PLSQL'
 );
 end;
@@ -60069,21 +59996,7 @@ wwv_flow_api.create_flow_process(
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'SET_THEME_STYLE'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'declare',
-'    l_id number;',
-'begin',
-'    select s.theme_style_id',
-'      into l_id',
-'      from apex_application_theme_styles s',
-'     where s.application_id = :APP_ID',
-'       and s.theme_number   = 42',
-'       and s.name           = apex_application.g_x01;',
-'    apex_theme.set_user_style(p_application_id => :APP_ID, p_user => :APP_USER, p_theme_number => 42, p_id => l_id);',
-'    apex_theme.set_session_style(p_theme_number => 42, p_name => apex_application.g_x01);',
-'    htp.p(''OK'');',
-'exception',
-'    when no_data_found then htp.p(''NOT_FOUND'');',
-'end;'))
+'SPSS_APP.SET_THEME_STYLE(APP_ID => :APP_ID, APP_USER => :APP_USER);'))
 ,p_process_clob_language=>'PLSQL'
 ,p_security_scheme=>'MUST_NOT_BE_PUBLIC_USER'
 );
@@ -92837,14 +92750,16 @@ wwv_flow_api.create_page_button(
 ,p_button_execute_validations=>'N'
 ,p_warn_on_unsaved_changes=>null
 ,p_button_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select 1',
-'  from dual',
-' where not exists (select 1',
-'                     from APEX_APPLICATION_PAGE_ITEMS I',
-'                    where I.APPLICATION_ID = :APP_ID',
-'                      and I.PAGE_ID = :APP_PAGE_ID',
-'                      and I.ITEM_NAME = ''P'' || :APP_PAGE_ID || ''_REPORT'')'))
-,p_button_condition_type=>'EXISTS'
+':APP_PAGE_ID not in (8110, 8115, 8116, 8120, 8130, 8140, 8150, 8160, 8170, 8180, 8190, 8191,',
+'    8192, 8193, 8194, 8195, 8196, 8198, 8220, 8230, 8240, 8250, 8260, 8270,',
+'    8304, 8305, 8306, 8307, 8308, 8309, 8311, 8312, 8313, 8314, 8411, 8412,',
+'    8413, 8414, 8415, 8416, 8417, 8421, 8422, 8423, 8424, 8425, 8426, 8427,',
+'    8501, 8610, 8620, 8650, 8660, 8670, 8690, 8726, 8801, 8802, 8803, 8804,',
+'    8805, 8806, 8808, 8809, 8811, 8812, 8813, 8814, 8951, 8952, 8953, 8954,',
+'    8955, 8957, 8958, 8959, 8960, 8963, 8965, 8966, 8967, 8968, 9201, 9202,',
+'    9203, 9204, 9205, 9206, 9207, 9209, 9210)'))
+,p_button_condition2=>'PLSQL'
+,p_button_condition_type=>'EXPRESSION'
 ,p_button_css_classes=>'cg-b-funcs'
 ,p_icon_css_classes=>'fa-th-large'
 ,p_grid_new_row=>'N'
@@ -92893,14 +92808,16 @@ wwv_flow_api.create_page_button(
 ,p_button_execute_validations=>'N'
 ,p_warn_on_unsaved_changes=>null
 ,p_button_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select 1',
-'  from dual',
-' where exists (select 1',
-'                     from APEX_APPLICATION_PAGE_ITEMS I',
-'                    where I.APPLICATION_ID = :APP_ID',
-'                      and I.PAGE_ID = :APP_PAGE_ID',
-'                      and I.ITEM_NAME = ''P'' || :APP_PAGE_ID || ''_REPORT'')'))
-,p_button_condition_type=>'EXISTS'
+':APP_PAGE_ID in (8110, 8115, 8116, 8120, 8130, 8140, 8150, 8160, 8170, 8180, 8190, 8191,',
+'    8192, 8193, 8194, 8195, 8196, 8198, 8220, 8230, 8240, 8250, 8260, 8270,',
+'    8304, 8305, 8306, 8307, 8308, 8309, 8311, 8312, 8313, 8314, 8411, 8412,',
+'    8413, 8414, 8415, 8416, 8417, 8421, 8422, 8423, 8424, 8425, 8426, 8427,',
+'    8501, 8610, 8620, 8650, 8660, 8670, 8690, 8726, 8801, 8802, 8803, 8804,',
+'    8805, 8806, 8808, 8809, 8811, 8812, 8813, 8814, 8951, 8952, 8953, 8954,',
+'    8955, 8957, 8958, 8959, 8960, 8963, 8965, 8966, 8967, 8968, 9201, 9202,',
+'    9203, 9204, 9205, 9206, 9207, 9209, 9210)'))
+,p_button_condition2=>'PLSQL'
+,p_button_condition_type=>'EXPRESSION'
 ,p_button_css_classes=>'cg-b-funcs'
 ,p_icon_css_classes=>'fa-print'
 ,p_grid_new_row=>'N'
@@ -93332,7 +93249,7 @@ wwv_flow_api.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'N'
 ,p_action=>'NATIVE_JAVASCRIPT_CODE'
-,p_attribute_01=>'var p = $v("pFlowStepId"), m = {"1100":0,"1200":0,"1300":0,"1400":0,"1600":0,"1700":0,"1800":0,"1900":0,"2110":["P2110_PORT_CD","P2110_MFST_TYPE","P2110_MFST_NBR","P2110_MFST_DT","P2110_MFST_STG_CD","P2110_SHPG_AGNT_NBR","P2110_EDI_ACCOUNT_ID","P2110_HEADER_LOCKED"],"2120":["P0_PAGE_PK","P2120_FRAME_CNTNRS"],"2130":["P0_PAGE_PK"],"2140":0,"2150":0,"2151":0,"2160":0,"2210":["P0_PAGE_PK"],"2220":["P0_PAGE_PK"],"2400":["P0_PAGE_PK","P2400_RPT_ROW_ID"],"2410":0,"3120":0,"3130":["P0_PAGE_PK","P3130_P_QUERY_ONLY"],"3140":["P0_PAGE_PK"],"3141":0,"3142":0,"4120":["P0_PAGE_PK"],"4121":0,"4130":0,"4140":["P0_PAGE_PK","P4140_SELECTED_CNTNR_SEQ","P4140_SELECTED_ITEM_SEQ"],"4200":["P0_PAGE_PK"],"4300":["P0_PAGE_PK","P4300_ITEM_ROW_ID"],"5100":["P0_PAGE_PK"],"5101":0,"5102":[],"5400":0,"6050":[],"6100":["P0_PAGE_PK","P6100_BL_ROW_ID","P6100_BLS_DOMAIN"],"6200":["P0_PAGE_PK","P6200_BL_ROW_ID","P6200_BLS_DOMAIN"],"6300":["P0_PAGE_PK"],"6400":0,"6510":["P0_PAGE_PK"],"6520":0,"7200":["P0_PAGE_PK","P7200_ITEM_ROW_ID","P7200_FEE_ROW_ID","P7200_IN_MFST_NBR"],"7501":["P0_PAGE_PK","P7501_MODULE_ID"],"7502":0,"7503":0,"7504":["P0_PAGE_PK","P7504_PORT_CNTRCTR_CD"],"7505":["P0_PAGE_PK","P7505_MODULE_ID"],"7506":0,"7507":0,"7508":0,"7610":["P0_PAGE_PK","P7610_MODULE_ID"],"8110":0,"8115":0,"8116":0,"8120":0,"8130":0,"8140":0,"8150":0,"8160":0,"8170":0,"8180":0,"8190":0,"8191":0,"8192":0,"8193":0,"8194":0,"8195":0,"8196":0,"8198":0,"8200":0,"8220":0,"8230":0,"8240":0,"8250":0,"8260":0,"8270":0,"8304":0,"8305":0,"8306":0,"8307":0,"8308":0,"8309":0,"8311":0,"8312":0,"8313":0,"8314":0,"8411":0,"8412":0,"8413":0,"8414":0,"8415":0,"8416":0,"8417":0,"8421":0,"8422":0,"8423":0,"8424":0,"8425":0,"8426":0,"8427":0,"8501":0,"8610":0,"8620":0,"8650":0,"8660":0,"8670":0,"8690":0,"8700":["P8700_CURRENT_TAB"],"8720":0,"8721":0,"8722":0,"8725":0,"8726":0,"8730":0,"8801":0,"8802":0,"8803":0,"8804":0,"8805":0,"8806":0,"8808":0,"8809":0,"8811":0,"8812":0,"8813":0,"8814":0,"8951":0,"8952":0,"8953":0,"8954":0,"8955":0,"8957":0,"8958":0,"8959":0,"8960":0,"8963":0,"8965":0,"8966":0,"8967":0,"8968":0,"9001":0,"9201":0,"9202":0,"9203":0,"9204":0,"9205":0,"9206":0,"9207":0,"9209":0,"9210":0}, it = m[p], $f = $("#FUNCS"), show = function (r) { r = (r || "").replace(/\s+/g, "").toUpperCase(); var all = r === "*", s = "," + r + ","; $f.find(".t-MediaList-item").each(function () { var c = ($(this).find("[data-fun]").attr("data-fun") || "").toUpperCase(); $(this).toggleClass("cg-fun-off", !(all || s.indexOf("," + c + ",") > -1)); }); $f.removeClass("cg-funs-wait").find(".cg-funcs-search").trigger("input"); }; if (it === 0) { show("*"); apex.theme.openRegion("FUNCS"); } else { if (!it) { var re = new RegExp("^P" + p + "_[A-Z0-9_$#]+$"); it = ["P0_PAGE_PK"]; $("#wwvFlowForm [name]").each(function () { var n = this.name; if (re.test(n) && it.indexOf(n) < 0 && apex.item(n).node) { it.push(n); } }); } $f.addClass("cg-funs-wait"); apex.theme.openRegion("FUNCS"); var sp = apex.util.showSpinner($f); apex.server.process("ADJ_FUNS", {pageItems: it}, {dataType: "text", error: function (x, t, e) { if (window.console) { console.error("ADJ_FUNS", t, e, x && x.responseText); }; show("*"); }}).done(show).always(function () { sp.remove(); }); }'
+,p_attribute_01=>'var p = $v("pFlowStepId"), m = {"1100":0,"1200":0,"1300":0,"1400":0,"1600":0,"1700":0,"1800":0,"1900":0,"2110":["P2110_PORT_CD","P2110_MFST_TYPE","P2110_MFST_NBR","P2110_MFST_DT","P2110_MFST_STG_CD","P2110_SHPG_AGNT_NBR","P2110_EDI_ACCOUNT_ID","P2110_HEADER_LOCKED"],"2120":["P0_PAGE_PK","P2120_FRAME_CNTNRS"],"2130":["P0_PAGE_PK"],"2140":0,"2150":0,"2151":0,"2160":0,"2210":["P0_PAGE_PK"],"2220":["P0_PAGE_PK"],"2400":["P0_PAGE_PK","P2400_RPT_ROW_ID"],"2410":0,"3120":0,"3130":["P0_PAGE_PK","P3130_P_QUERY_ONLY"],"3140":["P0_PAGE_PK"],"3141":0,"3142":0,"4120":["P0_PAGE_PK"],"4121":0,"4130":0,"4140":["P0_PAGE_PK","P4140_SELECTED_CNTNR_SEQ","P4140_SELECTED_ITEM_SEQ"],"4200":["P0_PAGE_PK"],"4300":["P0_PAGE_PK","P4300_ITEM_ROW_ID"],"5100":["P0_PAGE_PK"],"5101":0,"5102":[],"5400":0,"6050":[],"6100":["P0_PAGE_PK","P6100_BL_ROW_ID","P6100_BLS_DOMAIN"],"6200":["P0_PAGE_PK","P6200_BL_ROW_ID","P6200_BLS_DOMAIN"],"6300":["P0_PAGE_PK"],"6400":0,"6510":["P0_PAGE_PK"],"6520":0,"7200":["P0_PAGE_PK","P7200_ITEM_ROW_ID","P7200_FEE_ROW_ID","P7200_IN_MFST_NBR"],"7501":["P0_PAGE_PK","P7501_MODULE_ID"],"7502":0,"7503":0,"7504":["P0_PAGE_PK","P7504_PORT_CNTRCTR_CD"],"7505":["P0_PAGE_PK","P7505_MODULE_ID"],"7506":0,"7507":0,"7508":0,"7610":["P0_PAGE_PK","P7610_MODULE_ID"],"8110":0,"8115":0,"8116":0,"8120":0,"8130":0,"8140":0,"8150":0,"8160":0,"8170":0,"8180":0,"8190":0,"8191":0,"8192":0,"8193":0,"8194":0,"8195":0,"8196":0,"8198":0,"8200":0,"8220":0,"8230":0,"8240":0,"8250":0,"8260":0,"8270":0,"8304":0,"8305":0,"8306":0,"8307":0,"8308":0,"8309":0,"8311":0,"8312":0,"8313":0,"8314":0,"8411":0,"8412":0,"8413":0,"8414":0,"8415":0,"8416":0,"8417":0,"8421":0,"8422":0,"8423":0,"8424":0,"8425":0,"8426":0,"8427":0,"8501":0,"8610":0,"8620":0,"8650":0,"8660":0,"8670":0,"8690":0,"8700":["P8700_CURRENT_TAB"],"8720":0,"8721":0,"8722":0,"8725":0,"8726":0,"8730":0,"8801":0,"8802":0,"8803":0,"8804":0,"8805":0,"8806":0,"8808":0,"8809":0,"8811":0,"8812":0,"8813":0,"8814":0,"8951":0,"8952":0,"8953":0,"8954":0,"8955":0,"8957":0,"8958":0,"8959":0,"8960":0,"8963":0,"8965":0,"8966":0,"8967":0,"8968":0,"9001":0,"9201":0,"9202":0,"9203":0,"9204":0,"9205":0,"9206":0,"9207":0,"9209":0,"9210":0}, it = m[p], $f = $("#FUNCS"), show = function (r) { r = (r || "").replace(/\s+/g, "").toUpperCase(); if (!/^[A-Z0-9_$#,*]*$/.test(r)) { if (window.console) { console.error("ADJ_FUNS", r); } r = "*"; } var all = r === "*", s = "," + r + ","; $f.find(".t-MediaList-item").each(function () { var c = ($(this).find("[data-fun]").attr("data-fun") || "").toUpperCase(); $(this).toggleClass("cg-fun-off", !(all || s.indexOf("," + c + ",") > -1)); }); $f.removeClass("cg-funs-wait").find(".cg-funcs-search").trigger("input"); }; if (it === 0) { show("*"); apex.theme.openRegion("FUNCS"); } else { if (!it) { var re = new RegExp("^P" + p + "_[A-Z0-9_$#]+$"); it = ["P0_PAGE_PK"]; $("#wwvFlowForm [name]").each(function () { var n = this.name; if (re.test(n) && it.indexOf(n) < 0 && apex.item(n).node) { it.push(n); } }); } $f.addClass("cg-funs-wait"); apex.theme.openRegion("FUNCS"); var sp = apex.util.showSpinner($f); apex.server.process("ADJ_FUNS", {pageItems: it}, {dataType: "text", error: function (x, t, e) { if (window.console) { console.error("ADJ_FUNS", t, e, x && x.responseText); }; show("*"); }}).done(show).always(function () { sp.remove(); }); }'
 );
 wwv_flow_api.create_page_da_event(
  p_id=>wwv_flow_api.id(93168406408064855640)
@@ -93402,8 +93319,17 @@ wwv_flow_api.create_page_plug(
 ,p_list_id=>wwv_flow_api.id(73975750573594375263)
 ,p_list_template_id=>wwv_flow_api.id(12543232820078997399)
 ,p_plug_query_num_rows=>50
-,p_plug_display_condition_type=>'EXISTS'
-,p_plug_display_when_condition=>'select 1 from dual where :APP_PAGE_ID <> 100000 and not exists (select 1 from APEX_APPLICATION_PAGE_ITEMS I where I.APPLICATION_ID = :APP_ID and I.PAGE_ID = :APP_PAGE_ID and I.ITEM_NAME = ''P'' || :APP_PAGE_ID || ''_REPORT'')'
+,p_plug_display_condition_type=>'EXPRESSION'
+,p_plug_display_when_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
+':APP_PAGE_ID not in (100000, 8110, 8115, 8116, 8120, 8130, 8140, 8150, 8160, 8170, 8180, 8190, 8191,',
+'    8192, 8193, 8194, 8195, 8196, 8198, 8220, 8230, 8240, 8250, 8260, 8270,',
+'    8304, 8305, 8306, 8307, 8308, 8309, 8311, 8312, 8313, 8314, 8411, 8412,',
+'    8413, 8414, 8415, 8416, 8417, 8421, 8422, 8423, 8424, 8425, 8426, 8427,',
+'    8501, 8610, 8620, 8650, 8660, 8670, 8690, 8726, 8801, 8802, 8803, 8804,',
+'    8805, 8806, 8808, 8809, 8811, 8812, 8813, 8814, 8951, 8952, 8953, 8954,',
+'    8955, 8957, 8958, 8959, 8960, 8963, 8965, 8966, 8967, 8968, 9201, 9202,',
+'    9203, 9204, 9205, 9206, 9207, 9209, 9210)'))
+,p_plug_display_when_cond2=>'PLSQL'
 ,p_plug_comment=>'Source: Claude Code - functions menu of every page as one side drawer (user request 2026-11-24); opened by the page 0 button FUNCS, list Page Functions; Forms TMPLT / LSIDE (KEY-F9)'
 );
 wwv_flow_api.create_page_da_event(

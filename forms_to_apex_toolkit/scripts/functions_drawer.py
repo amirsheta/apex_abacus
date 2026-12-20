@@ -256,7 +256,7 @@ begin
     htp.prn(l_list);
 exception
     when others then
-        apex_debug.error('ADJ_FUNS %s: %s', l_pkg, sqlerrm);
+        apex_debug.error('ADJ_FUNS page %s %s: %s', :APP_PAGE_ID, l_pkg, sqlerrm);
         htp.prn('*');
 end;"""
 ADJ_COMMENT = ('Source: Claude Code - Forms TMPLT calls the program unit ADJ_FUNS before it shows the functions menu: '
@@ -265,7 +265,9 @@ ADJ_COMMENT = ('Source: Claude Code - Forms TMPLT calls the program unit ADJ_FUN
 # page 0 DA FUNCS OPEN, new code (ASCII only, < 4000 bytes)
 OPEN_OLD = ",p_attribute_01=>'apex.theme.openRegion(''FUNCS'');'"
 OPEN_JS = ('var p = $v("pFlowStepId"), m = /*ADJ_ITEMS*/, it = m[p], $f = $("#FUNCS"), '
-           'show = function (r) { r = (r || "").replace(/\\s+/g, "").toUpperCase(); var all = r === "*", s = "," + r + ","; '
+           'show = function (r) { r = (r || "").replace(/\\s+/g, "").toUpperCase(); '
+           'if (!/^[A-Z0-9_$#,*]*$/.test(r)) { if (window.console) { console.error("ADJ_FUNS", r); } r = "*"; } '
+           'var all = r === "*", s = "," + r + ","; '
            '$f.find(".t-MediaList-item").each(function () { var c = ($(this).find("[data-fun]").attr("data-fun") || "").toUpperCase(); '
            '$(this).toggleClass("cg-fun-off", !(all || s.indexOf("," + c + ",") > -1)); }); '
            '$f.removeClass("cg-funs-wait").find(".cg-funcs-search").trigger("input"); }; '

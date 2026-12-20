@@ -89,3 +89,54 @@ def check(full_text):
         if len(b) != 1 or new not in b[0]:
             out.append('page 0 button %s: report-page condition missing' % name)
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# fill_report_pages(out): the page 0 FUNCS button, REPORT_PRINT button and FUNCS region asked APEX_APPLICATION_PAGE_ITEMS
+# on every page render whether the page has P<page>_REPORT. The build knows the report pages: the three conditions
+# become PL/SQL expressions on a fixed list (review 2026-12-20). The PL/SQL loops of report_toolbar.patch_page0 stay.
+# ---------------------------------------------------------------------------------------------------------------------
+_REPORT_EXISTS = ("wwv_flow_string.join(wwv_flow_t_varchar2(\n"
+                  "'select 1',\n"
+                  "'  from dual',\n"
+                  "' where %s (select 1',\n"
+                  "'                     from APEX_APPLICATION_PAGE_ITEMS I',\n"
+                  "'                    where I.APPLICATION_ID = :APP_ID',\n"
+                  "'                      and I.PAGE_ID = :APP_PAGE_ID',\n"
+                  "'                      and I.ITEM_NAME = ''P'' || :APP_PAGE_ID || ''_REPORT'')'))\n"
+                  ",p_button_condition_type=>'EXISTS'\n")
+_REGION_OLD = (",p_plug_display_condition_type=>'EXISTS'\n"
+               ",p_plug_display_when_condition=>'select 1 from dual where :APP_PAGE_ID <> 100000 and not exists "
+               "(select 1 from APEX_APPLICATION_PAGE_ITEMS I where I.APPLICATION_ID = :APP_ID and I.PAGE_ID = "
+               ":APP_PAGE_ID and I.ITEM_NAME = ''P'' || :APP_PAGE_ID || ''_REPORT'')'\n")
+
+
+def _in_list(ids, width=12):
+    lines = [', '.join(str(x) for x in ids[k:k + width]) for k in range(0, len(ids), width)]
+    return lines
+
+
+def fill_report_pages(out):
+    import re
+    ids = sorted({int(p) for p in re.findall(r"\n,p_name=>'P(\d+)_REPORT'\n", out)}) or [-1]
+    lines = _in_list(ids)
+
+    def expression(op, extra=''):
+        head = ':APP_PAGE_ID %s (%s' % (op, extra)
+        rows = [head + lines[0]] + ['    ' + l for l in lines[1:]]
+        rows = [r + (',' if k < len(rows) - 1 else ')') for k, r in enumerate(rows)]
+        return 'wwv_flow_string.join(wwv_flow_t_varchar2(\n%s))' % ',\n'.join("'%s'" % r for r in rows)
+
+    for word, op, button in (('not exists', 'not in', 'FUNCS'), ('exists', 'in', 'REPORT_PRINT')):
+        old = ",p_button_condition=>" + _REPORT_EXISTS % word
+        if out.count(old) != 1:
+            raise SystemExit('report_toolbar.fill_report_pages: page 0 button %s condition not found once (%d)'
+                             % (button, out.count(old)))
+        out = out.replace(old, ",p_button_condition=>%s\n,p_button_condition2=>'PLSQL'\n"
+                               ",p_button_condition_type=>'EXPRESSION'\n" % expression(op), 1)
+    if out.count(_REGION_OLD) != 1:
+        raise SystemExit('report_toolbar.fill_report_pages: page 0 region FUNCS condition not found once')
+    out = out.replace(_REGION_OLD, ",p_plug_display_condition_type=>'EXPRESSION'\n"
+                                   ",p_plug_display_when_condition=>%s\n,p_plug_display_when_cond2=>'PLSQL'\n"
+                                   % expression('not in', '100000, '), 1)
+    return out, len(set(ids) - {-1})

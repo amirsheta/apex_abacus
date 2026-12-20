@@ -16,8 +16,8 @@ How it works (called by build_full_app.py on the merged export of one applicatio
 
 The packages are generated: never edit them by hand, change the script that writes the process and rebuild.
 Recompile the package after every build that changes it (dates, versions, functions map), before importing the
-application. The processes of f345 itself (After Auth, SCREEN ENTRY RESET, SET_THEME_STYLE) and its authorizations stay
-inline (user decision 2026-12-20). Shared LOVs already call LOV_APX.
+application. Since 2026-12-20 (user request) the three processes of f345 itself (After Auth, SCREEN ENTRY RESET,
+SET_THEME_STYLE) are in the package too; the authorizations of f345 stay inline. Shared LOVs already call LOV_APX.
 """
 import datetime
 import glob
@@ -29,8 +29,11 @@ PACKAGES = {'203530': 'SPSS_APP', '202530': 'IMPR_APP'}   # application id -> it
 PACKAGE = None                                    # the package of the application being built
 OWNER = 'LIB_APX_USR'
 PROCESSES = ['PAGE LAST UPDATE', 'FORM VERSION', 'DATE FORMATS', 'USER PARAMETERS', 'MODULE NAME',
-             'MODULE PARAMETERS', 'ADJ_FUNS']
+             'MODULE PARAMETERS', 'ADJ_FUNS',
+             # the f345 processes too (user request 2026-12-20 "add 3 process also in related package")
+             'After Auth', 'SCREEN ENTRY RESET', 'SET_THEME_STYLE']
 GRANTEES = ['LIB_USR', 'SECURITY_DEFAULT', 'SECURITY_PROD', 'CUSTOMS']
+FORMAT = 2   # layout of the generated files (2: version block of CONSTANTs, 2026-12-20); raise it to rewrite them
 SAME_APP_ITEMS = {'APP_ID', 'APP_PAGE_ID', 'APP_USER', 'APP_SESSION'}
 
 
@@ -129,10 +132,12 @@ def binds_of(text):
     """{bind: 'IN' | 'IN OUT'} in order of appearance"""
     code = ''.join(t for k, t in _tokens(text) if k == 'X')
     found = {}
+    # targets of SELECT / FETCH ... INTO <binds> FROM | ; are assigned too (After Auth: SELECT ... INTO :P_CURR_PORT_CD)
+    into = [(m.start(1), m.end(1)) for m in re.finditer(r'(?is)\bINTO\b(.*?)(?=\bFROM\b|;)', code)]
     for m in BIND.finditer(code):
         b = m.group(1).upper()
         found.setdefault(b, 'IN')
-        if re.match(r'\s*:=', code[m.end():]):
+        if re.match(r'\s*:=', code[m.end():]) or any(a <= m.start() < z for a, z in into):
             found[b] = 'IN OUT'
     return found
 
@@ -149,9 +154,19 @@ def proc_binds(text):
     return binds_of(text)
 
 
+def _ascii_literal(s):
+    """a string literal with non-ASCII text as UNISTR('\\XXXX'), as the export had it: the package file compiles the
+    same whatever NLS_LANG the client uses (After Auth DOCNAME, user request 2026-12-20)"""
+    if all(ord(c) < 128 for c in s):
+        return s
+    body = s[1:-1]
+    return "UNISTR('%s')" % ''.join(c if ord(c) < 128 and c != '\\' else '\\%04X' % ord(c) for c in body)
+
+
 def to_procedure(text, proc, binds):
     """the process text as the body of PROCEDURE <proc> (every bind -> <proc>.<parameter>)"""
-    code = ''.join(BIND.sub(lambda m: '%s.%s' % (proc, param_name(m.group(1).upper())), t) if k == 'X' else t
+    code = ''.join(BIND.sub(lambda m: '%s.%s' % (proc, param_name(m.group(1).upper())), t) if k == 'X'
+                   else _ascii_literal(t) if k == 'S' else t
                    for k, t in _tokens(text))
     stripped = code.strip()
     params = ',\n'.join('        %-26s %-6s %s' % (param_name(b), binds[b], _type(b)) for b in binds)
@@ -250,7 +265,7 @@ def write_package(root, app_id):
     pdir = os.path.join(root, 'plsql', PACKAGE)
     vfile = os.path.join(root, 'registry', 'shared_package', '%s.version' % PACKAGE)
     version = int(open(vfile).read().strip()) if os.path.exists(vfile) else 0
-    content = ('\n'.join(spec_parts), '\n'.join(private), '\n'.join(body_parts))
+    content = ('\n'.join(spec_parts), '\n'.join(private), '\n'.join(body_parts), FORMAT)
     hfile = os.path.join(root, 'registry', 'shared_package', '%s.sha1' % PACKAGE)
     import hashlib
     digest = hashlib.sha1(repr(content).encode('utf-8')).hexdigest()
@@ -275,7 +290,8 @@ def write_package(root, app_id):
               '--               version is kept under rollback/%s/v<nnn>.\n'
               '--               DO NOT EDIT: change the script that writes the application process and rebuild.\n'
               '-- Purpose     : the application processes our build scripts add to f345 (user request 2026-12-20):\n'
-              '--               %s. Each process only calls its procedure.\n'
+              '--               %s. Each process only calls its procedure (f345 After Auth / SCREEN ENTRY RESET /\n'
+              '--               SET_THEME_STYLE included, user request 2026-12-20).\n'
               '-- Parameters  : every bind of the process: IN when only read, IN OUT when assigned. Page item\n'
               '--               P<page>_X -> P_X, application / built-in items keep their name; qualified with the\n'
               '--               procedure name. Items whose name is built from the page (P<page>_MODULE_ID,\n'
@@ -291,17 +307,20 @@ def write_package(root, app_id):
               '-- =============================================================================\n'
               'SET DEFINE OFF\n\n' % (PACKAGE, ', '.join(sorted(apps)), ver, today.isoformat(), PACKAGE,
                                     ', '.join(PROCESSES), OWNER, PACKAGE))
-    version_block = ("   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '%s';\n"
-                     "   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '%s';\n"
-                     "   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '%s';\n"
+    # CONSTANT with static expressions only (no CHR, no function call): the package keeps no state, so the recompile
+    # after a build does not raise ORA-04068 / ORA-04061 once on every pooled ORDS connection (review 2026-12-20)
+    version_block = ("   V_PKG_VERSION       CONSTANT VARCHAR2 (100) := 'VERSION NO. IS:' || '%s';\n"
+                     "   V_PKG_VERSION_QC    CONSTANT VARCHAR2 (100) := 'VERSION NO. IS:' || '%s';\n"
+                     "   V_PKG_VERSION_DEV   CONSTANT VARCHAR2 (100) := 'VERSION NO. IS:' || '%s';\n"
                      '   FUNCTION PKG_VERSION\n      RETURN VARCHAR2;\n'
-                     "   V_PACKAGE_NAME      VARCHAR2 (50) := '%s';\n"
-                     "   V_LAST_MODIFY_DT    VARCHAR2 (10) := '%s';\n"
-                     "   V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';\n"
-                     '   V_INFO              VARCHAR2 (500)\n'
-                     "      :=    'PACKAGE NAME :  '\n         || V_PACKAGE_NAME\n         || CHR (10)\n         || CHR (13)\n"
-                     '         || V_PKG_VERSION\n         || CHR (10)\n         || CHR (13)\n'
-                     "         || 'MODIFIED DATE : '\n         || V_LAST_MODIFY_DT\n         || CHR (10)\n         || CHR (13)\n"
+                     "   V_PACKAGE_NAME      CONSTANT VARCHAR2 (50) := '%s';\n"
+                     "   V_LAST_MODIFY_DT    CONSTANT VARCHAR2 (10) := '%s';\n"
+                     "   V_MODIFIED_BY       CONSTANT VARCHAR2 (50) := 'Claude Code';\n"
+                     "   V_EOL               CONSTANT VARCHAR2 (1) := '\n';   -- a line feed literal: CHR (10) is not static\n"
+                     '   V_INFO              CONSTANT VARCHAR2 (500)\n'
+                     "      :=    'PACKAGE NAME :  '\n         || V_PACKAGE_NAME\n         || V_EOL\n"
+                     '         || V_PKG_VERSION\n         || V_EOL\n'
+                     "         || 'MODIFIED DATE : '\n         || V_LAST_MODIFY_DT\n         || V_EOL\n"
                      "         || 'MODIFIED BY : '\n         || V_MODIFIED_BY;\n"
                      % (ver, ver, ver, PACKAGE, today.strftime('%d-%m-%Y')))
     spec = (header + 'CREATE OR REPLACE PACKAGE %s.%s\n    AUTHID CURRENT_USER   -- runs as the APEX parsing schema, as the inline processes did\nAS\n%s\n%s\nEND %s;\n/\nSHOW ERRORS\n\n'

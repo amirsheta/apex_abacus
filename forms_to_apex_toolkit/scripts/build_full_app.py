@@ -200,6 +200,11 @@ def main(argv):
     # ADJ_FUNS of every page fixed at build time (fast functions drawer, user request 2026-12-19)
     out, n_call, n_all = functions_drawer.fill_adj_map(out, ROOT)
     print('functions drawer: ADJ_FUNS call on %d pages, no call on %d pages' % (n_call, n_all))
+    # SCREEN ENTRY RESET and the page 0 report conditions on fixed page lists, no APEX view query on every page (review 2026-12-20);
+    # before shared_package: the dialog list is filled while SCREEN ENTRY RESET is still in the export
+    out, n_dlg = screen_entry_reset.fill_dialog_pages(out)
+    out, n_rep = report_toolbar.fill_report_pages(out)
+    print('SCREEN ENTRY RESET: %d dialog pages; page 0 report conditions: %d report pages' % (n_dlg, n_rep))
     # the PL/SQL of our application processes lives in the shared package SPSS (user request 2026-12-20): each process
     # keeps only its call; plsql/SPSS is regenerated from registry/shared_package/*.json (scripts/shared_package.py)
     out = shared_package.patch(out, app_id, ROOT)

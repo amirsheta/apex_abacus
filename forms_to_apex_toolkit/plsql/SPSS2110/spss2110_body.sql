@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2110   (matches spss2110_spec.sql - f345 standard)
--- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 007 (phases 1 and 2, review 2026-12-03, fix 2026-12-06, review 2026-12-10)
+-- Source form : SPSS2110.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 008 (phases 1 and 2, review 2026-12-03, fix 2026-12-06, review 2026-12-10, speed 2026-12-20)
 -- Author      : Claude Code     Created: 2026-11-29   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -1773,19 +1773,11 @@ AS
         v_rgst_bls  NUMBER;
         v_cnt       NUMBER;
         v_own_agent BOOLEAN := P_SHPG_AGNT_NBR = APP_P_SHPG_AGNT_NBR OR APP_P_SHPG_AGNT_NBR IS NULL;
-        -- a BL of the manifest with the condition exists (ADJ_FUNS: ACCPT_TRNSFR_BLS, APPROVE_EXCESS_BLS, ACCPT_EXCESS_BLS)
-        FUNCTION bls_exist (p_condition IN VARCHAR2) RETURN BOOLEAN IS
-        BEGIN
-            SELECT COUNT(*) INTO v_cnt FROM dual
-             WHERE EXISTS (SELECT 1 FROM vssl_bls vb
-                            WHERE vb.port_cd = ADJ_FUNS.P_PORT_CD AND vb.mfst_type = ADJ_FUNS.P_MFST_TYPE
-                              AND vb.mfst_nbr = ADJ_FUNS.P_MFST_NBR AND vb.mfst_dt = v_mfst_dt
-                              AND (   (p_condition = 'TRANSFER' AND vb.bl_sta_cd = 1 AND vb.bl_stg_cd <> 5
-                                       AND vb.dlvry_port_cd <> ADJ_FUNS.P_CURR_PORT_CD AND NVL(vb.edi_sta_cd, 0) <> 4)
-                                   OR (p_condition = 'EXCESS' AND vb.bl_stg_cd = 4)
-                                   OR (p_condition = 'PENALTY' AND vb.pnlty_sta = 1)));
-            RETURN v_cnt > 0;
-        END bls_exist;
+        -- 008: one pass over the BLs of the manifest (was a COUNT plus three EXISTS queries on VSSL_BLS):
+        -- registered BLs (stages 5/6) and whether a BL exists for ACCPT_TRNSFR_BLS / APPROVE_EXCESS_BLS / ACCPT_EXCESS_BLS
+        v_transfer  NUMBER;
+        v_excess    NUMBER;
+        v_penalty   NUMBER;
         PROCEDURE enable (p_code IN VARCHAR2) IS
         BEGIN
             v_list := v_list || CASE WHEN v_list IS NOT NULL THEN ',' END || p_code;
@@ -1798,10 +1790,16 @@ AS
             SELECT SUM(mf.agnt_tot_bls + mf.excess_bls + mf.shortage_bls) INTO v_frame_bls FROM mfst_frames mf
              WHERE mf.port_cd = ADJ_FUNS.P_PORT_CD AND mf.mfst_type = ADJ_FUNS.P_MFST_TYPE
                AND mf.mfst_nbr = ADJ_FUNS.P_MFST_NBR AND mf.mfst_dt = v_mfst_dt;
-            SELECT COUNT(vb.bl_seq) INTO v_rgst_bls FROM vssl_bls vb
-             WHERE vb.port_cd = ADJ_FUNS.P_PORT_CD AND vb.mfst_type = ADJ_FUNS.P_MFST_TYPE
-               AND vb.mfst_nbr = ADJ_FUNS.P_MFST_NBR AND vb.mfst_dt = v_mfst_dt;
         END IF;
+        SELECT COUNT(vb.bl_seq),
+               MAX(CASE WHEN vb.bl_sta_cd = 1 AND vb.bl_stg_cd <> 5 AND vb.dlvry_port_cd <> ADJ_FUNS.P_CURR_PORT_CD
+                         AND NVL(vb.edi_sta_cd, 0) <> 4 THEN 1 ELSE 0 END),
+               MAX(CASE WHEN vb.bl_stg_cd = 4 THEN 1 ELSE 0 END),
+               MAX(CASE WHEN vb.pnlty_sta = 1 THEN 1 ELSE 0 END)
+          INTO v_rgst_bls, v_transfer, v_excess, v_penalty
+          FROM vssl_bls vb
+         WHERE vb.port_cd = ADJ_FUNS.P_PORT_CD AND vb.mfst_type = ADJ_FUNS.P_MFST_TYPE
+           AND vb.mfst_nbr = ADJ_FUNS.P_MFST_NBR AND vb.mfst_dt = v_mfst_dt;
         -- stage rules (phase-1 codes; TMPLT.ENABLE_ALL_FUNS then DISABLE_FUN)
         IF P_MFST_STG_CD = 1 THEN
             enable('CD5_TRNFR2AGNT');
@@ -1869,16 +1867,16 @@ AS
                 enable('PRINT_MNFST_DTLS');
             END IF;
         END IF;
-        IF bls_exist('TRANSFER') THEN
+        IF v_transfer = 1 THEN
             enable('ACCPT_TRNSFR_BLS');
         END IF;
         -- APPROVE_EXCESS_BLS / ACCPT_EXCESS_BLS: Forms tests the agent of the current MFST_FRAMES record when the cursor
         -- is in that block. The drawer is built with the page, before a grid row is chosen: here the manifest-level test;
         -- EXEC_FUNS works on the agent row selected in the contents grid (P_FRAME_AGNT_NBR).
-        IF bls_exist('EXCESS') THEN
+        IF v_excess = 1 THEN
             enable('APPROVE_EXCESS_BLS');
         END IF;
-        IF bls_exist('PENALTY') THEN
+        IF v_penalty = 1 THEN
             enable('ACCPT_EXCESS_BLS');
         END IF;
         RETURN v_list;

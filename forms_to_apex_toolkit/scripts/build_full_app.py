@@ -34,6 +34,7 @@ import screen_entry_reset  # f345 SCREEN ENTRY RESET removed (user request 2026-
 import user_parameters  # Forms login / BUTTON_LAST user parameters P_JOB_ID, P_SHPG_AGNT_NBR ... (user request 2026-12-03)
 import per_request_items  # Per Request items read by Before Header processes: warning (2026-12-05)
 import initialize_value  # Forms Initial Value kept as item / column default (user request 2026-12-14)
+import search_page     # search pages <page>01: CLEAR SEARCH, SEARCH stretched / CLEAR at the row end (2026-12-20)
 import grid_columns    # rule 3n: a region row never exceeds 12 grid columns (user request 2026-12-13)
 import sql_syntax      # SQL / PL/SQL syntax of every source without a database (user request 2026-12-16)
 import module_name     # hero title = Forms :PARAMETER.P_MODULE_NAME in page 0 item P0_MODULE_NAME (user request 2026-12-03)
@@ -119,6 +120,11 @@ def main(argv):
             sys.exit('%s: %s' % (c, sql_syntax.check(body)[0]))
         if grid_columns.check(body):
             sys.exit('%s: %s' % (c, grid_columns.check(body)[0]))
+        # search page <page>01: process CLEAR SEARCH, SEARCH button stretched beside the criteria, CLEAR apart at the
+        # end of the row (user request 2026-12-20, scripts/search_page.py)
+        body = search_page.fix(body)
+        if search_page.check(body):
+            sys.exit('%s: %s' % (c, search_page.check(body)[0]))
         body = query_only.fix(body)
         if query_only.check(body):
             sys.exit('%s: %s' % (c, query_only.check(body)[0]))

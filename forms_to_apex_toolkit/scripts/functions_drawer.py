@@ -262,22 +262,55 @@ end;"""
 ADJ_COMMENT = ('Source: Claude Code - Forms TMPLT calls the program unit ADJ_FUNS before it shows the functions menu: '
                'the page 0 DA FUNCS OPEN calls this process, which runs <PAGE_NAME>.ADJ_FUNS with the page items '
                '(scripts/functions_drawer.py, user request 2026-12-17)')
-# page 0 DA FUNCS OPEN, new code (ASCII only, < 4000 bytes)
 OPEN_OLD = ",p_attribute_01=>'apex.theme.openRegion(''FUNCS'');'"
-OPEN_JS = ('var p = $v("pFlowStepId"), m = /*ADJ_ITEMS*/, it = m[p], $f = $("#FUNCS"), '
-           'show = function (r) { r = (r || "").replace(/\\s+/g, "").toUpperCase(); '
-           'if (!/^[A-Z0-9_$#,*]*$/.test(r)) { if (window.console) { console.error("ADJ_FUNS", r); } r = "*"; } '
-           'var all = r === "*", s = "," + r + ","; '
-           '$f.find(".t-MediaList-item").each(function () { var c = ($(this).find("[data-fun]").attr("data-fun") || "").toUpperCase(); '
-           '$(this).toggleClass("cg-fun-off", !(all || s.indexOf("," + c + ",") > -1)); }); '
-           '$f.removeClass("cg-funs-wait").find(".cg-funcs-search").trigger("input"); }; '
-           'if (it === 0) { show("*"); apex.theme.openRegion("FUNCS"); } else { '
-           'if (!it) { var re = new RegExp("^P" + p + "_[A-Z0-9_$#]+$"); it = ["P0_PAGE_PK"]; '
-           '$("#wwvFlowForm [name]").each(function () { var n = this.name; if (re.test(n) && it.indexOf(n) < 0 && apex.item(n).node) { it.push(n); } }); } '
-           '$f.addClass("cg-funs-wait"); apex.theme.openRegion("FUNCS"); var sp = apex.util.showSpinner($f); '
-           'apex.server.process("ADJ_FUNS", {pageItems: it}, {dataType: "text", error: function (x, t, e) { '
-           'if (window.console) { console.error("ADJ_FUNS", t, e, x && x.responseText); }; show("*"); }}).done(show)'
-           '.always(function () { sp.remove(); }); }')
+# page 0 DA FUNCS OPEN, new code: the drawer logic is the page-load DA FUNCS ADJ (below)
+OPEN_JS = 'if (window.cgFuns) { cgFuns.open(); } else { apex.theme.openRegion("FUNCS"); }'
+# page 0 DA "FUNCS ADJ" (Page Load, ASCII only, < 3900 bytes). Speed (user report 2026-12-20, SPSS2110 slow to
+# show the functions): ADJ_FUNS is called in the background when the page is ready, so the button opens the drawer
+# with the answer already there. The answer is dropped and asked again (400 ms after the last Ajax call ends) when
+# an item ADJ_FUNS reads changes or any other Ajax call ends (FOS / IG save may change session state). A click while
+# no answer is ready waits for it with a spinner, as before. /*ADJ_ITEMS*/ = {page: [items sent]}, only the pages
+# whose package has ADJ_FUNS (fill_adj_map); any other page opens at once with every function.
+ADJ_JS = ('var p = $v("pFlowStepId"), it = (/*ADJ_ITEMS*/)[p], $f = $("#FUNCS"), x = null, t = 0, '
+          'show = function (r) { r = (r || "").replace(/\\s+/g, "").toUpperCase(); '
+          'if (!/^[A-Z0-9_$#,*]*$/.test(r)) { if (window.console) { console.error("ADJ_FUNS", r); } r = "*"; } '
+          'var all = r === "*", s = "," + r + ","; '
+          '$f.find(".t-MediaList-item").each(function () { var c = ($(this).find("[data-fun]").attr("data-fun") || "").toUpperCase(); '
+          '$(this).toggleClass("cg-fun-off", !(all || s.indexOf("," + c + ",") > -1)); }); '
+          '$f.removeClass("cg-funs-wait").find(".cg-funcs-search").trigger("input"); }, '
+          'get = function () { var q = apex.server.process("ADJ_FUNS", {pageItems: it}, {dataType: "text"}).then(null, function (j, s, e) { '
+          'if (window.console) { console.error("ADJ_FUNS", s, e, j && j.responseText); } if (x === q) { x = null; } return "*"; }); return q; }, '
+          'pre = function () { clearTimeout(t); t = setTimeout(function () { if ($.active) { pre(); } else if (!x) { x = get(); } }, 400); }; '
+          'if ($f.length && it) { if (it.length) { $(document).on("change", "#" + it.join(",#"), function () { x = null; pre(); }); } '
+          '$(document).ajaxComplete(function (e, j, o) { if (!/ADJ_FUNS/.test(o && o.data || "")) { x = null; pre(); } }); pre(); } '
+          'window.cgFuns = {open: function () { if (!it) { show("*"); apex.theme.openRegion("FUNCS"); return; } '
+          'x = x || get(); if (x.state() === "resolved") { x.done(show); apex.theme.openRegion("FUNCS"); return; } '
+          '$f.addClass("cg-funs-wait"); apex.theme.openRegion("FUNCS"); var sp = apex.util.showSpinner($f); '
+          'x.done(show).always(function () { sp.remove(); }); }};')
+ADJ_EVENT_ID = '900008000040'
+ADJ_ACTION_ID = '900009000040'
+
+
+def page0_adj_dynamic_action():
+    """wwv_flow_api calls of the page 0 DA "FUNCS ADJ" (Page Load): preloads ADJ_FUNS, defines cgFuns.open"""
+    return '\n'.join([
+        'wwv_flow_api.create_page_da_event(',
+        ' p_id=>wwv_flow_api.id(%s)' % ADJ_EVENT_ID,
+        ",p_name=>'FUNCS ADJ'",
+        ',p_event_sequence=>8',
+        ",p_bind_type=>'bind'",
+        ",p_bind_event_type=>'ready'",
+        ',p_da_event_comment=>%s' % q('Source: Claude Code - ADJ_FUNS preloaded when the page is ready, functions drawer opens at once (user report 2026-12-20, SPSS2110)'),
+        ');',
+        'wwv_flow_api.create_page_da_action(',
+        ' p_id=>wwv_flow_api.id(%s)' % ADJ_ACTION_ID,
+        ',p_event_id=>wwv_flow_api.id(%s)' % ADJ_EVENT_ID,
+        ",p_event_result=>'TRUE'",
+        ',p_action_sequence=>10',
+        ",p_execute_on_page_init=>'Y'",
+        ",p_action=>'NATIVE_JAVASCRIPT_CODE'",
+        ',p_attribute_01=>%s' % q(ADJ_JS),
+        ');'])
 
 LIST_ADJ_OLD = ("'and (not exists (select 1 from APEX_APPLICATION_PAGE_ITEMS I',\n"
                 "'where I.APPLICATION_ID = :APP_ID and I.PAGE_ID = :APP_PAGE_ID',\n"
@@ -320,6 +353,11 @@ def patch_adj_funs(ref):
         if ref.count(old) != 1:
             raise SystemExit('f345.sql: %s was not found exactly once' % what)
         ref = ref.replace(old, new)
+    # the page 0 DA FUNCS ADJ right after FUNCS SEARCH (page0_dynamic_action, inserted by build_full_app.py)
+    anchor = ',p_attribute_01=>%s\n);' % q(JS)
+    if ref.count(anchor) != 1 or 'wwv_flow_api.id(%s)' % ADJ_EVENT_ID in ref:
+        raise SystemExit('f345.sql: the page 0 DA FUNCS SEARCH was not found exactly once / FUNCS ADJ id is used')
+    ref = ref.replace(anchor, anchor + '\n' + page0_adj_dynamic_action())
     marker = 'prompt --application/shared_components/logic/application_processes/'
     i = ref.find(marker)
     if i < 0:
@@ -332,9 +370,10 @@ def patch_adj_funs(ref):
 # plsql/<FORM>/<form>_spec.sql, so the call of <PAGE_NAME>.ADJ_FUNS and the items it reads are fixed here, once:
 #   - process ADJ_FUNS: CASE :APP_PAGE_ID WHEN <page> THEN '<call>' / '*' (package without ADJ_FUNS) - no
 #     ALL_ARGUMENTS / APEX view lookup and a soft-parsed EXECUTE IMMEDIATE at run time;
-#   - DA FUNCS OPEN: {page: [items]} = only the page items ADJ_FUNS reads are sent; 0 = no ADJ_FUNS -> the drawer
-#     opens at once without a server call (most pages, as Forms shows its menu at once).
-# A page whose package is not in plsql/ keeps the run-time lookup (process fallback + all page items).
+#   - DA FUNCS ADJ: {page: [items]} = only the page items ADJ_FUNS reads are sent, only for the pages whose package
+#     has ADJ_FUNS; any other page (no ADJ_FUNS, or no package in plsql/: search pages, LOV dialogs) opens the drawer
+#     at once with every function and no server call (2026-12-20; before, a page missing from the map made the slow
+#     ALL_ARGUMENTS fallback call, which always answered '*'). The process fallback stays for direct calls.
 # ---------------------------------------------------------------------------------------------------------------------
 def _resolve(arg, page, page_items, app_items):
     if arg.startswith('APP_'):
@@ -400,11 +439,11 @@ def fill_adj_map(out, root):
         items[page] = sent
     if out.count('/*ADJ_MAP*/') != 1 or out.count('/*ADJ_ITEMS*/') != 1:
         raise SystemExit('fill_adj_map: the ADJ_FUNS markers were not found exactly once')
-    js_map = json.dumps(items, separators=(',', ':'))
+    js_map = json.dumps(dict((k, v) for k, v in items.items() if v != 0), separators=(',', ':'))
     # the process text sits in wwv_flow_string.join lines: one quoted export line per CASE line
     out = out.replace("'/*ADJ_MAP*/',\n", ''.join("%s,\n" % q(c) for c in cases), 1)
     out = out.replace('/*ADJ_ITEMS*/', js_map, 1)
     m = re.search(r",p_attribute_01=>'var p = \$v\(\"pFlowStepId\"\)[^\n]*", out)
     if not m or len(m.group(0).encode('utf-8')) > 3900:
-        raise SystemExit('fill_adj_map: the FUNCS OPEN code is missing or over 3900 bytes (%d)' % (len(m.group(0)) if m else 0))
+        raise SystemExit('fill_adj_map: the FUNCS ADJ code is missing or over 3900 bytes (%d)' % (len(m.group(0)) if m else 0))
     return out, len([c for c in items.values() if c != 0]), len([c for c in items.values() if c == 0])

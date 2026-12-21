@@ -68,15 +68,18 @@
 --                          literal mask), dates in messages by FORMS_APX.HIJRI_TEXT; ITEM_IS_READ_ONLY no longer opens MFST_DT
 --                          (CGSO$HDATE_ARB_DO, Enabled = false in Forms: always locked on the page).
 --                          Rollback: rollback/SPSS2110/v005/.
+--               2026-12-20 Claude Code 008 Speed (user report: the functions drawer is slow): ADJ_FUNS reads the BLs
+--                          of the manifest in one query (was COUNT + three EXISTS on VSSL_BLS); same result.
+--                          Rollback: rollback/SPSS2110/v007/.
 -- =============================================================================
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2110 AS
    -- 007 2026-12-15 Claude Code: links to other form pages send request CALLER_PARAMETERS (SCREEN ENTRY RESET
    --     keeps the caller parameters of the URL; scripts/screen_entry_reset.py)
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

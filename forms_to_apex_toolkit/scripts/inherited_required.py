@@ -163,12 +163,13 @@ def _lock(kind, body):
 
 
 VALIDATION = re.compile(r"wwv_flow_api\.create_page_validation\((.*?)\n\);", re.S)
-PLAIN_CONDITION = re.compile(r"^(\s|AND|OR|IN|IS|NOT|NULL|=|\(|\)|,|'+|:REQUEST|:APEX\$ROW_STATUS|:P0_PAGE_PK|SAVE|CREATE|DELETE|C|U)*$")
+PLAIN_CONDITION = re.compile(r"^(\s|AND|OR|IN|IS|NOT|NULL|=|\(|\)|,|'+|:REQUEST|:APEX\$ROW_STATUS|:P0_PAGE_PK|:P\d+_QUERY_ONLY|SAVE|CREATE|DELETE|C|U|N)*$")
 
 
 def _validated(text):
     """{(block or None, item)} of the '<BLOCK> <ITEM> REQUIRED' / '<ITEM> REQUIRED' validations whose condition is only
     the save request / row status / current record (user request 2026-12-10): the item is Value Required = Yes too.
+    :P<page>_QUERY_ONLY = 'N' is the page mode (Forms query-only call), not a business condition (SPSS5100, 2026-12-21).
     A business condition (<ITEM>_IS_REQUIRED, an item value) or a search request (EXECUTE_QUERY, ADD_BL) keeps only
     its validation: Value Required is checked on every submit."""
     out = set()

@@ -2008,6 +2008,7 @@ wwv_flow_api.create_page_branch(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000010)
 ,p_name=>'P7200_PORT_CD'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
@@ -2040,6 +2041,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000020)
 ,p_name=>'P7200_SDP_PORT_NAME'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>20
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\062C\0645\0631\0643')
@@ -2060,6 +2062,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000030)
 ,p_name=>'P7200_SHPG_AGNT_NBR'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
@@ -2092,6 +2095,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000040)
 ,p_name=>'P7200_AGNT_ARBC_NAME'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\0648\0643\064A\0644')
@@ -2112,6 +2116,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000050)
 ,p_name=>'P7200_MFST_TYPE'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
@@ -2138,6 +2143,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000060)
 ,p_name=>'P7200_MFST_NBR'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
@@ -2173,6 +2179,8 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000070)
 ,p_name=>'P7200_MFST_DT'
+,p_is_required=>true
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_source_data_type=>'DATE'
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
@@ -2198,6 +2206,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000080)
 ,p_name=>'P7200_SHIP_CD'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\0627\0644\0628\0627\062E\0640\0640\0640\0640\0640\0640\0640\0640\0640\0631\0629')
@@ -2218,6 +2227,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000090)
 ,p_name=>'P7200_L_SHP_VSSL_ARBC_NAME'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>90
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\0628\0627\062E\0631\0629')
@@ -2238,6 +2248,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000100)
 ,p_name=>'P7200_VM_ARRVL_DT'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>100
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\0648\0635\0648\0644')
@@ -2258,6 +2269,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000110)
 ,p_name=>'P7200_VM_DPTR_DT'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>110
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E \0627\0644\062A\062D\0645\064A\0644')
@@ -2354,6 +2366,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000150)
 ,p_name=>'P7200_CTRY_CD'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>150
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
@@ -2386,6 +2399,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000160)
 ,p_name=>'P7200_CRTY_ARBC_NAME'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>160
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\0628\0644\062F')
@@ -2406,6 +2420,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000170)
 ,p_name=>'P7200_FRGN_PORT_CD'
+,p_is_required=>true
 ,p_source_data_type=>'VARCHAR2'
 ,p_item_sequence=>170
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
@@ -2441,6 +2456,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000180)
 ,p_name=>'P7200_PORT_ENG_NAME'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>180
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\0627\0633\0645 \0627\0644\0645\064A\0646\0627\0621')
@@ -2461,6 +2477,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000190)
 ,p_name=>'P7200_LP_TOT_BLS'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>190
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_item_default=>'0'
@@ -2485,6 +2502,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000200)
 ,p_name=>'P7200_LP_TOT_CNTNRS'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>200
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_item_default=>'0'
@@ -2509,6 +2527,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000210)
 ,p_name=>'P7200_LP_TOT_CARS'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>210
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_item_default=>'0'
@@ -2533,6 +2552,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000220)
 ,p_name=>'P7200_LP_STRG_FEES'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>220
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_item_default=>'0'
@@ -2557,6 +2577,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000230)
 ,p_name=>'P7200_DOC_INS_NBR'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>230
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\062A\0627\0645\064A\0646 \0633\0646\062F\064A')
@@ -2580,6 +2601,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(87200004000240)
 ,p_name=>'P7200_DOC_INS_DT'
+,p_tag_attributes=>'readonly tabindex="-1" style="pointer-events:none"'
 ,p_item_sequence=>240
 ,p_item_plug_id=>wwv_flow_api.id(87200001000020)
 ,p_prompt=>unistr('\062A\0627\0631\064A\062E\0647')

@@ -82,10 +82,36 @@ def _layout(btn, options, grid):
                        ",p_button_position=>'BODY'\n" + '\n'.join(',p_grid_%s=>%s' % kv for kv in grid))
 
 
-def _buttons(body):
+# Two-row layout (user request 2026-12-21), pilot pages first; the other search pages follow once the user accepts it:
+#   row 1:  search text (column automatic, span 6), alone
+#   row 2:  SEARCH (new row, column + span automatic, stretched) | CLEAR (column 12)
+CENTERED = {'510001'}
+
+
+def _centered(body, page, search, clear):
+    item = None
+    for m in _ITEM.finditer(body):
+        b = m.group(1)
+        if "p_name=>'P%s_SEARCH'" % page in b:
+            item = m.group(0)
+        elif "'NATIVE_HIDDEN'" not in b and 'p_item_plug_id' in b:
+            return None                   # other visible criteria: keep the row layout
+    if not item:
+        return None
+    body = body.replace(item, re.sub(r"\n,p_grid_column=>\d+", '', item))
+    body = body.replace(search, _layout(search, '#DEFAULT#:t-Button--iconLeft:t-Button--stretch', [('new_row', "'Y'")]))
+    return body.replace(clear, _layout(clear, '#DEFAULT#:t-Button--iconLeft',
+                                       [('new_row', "'N'"), ('new_column', "'Y'"), ('column', '12')]))
+
+
+def _buttons(body, page=None):
     search, clear = _button(body, 'SEARCH'), _button(body, 'CLEAR')
     if not search or not clear or "p_button_position=>'BODY'" not in search + clear:
         return body
+    if page in CENTERED:
+        centered = _centered(body, page, search, clear)
+        if centered:
+            return centered
     plug = re.search(r"p_button_plug_id=>wwv_flow_api\.id\(([^)]+)\)", search).group(1)
     room = 12 - _row_used(body, plug)
     if room >= 4:                     # criteria | SEARCH (2, stretched) | ... | CLEAR (columns 11-12)
@@ -106,7 +132,7 @@ def fix(text):
         head, page, body, tail = m.groups()
         if not _is_search(body):
             return m.group(0)
-        body = _buttons(body)
+        body = _buttons(body, page)
         if "p_process_name=>'%s'" % NAME not in body:
             body = body + '\n' + _process(page)
         return head + body + tail
@@ -128,6 +154,8 @@ def check(text):
         search, clear = _button(body, 'SEARCH'), _button(body, 'CLEAR')
         if search and 't-Button--stretch' not in search:
             problems.append('search page %s: button SEARCH not stretched (search_page.fix)' % page)
-        if clear and 'p_grid_column=>11' not in clear:
+        if clear and page in CENTERED and 'p_grid_column=>12' not in clear:
+            problems.append('search page %s: button CLEAR not in column 12 (search_page.fix)' % page)
+        if clear and page not in CENTERED and 'p_grid_column=>11' not in clear:
             problems.append('search page %s: button CLEAR not at the end of the row (search_page.fix)' % page)
     return problems

@@ -2477,6 +2477,7 @@ wwv_flow_api.create_page_branch(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000010)
 ,p_name=>'P5100_PORT_CD'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_api.id(85100001000020)
@@ -2555,6 +2556,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000040)
 ,p_name=>'P5100_SHPG_AGNT_NBR'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_api.id(85100001000020)
@@ -2608,6 +2610,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000060)
 ,p_name=>'P5100_DO_NBR'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>60
 ,p_item_plug_id=>wwv_flow_api.id(85100001000020)
@@ -2634,6 +2637,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000070)
 ,p_name=>'P5100_DO_ISS_DT'
+,p_is_required=>true
 ,p_source_data_type=>'DATE'
 ,p_item_sequence=>70
 ,p_item_plug_id=>wwv_flow_api.id(85100001000020)
@@ -2664,6 +2668,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000080)
 ,p_name=>'P5100_MFST_PORT_CD'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>80
 ,p_item_plug_id=>wwv_flow_api.id(85100001000040)
@@ -2873,6 +2878,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000160)
 ,p_name=>'P5100_MFST_NBR'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>160
 ,p_item_plug_id=>wwv_flow_api.id(85100001000050)
@@ -2908,6 +2914,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000170)
 ,p_name=>'P5100_MFST_DT'
+,p_is_required=>true
 ,p_source_data_type=>'DATE'
 ,p_item_sequence=>170
 ,p_item_plug_id=>wwv_flow_api.id(85100001000050)
@@ -3039,6 +3046,7 @@ wwv_flow_api.create_page_item(
 wwv_flow_api.create_page_item(
  p_id=>wwv_flow_api.id(85100004000230)
 ,p_name=>'P5100_OWNER_NBR'
+,p_is_required=>true
 ,p_source_data_type=>'NUMBER'
 ,p_item_sequence=>230
 ,p_item_plug_id=>wwv_flow_api.id(85100001000050)

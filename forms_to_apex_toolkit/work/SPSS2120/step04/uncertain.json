@@ -10,7 +10,6 @@
  "NATIVE_CHECKBOX (Checkbox Group) page item on a shared LOV, p_attribute_01 = 1 column (not in f345)",
  "NATIVE_CLOSE_WINDOW process with a success message (shown by the DIALOG CLOSED DA of page 2120)",
  "NATIVE_CONFIRM with the text in p_attribute_01 (as page 1125); &P2110_CONFIRM_372. substitution in it",
- "NATIVE_RADIOGROUP with an inline STATIC2 LOV, p_attribute_01 (columns) / 02 (page action NONE) - no radio group in f345 / f202604",
  "NATIVE_SET_VALUE attributes 01 / 02 / 05 / 09 (not in f345; as IMPR1110)",
  "NATIVE_SUBMIT_PAGE attributes 01 / 02 (f202604 shows the same pair for DELETE)",
  "OPEN_DIALOG: APEX_PAGE.GET_URL of a modal page returns javascript:apex.navigation.dialog(...); apex.navigation.redirect runs a javascript: URL",

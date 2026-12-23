@@ -18,6 +18,10 @@
 -- Version     : 005 (2026-12-10) Review (rule 3m): VSSL_BLS PRE-DELETE penalty list date by FORMS_APX.HIJRI_TEXT (no
    -- 006 2026-12-15 Claude Code: links to other form pages send request CALLER_PARAMETERS (SCREEN ENTRY RESET
    --     keeps the caller parameters of the URL; scripts/screen_entry_reset.py)
+   -- 007 2026-12-23 Claude Code: Forms SPSS2120 v19 - PU VALIDATE_HAWKMA replaced by HAWKMA.IS_HAWKAMA_CNTNR_COMPLT
+   --     over the BL's containers (POST-QUERY SUSP_GOV_FLAG / BILL_TYPE: 3 / 5 = مسافنة; PRE-INSERT, PRE-UPDATE (new
+   --     P_STRG_LOC_CD) and EXEC_FUNS refuse 'لا يمكن إتمام الخدمة البوليصة تحت الإجراء الجمركي'; no more
+   --     HAWKMA.ADD_HAWKMA_BLS_CNTNRS). 006 in rollback/SPSS2120/v006/
 --               literal mask); V_PKG_VERSION / _QC / _DEV aligned. 004 in rollback/SPSS2120/v004/
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK VSSL_MFSTS -> BLOCK VSSL_BLS -> BLOCK VSSL_CNTNRS
@@ -49,7 +53,7 @@
 --               VSSL_BL_ITEMS, BL_OWNERS; UPDATE on MFST_FRAMES, SEA_DLVY_ITEMS, BA_STRG_REQ_ITEMS; DELETE on
 --               VSSL_CNTNR_INSPCTS; EXECUTE on ACTIVITY_DB, HIJDATE_DB, STR_DB, DB_JOURNAL, SEA_SHPMT, GNRL, HAWKMA.
 --               TODO: MISSING SOURCE SEA_SHPMT (CHK_AGNT_IS_ACTV, CHK_CNTNR_MRK_ENTRY, UPDATE_BL_DLVY_OWNER, ENABLE_MAFAME,
---               DISABLE_MAFAME), HAWKMA.ADD_HAWKMA_BLS_CNTNRS, GNRL.GET_CUSTOMS_SETTING (signatures from the Forms calls).
+--               DISABLE_MAFAME), HAWKMA.IS_HAWKAMA_CNTNR_COMPLT, GNRL.GET_CUSTOMS_SETTING (signatures from the Forms calls).
 -- History     : 2026-11-30 Claude Code 001 Initial migration (step 02, phase 1)
 --               2026-11-30 Claude Code 002 Phase 2: ADJ_FUNS, CHECK_FUNCTION, CALL_FUNCTION, EXEC_FUNS, CHOSEN_DIALOG,
 --                          FUNCTION_MODE, BLS_FUNCTION, CNTNRS_FUNCTION, DECOMP_START / DECOMP_NEXT,
@@ -66,15 +70,15 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2120 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '006';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;
 
    V_PACKAGE_NAME      VARCHAR2 (50) := 'SPSS2120';
-   V_LAST_MODIFY_DT    VARCHAR2 (10) := '15-12-2026';
+   V_LAST_MODIFY_DT    VARCHAR2 (10) := '23-12-2026';
    V_MODIFIED_BY       VARCHAR2 (50) := 'Claude Code';
    V_INFO              VARCHAR2 (500)
       :=    'PACKAGE NAME :  '
@@ -481,10 +485,10 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2120 AS
        RETURN VARCHAR2;
 
     -- Source: VSSL_BLS.PRE-INSERT (P_PORT_TYPE 2 FTF, DEST_PORT_CD, frame counts by PNLTY_STA, contractor 18-406,
-    --         FRGN_PORT_TYPE_CD 1, new BL_OWNERS row, BL_SEQ MAX + 1, SHPMT_TYPE_CD 9 for export, HAWKMA, activity
+    --         FRGN_PORT_TYPE_CD 1, new BL_OWNERS row, BL_SEQ MAX + 1, SHPMT_TYPE_CD 9 for export, HAWKMA refusal (v19), activity
     --         18-4-1, ENABLE_MAFAME) + PNLTY_STA.WHEN-VALIDATE-ITEM (PNLTY_STA 2 -> BL_STA_CD 11, else 1)
-    -- APEX  : Process "VSSL_BLS PRE-INSERT" (After Submit, request CREATE, before Process form). P_MESSAGE = the
-    --         information text of HAWKMA (shown as the success message).
+    -- APEX  : Process "VSSL_BLS PRE-INSERT" (After Submit, request CREATE, before Process form). P_MESSAGE stays empty
+    --         since Forms v19 (the HAWKMA information text became a refusal).
     PROCEDURE VSSL_BLS_PRE_INSERT (P_PAGE_PK          IN     VARCHAR2,
                                    P_SHPG_AGNT_NBR    IN     NUMBER,
                                    P_PNLTY_STA        IN     NUMBER,
@@ -505,7 +509,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2120 AS
                                    SSO_APP_USER       IN     VARCHAR2,
                                    P_GLOBAL_V_WS_ID   IN     VARCHAR2);
 
-    -- Source: VSSL_BLS.PRE-UPDATE (contractor 18-406, ENABLE_MAFAME, PNLTY_STA changes and the frame counts, new owner,
+    -- Source: VSSL_BLS.PRE-UPDATE (contractor 18-406, HAWKMA refusal (v19), ENABLE_MAFAME, PNLTY_STA changes and the frame counts, new owner,
     --         activity 18-4-2; the CHOSEN_FUN / GLOBAL.BL_UNLD_DT / BL_CRRCT branches are phase 2) +
     --         PNLTY_STA.WHEN-VALIDATE-ITEM (a changed PNLTY_STA: 2 -> BL_STA_CD 11, else 1)
     -- APEX  : Process "VSSL_BLS PRE-UPDATE" (request SAVE). P_MESSAGE = information text (frame counts changed).
@@ -515,6 +519,7 @@ CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2120 AS
                                    P_SHPG_AGNT_NBR    IN     NUMBER,
                                    P_PNLTY_STA        IN     NUMBER,
                                    P_PORT_CNTRCTR_CD  IN     VARCHAR2,
+                                   P_STRG_LOC_CD      IN     NUMBER,
                                    P_OWNR_NM          IN     VARCHAR2,
                                    P_IMPR_NBR         IN     NUMBER,
                                    P_OWNER_NBR        IN OUT NUMBER,

@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2120   (matches spss2120_spec.sql - f345 standard)
--- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 006 (phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID; 005: review 2026-12-10)
+-- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 007 (Forms v19 2026-12-23; phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID; 005: review 2026-12-10)
 -- Author      : Claude Code     Created: 2026-11-30   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -42,8 +42,6 @@ AS
     c_msg_pnlty_to_normal   CONSTANT VARCHAR2(300) := 'لا يمكن تحويل بوليصة تم تسجيلها زيادة أو نقص إلى بوليصة عادية';
     c_msg_frame_excess      CONSTANT VARCHAR2(300) := 'سوف يتم تعديل عدد البوالص الزيادة المسجلة بالهيكل';
     c_msg_frame_shortage    CONSTANT VARCHAR2(300) := 'سوف يتم تعديل عدد البوالص النقص المسجلة بالهيكل';
-    c_msg_hawkma_1          CONSTANT VARCHAR2(200) := 'تم احالة البوليصة رقم ';
-    c_msg_hawkma_2          CONSTANT VARCHAR2(200) := 'لحوكمة فك لااشتباه لورود تعليمة عليها';
     c_msg_unld_days         CONSTANT VARCHAR2(300) :=
         'لا يمكن أن يكون تاريخ تفريغ البوليصة أكبر من أو أقل من تاريخ تفريغ المانفيست بأكثر من ';
     c_msg_penalties         CONSTANT VARCHAR2(300) := 'توجد الغرامات التالية على تلك البوليصة , ولا يمكن خذفها';
@@ -102,8 +100,7 @@ AS
     c_msg_not_converted CONSTANT VARCHAR2(200) := ' لم يتم تحويلها إلى APEX بعد';                 -- APEX only
     c_msg_module_unknown CONSTANT VARCHAR2(200) := 'الشاشة المطلوبة غير معرفة داخل نظام الأمن او انها غير فعالة';
     c_msg_ard_setting  CONSTANT VARCHAR2(200) := 'إعداد خادم التقارير غير معرف: ';               -- APEX only
-    c_msg_hawkma       CONSTANT VARCHAR2(300) := 'تم احالة البوليصة لحوكمة فك لااشتباه لورود تعليمة عليها'
-                                                 || 'يمكن استكمال الاجراءات بعد الانتهاء من الحوكمة';
+    c_msg_hawkma       CONSTANT VARCHAR2(300) := 'لا يمكن إتمام الخدمة ' || 'البوليصة تحت الإجراء الجمركي';  -- Forms v19
     c_msg_cleared      CONSTANT VARCHAR2(200) := 'لا يمكن التعديل البيان مفسوح';
     c_page_bls         CONSTANT NUMBER := 212002;
     c_page_cntnrs      CONSTANT NUMBER := 212003;
@@ -835,20 +832,36 @@ AS
     -- BLOCK VSSL_BLS  -  private helpers
     -- =========================================================================
 
-    -- PU VALIDATE_HAWKMA: the BL waits for a governance (HAWKMA) X-ray result of SAS_BLS without an opposite result
-    FUNCTION validate_hawkma (p_mfst IN vssl_mfsts%ROWTYPE, p_bl_seq IN NUMBER) RETURN NUMBER
+    -- Forms v19 (PU VALIDATE_HAWKMA removed): HAWKMA.IS_HAWKAMA_CNTNR_COMPLT of the containers of the BL's items, cursor
+    -- GET_BLS_CNTNR_DATA / GET_BLS_CNTNRE_DATA (import manifests only: VSSL_BLS.MFST_TYPE = 1).
+    -- p_last_row = 1 (POST-QUERY, cursor joined to VSSL_CNTNRS): the value of the last row (the loop overwrites the flag),
+    --                NULL without a row;
+    -- p_last_row = 0 (PRE-INSERT / PRE-UPDATE / EXEC_FUNS): 1 at the first container returning 1 (RAISE), else 0.
+    FUNCTION bl_containers_hawkma (p_mfst IN vssl_mfsts%ROWTYPE, p_bl_seq IN NUMBER, p_last_row IN NUMBER) RETURN NUMBER
     IS
-        v_cnt  NUMBER;
-        v_rslt NUMBER;
+        v_ret NUMBER;
     BEGIN
-        SELECT COUNT(*), COUNT(CASE WHEN NVL(xpr.opposite_result, 0) <> 1 THEN 1 END)
-          INTO v_cnt, v_rslt
-          FROM xray_pending_results xpr
-         WHERE xpr.port_cd = p_mfst.port_cd AND xpr.mfst_type = p_mfst.mfst_type AND xpr.mfst_nbr = p_mfst.mfst_nbr
-           AND xpr.mfst_dt = p_mfst.mfst_dt AND xpr.bl_seq = p_bl_seq AND xpr.inst_flag = 1
-           AND NVL(xpr.is_hawkma, 0) = 1 AND xpr.create_by_user = 'SAS_BLS';
-        RETURN CASE WHEN v_cnt > 0 AND v_rslt > 0 THEN 1 ELSE 0 END;
-    END validate_hawkma;
+        FOR rec IN (SELECT vbi.port_cd, vbi.mfst_type, vbi.mfst_nbr, vbi.mfst_dt, vbi.bl_seq, vbi.cntnr_seq
+                      FROM vssl_bls vb, vssl_bl_items vbi
+                     WHERE vb.port_cd = vbi.port_cd AND vb.mfst_type = vbi.mfst_type AND vb.mfst_nbr = vbi.mfst_nbr
+                       AND vb.mfst_dt = vbi.mfst_dt AND vb.bl_seq = vbi.bl_seq AND vb.mfst_type = 1
+                       AND vb.port_cd = p_mfst.port_cd AND vb.mfst_type = p_mfst.mfst_type
+                       AND vb.mfst_nbr = p_mfst.mfst_nbr AND vb.mfst_dt = p_mfst.mfst_dt
+                       AND vb.bl_seq = bl_containers_hawkma.p_bl_seq
+                       AND (bl_containers_hawkma.p_last_row = 0
+                            OR EXISTS (SELECT 1 FROM vssl_cntnrs vc
+                                        WHERE vc.port_cd = vbi.port_cd AND vc.mfst_type = vbi.mfst_type
+                                          AND vc.mfst_nbr = vbi.mfst_nbr AND vc.mfst_dt = vbi.mfst_dt
+                                          AND vc.cntnr_seq = vbi.cntnr_seq)))
+        LOOP
+            v_ret := hawkma.is_hawkama_cntnr_complt(rec.port_cd, rec.mfst_nbr, rec.mfst_type, rec.mfst_dt, rec.cntnr_seq,
+                                                    rec.bl_seq);
+            IF p_last_row = 0 AND v_ret = 1 THEN
+                RETURN 1;
+            END IF;
+        END LOOP;
+        RETURN CASE WHEN p_last_row = 1 THEN v_ret ELSE 0 END;
+    END bl_containers_hawkma;
 
     -- PU GET_BL_DCLTN / GET_BL_DCLTN_STATS: the (statistical) declaration of the BL's delivery order, 0 when none
     FUNCTION delivery_declaration (p_mfst         IN vssl_mfsts%ROWTYPE,
@@ -1073,9 +1086,9 @@ AS
         -- WAKEEL CR_7481: governance (HAWKMA) BLs of the deposit / transshipment yards
         P_SUSP_GOV_FLAG := 2;
         IF customs_setting('HAWKMA_BLS', 21) = 1 AND P_STRG_LOC_CD IN (1, 2, 3, 5) THEN
-            IF validate_hawkma(v_mfst, P_BL_SEQ) = 1 THEN
+            IF bl_containers_hawkma(v_mfst, P_BL_SEQ, 1) = 1 THEN      -- Forms v19: 3 / 5 = مسافنة, else مناطق ايداع
                 P_SUSP_GOV_FLAG := 1;
-                P_BILL_TYPE := CASE WHEN P_STRG_LOC_CD IN (1, 2) THEN c_msg_bill_transship ELSE c_msg_bill_deposit END;
+                P_BILL_TYPE := CASE WHEN P_STRG_LOC_CD IN (3, 5) THEN c_msg_bill_transship ELSE c_msg_bill_deposit END;
             END IF;
         END IF;
         IF v_mfst.mfst_type = 1 THEN
@@ -1922,7 +1935,6 @@ AS
         v_mfst  vssl_mfsts%ROWTYPE := manifest(P_PAGE_PK);
         v_frame mfst_frames%ROWTYPE;
         v_count NUMBER;
-        v_ret   NUMBER;
     BEGIN
         IF P_PORT_TYPE = 2 THEN
             FORMS_APX.FORM_TRIGGER_FAILURE('ليس لديك صلاحية الادخال ');   -- ON-ERROR FRM-40508 text
@@ -1961,13 +1973,10 @@ AS
         END IF;
         -- PNLTY_STA.WHEN-VALIDATE-ITEM (fires when the user picks a value; the default 0 keeps BL_STA_CD 1)
         P_BL_STA_CD := CASE WHEN P_PNLTY_STA = 2 THEN 11 ELSE 1 END;
-        -- WAKEEL CR_7481: governance (HAWKMA) of the BL
-        IF customs_setting('HAWKMA_BLS', 21) = 1 AND P_STRG_LOC_CD IN (1, 2, 3, 5) THEN
-            v_ret := hawkma.add_hawkma_bls_cntnrs(v_mfst.port_cd, 1, v_mfst.mfst_nbr, v_mfst.mfst_type, v_mfst.mfst_dt,
-                                                  NULL, NULL, P_BL_SEQ, P_BL_NBR);
-            IF v_ret = 1 THEN
-                P_MESSAGE := c_msg_hawkma_1 || ')' || P_BL_SEQ || '(' || c_msg_hawkma_2;   -- INFORMATION
-            END IF;
+        -- WAKEEL CR_7481 (Forms v19): a container of the BL under the customs procedure (HAWKMA) stops the save
+        IF customs_setting('HAWKMA_BLS', 21) = 1 AND P_STRG_LOC_CD IN (1, 2, 3, 5)
+           AND bl_containers_hawkma(v_mfst, P_BL_SEQ, 0) = 1 THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_hawkma);
         END IF;
         add_activity(c_subject_bl, 1, manifest_key(v_mfst) || '!' || P_BL_SEQ, P_CURR_PORT_CD, SSO_APP_USER,
                      P_GLOBAL_V_WS_ID);
@@ -1980,6 +1989,7 @@ AS
                                    P_SHPG_AGNT_NBR    IN     NUMBER,
                                    P_PNLTY_STA        IN     NUMBER,
                                    P_PORT_CNTRCTR_CD  IN     VARCHAR2,
+                                   P_STRG_LOC_CD      IN     NUMBER,
                                    P_OWNR_NM          IN     VARCHAR2,
                                    P_IMPR_NBR         IN     NUMBER,
                                    P_OWNER_NBR        IN OUT NUMBER,
@@ -2002,6 +2012,11 @@ AS
     BEGIN
         IF P_PORT_CNTRCTR_CD IS NULL THEN
             FORMS_APX.DISPLAY_ARABIC_ERROR(18, 406);
+        END IF;
+        -- WAKEEL CR_7481 (Forms v19): a container of the BL under the customs procedure (HAWKMA) stops the save
+        IF customs_setting('HAWKMA_BLS', 21) = 1 AND P_STRG_LOC_CD IN (1, 2, 3, 5)
+           AND bl_containers_hawkma(v_mfst, P_BL_SEQ, 0) = 1 THEN
+            FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_hawkma);
         END IF;
         enable_mafame(v_mfst);
         -- GET_ITEM_PROPERTY('VSSL_BLS.PNLTY_STA', DATABASE_VALUE)
@@ -4427,9 +4442,9 @@ AS
     IS
         v_n NUMBER;
     BEGIN
-        -- WAKEEL CR_7481: a BL in the yard waiting for a governance X-ray result
+        -- WAKEEL CR_7481 (Forms v19): a container of the BL under the customs procedure (HAWKMA)
         IF c.bl.bl_seq IS NOT NULL AND customs_setting('HAWKMA_BLS', 21) = 1 AND c.bl.strg_loc_cd IN (1, 2, 3, 5)
-           AND c.port_type IN (1, 2) AND validate_hawkma(c.mfst, c.bl.bl_seq) = 1 THEN
+           AND c.port_type IN (1, 2) AND bl_containers_hawkma(c.mfst, c.bl.bl_seq, 0) = 1 THEN
             FORMS_APX.FORM_TRIGGER_FAILURE(c_msg_hawkma);
         END IF;
         IF c.code IN ('CRCT_BL_WT', 'CRCT_BL_NBR', 'SUP_CHNG_BL_SHPMT_GNRL_DESC', 'SUP_CHNG_OWNR_NM', 'SUP_CHNG_BL_UNLD_DT',

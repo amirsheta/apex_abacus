@@ -121,7 +121,11 @@ DESIGNER_T = {'ON-ERROR': 'CGTE$CHECK_CONSTRAINT_VIO -> Text Messages (spec 11) 
               'WHEN-MOUSE-DOWN': 'OLB mouse handling', 'POST-DATABASE-COMMIT': 'APEX commits at the end of the request (no COMMIT in code)'}
 CALENDAR = ('intrface.Disp_Calendar', 'intrface.Disp_date_con')
 
+MFST_ROUTES_WHY = ('Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, '
+                   'no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23)')
 def classify_trigger(owner, item, tn, text):
+    if owner == 'MFST_ROUTES':
+        return DROP(MFST_ROUTES_WHY)
     if owner in FRAME:
         return DROP('OLB frame trigger (toolbar / side menu / title / EDI ticker -> f345 page 0)')
     if tn in DESIGNER_T:
@@ -241,7 +245,9 @@ for b in fm.findall(NS + 'Block'):
                 break
         if not hit and n == 'L_DCLTN_ST_DCLTN_STA_DESC':
             hit = ('PAGE_ITEM', 'P212002_DCLTN_STA_DESC', 212002)
-        if hit:
+        if b.get('Name') == 'MFST_ROUTES':
+            add('ITEM', '%s.%s' % (b.get('Name'), n), *DROP(MFST_ROUTES_WHY))
+        elif hit:
             add('ITEM', '%s.%s' % (b.get('Name'), n), hit[0], hit[1], hit[2], None, 'MAPPED', '')
         elif it.get('ItemType') == 'Push Button' or n.endswith(('_BUT', '_LOV', '_BTN')):
             add('ITEM', '%s.%s' % (b.get('Name'), n), *DROP('LOV / function button: Popup LOV of the item, or a phase 2 function'))

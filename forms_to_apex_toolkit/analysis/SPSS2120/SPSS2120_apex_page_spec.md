@@ -2,7 +2,7 @@
 
 - **Form:** SPSS2120 (Designer module) – تفاصيل المانفيست: manifest header `VSSL_MFSTS` (query only), details `VSSL_BLS`
   (البوالص), `VSSL_CNTNRS` (الحاويات), `VSSL_BL_ITEMS` (الأصناف), `BL_OWNER` (المالك, table BL_OWNERS)
-- **Application:** **203530** (SPSS, built from f345); page group `SPSS` (SPSS1100 export); reuses `LOV_SD_PORTS`, `LOV_COUNTRIES`, `LOV_IMPR`, `LOV_PORT_CONTRACTORS`, `LOV_MFST_TYPES`, `LOV_MFST_STATUS`, `LOV_EDI_STAUS_CODES`; creates 26 LOVs,
+- **Application:** **203530** (SPSS, built from f345); page group `SPSS` (SPSS1100 export); reuses `LOV_SD_PORTS`, `LOV_COUNTRIES`, `LOV_IMPR`, `LOV_PORT_CONTRACTORS`, `LOV_MFST_TYPES`, `LOV_MFST_STATUS`, `LOV_EDI_STAUS_CODES`; creates 27 LOVs,
   21 Text Messages and 5 application items (§6, §11, §13)
 - **Package:** `SPSS2120` **002** (`plsql/SPSS2120/`; 001 = phase 1 in `rollback/SPSS2120/v001/`), logic report
   `analysis/SPSS2120/SPSS2120_logic_extraction.md`; `LOV_APX` **010** (009: 7 new functions, `LOV_SEA_FRGN_PORTS` renamed
@@ -39,6 +39,8 @@
 | 21 | Functions that need data entered in the record run from the dialog in their mode with their own button: BL_DECOMP (DECOMP_BLS, then one round per new BL with a Checkbox Group of the items – collection `COLLECTION_BL_DECOMP`), CD_04453 (X-ray reason items of the BL / container), TRNFR_BL_TO_ANTHR_MFST / RE_EXPORT_PAYMENT (Popup LOV `LOV_OPEN_MANIFESTS` in place of LOV form LOV_VSSL_MFSTS; RE_EXPORT without a manifest = «للتسديد فقط», the second CONFIRM of the form), CD50 / CD55 (group of items from the new item: Checkbox Group of containers / chassis count), FORCE_SAVE_CNTNR (the save skips CHK_CNTNR_MRK_ENTRY, 18-5-21). CRRCT_CNTNR / CD40_CRCT_BL_UNLD_DT open the record for their correction (`:GLOBAL.CRRCT_CNTNR` 1 / 2, `:GLOBAL.BL_UNLD_DT`) | CALL_FORM of multi-select LOV forms |
 | 22 | Display lists: CD10 → **9006** LOV_CNTNR_BLS, CD30 → **9007** LOV_BL_CNTNRS, SHOW_BL_INSTS → **9008** LOV_BL_INSTS (new read-only dialogs, as 9002 – 9005), CD60_DSP_OWNR_BLS / _CNTNRS → **9003** LOV_VSSL_BLS with `P_OWNER_NBR`; modules CD45_OPEN_JRNLS_FRM / OPEN_BL_ACTNS_FRM = the page named like the module (message when not converted); ISSUE / PRINT_SHORT_CERTFY: VSSL_BL_SHORTAGES row, then the ARD report of the module (report TODO) | TMPLT EXECUTE_FUNCTION |
 | 23 | The data a function changes in the record and commits (BL_STG_CD, BL_STA_CD, CNTNR_STA_CD) also runs the block PRE-UPDATE of that commit: contractor 18-406, MAFAME, activity 18-4-2 / 18-5-2 (`bl_function_commit` / `cntnr_function_commit`); CRRCT_BL logs 18-4-5 in place of 18-4-2 (`:GLOBAL.BL_CRRCT`) | Forms COMMIT of a changed record |
+| 24 | **Forms v19 (XML updated 2026-12-23)**: CG$TAB_1 pages 4 / 5 swapped in the form (tab 4 = المشتري, shown for types 3 / 5 by DISABLE_PTROL; tab 5 = نوع البيان, hidden for type 4) and tab 1 is «بلد الشحن»; HAWKMA: PU VALIDATE_HAWKMA gone, HAWKMA.IS_HAWKAMA_CNTNR_COMPLT per container of the BL items (POST-QUERY flag / BILL_TYPE 3 / 5 = مسافنة; PRE-INSERT, PRE-UPDATE, EXEC_FUNS refuse «لا يمكن إتمام الخدمة البوليصة تحت الإجراء الجمركي»); ENDORSEMENT list from CG_REF_CODES ENDORSEMENT_STATS (`LOV_ENDORSEMENT_STATS`); version badge 19 (form_version.py override removed). Package SPSS2120 007 | Forms v19 diff |
+| 25 | **Open (v19)**: new block **MFST_ROUTES** (query-only, canvas CG$PAGE_2 in the Designer window WINDOW, no relation, no GO_BLOCK / button) – not converted until the user decides; **BL_OWNER.OWNER_NBR** is enterable on insert in v19 (KEY-NEXT-ITEM re-queries that owner, PRE-INSERT still numbers it) – dialog 212005 keeps it display only (the grid row link is the APEX way to open an owner) | Forms v19 diff |
 
 ## 1. Page type decision per block
 
@@ -81,7 +83,7 @@
 | الأصناف (VSSL_BL_ITEMS) | CG_M_TAB_1 | read-only IG, link column → 212004 | `:P2120_MFST_TYPE NOT IN (3, 5)` |
 | المالك (BL_OWNER) | CG_M_TAB_1 | read-only IG, link column → 212005 | `:P2120_MFST_TYPE NOT IN (3, 5)` |
 
-**VSSL_BLS** – SPSS2120.VSSL_BLS (tab page CG$M_TAB_1_PAGE_1; single-record block - list + dialog 212002; hidden for type 5 - SETUP_MNSFT_TYPE). Page Items to Submit: `P2120_PORT_CD,P2120_MFST_TYPE,P2120_MFST_NBR,P2120_MFST_DT`. Columns: ROW_ID, BL_SEQ (المسلسل), BL_NBR (الرقم الأصلي), VB_TYPE_NAME (نوعها), SHPG_AGNT_NBR (وكيل الشحن), AGNT_ARBC_NAME (اسم الوكيل), OWNR_NM (المالك), BL_SHPMT_GNRL_DESC (الوصف), SHPMT_TYPE_NAME (نوع الارسالية), BL_TOT_ITEMS (عدد الأصناف), BL_CNTNRS_QTY (عدد الحاويات), BL_TOT_KG_WGT (الوزن), PNLTY_STA_NAME (نقص / زيادة), BL_STG_NAME (المرحلة), BL_STA_NAME (الحالة).
+**VSSL_BLS** – SPSS2120.VSSL_BLS (tab page CG$M_TAB_1_PAGE_1; single-record block - list + dialog 212002; hidden for type 5 - SETUP_MNSFT_TYPE). Page Items to Submit: `P2120_PORT_CD,P2120_MFST_TYPE,P2120_MFST_NBR,P2120_MFST_DT`. Columns: ROW_ID, BL_SEQ (المسلسل), BL_NBR (الرقم الأصلي), VB_TYPE_NAME (نوعها), SHPG_AGNT_NBR (وكيل الشحن), AGNT_ARBC_NAME (اسم الوكيل), OWNR_NM (المالك), BL_SHPMT_GNRL_DESC (الوصف), SHPMT_TYPE_NAME (نوع الارسالية), BL_TOT_ITEMS (عدد الأصناف بالبوليصة), BL_CNTNRS_QTY (عدد الحاويات للبوليصة), BL_TOT_KG_WGT (اجمالي وزن البوليصة), PNLTY_STA_NAME (نقص / زيادة), BL_STG_NAME (المرحلة), BL_STA_NAME (الحالة).
 
 ```sql
 -- block VSSL_BLS of the manifest (copy-value-from VSSL_MFSTS), ORDER BY BL_SEQ; POST-QUERY names.
@@ -160,7 +162,7 @@ Read-only IG `VSSL_MFSTS_SEARCH`, link `MFST_NBR` → page 2120 with `P0_PAGE_PK
 
 ```sql
 -- one search text over every shown column; every row while the search text is empty (user request 2026-11-26).
--- Block VSSL_MFSTS WHERE: MFST_TYPE of the menu, MFST_STG_CD <> 1 (P_MOSAFANEH: see SPSS2120.PRE_QUERY); LOV form
+-- Block VSSL_MFSTS WHERE: MFST_TYPE of the menu, MFST_STG_CD <> 1, P_MOSAFANEH (as SPSS2120.PRE_QUERY); LOV form
 -- LOV_VSSL_MFSTS of SHOW_MFST_LOV (ORDER BY MFST_DT DESC, MFST_NBR DESC).
 -- No ORDER BY and no grid sorting: the sort over every manifest took too long (user request 2026-11-30, SPSS2110).
 SELECT x.*
@@ -170,6 +172,10 @@ SELECT x.*
           FROM vssl_mfsts vm, shpg_agnts shag, ships shp, cg_ref_codes stg
          WHERE vm.mfst_type = NVL(:P_MFST_TYPE, vm.mfst_type)
            AND vm.mfst_stg_cd <> 1
+           -- same filters as page 2120 (SPSS2120.PRE_QUERY, 2026-12-23): block WHERE P_MOSAFANEH (Forms subquery
+           -- kept as written) and SHOW_MFST_LOV VALIDE_REC (customs user 2 not stage 1, agent 3 not 1 / 4 / 6)
+           AND (NVL(:P_MOSAFANEH, 0) = 0 OR EXISTS (SELECT 1 FROM vssl_bls vb WHERE vb.strg_loc_cd = 3))
+           AND NOT (NVL(:V_USR_TYPE, 0) = 3 AND vm.mfst_stg_cd IN (4, 6))
            AND shag.shpg_agnt_nbr (+) = vm.shpg_agnt_nbr
            AND shp.port_cd (+) = vm.port_cd AND shp.ship_cd (+) = vm.ship_cd
            AND stg.rv_domain (+) = 'MFST_STATUS' AND stg.rv_low_value (+) = TO_CHAR(vm.mfst_stg_cd)) x
@@ -186,11 +192,11 @@ SELECT x.*
 | 212002 | المانفيست (VSSL_MFSTS) | Static: manifest keys of the row | always |
 | 212002 | البوالص (VSSL_BLS) | Form on VSSL_BLS, ROWID, i:u:d | always |
 | 212002 | تفاصيل البوليصة (CG_TAB_1; Forms canvas CG$TAB_1) | Tabs Container, simple tabs | always |
-| 212002 | مينـاء الشحن (CG_TAB_PAGE_1; Forms tab page CG$TAB_PAGE_1) | Static tab page, Blank with Attributes | always |
+| 212002 | بلد الشحن (CG_TAB_PAGE_1; Forms tab page CG$TAB_PAGE_1) | Static tab page, Blank with Attributes | always |
 | 212002 | اجمالي وزن البوليصة (CG_TAB_PAGE_2; Forms tab page CG$TAB_PAGE_2) | Static tab page, Blank with Attributes | `:P212002_MFST_TYPE <> 3` |
 | 212002 | تاريخ التفريغ (CG_TAB_PAGE_3; Forms tab page CG$TAB_PAGE_3) | Static tab page, Blank with Attributes | always |
-| 212002 | نـوع البيان (CG_TAB_PAGE_4; Forms tab page CG$TAB_PAGE_4) | Static tab page, Blank with Attributes | `:P212002_MFST_TYPE IN (3, 5)` |
-| 212002 | المشتري (CG_TAB_PAGE_5; Forms tab page CG$TAB_PAGE_5) | Static tab page, Blank with Attributes | `:P212002_MFST_TYPE <> 4` |
+| 212002 | المشتري (CG_TAB_PAGE_4; Forms tab page CG$TAB_PAGE_4) | Static tab page, Blank with Attributes | `:P212002_MFST_TYPE IN (3, 5)` |
+| 212002 | نـوع البيان (CG_TAB_PAGE_5; Forms tab page CG$TAB_PAGE_5) | Static tab page, Blank with Attributes | `:P212002_MFST_TYPE <> 4` |
 | 212003 | الحاويات (CTRL_BLK) | Static hero: CREATE / SAVE / DELETE / CANCEL | always |
 | 212003 | المانفيست (VSSL_MFSTS) | Static: manifest keys of the row | always |
 | 212003 | الحاويات (VSSL_CNTNRS) | Form on VSSL_CNTNRS, ROWID, i:u:d | always |
@@ -217,7 +223,7 @@ SELECT x.*
 | P2120_SHIP_CD | VSSL_MFSTS | DISPLAY_ONLY | الباخرة | SHIP_CD |  | – | – | – | VSSL_MFSTS.SHIP_CD (CGSO$CHAR_ARB_DO, display only) |
 | P2120_L_SHP_VSSL_ARBC_NAME | VSSL_MFSTS | DISPLAY_ONLY | اسم الباخرة | – |  | – | – | – | VSSL_MFSTS.L_SHP_VSSL_ARBC_NAME (non-database; POST-QUERY CGFK$QRY_VSSL_MFSTS_VM_SHP_FK) |
 
-Hidden items: `P2120_ROW_ID`, `P2120_MFST_STG_CD`, `P2120_L_SHP_NTLY_CTRY_CD`, `P2120_MFST_EXISTS` (default N), `P2120_FRAME_CNTNRS` (default 0), `P2120_DETAILS_INSERT` (default N), `P2120_BL_SEQ`, `P2120_CALL_URL`, `P2120_ADJ_FUNS`, `P2120_FUNCTION_CODE`, `P2120_FUNCTION_PENDING`, `P2120_FUNCTION_MESSAGE`, `P2120_CONFIRM_TEXT`, `P2120_CALL_TARGET`, `P2120_CNTNR_SEQ`, `P2120_ITEM_BL_SEQ`, `P2120_ITEM_SEQ`, `P2120_OWNER_NBR`, `P2120_CURRENT_BLOCK` (default VSSL_BLS), `P2120_MODULE_ID`, `P2120_HERO_TITLE`, `P2120_HIJRI_DATE_FORMAT`.
+Hidden items: `P2120_ROW_ID`, `P2120_MFST_STG_CD`, `P2120_L_SHP_NTLY_CTRY_CD`, `P2120_MFST_EXISTS` (default N), `P2120_FRAME_CNTNRS` (default 0), `P2120_DETAILS_INSERT` (default N), `P2120_BL_SEQ`, `P2120_CALL_URL`, `P2120_FUNCTION_CODE`, `P2120_FUNCTION_PENDING`, `P2120_FUNCTION_MESSAGE`, `P2120_CONFIRM_TEXT`, `P2120_CALL_TARGET`, `P2120_CNTNR_SEQ`, `P2120_ITEM_BL_SEQ`, `P2120_ITEM_SEQ`, `P2120_OWNER_NBR`, `P2120_CURRENT_BLOCK` (default VSSL_BLS), `P2120_MODULE_ID`, `P2120_HERO_TITLE`, `P2120_HIJRI_DATE_FORMAT`.
 
 ### Page 212002 (VSSL_BLS)
 
@@ -228,7 +234,7 @@ Hidden items: `P2120_ROW_ID`, `P2120_MFST_STG_CD`, `P2120_L_SHP_NTLY_CTRY_CD`, `
 | P212002_MFST_NBR | CONTEXT | DISPLAY_ONLY | رقم المانفيست | MFST_NBR |  | – | – | – | MFST_NBR (copy-value-from VSSL_MFSTS.MFST_NBR) |
 | P212002_MFST_DT | CONTEXT | DISPLAY_ONLY | تاريخ المانفيست | MFST_DT |  | – | – | – | MFST_DT (copy-value-from VSSL_MFSTS.MFST_DT, Hijri) |
 | P212002_BL_SEQ | FORM | DISPLAY_ONLY | المسلسل | BL_SEQ |  | – | – | – | VSSL_BLS.BL_SEQ (CGSO$NUMBER, Update Allowed = false; PRE-INSERT MAX + 1; KEY-LISTVAL LOV_VSSL_BLS = the grid) |
-| P212002_VB_TYPE | FORM | SELECT_LIST | نوعها | VB_TYPE | Y | LOV_BL_TYPES | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.VB_TYPE (CGSO$POP_DO Required, CG_REF_CODES BL_TYPES, default 1; WHEN-CREATE-RECORD := MFST_TYPE) |
+| P212002_VB_TYPE | FORM | SELECT_LIST | نوعها | VB_TYPE | Y | LOV_BL_TYPES | – | – | VSSL_BLS.VB_TYPE (CGSO$POP_DO Required, inherited Enabled = false, never enabled: locked; CG_REF_CODES BL_TYPES, default 1; WHEN-CREATE-RECORD := MFST_TYPE; review 2026-12-10) |
 | P212002_BL_NBR | FORM | TEXT_FIELD | الرقم الأصلي | BL_NBR | Y | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.BL_NBR (CGSO$CHAR_EN_CAP Required, 25 characters) |
 | P212002_DECOMP_BLS | FORM | NUMBER_FIELD | الفرز | – |  | – | `1 = 1` | `:P212002_DECOMP_VISIBLE = 'Y' OR :P212002_CHOSEN_FUN = 'BL_DECOMP'` | VSSL_BLS.DECOMP_BLS (non-database, default 0; visible for a type 1 BL in correction with several items; entered for the function BL_DECOMP) |
 | P212002_SHPG_AGNT_NBR | FORM | POPUP_LOV | وكيل الشحن | SHPG_AGNT_NBR |  | LOV_FRAME_AGNTS | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N') OR NVL(:P212002_AGENT_LOCKED, 'N') = 'Y'` | – | VSSL_BLS.SHPG_AGNT_NBR (CGSO$NUMBER_MD; KEY-LISTVAL CALL_AGNTS_LOV / SEA_SHPMT_CALL_AGNTS_LOV) |
@@ -239,13 +245,13 @@ Hidden items: `P2120_ROW_ID`, `P2120_MFST_STG_CD`, `P2120_L_SHP_NTLY_CTRY_CD`, `
 | P212002_OWNER_NBR | FORM | POPUP_LOV | المالك | OWNER_NBR |  | LOV_BL_OWNERS | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | `:P212002_MFST_TYPE <> 3` | VSSL_BLS.OWNER_NBR (CGSO$NUMBER; KEY-LISTVAL SHOW_BL_OWNERS; a new owner is added by PRE-INSERT) |
 | P212002_OWNR_NM | FORM | TEXT_FIELD | اسم المالك | – |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | `:P212002_MFST_TYPE <> 3` | VSSL_BLS.OWNR_NM (non-database CGSO$CHAR_ARB; owner name of BL_OWNERS / of a new owner) |
 | P212002_IMPR_NBR | FORM | POPUP_LOV | رقم المستورد | – |  | LOV_IMPR | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | `:P212002_MFST_TYPE NOT IN (2, 3, 5)` | VSSL_BLS.IMPR_NBR (non-database CGSO$NUM_CD; KEY-LISTVAL LOV form LOV_IMPR; importer of the new owner) |
-| P212002_ENDORSEMENT | FORM | SELECT_LIST | تجيير | ENDORSEMENT |  | STATIC2:غير مجيرة;0,بوليصة مجيرة;1 | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N') OR NVL(:P212002_ENDORSEMENT_LOCKED, 'N') = 'Y'` | – | VSSL_BLS.ENDORSEMENT (List Item 0 / 1, default 0; locked when endorsed and ALLOW_BILL_TRANSFORM = 1 - POST-QUERY) |
+| P212002_ENDORSEMENT | FORM | SELECT_LIST | تجيير | ENDORSEMENT |  | LOV_ENDORSEMENT_STATS | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N') OR NVL(:P212002_ENDORSEMENT_LOCKED, 'N') = 'Y'` | – | VSSL_BLS.ENDORSEMENT (List Item, CG_REF_CODES ENDORSEMENT_STATS since Forms v19, default 0; locked when endorsed and ALLOW_BILL_TRANSFORM = 1 - POST-QUERY) |
 | P212002_OPERATION_YARD_IN | FORM | DISPLAY_ONLY | وقت تفريغ البوليصة | OPERATION_YARD_IN |  | – | – | – | VSSL_BLS.OPERATION_YARD_IN (CGSO$GDATE_ARB, Insert / Update Allowed = false) |
 | P212002_OPERATION_YARD_OUT | FORM | DISPLAY_ONLY | وقت الخروج من ساحة المشغل | OPERATION_YARD_OUT |  | – | – | – | VSSL_BLS.OPERATION_YARD_OUT (CGSO$GDATE_ARB, Insert / Update Allowed = false) |
 | P212002_XRAY_PLC_TRANSFER | FORM | SELECT_LIST | تحويل للأشعة | – |  | LOV_YES_NO | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N') OR NVL(:P212002_XRAY_LOCKED, 'N') = 'Y'` | `:P212002_XRAY_VISIBLE = 'Y' OR :P212002_CHOSEN_FUN = 'CD_04453'` | VSSL_BLS.XRAY_PLC_TRANSFER (non-database, YES_NO, default 1; DO_SET_2_COLS; used by the X-ray functions - phase 2) |
 | P212002_DSP_INSPCT_REASONS | FORM | SELECT_LIST | سبب التحويل | – |  | LOV_INSPCT_REASONS | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N') OR NVL(:P212002_XRAY_LOCKED, 'N') = 'Y'` | `:P212002_XRAY_VISIBLE = 'Y' OR :P212002_CHOSEN_FUN = 'CD_04453'` | VSSL_BLS.DSP_INSPCT_REASONS (non-database, INSPCT_REASONS, default 1) |
 | P212002_BILL_INSPCT_REASONS | FORM | TEXT_FIELD | تفاصيل سبب التحويل | – |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N') OR NVL(:P212002_XRAY_LOCKED, 'N') = 'Y'` | `:P212002_XRAY_VISIBLE = 'Y' OR :P212002_CHOSEN_FUN = 'CD_04453'` | VSSL_BLS.BILL_INSPCT_REASONS (non-database CGSO$CHAR, no prompt in Forms - APEX label) |
-| P212002_SUSP_GOV_FLAG | FORM | DISPLAY_ONLY | حوكمة | – |  | LOV_YES_NO | – | – | VSSL_BLS.SUSP_GOV_FLAG (non-database YES_NO, default 2; POST-QUERY VALIDATE_HAWKMA) |
+| P212002_SUSP_GOV_FLAG | FORM | DISPLAY_ONLY | حوكمة | – |  | LOV_YES_NO | – | – | VSSL_BLS.SUSP_GOV_FLAG (non-database YES_NO, default 2; POST-QUERY HAWKMA.IS_HAWKAMA_CNTNR_COMPLT of the BL containers - Forms v19) |
 | P212002_BILL_TYPE | FORM | DISPLAY_ONLY | نوع البوليصة | – |  | – | – | – | VSSL_BLS.BILL_TYPE (non-database; POST-QUERY: مسافنة / مناطق ايداع) |
 | P212002_CTRY_CD | T1 | POPUP_LOV | &P212002_CTRY_LABEL. | CTRY_CD |  | LOV_COUNTRIES | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.CTRY_CD (CGSO$NUMBER_MD; KEY-LISTVAL CALL_CTRY_LOV; prompt بلد التفريغ for export) |
 | P212002_CRTY_ARBC_NAME | T1 | DISPLAY_ONLY | اسم الدولة | – |  | – | – | – | VSSL_BLS.CRTY_ARBC_NAME (non-database; CGFK$QRY_VSSL_BLS_VB_FP_FK) |
@@ -268,22 +274,22 @@ Hidden items: `P2120_ROW_ID`, `P2120_MFST_STG_CD`, `P2120_L_SHP_NTLY_CTRY_CD`, `
 | P212002_APP_NBR | T3 | DISPLAY_ONLY | &P212002_APP_NBR_LABEL. | – |  | – | – | `:P212002_BL_STA_CD IN (6, 7, 8, 21)` | VSSL_BLS.APP_NBR (non-database; FILL_LOAD_PERMIT / FILL_STRG_REQ / FILL_VYG) |
 | P212002_APP_DT | T3 | DISPLAY_ONLY | &P212002_APP_DT_LABEL. | – |  | – | – | `:P212002_BL_STA_CD IN (6, 7, 8, 21)` | VSSL_BLS.APP_DT (non-database Hijri) |
 | P212002_EDI_STA_CD2 | T3 | DISPLAY_ONLY | تبادل بيانات | EDI_STA_CD |  | LOV_EDI_STAUS_CODES | – | – | VSSL_BLS.EDI_STA_CD2 (column EDI_STA_CD, CGSO$POP_DO EDI_STAUS_CODES) |
-| P212002_DCLTN_STAT_TYPE | T4 | DISPLAY_ONLY | نوع البيان | – |  | – | – | – | VSSL_BLS.DCLTN_STAT_TYPE (non-database; POST-QUERY SHOW_DCLTN / declaration) |
-| P212002_DCLTN_STA_DESC | T4 | DISPLAY_ONLY | حالة البيان | – |  | – | – | `:P212002_DCLTN_STA_VISIBLE = 'Y'` | VSSL_BLS.L_DCLTN_ST_DCLTN_STA_DESC (non-database; page item without the L_DCLTN_ST_ prefix: 33 bytes > 30) |
-| P212002_DCLTN_ISN | T4 | DISPLAY_ONLY | الرقم المبدئي | DCLTN_ISN |  | – | – | `:P212002_STATS_DCLTN_ISN IS NULL` | VSSL_BLS.DCLTN_ISN (CGSO$CHAR_ARB_DO, column usage SEL) |
-| P212002_STATS_DCLTN_ISN | T4 | DISPLAY_ONLY | الرقم المبدئي | STATS_DCLTN_ISN |  | – | – | `:P212002_DCLTN_ISN IS NULL AND :P212002_STATS_DCLTN_ISN IS NOT NULL` | VSSL_BLS.STATS_DCLTN_ISN (CGSO$CHAR_ARB_DO; shown in place of DCLTN_ISN - WHEN-NEW-RECORD-INSTANCE) |
-| P212002_DCLTN_NBR | T4 | DISPLAY_ONLY | رقم البيان | – |  | – | – | – | VSSL_BLS.DCLTN_NBR (non-database) |
-| P212002_DCLTN_DT | T4 | DISPLAY_ONLY | تاريخه | – |  | – | – | – | VSSL_BLS.DCLTN_DT (non-database Hijri) |
-| P212002_DO_NO | T4 | DISPLAY_ONLY | اذن التسليم | – |  | – | – | `:P212002_MFST_TYPE = 1` | VSSL_BLS.DO_NO (non-database; SHOW_DCLTN; visible for type 1 - SETUP_MNSFT_TYPE) |
-| P212002_DO_DATE | T4 | DISPLAY_ONLY | تاريخ الاذن | – |  | – | – | `:P212002_MFST_TYPE = 1` | VSSL_BLS.DO_DATE (non-database Hijri) |
-| P212002_BUYER_NBR | T5 | POPUP_LOV | المشتري | BUYER_NBR |  | LOV_OIL_BUYERS | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.BUYER_NBR (CGSO$NUMBER; LOV form LOV_OIL_BUYERS; required for oil) |
-| P212002_BUYER_ARBC_NAME | T5 | DISPLAY_ONLY | اسم المشتري | – |  | – | – | – | VSSL_BLS.BUYER_ARBC_NAME (non-database; CGFK$QRY_VSSL_BLS_VB_OBYR_FK) |
-| P212002_BUYER_ENG_NAME | T5 | DISPLAY_ONLY | اسم المشتري/انجليزي | – |  | – | – | – | VSSL_BLS.BUYER_ENG_NAME (non-database) |
-| P212002_TONS_QTY | T5 | NUMBER_FIELD | الكمية بالطن | TONS_QTY |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.TONS_QTY (CGSO$NUMBER; > 0 for oil) |
-| P212002_CONS_ARBC_NAME | T5 | TEXT_FIELD | المرسل اليه/عربي | CONS_ARBC_NAME |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.CONS_ARBC_NAME (CGSO$CHAR) |
-| P212002_BARRELS_QTY | T5 | NUMBER_FIELD | الكمية بالبرميل | BARRELS_QTY |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.BARRELS_QTY (CGSO$NUMBER; 18-885 message for oil) |
-| P212002_CONS_ENG_NAME | T5 | TEXT_FIELD | المرسل اليه/انجليزي | CONS_ENG_NAME |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.CONS_ENG_NAME (CGSO$CHAR_EN) |
-| P212002_CNCNTRTN_LVL | T5 | NUMBER_FIELD | الكثافة | CNCNTRTN_LVL |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.CNCNTRTN_LVL (CGSO$NUMBER) |
+| P212002_BUYER_NBR | T4 | POPUP_LOV | المشتري | BUYER_NBR |  | LOV_OIL_BUYERS | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.BUYER_NBR (CGSO$NUMBER; LOV form LOV_OIL_BUYERS; required for oil) |
+| P212002_BUYER_ARBC_NAME | T4 | DISPLAY_ONLY | اسم المشتري | – |  | – | – | – | VSSL_BLS.BUYER_ARBC_NAME (non-database; CGFK$QRY_VSSL_BLS_VB_OBYR_FK) |
+| P212002_BUYER_ENG_NAME | T4 | DISPLAY_ONLY | اسم المشتري/انجليزي | – |  | – | – | – | VSSL_BLS.BUYER_ENG_NAME (non-database) |
+| P212002_TONS_QTY | T4 | NUMBER_FIELD | الكمية بالطن | TONS_QTY |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.TONS_QTY (CGSO$NUMBER; > 0 for oil) |
+| P212002_CONS_ARBC_NAME | T4 | TEXT_FIELD | المرسل اليه/عربي | CONS_ARBC_NAME |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.CONS_ARBC_NAME (CGSO$CHAR) |
+| P212002_BARRELS_QTY | T4 | NUMBER_FIELD | الكمية بالبرميل | BARRELS_QTY |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.BARRELS_QTY (CGSO$NUMBER; 18-885 message for oil) |
+| P212002_CONS_ENG_NAME | T4 | TEXT_FIELD | المرسل اليه/انجليزي | CONS_ENG_NAME |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.CONS_ENG_NAME (CGSO$CHAR_EN) |
+| P212002_CNCNTRTN_LVL | T4 | NUMBER_FIELD | الكثافة | CNCNTRTN_LVL |  | – | `(:P212002_ROW_ID IS NULL AND :P212002_INSERT_ALLOWED = 'N') OR (:P212002_ROW_ID IS NOT NULL AND :P212002_UPDATE_ALLOWED = 'N')` | – | VSSL_BLS.CNCNTRTN_LVL (CGSO$NUMBER) |
+| P212002_DCLTN_STAT_TYPE | T5 | DISPLAY_ONLY | نوع البيان | – |  | – | – | – | VSSL_BLS.DCLTN_STAT_TYPE (non-database; POST-QUERY SHOW_DCLTN / declaration) |
+| P212002_DCLTN_STA_DESC | T5 | DISPLAY_ONLY | حالة البيان | – |  | – | – | `:P212002_DCLTN_STA_VISIBLE = 'Y'` | VSSL_BLS.L_DCLTN_ST_DCLTN_STA_DESC (non-database; page item without the L_DCLTN_ST_ prefix: 33 bytes > 30) |
+| P212002_DCLTN_ISN | T5 | DISPLAY_ONLY | الرقم المبدئي | DCLTN_ISN |  | – | – | `:P212002_STATS_DCLTN_ISN IS NULL` | VSSL_BLS.DCLTN_ISN (CGSO$CHAR_ARB_DO, column usage SEL) |
+| P212002_STATS_DCLTN_ISN | T5 | DISPLAY_ONLY | الرقم المبدئي | STATS_DCLTN_ISN |  | – | – | `:P212002_DCLTN_ISN IS NULL AND :P212002_STATS_DCLTN_ISN IS NOT NULL` | VSSL_BLS.STATS_DCLTN_ISN (CGSO$CHAR_ARB_DO; shown in place of DCLTN_ISN - WHEN-NEW-RECORD-INSTANCE) |
+| P212002_DCLTN_NBR | T5 | DISPLAY_ONLY | رقم البيان | – |  | – | – | – | VSSL_BLS.DCLTN_NBR (non-database) |
+| P212002_DCLTN_DT | T5 | DISPLAY_ONLY | تاريخه | – |  | – | – | – | VSSL_BLS.DCLTN_DT (non-database Hijri) |
+| P212002_DO_NO | T5 | DISPLAY_ONLY | اذن التسليم | – |  | – | – | `:P212002_MFST_TYPE = 1` | VSSL_BLS.DO_NO (non-database; SHOW_DCLTN; visible for type 1 - SETUP_MNSFT_TYPE) |
+| P212002_DO_DATE | T5 | DISPLAY_ONLY | تاريخ الاذن | – |  | – | – | `:P212002_MFST_TYPE = 1` | VSSL_BLS.DO_DATE (non-database Hijri) |
 | P212002_TARGET_MFST | FUNCTION | POPUP_LOV | المانفيست المنقول إليه | – |  | LOV_OPEN_MANIFESTS | `1 = 1` | `:P212002_CHOSEN_FUN IN ('TRNFR_BL_TO_ANTHR_MFST', 'RE_EXPORT_PAYMENT')` | PU CALL_VSSL_MNFST_LOV (:GLOBAL.MFST_NBR / MFST_DT; RE_EXPORT_PAYMENT: empty = for the payment only) |
 | P212002_DECOMP_ITEMS | FUNCTION | CHECKBOX | أصناف البوليصة الناتجة رقم &P212002_DECOMP_STEP. | – |  | LOV_MULTI_BL_ITEMS | `1 = 1` | `:P212002_CHOSEN_FUN = 'BL_DECOMP'` | PU BL_PARTATIONS -> CALL_MULTI_BL_ITEMS_LOV (:GLOBAL.SELECTED_ITEMS of the round) |
 
@@ -339,7 +345,7 @@ Hidden items: `P212003_ROW_ID`, `P212003_HIJRI_DATE_FORMAT`, `P212003_DELETE_CON
 | P212004_OPERATION_YARD_IN | FORM | DISPLAY_ONLY | وقت تفريغ الصنف | OPERATION_YARD_IN |  | – | – | – | VSSL_BL_ITEMS.OPERATION_YARD_IN (CGSO$GDATE_ARB, Insert / Update Allowed = false) |
 | P212004_OPERATION_YARD_OUT | FORM | DISPLAY_ONLY | وقت خروج الحاوية | OPERATION_YARD_OUT |  | – | – | – | VSSL_BL_ITEMS.OPERATION_YARD_OUT (CGSO$GDATE_ARB, Insert / Update Allowed = false) |
 | P212004_CNTNR_SEQ | FORM | POPUP_LOV | حاوية | CNTNR_SEQ |  | LOV_VSSL_CNTNRS | `(:P212004_ROW_ID IS NULL AND :P212004_INSERT_ALLOWED = 'N') OR (:P212004_ROW_ID IS NOT NULL AND :P212004_UPDATE_ALLOWED = 'N') OR NVL(:P212004_CNTNR_SEQ_LOCKED, 'N') = 'Y'` | – | VSSL_BL_ITEMS.CNTNR_SEQ (CGSO$NUMBER; not entrable when the BL has no containers) |
-| P212004_L_VC_CNTNR_MRK | FORM | TEXT_FIELD | علامة الحاوية | – |  | – | `(:P212004_ROW_ID IS NULL AND :P212004_INSERT_ALLOWED = 'N') OR (:P212004_ROW_ID IS NOT NULL AND :P212004_UPDATE_ALLOWED = 'N') OR NVL(:P212004_CNTNR_SEQ_LOCKED, 'N') = 'Y'` | – | VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database; typed mark -> CNTNR_SEQ) |
+| P212004_L_VC_CNTNR_MRK | FORM | TEXT_FIELD | علامة الحاوية | – |  | – | – | – | VSSL_BL_ITEMS.L_VC_CNTNR_MRK (non-database CGSO$CHAR_EN_DO, inherited Enabled = false, never enabled: locked; shown from CNTNR_SEQ - POST-QUERY / CNTNR_SEQ validation; review 2026-12-10) |
 | P212004_L_VC_CNTNR_TYPE_CD | FORM | DISPLAY_ONLY | نوعها | – |  | – | – | – | VSSL_BL_ITEMS.L_VC_CNTNR_TYPE_CD (non-database) |
 | P212004_L_CNTT_CNTNR_TYPE | FORM | DISPLAY_ONLY | نوع الحاوية | – |  | – | – | – | VSSL_BL_ITEMS.L_CNTT_CNTNR_TYPE (non-database) |
 | P212004_REGSTRD_QTY | FORM | NUMBER_FIELD | كمية مسجلة | REGSTRD_QTY |  | – | `(:P212004_ROW_ID IS NULL AND :P212004_INSERT_ALLOWED = 'N') OR (:P212004_ROW_ID IS NOT NULL AND :P212004_UPDATE_ALLOWED = 'N') OR NVL(:P212004_MARK_REQUIRED, 'N') = 'Y'` | – | VSSL_BL_ITEMS.REGSTRD_QTY (CGSO$NUMBER_MD; > 0, no decimals) |
@@ -441,6 +447,7 @@ Display Only items that are table columns become readonly Text Fields in the exp
 | LOV_MULTI_CNTNRS | `LOV_APX.LOV_MULTI_CNTNRS(P_MANIFEST_ITEM => 'P0_PAGE_PK', P_BL_SEQ_ITEM => 'P212004_CURRENT_BL_SEQ', P_ITEM_WT_ITEM => 'P212004_ACTL_WGT')` | D, R | PU CALL_MULTI_CNTNR_LOV -> LOV form LOV_MULTI_CNTNRS (CD50_INSRT_CNTNRS_GRP; Checkbox Group) |
 | LOV_MULTI_BL_ITEMS | `LOV_APX.LOV_MULTI_BL_ITEMS(P_MANIFEST_ITEM => 'P0_PAGE_PK', P_BL_SEQ_ITEM => 'P212002_BL_SEQ')` | D, R | PU CALL_MULTI_BL_ITEMS_LOV -> LOV form LOV_MULTI_BL_ITEMS (BL_DECOMP / BL_PARTATIONS; Checkbox Group) |
 | LOV_OWNER_CITIES | `LOV_APX.CITIES(P_COUNTRY_ITEM => 'P212005_FP_CTRY_CD')` | D, CITY_ARB_NAME | BL_OWNER.CITY_CD.KEY-LISTVAL (CGFK$BL_OWNER_CITY_CD, cities of FP_CTRY_CD) |
+| LOV_ENDORSEMENT_STATS | `LOV_APX.REFERENCE_CODES(P_DOMAIN => 'ENDORSEMENT_STATS')` | D, R | CGDV$POPULATE_DYNAMIC_LISTS VSSL_BLS.ENDORSEMENT (CG_REF_CODES ENDORSEMENT_STATS, Forms v19) |
 
 Reused: LOV_SD_PORTS, LOV_COUNTRIES, LOV_IMPR, LOV_PORT_CONTRACTORS, LOV_MFST_TYPES, LOV_MFST_STATUS, LOV_EDI_STAUS_CODES.
 
@@ -499,7 +506,6 @@ Reused: LOV_SD_PORTS, LOV_COUNTRIES, LOV_IMPR, LOV_PORT_CONTRACTORS, LOV_MFST_TY
 | 2120 | BEFORE_HEADER | 80 | Initialize form | – | – | block VSSL_MFSTS fetch (query only) |
 | 2120 | BEFORE_HEADER | 82 | POST-QUERY | `SPSS2120.POST_QUERY(P_PORT_CD => :P2120_PORT_CD, P_MFST_TYPE => :P2120_MFST_TYPE, P_MFST_NBR => :P2120_MFST_NBR, P_MFST_DT => :P2120_MFST_DT, P_SHIP_CD => :P2120_SHIP_CD, P_SHPG_AGNT_NBR => :P2120_SHPG_AGNT_NBR, P_PORT_NAME => :P2120_PORT_NAME, P_AGNT_ARBC_NAME => :P2120_AGNT_ARBC_NAME, P_L_SHP_VSSL_ARBC_NAME => :P2120_L_SHP_VSSL_ARBC_NAME, P_L_SHP_NTLY_CTRY_CD => :P2120_L_SHP_NTLY_CTRY_CD, P_FRAME_CNTNRS => :P2120_FRAME_CNTNRS);` | `:P2120_ROW_ID IS NOT NULL` | VSSL_MFSTS.POST-QUERY + PRE-RECORD CHECK_MFST_CNTNRS |
 | 2120 | BEFORE_HEADER | 84 | WHEN-CREATE-RECORD | `SPSS2120.WHEN_CREATE_RECORD(P_CURR_PORT_CD => :P_CURR_PORT_CD, APP_P_MFST_TYPE => :P_MFST_TYPE, P_PORT_CD => :P2120_PORT_CD, P_PORT_NAME => :P2120_PORT_NAME, P_MFST_TYPE => :P2120_MFST_TYPE);` | `:P2120_ROW_ID IS NULL` | VSSL_MFSTS.WHEN-CREATE-RECORD -> INIT_REC |
-| 2120 | BEFORE_HEADER | 88 | ADJ_FUNS | `:P2120_ADJ_FUNS := SPSS2120.ADJ_FUNS(P_PAGE_PK => :P0_PAGE_PK, P_FRAME_CNTNRS => :P2120_FRAME_CNTNRS, P_MOSAFANEH => :P_MOSAFANEH);` | `:P2120_ROW_ID IS NOT NULL` | PU ADJ_FUNS (manifest part; the record part is CHECK_FUNCTION) |
 | 2120 | BEFORE_HEADER | 100 | HEADER TITLE | `FORMS_APX.HEADER_TITLE(P_MODULE_ID => :P2120_MODULE_ID, P_HERO_TITLE => :P2120_HERO_TITLE, DEFAULT_TITLE => 'تفاصيل المانفيست');` | – | f345 hero title (module title) |
 | 2120 | AFTER_SUBMIT | 5 | EXECUTE-QUERY | `:P0_PAGE_PK := SPSS2120.PRE_QUERY(P_PORT_CD => :P2120_PORT_CD, P_MFST_TYPE => :P2120_MFST_TYPE, P_MFST_NBR => :P2120_MFST_NBR, P_MOSAFANEH => :P_MOSAFANEH, V_USR_TYPE => :V_USR_TYPE); :P2120_BL_SEQ := NULL;` | `:REQUEST = 'EXECUTE_QUERY'` | VSSL_MFSTS.MFST_NBR.KEY-NEXT-ITEM (EXECUTE_QUERY of the manifest) |
 | 2120 | AFTER_SUBMIT | 30 | PRE-DELETE | `SPSS2120.PRE_DELETE;` | `:REQUEST = 'DELETE'` | block VSSL_MFSTS Delete Allowed = false (page 0 DELETE) |
@@ -521,7 +527,7 @@ Reused: LOV_SD_PORTS, LOV_COUNTRIES, LOV_IMPR, LOV_PORT_CONTRACTORS, LOV_MFST_TY
 | 212002 | AFTER_SUBMIT | 10 | VSSL_BLS PRE-INSERT | `SPSS2120.VSSL_BLS_PRE_INSERT(P_PAGE_PK => :P0_PAGE_PK, P_SHPG_AGNT_NBR => :P212002_SHPG_AGNT_NBR, P_PNLTY_STA => :P212002_PNLTY_STA, P_PORT_CNTRCTR_CD => :P212002_PORT_CNTRCTR_CD, P_OWNR_NM => :P212002_OWNR_NM, P_IMPR_NBR => :P212002_IMPR_NBR, P_STRG_LOC_CD => :P212002_STRG_LOC_CD, P_BL_NBR => :P212002_BL_NBR, P_BL_SEQ => :P212002_BL_SEQ, P_OWNER_NBR => :P212002_OWNER_NBR, P_DEST_PORT_CD => :P212002_DEST_PORT_CD, P_FRGN_PORT_TYPE_CD => :P212002_FRGN_PORT_TYPE_CD, P_SHPMT_TYPE_CD => :P212002_SHPMT_TYPE_CD, P_BL_STA_CD => :P212002_BL_STA_CD, P_MESSAGE => :P212002_MESSAGE, P_PORT_TYPE => :P_PORT_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID);` | `:REQUEST = 'CREATE'` | VSSL_BLS.PRE-INSERT (+ PNLTY_STA.WHEN-VALIDATE-ITEM) |
 | 212002 | AFTER_SUBMIT | 15 | BLS FUNCTION | `SPSS2120.BLS_FUNCTION(FUNCTION_CODE => :REQUEST, P_PAGE_PK => :P0_PAGE_PK, P_BL_SEQ => :P212002_BL_SEQ, P_XRAY_PLC_TRANSFER => :P212002_XRAY_PLC_TRANSFER, P_DSP_INSPCT_REASONS => :P212002_DSP_INSPCT_REASONS, P_BILL_INSPCT_REASONS => :P212002_BILL_INSPCT_REASONS, P_TARGET_MFST => :P212002_TARGET_MFST, P_MOSAFANEH => :P_MOSAFANEH, V_USR_TYPE => :V_USR_TYPE, APP_P_SHPG_AGNT_NBR => :P_SHPG_AGNT_NBR, P_PORT_TYPE => :P_PORT_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID, P_MESSAGE => :P212002_MESSAGE);` | `:REQUEST IN ('CD_04453', 'TRNFR_BL_TO_ANTHR_MFST', 'RE_EXPORT_PAYMENT')` | EXEC_FUN_CD_04453 / TRNFR_BL_TO_ANTHR_MFST / RE_EXPORT_BILL (functions of the dialog) |
 | 212002 | AFTER_SUBMIT | 16 | DECOMP NEXT | `SPSS2120.DECOMP_NEXT(P_PAGE_PK => :P0_PAGE_PK, P_BL_SEQ => :P212002_BL_SEQ, P_DECOMP_BLS => :P212002_DECOMP_BLS, P_APP_NBR => :P212002_APP_NBR, P_DECOMP_ITEMS => :P212002_DECOMP_ITEMS, P_DECOMP_STEP => :P212002_DECOMP_STEP, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID, P_DONE => :P212002_DECOMP_DONE, P_MESSAGE => :P212002_MESSAGE);` | `:REQUEST = 'DECOMP_NEXT'` | PU BL_PARTATIONS (CALL_MULTI_BL_ITEMS_LOV round, split after the last round) |
-| 212002 | AFTER_SUBMIT | 20 | VSSL_BLS PRE-UPDATE | `SPSS2120.VSSL_BLS_PRE_UPDATE(P_PAGE_PK => :P0_PAGE_PK, P_ROW_ID => :P212002_ROW_ID, P_BL_SEQ => :P212002_BL_SEQ, P_SHPG_AGNT_NBR => :P212002_SHPG_AGNT_NBR, P_PNLTY_STA => :P212002_PNLTY_STA, P_PORT_CNTRCTR_CD => :P212002_PORT_CNTRCTR_CD, P_OWNR_NM => :P212002_OWNR_NM, P_IMPR_NBR => :P212002_IMPR_NBR, P_OWNER_NBR => :P212002_OWNER_NBR, P_BL_STA_CD => :P212002_BL_STA_CD, P_MESSAGE => :P212002_MESSAGE, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID, P_BL_SHPMT_GNRL_DESC => :P212002_BL_SHPMT_GNRL_DESC, P_CHOSEN_FUN => :P212002_CHOSEN_FUN, P_UPDATE_ITEMS => :P212002_UPDATE_ITEMS, G_PORT_CD => :G_PORT_CD, G_SUPP_TITLE_CD => :G_SUPP_TITLE_CD, G_LETTER_NBR => :G_LETTER_NBR, G_LETTER_DT => :G_LETTER_DT);` | `:REQUEST = 'SAVE'` | VSSL_BLS.PRE-UPDATE (+ PNLTY_STA.WHEN-VALIDATE-ITEM) |
+| 212002 | AFTER_SUBMIT | 20 | VSSL_BLS PRE-UPDATE | `SPSS2120.VSSL_BLS_PRE_UPDATE(P_PAGE_PK => :P0_PAGE_PK, P_ROW_ID => :P212002_ROW_ID, P_BL_SEQ => :P212002_BL_SEQ, P_SHPG_AGNT_NBR => :P212002_SHPG_AGNT_NBR, P_PNLTY_STA => :P212002_PNLTY_STA, P_PORT_CNTRCTR_CD => :P212002_PORT_CNTRCTR_CD, P_STRG_LOC_CD => :P212002_STRG_LOC_CD, P_OWNR_NM => :P212002_OWNR_NM, P_IMPR_NBR => :P212002_IMPR_NBR, P_OWNER_NBR => :P212002_OWNER_NBR, P_BL_STA_CD => :P212002_BL_STA_CD, P_MESSAGE => :P212002_MESSAGE, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID, P_BL_SHPMT_GNRL_DESC => :P212002_BL_SHPMT_GNRL_DESC, P_CHOSEN_FUN => :P212002_CHOSEN_FUN, P_UPDATE_ITEMS => :P212002_UPDATE_ITEMS, G_PORT_CD => :G_PORT_CD, G_SUPP_TITLE_CD => :G_SUPP_TITLE_CD, G_LETTER_NBR => :G_LETTER_NBR, G_LETTER_DT => :G_LETTER_DT);` | `:REQUEST = 'SAVE'` | VSSL_BLS.PRE-UPDATE (+ PNLTY_STA.WHEN-VALIDATE-ITEM; HAWKMA refusal of Forms v19) |
 | 212002 | AFTER_SUBMIT | 30 | VSSL_BLS PRE-DELETE | `SPSS2120.VSSL_BLS_PRE_DELETE(P_PAGE_PK => :P0_PAGE_PK, P_BL_SEQ => :P212002_BL_SEQ, P_SHPG_AGNT_NBR => :P212002_SHPG_AGNT_NBR, P_PORT_TYPE => :P_PORT_TYPE, P_CURR_PORT_CD => :P_CURR_PORT_CD, SSO_APP_USER => :SSO_APP_USER, P_GLOBAL_V_WS_ID => :P_GLOBAL_V_WS_ID);` | `:REQUEST = 'DELETE'` | VSSL_BLS.KEY-DELREC + PRE-DELETE + CGRI$CHK_VSSL_BLS |
 | 212002 | AFTER_SUBMIT | 40 | Process form | `NATIVE_FORM_DML` | `:REQUEST IN ('CREATE', 'SAVE', 'DELETE')` | DML of the row |
 | 212002 | AFTER_SUBMIT | 50 | VSSL_BLS POST-INSERT | `SPSS2120.DISABLE_MAFAME;` | `:REQUEST = 'CREATE'` | VSSL_BLS.POST-INSERT |
@@ -763,7 +769,7 @@ A constraint whose name another form already uses for its ORA-02292 (delete) tex
 
 ## 14. Traceability (Forms object → APEX)
 
-1026 objects: DROPPED 419, MAPPED 604, TODO 3.
+1052 objects: DROPPED 445, MAPPED 604, TODO 3.
 
 | # | Forms object type | Forms object | APEX component | APEX name | Page | Package member | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -1051,73 +1057,73 @@ A constraint whose name another form already uses for its ORA-02292 (delete) tex
 | 282 | TRIGGER | VSSL_BLS.IMPR_BUT.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
 | 283 | TRIGGER | VSSL_BLS.ENDORSEMENT.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
 | 284 | TRIGGER | VSSL_BLS.ENDORSEMENT.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | body commented out in Forms (DM_3568) |
-| 285 | TRIGGER | VSSL_BLS.FRGN_PORT_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 286 | TRIGGER | VSSL_BLS.FRGN_PORT_CD.WHEN-VALIDATE-ITEM | VALIDATION | FRGN_PORT_CD VALIDATION | 212002 | SPSS2120.FRGN_PORT_CD_VALIDATION | MAPPED |  |
-| 287 | TRIGGER | VSSL_BLS.FRGN_PORT_CD.KEY-NEXT-ITEM | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 288 | TRIGGER | VSSL_BLS.FRGN_PORT_CD2.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
-| 289 | TRIGGER | VSSL_BLS.FPORT_BTN.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
-| 290 | TRIGGER | VSSL_BLS.PORT_ENG_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 291 | TRIGGER | VSSL_BLS.OPERATION_YARD_IN.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
-| 292 | TRIGGER | VSSL_BLS.OPERATION_YARD_IN.KEY-LISTVAL | PAGE_ITEM | Hijri text item | – | – | MAPPED | calendar of the date item (display only in phase 1) |
-| 293 | TRIGGER | VSSL_BLS.OPERATION_YARD_IN.KEY-F4 | PAGE_ITEM | Hijri text item | – | – | MAPPED | calendar of the date item (display only in phase 1) |
-| 294 | TRIGGER | VSSL_BLS.XRAY_PLC_TRANSFER.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 295 | TRIGGER | VSSL_BLS.XRAY_PLC_TRANSFER.WHEN-MOUSE-CLICK | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 296 | TRIGGER | VSSL_BLS.XRAY_PLC_TRANSFER.WHEN-MOUSE-LEAVE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 297 | TRIGGER | VSSL_BLS.XRAY_PLC_TRANSFER.WHEN-NEW-ITEM-INSTANCE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 298 | TRIGGER | VSSL_BLS.DSP_INSPCT_REASONS.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 299 | TRIGGER | VSSL_BLS.DSP_INSPCT_REASONS.WHEN-MOUSE-CLICK | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 300 | TRIGGER | VSSL_BLS.DSP_INSPCT_REASONS.WHEN-MOUSE-LEAVE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 301 | TRIGGER | VSSL_BLS.DSP_INSPCT_REASONS.WHEN-NEW-ITEM-INSTANCE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 302 | TRIGGER | VSSL_BLS.BILL_INSPCT_REASONS.POST-TEXT-ITEM | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 303 | TRIGGER | VSSL_BLS.BILL_INSPCT_REASONS.WHEN-NEW-ITEM-INSTANCE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
-| 304 | TRIGGER | VSSL_BLS.BL_TOT_KG_WGT.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 305 | TRIGGER | VSSL_BLS.BL_TOT_KG_WGT.WHEN-VALIDATE-ITEM | VALIDATION | BL_TOT_KG_WGT VALIDATION | 212002 | SPSS2120.BL_TOT_KG_WGT_VALIDATION | MAPPED |  |
-| 306 | TRIGGER | VSSL_BLS.BL_TOT_ITEMS.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 307 | TRIGGER | VSSL_BLS.BL_TOT_ITEMS.WHEN-VALIDATE-ITEM | VALIDATION | BL_TOT_ITEMS VALIDATION | 212002 | SPSS2120.BL_TOT_ITEMS_VALIDATION | MAPPED |  |
-| 308 | TRIGGER | VSSL_BLS.BL_CNTNRS_QTY.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 309 | TRIGGER | VSSL_BLS.BL_CNTNRS_QTY.WHEN-VALIDATE-ITEM | VALIDATION | BL_CNTNRS_QTY VALIDATION | 212002 | SPSS2120.BL_CNTNRS_QTY_VALIDATION | MAPPED |  |
-| 310 | TRIGGER | VSSL_BLS.BL_UNLD_DT.KEY-LISTVAL | PAGE_ITEM | Hijri text item | – | – | MAPPED | calendar of the date item (display only in phase 1) |
-| 311 | TRIGGER | VSSL_BLS.BL_UNLD_DT.KEY-F4 | PAGE_ITEM | Hijri text item | – | – | MAPPED | calendar of the date item (display only in phase 1) |
-| 312 | TRIGGER | VSSL_BLS.BL_UNLD_DT.WHEN-VALIDATE-ITEM | VALIDATION | BL_UNLD_DT VALIDATION | 212002 | SPSS2120.BL_UNLD_DT_VALIDATION | MAPPED |  |
-| 313 | TRIGGER | VSSL_BLS.STRG_LOC_CD.WHEN-VALIDATE-ITEM | VALIDATION | VSSL_BLS STRG_LOC_CD VALIDATION | 212002 | SPSS2120.BLS_STRG_LOC_CD_VALIDATION | MAPPED |  |
-| 314 | TRIGGER | VSSL_BLS.DCLTN_STAT_TYPE.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 315 | TRIGGER | VSSL_BLS.L_DCLTN_ST_DCLTN_STA_DESC.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 316 | TRIGGER | VSSL_BLS.DCLTN_TYPE_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 317 | TRIGGER | VSSL_BLS.DCLTN_ISN.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 318 | TRIGGER | VSSL_BLS.DCLTN_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 319 | TRIGGER | VSSL_BLS.DCLTN_DT.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
-| 320 | TRIGGER | VSSL_BLS.DCLTN_STA_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 321 | TRIGGER | VSSL_BLS.DO_NO.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 322 | TRIGGER | VSSL_BLS.DO_DATE.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
-| 323 | TRIGGER | VSSL_BLS.STATS_DCLTN_ISN.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 285 | TRIGGER | VSSL_BLS.OPERATION_YARD_IN.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
+| 286 | TRIGGER | VSSL_BLS.OPERATION_YARD_IN.KEY-LISTVAL | PAGE_ITEM | Hijri text item | – | – | MAPPED | calendar of the date item (display only in phase 1) |
+| 287 | TRIGGER | VSSL_BLS.OPERATION_YARD_IN.KEY-F4 | PAGE_ITEM | Hijri text item | – | – | MAPPED | calendar of the date item (display only in phase 1) |
+| 288 | TRIGGER | VSSL_BLS.XRAY_PLC_TRANSFER.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 289 | TRIGGER | VSSL_BLS.XRAY_PLC_TRANSFER.WHEN-MOUSE-CLICK | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 290 | TRIGGER | VSSL_BLS.XRAY_PLC_TRANSFER.WHEN-MOUSE-LEAVE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 291 | TRIGGER | VSSL_BLS.XRAY_PLC_TRANSFER.WHEN-NEW-ITEM-INSTANCE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 292 | TRIGGER | VSSL_BLS.DSP_INSPCT_REASONS.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 293 | TRIGGER | VSSL_BLS.DSP_INSPCT_REASONS.WHEN-MOUSE-CLICK | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 294 | TRIGGER | VSSL_BLS.DSP_INSPCT_REASONS.WHEN-MOUSE-LEAVE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 295 | TRIGGER | VSSL_BLS.DSP_INSPCT_REASONS.WHEN-NEW-ITEM-INSTANCE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 296 | TRIGGER | VSSL_BLS.BILL_INSPCT_REASONS.POST-TEXT-ITEM | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 297 | TRIGGER | VSSL_BLS.BILL_INSPCT_REASONS.WHEN-NEW-ITEM-INSTANCE | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 298 | TRIGGER | VSSL_BLS.CTRY_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 299 | TRIGGER | VSSL_BLS.CTRY_CD.WHEN-VALIDATE-ITEM | VALIDATION | VSSL_BLS CTRY_CD VALIDATION | 212002 | SPSS2120.BLS_CTRY_CD_VALIDATION | MAPPED |  |
+| 300 | TRIGGER | VSSL_BLS.CTRY_CD2.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
+| 301 | TRIGGER | VSSL_BLS.CRTY_ARBC_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 302 | TRIGGER | VSSL_BLS.FRGN_PORT_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 303 | TRIGGER | VSSL_BLS.FRGN_PORT_CD.WHEN-VALIDATE-ITEM | VALIDATION | FRGN_PORT_CD VALIDATION | 212002 | SPSS2120.FRGN_PORT_CD_VALIDATION | MAPPED |  |
+| 304 | TRIGGER | VSSL_BLS.FRGN_PORT_CD.KEY-NEXT-ITEM | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
+| 305 | TRIGGER | VSSL_BLS.FPORT_BTN.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
+| 306 | TRIGGER | VSSL_BLS.PORT_ENG_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 307 | TRIGGER | VSSL_BLS.DLVRY_PORT_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 308 | TRIGGER | VSSL_BLS.DLVRY_PORT_CD.WHEN-VALIDATE-ITEM | VALIDATION | DLVRY_PORT_CD VALIDATION | 212002 | SPSS2120.DLVRY_PORT_CD_VALIDATION | MAPPED |  |
+| 309 | TRIGGER | VSSL_BLS.DLVRY_PORT_CD2.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
+| 310 | TRIGGER | VSSL_BLS.PORT_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 311 | TRIGGER | VSSL_BLS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM | VALIDATION | PORT_CNTRCTR_CD VALIDATION | 212002 | SPSS2120.PORT_CNTRCTR_CD_VALIDATION | MAPPED |  |
+| 312 | TRIGGER | VSSL_BLS.PORT_CNTRCTR_CD2.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
+| 313 | TRIGGER | VSSL_BLS.PC_PORT_CNTRCTR_ANAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 314 | TRIGGER | VSSL_BLS.BL_TOT_KG_WGT.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 315 | TRIGGER | VSSL_BLS.BL_TOT_KG_WGT.WHEN-VALIDATE-ITEM | VALIDATION | BL_TOT_KG_WGT VALIDATION | 212002 | SPSS2120.BL_TOT_KG_WGT_VALIDATION | MAPPED |  |
+| 316 | TRIGGER | VSSL_BLS.BL_TOT_ITEMS.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 317 | TRIGGER | VSSL_BLS.BL_TOT_ITEMS.WHEN-VALIDATE-ITEM | VALIDATION | BL_TOT_ITEMS VALIDATION | 212002 | SPSS2120.BL_TOT_ITEMS_VALIDATION | MAPPED |  |
+| 318 | TRIGGER | VSSL_BLS.BL_CNTNRS_QTY.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 319 | TRIGGER | VSSL_BLS.BL_CNTNRS_QTY.WHEN-VALIDATE-ITEM | VALIDATION | BL_CNTNRS_QTY VALIDATION | 212002 | SPSS2120.BL_CNTNRS_QTY_VALIDATION | MAPPED |  |
+| 320 | TRIGGER | VSSL_BLS.BL_UNLD_DT.KEY-LISTVAL | PAGE_ITEM | Hijri text item | – | – | MAPPED | calendar of the date item (display only in phase 1) |
+| 321 | TRIGGER | VSSL_BLS.BL_UNLD_DT.KEY-F4 | PAGE_ITEM | Hijri text item | – | – | MAPPED | calendar of the date item (display only in phase 1) |
+| 322 | TRIGGER | VSSL_BLS.BL_UNLD_DT.WHEN-VALIDATE-ITEM | VALIDATION | BL_UNLD_DT VALIDATION | 212002 | SPSS2120.BL_UNLD_DT_VALIDATION | MAPPED |  |
+| 323 | TRIGGER | VSSL_BLS.STRG_LOC_CD.WHEN-VALIDATE-ITEM | VALIDATION | VSSL_BLS STRG_LOC_CD VALIDATION | 212002 | SPSS2120.BLS_STRG_LOC_CD_VALIDATION | MAPPED |  |
 | 324 | TRIGGER | VSSL_BLS.BL_RMRKS.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
 | 325 | TRIGGER | VSSL_BLS.BL_RMRKS.KEY-NEXT-ITEM | – | – | – | – | DROPPED | item navigation / key trigger (APEX item focus; no keyboard scripts) |
 | 326 | TRIGGER | VSSL_BLS.PNLTY_STA.WHEN-VALIDATE-ITEM | PROCESS | VSSL_BLS PRE-INSERT / PRE-UPDATE | 212002 | SPSS2120.VSSL_BLS_PRE_INSERT | MAPPED | BL_STA_CD := 11 / 1 (BL_STA_CD is display only); PNLTY_STA Select List without null |
-| 327 | TRIGGER | VSSL_BLS.CTRY_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 328 | TRIGGER | VSSL_BLS.CTRY_CD.WHEN-VALIDATE-ITEM | VALIDATION | VSSL_BLS CTRY_CD VALIDATION | 212002 | SPSS2120.BLS_CTRY_CD_VALIDATION | MAPPED |  |
-| 329 | TRIGGER | VSSL_BLS.CRTY_ARBC_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 330 | TRIGGER | VSSL_BLS.DLVRY_PORT_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 331 | TRIGGER | VSSL_BLS.DLVRY_PORT_CD.WHEN-VALIDATE-ITEM | VALIDATION | DLVRY_PORT_CD VALIDATION | 212002 | SPSS2120.DLVRY_PORT_CD_VALIDATION | MAPPED |  |
-| 332 | TRIGGER | VSSL_BLS.DLVRY_PORT_CD2.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
-| 333 | TRIGGER | VSSL_BLS.PORT_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 334 | TRIGGER | VSSL_BLS.PORT_CNTRCTR_CD.WHEN-VALIDATE-ITEM | VALIDATION | PORT_CNTRCTR_CD VALIDATION | 212002 | SPSS2120.PORT_CNTRCTR_CD_VALIDATION | MAPPED |  |
-| 335 | TRIGGER | VSSL_BLS.PORT_CNTRCTR_CD2.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
-| 336 | TRIGGER | VSSL_BLS.PC_PORT_CNTRCTR_ANAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 337 | TRIGGER | VSSL_BLS.BL_STG_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 338 | TRIGGER | VSSL_BLS.BL_STA_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 339 | TRIGGER | VSSL_BLS.APP_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 340 | TRIGGER | VSSL_BLS.APP_DT.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
-| 341 | TRIGGER | VSSL_BLS.BUYER_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 342 | TRIGGER | VSSL_BLS.BUYER_NBR.WHEN-VALIDATE-ITEM | VALIDATION | BUYER_NBR VALIDATION | 212002 | SPSS2120.BUYER_NBR_VALIDATION | MAPPED |  |
-| 343 | TRIGGER | VSSL_BLS.BUYER_NBR2.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
-| 344 | TRIGGER | VSSL_BLS.BUYER_ARBC_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 345 | TRIGGER | VSSL_BLS.BUYER_ENG_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 346 | TRIGGER | VSSL_BLS.TONS_QTY.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 347 | TRIGGER | VSSL_BLS.TONS_QTY.WHEN-VALIDATE-ITEM | VALIDATION | TONS_QTY VALIDATION | 212002 | SPSS2120.TONS_QTY_VALIDATION | MAPPED |  |
-| 348 | TRIGGER | VSSL_BLS.BARRELS_QTY.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 349 | TRIGGER | VSSL_BLS.BARRELS_QTY.WHEN-VALIDATE-ITEM | DA | BARRELS_QTY WHEN-VALIDATE-ITEM (NATIVE_ALERT 18-885) | 212002 | – | MAPPED | message only, no RAISE |
-| 350 | TRIGGER | VSSL_BLS.CONS_ENG_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 351 | TRIGGER | VSSL_BLS.CNCNTRTN_LVL.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 327 | TRIGGER | VSSL_BLS.BL_STG_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 328 | TRIGGER | VSSL_BLS.BL_STA_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 329 | TRIGGER | VSSL_BLS.APP_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 330 | TRIGGER | VSSL_BLS.APP_DT.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
+| 331 | TRIGGER | VSSL_BLS.BUYER_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 332 | TRIGGER | VSSL_BLS.BUYER_NBR.WHEN-VALIDATE-ITEM | VALIDATION | BUYER_NBR VALIDATION | 212002 | SPSS2120.BUYER_NBR_VALIDATION | MAPPED |  |
+| 333 | TRIGGER | VSSL_BLS.BUYER_NBR2.WHEN-BUTTON-PRESSED | LOV | Popup LOV of the item (LOV button) | – | – | MAPPED | the Popup LOV icon replaces the LOV button |
+| 334 | TRIGGER | VSSL_BLS.BUYER_ARBC_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 335 | TRIGGER | VSSL_BLS.BUYER_ENG_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 336 | TRIGGER | VSSL_BLS.TONS_QTY.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 337 | TRIGGER | VSSL_BLS.TONS_QTY.WHEN-VALIDATE-ITEM | VALIDATION | TONS_QTY VALIDATION | 212002 | SPSS2120.TONS_QTY_VALIDATION | MAPPED |  |
+| 338 | TRIGGER | VSSL_BLS.BARRELS_QTY.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 339 | TRIGGER | VSSL_BLS.BARRELS_QTY.WHEN-VALIDATE-ITEM | DA | BARRELS_QTY WHEN-VALIDATE-ITEM (NATIVE_ALERT 18-885) | 212002 | – | MAPPED | message only, no RAISE |
+| 340 | TRIGGER | VSSL_BLS.CONS_ENG_NAME.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 341 | TRIGGER | VSSL_BLS.CNCNTRTN_LVL.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 342 | TRIGGER | VSSL_BLS.DCLTN_STAT_TYPE.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 343 | TRIGGER | VSSL_BLS.L_DCLTN_ST_DCLTN_STA_DESC.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 344 | TRIGGER | VSSL_BLS.DCLTN_TYPE_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 345 | TRIGGER | VSSL_BLS.DCLTN_ISN.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 346 | TRIGGER | VSSL_BLS.DCLTN_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 347 | TRIGGER | VSSL_BLS.DCLTN_DT.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
+| 348 | TRIGGER | VSSL_BLS.DCLTN_STA_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 349 | TRIGGER | VSSL_BLS.DO_NO.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
+| 350 | TRIGGER | VSSL_BLS.DO_DATE.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
+| 351 | TRIGGER | VSSL_BLS.STATS_DCLTN_ISN.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
 | 352 | TRIGGER | VSSL_BLS.PORT_CD.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
 | 353 | TRIGGER | VSSL_BLS.MFST_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
 | 354 | TRIGGER | VSSL_BLS.OPERATION_YARD_OUT.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | Hijri / Gregorian date check of a display-only (not entrable) date item |
@@ -1293,506 +1299,532 @@ A constraint whose name another form already uses for its ORA-02292 (delete) tex
 | 524 | TRIGGER | BL_OWNER.FP_PORT_TYPE_CD.WHEN-VALIDATE-ITEM | – | – | – | – | DROPPED | CGFK$WVI_CLR_DEPS_OVF of a hidden item (always 1) |
 | 525 | TRIGGER | BL_OWNER.POB_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
 | 526 | TRIGGER | BL_OWNER.PSTL_NBR.KEY-LISTVAL | LOV | Popup LOV of the item | – | – | MAPPED | LOV form / Designer LOV -> shared LOV (spec 6) |
-| 527 | ITEM | VSSL_MFSTS.NO_SET_FLAG | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 528 | ITEM | VSSL_MFSTS.L_SHP_NTLY_CTRY_CD | PAGE_ITEM | P2120_L_SHP_NTLY_CTRY_CD | 2120 | – | MAPPED |  |
-| 529 | ITEM | VSSL_MFSTS.PORT_CD | PAGE_ITEM | P2120_PORT_CD | 2120 | – | MAPPED |  |
-| 530 | ITEM | VSSL_MFSTS.PORT_NAME | PAGE_ITEM | P2120_PORT_NAME | 2120 | – | MAPPED |  |
-| 531 | ITEM | VSSL_MFSTS.MFST_TYPE | PAGE_ITEM | P2120_MFST_TYPE | 2120 | – | MAPPED |  |
-| 532 | ITEM | VSSL_MFSTS.MFST_NBR | PAGE_ITEM | P2120_MFST_NBR | 2120 | – | MAPPED |  |
-| 533 | ITEM | VSSL_MFSTS.MFST_LOV_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
-| 534 | ITEM | VSSL_MFSTS.MFST_YEAR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 535 | ITEM | VSSL_MFSTS.MFST_DT | PAGE_ITEM | P2120_MFST_DT | 2120 | – | MAPPED |  |
-| 536 | ITEM | VSSL_MFSTS.MFST_G_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 537 | ITEM | VSSL_MFSTS.MFST_STG_CD | PAGE_ITEM | P2120_MFST_STG_CD | 2120 | – | MAPPED |  |
-| 538 | ITEM | VSSL_MFSTS.SHPG_AGNT_NBR | PAGE_ITEM | P2120_SHPG_AGNT_NBR | 2120 | – | MAPPED |  |
-| 539 | ITEM | VSSL_MFSTS.AGNT_ARBC_NAME | PAGE_ITEM | P2120_AGNT_ARBC_NAME | 2120 | – | MAPPED |  |
-| 540 | ITEM | VSSL_MFSTS.SHIP_CD | PAGE_ITEM | P2120_SHIP_CD | 2120 | – | MAPPED |  |
-| 541 | ITEM | VSSL_MFSTS.L_SHP_VSSL_ARBC_NAME | PAGE_ITEM | P2120_L_SHP_VSSL_ARBC_NAME | 2120 | – | MAPPED |  |
-| 542 | ITEM | VSSL_MFSTS.VYG_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 543 | ITEM | VSSL_MFSTS.ARRVL_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 544 | ITEM | VSSL_MFSTS.UNLD_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 545 | ITEM | VSSL_MFSTS.TRNFR_SRCE_PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 546 | ITEM | VSSL_MFSTS.EDI_ACCOUNT_ID | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 547 | ITEM | VSSL_MFSTS.EDI_DOC_REF_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 548 | ITEM | VSSL_MFSTS.EDI_STA_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 549 | ITEM | VSSL_MFSTS.EDI_STA_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 550 | ITEM | VSSL_BLS.SRCE_SITE | PAGE_ITEM | P212002_SRCE_SITE | 212002 | – | MAPPED |  |
-| 551 | ITEM | VSSL_BLS.DLVY_EDI_PENDING | PAGE_ITEM | P212002_DLVY_EDI_PENDING | 212002 | – | MAPPED |  |
-| 552 | ITEM | VSSL_BLS.EDI_STA_CD | PAGE_ITEM | P212002_EDI_STA_CD | 212002 | – | MAPPED |  |
-| 553 | ITEM | VSSL_BLS.EDI_STA_CD2 | PAGE_ITEM | P212002_EDI_STA_CD2 | 212002 | – | MAPPED |  |
-| 554 | ITEM | VSSL_BLS.CHOSEN_FUN | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 555 | ITEM | VSSL_BLS.BL_SEQ | PAGE_ITEM | P2120_BL_SEQ | 2120 | – | MAPPED |  |
-| 556 | ITEM | VSSL_BLS.BLS_LOV_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
-| 557 | ITEM | VSSL_BLS.VB_TYPE | PAGE_ITEM | P212002_VB_TYPE | 212002 | – | MAPPED |  |
-| 558 | ITEM | VSSL_BLS.BL_NBR | PAGE_ITEM | P212002_BL_NBR | 212002 | – | MAPPED |  |
-| 559 | ITEM | VSSL_BLS.DECOMP_BLS | PAGE_ITEM | P212002_DECOMP_BLS | 212002 | – | MAPPED |  |
-| 560 | ITEM | VSSL_BLS.SHPG_AGNT_NBR | PAGE_ITEM | P212002_SHPG_AGNT_NBR | 212002 | – | MAPPED |  |
-| 561 | ITEM | VSSL_BLS.SHPG_AGNT_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 562 | ITEM | VSSL_BLS.AGNT_ARBC_NAME | PAGE_ITEM | P212002_AGNT_ARBC_NAME | 212002 | – | MAPPED |  |
-| 563 | ITEM | VSSL_BLS.BL_SHPR_NAME | PAGE_ITEM | P212002_BL_SHPR_NAME | 212002 | – | MAPPED |  |
-| 564 | ITEM | VSSL_BLS.BL_SHPMT_GNRL_DESC | PAGE_ITEM | P212002_BL_SHPMT_GNRL_DESC | 212002 | – | MAPPED |  |
-| 565 | ITEM | VSSL_BLS.SHPMT_TYPE_CD | PAGE_ITEM | P212002_SHPMT_TYPE_CD | 212002 | – | MAPPED |  |
-| 566 | ITEM | VSSL_BLS.OWNER_NBR | PAGE_ITEM | P212002_OWNER_NBR | 212002 | – | MAPPED |  |
-| 567 | ITEM | VSSL_BLS.OWNER_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 568 | ITEM | VSSL_BLS.OWNR_NM | PAGE_ITEM | P212002_OWNR_NM | 212002 | – | MAPPED |  |
-| 569 | ITEM | VSSL_BLS.IMPR_NBR | PAGE_ITEM | P212002_IMPR_NBR | 212002 | – | MAPPED |  |
-| 570 | ITEM | VSSL_BLS.IMPR_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
-| 571 | ITEM | VSSL_BLS.ENDORSEMENT | PAGE_ITEM | P212002_ENDORSEMENT | 212002 | – | MAPPED |  |
-| 572 | ITEM | VSSL_BLS.FRGN_PORT_CD | PAGE_ITEM | P212002_FRGN_PORT_CD | 212002 | – | MAPPED |  |
-| 573 | ITEM | VSSL_BLS.FRGN_PORT_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 574 | ITEM | VSSL_BLS.FPORT_BTN | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
-| 575 | ITEM | VSSL_BLS.PORT_ENG_NAME | PAGE_ITEM | P212002_PORT_ENG_NAME | 212002 | – | MAPPED |  |
-| 576 | ITEM | VSSL_BLS.OIL_UNLD_PORT_STA | PAGE_ITEM | P212002_OIL_UNLD_PORT_STA | 212002 | – | MAPPED |  |
+| 527 | TRIGGER | MFST_ROUTES.ON-ERROR | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 528 | TRIGGER | MFST_ROUTES.KEY-HELP | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 529 | TRIGGER | MFST_ROUTES.PORT_CD2.WHEN-BUTTON-PRESSED | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 530 | TRIGGER | MFST_ROUTES.CTRY_CD2.WHEN-BUTTON-PRESSED | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 531 | TRIGGER | MFST_ROUTES.PORT_TYPE_CD2.WHEN-BUTTON-PRESSED | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 532 | ITEM | VSSL_MFSTS.NO_SET_FLAG | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 533 | ITEM | VSSL_MFSTS.L_SHP_NTLY_CTRY_CD | PAGE_ITEM | P2120_L_SHP_NTLY_CTRY_CD | 2120 | – | MAPPED |  |
+| 534 | ITEM | VSSL_MFSTS.PORT_CD | PAGE_ITEM | P2120_PORT_CD | 2120 | – | MAPPED |  |
+| 535 | ITEM | VSSL_MFSTS.PORT_NAME | PAGE_ITEM | P2120_PORT_NAME | 2120 | – | MAPPED |  |
+| 536 | ITEM | VSSL_MFSTS.MFST_TYPE | PAGE_ITEM | P2120_MFST_TYPE | 2120 | – | MAPPED |  |
+| 537 | ITEM | VSSL_MFSTS.MFST_NBR | PAGE_ITEM | P2120_MFST_NBR | 2120 | – | MAPPED |  |
+| 538 | ITEM | VSSL_MFSTS.MFST_LOV_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
+| 539 | ITEM | VSSL_MFSTS.MFST_YEAR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 540 | ITEM | VSSL_MFSTS.MFST_DT | PAGE_ITEM | P2120_MFST_DT | 2120 | – | MAPPED |  |
+| 541 | ITEM | VSSL_MFSTS.MFST_G_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 542 | ITEM | VSSL_MFSTS.MFST_STG_CD | PAGE_ITEM | P2120_MFST_STG_CD | 2120 | – | MAPPED |  |
+| 543 | ITEM | VSSL_MFSTS.SHPG_AGNT_NBR | PAGE_ITEM | P2120_SHPG_AGNT_NBR | 2120 | – | MAPPED |  |
+| 544 | ITEM | VSSL_MFSTS.AGNT_ARBC_NAME | PAGE_ITEM | P2120_AGNT_ARBC_NAME | 2120 | – | MAPPED |  |
+| 545 | ITEM | VSSL_MFSTS.SHIP_CD | PAGE_ITEM | P2120_SHIP_CD | 2120 | – | MAPPED |  |
+| 546 | ITEM | VSSL_MFSTS.L_SHP_VSSL_ARBC_NAME | PAGE_ITEM | P2120_L_SHP_VSSL_ARBC_NAME | 2120 | – | MAPPED |  |
+| 547 | ITEM | VSSL_MFSTS.VYG_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 548 | ITEM | VSSL_MFSTS.ARRVL_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 549 | ITEM | VSSL_MFSTS.UNLD_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 550 | ITEM | VSSL_MFSTS.TRNFR_SRCE_PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 551 | ITEM | VSSL_MFSTS.EDI_ACCOUNT_ID | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 552 | ITEM | VSSL_MFSTS.EDI_DOC_REF_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 553 | ITEM | VSSL_MFSTS.EDI_STA_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 554 | ITEM | VSSL_MFSTS.EDI_STA_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 555 | ITEM | VSSL_BLS.SRCE_SITE | PAGE_ITEM | P212002_SRCE_SITE | 212002 | – | MAPPED |  |
+| 556 | ITEM | VSSL_BLS.DLVY_EDI_PENDING | PAGE_ITEM | P212002_DLVY_EDI_PENDING | 212002 | – | MAPPED |  |
+| 557 | ITEM | VSSL_BLS.EDI_STA_CD | PAGE_ITEM | P212002_EDI_STA_CD | 212002 | – | MAPPED |  |
+| 558 | ITEM | VSSL_BLS.EDI_STA_CD2 | PAGE_ITEM | P212002_EDI_STA_CD2 | 212002 | – | MAPPED |  |
+| 559 | ITEM | VSSL_BLS.CHOSEN_FUN | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 560 | ITEM | VSSL_BLS.BL_SEQ | PAGE_ITEM | P2120_BL_SEQ | 2120 | – | MAPPED |  |
+| 561 | ITEM | VSSL_BLS.BLS_LOV_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
+| 562 | ITEM | VSSL_BLS.VB_TYPE | PAGE_ITEM | P212002_VB_TYPE | 212002 | – | MAPPED |  |
+| 563 | ITEM | VSSL_BLS.BL_NBR | PAGE_ITEM | P212002_BL_NBR | 212002 | – | MAPPED |  |
+| 564 | ITEM | VSSL_BLS.DECOMP_BLS | PAGE_ITEM | P212002_DECOMP_BLS | 212002 | – | MAPPED |  |
+| 565 | ITEM | VSSL_BLS.SHPG_AGNT_NBR | PAGE_ITEM | P212002_SHPG_AGNT_NBR | 212002 | – | MAPPED |  |
+| 566 | ITEM | VSSL_BLS.SHPG_AGNT_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 567 | ITEM | VSSL_BLS.AGNT_ARBC_NAME | PAGE_ITEM | P212002_AGNT_ARBC_NAME | 212002 | – | MAPPED |  |
+| 568 | ITEM | VSSL_BLS.BL_SHPR_NAME | PAGE_ITEM | P212002_BL_SHPR_NAME | 212002 | – | MAPPED |  |
+| 569 | ITEM | VSSL_BLS.BL_SHPMT_GNRL_DESC | PAGE_ITEM | P212002_BL_SHPMT_GNRL_DESC | 212002 | – | MAPPED |  |
+| 570 | ITEM | VSSL_BLS.SHPMT_TYPE_CD | PAGE_ITEM | P212002_SHPMT_TYPE_CD | 212002 | – | MAPPED |  |
+| 571 | ITEM | VSSL_BLS.OWNER_NBR | PAGE_ITEM | P212002_OWNER_NBR | 212002 | – | MAPPED |  |
+| 572 | ITEM | VSSL_BLS.OWNER_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 573 | ITEM | VSSL_BLS.OWNR_NM | PAGE_ITEM | P212002_OWNR_NM | 212002 | – | MAPPED |  |
+| 574 | ITEM | VSSL_BLS.IMPR_NBR | PAGE_ITEM | P212002_IMPR_NBR | 212002 | – | MAPPED |  |
+| 575 | ITEM | VSSL_BLS.IMPR_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
+| 576 | ITEM | VSSL_BLS.ENDORSEMENT | PAGE_ITEM | P212002_ENDORSEMENT | 212002 | – | MAPPED |  |
 | 577 | ITEM | VSSL_BLS.OPERATION_YARD_IN | PAGE_ITEM | P212002_OPERATION_YARD_IN | 212002 | – | MAPPED |  |
 | 578 | ITEM | VSSL_BLS.XRAY_PLC_TRANSFER | PAGE_ITEM | P212002_XRAY_PLC_TRANSFER | 212002 | – | MAPPED |  |
 | 579 | ITEM | VSSL_BLS.DSP_INSPCT_REASONS | PAGE_ITEM | P212002_DSP_INSPCT_REASONS | 212002 | – | MAPPED |  |
 | 580 | ITEM | VSSL_BLS.BILL_INSPCT_REASONS | PAGE_ITEM | P212002_BILL_INSPCT_REASONS | 212002 | – | MAPPED |  |
-| 581 | ITEM | VSSL_BLS.BL_TOT_KG_WGT | PAGE_ITEM | P212002_BL_TOT_KG_WGT | 212002 | – | MAPPED |  |
-| 582 | ITEM | VSSL_BLS.BL_TOT_ITEMS | PAGE_ITEM | P212002_BL_TOT_ITEMS | 212002 | – | MAPPED |  |
-| 583 | ITEM | VSSL_BLS.BL_CNTNRS_QTY | PAGE_ITEM | P212002_BL_CNTNRS_QTY | 212002 | – | MAPPED |  |
-| 584 | ITEM | VSSL_BLS.BL_UNLD_DT | PAGE_ITEM | P212002_BL_UNLD_DT | 212002 | – | MAPPED |  |
-| 585 | ITEM | VSSL_BLS.STRG_LOC_CD | PAGE_ITEM | P212002_STRG_LOC_CD | 212002 | – | MAPPED |  |
-| 586 | ITEM | VSSL_BLS.DCLTN_STAT_TYPE | PAGE_ITEM | P212002_DCLTN_STAT_TYPE | 212002 | – | MAPPED |  |
-| 587 | ITEM | VSSL_BLS.L_DCLTN_ST_DCLTN_STA_DESC | PAGE_ITEM | P212002_DCLTN_STA_DESC | 212002 | – | MAPPED |  |
-| 588 | ITEM | VSSL_BLS.DCLTN_TYPE_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 589 | ITEM | VSSL_BLS.DCLTN_ISN | PAGE_ITEM | P212002_DCLTN_ISN | 212002 | – | MAPPED |  |
-| 590 | ITEM | VSSL_BLS.DCLTN_NBR | PAGE_ITEM | P212002_DCLTN_NBR | 212002 | – | MAPPED |  |
-| 591 | ITEM | VSSL_BLS.DCLTN_DT | PAGE_ITEM | P212002_DCLTN_DT | 212002 | – | MAPPED |  |
-| 592 | ITEM | VSSL_BLS.DCLTN_STA_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 593 | ITEM | VSSL_BLS.DO_NO | PAGE_ITEM | P212002_DO_NO | 212002 | – | MAPPED |  |
-| 594 | ITEM | VSSL_BLS.DO_DATE | PAGE_ITEM | P212002_DO_DATE | 212002 | – | MAPPED |  |
-| 595 | ITEM | VSSL_BLS.STATS_DCLTN_ISN | PAGE_ITEM | P212002_STATS_DCLTN_ISN | 212002 | – | MAPPED |  |
-| 596 | ITEM | VSSL_BLS.BL_RMRKS | PAGE_ITEM | P212002_BL_RMRKS | 212002 | – | MAPPED |  |
-| 597 | ITEM | VSSL_BLS.PNLTY_STA | PAGE_ITEM | P212002_PNLTY_STA | 212002 | – | MAPPED |  |
-| 598 | ITEM | VSSL_BLS.CTRY_CD | PAGE_ITEM | P212002_CTRY_CD | 212002 | – | MAPPED |  |
-| 599 | ITEM | VSSL_BLS.CRTY_ARBC_NAME | PAGE_ITEM | P212002_CRTY_ARBC_NAME | 212002 | – | MAPPED |  |
-| 600 | ITEM | VSSL_BLS.DLVRY_PORT_CD | PAGE_ITEM | P212002_DLVRY_PORT_CD | 212002 | – | MAPPED |  |
-| 601 | ITEM | VSSL_BLS.DLVRY_PORT_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 602 | ITEM | VSSL_BLS.PORT_NAME | PAGE_ITEM | P212002_PORT_NAME | 212002 | – | MAPPED |  |
-| 603 | ITEM | VSSL_BLS.PORT_CNTRCTR_CD | PAGE_ITEM | P212002_PORT_CNTRCTR_CD | 212002 | – | MAPPED |  |
-| 604 | ITEM | VSSL_BLS.PORT_CNTRCTR_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 605 | ITEM | VSSL_BLS.PC_PORT_CNTRCTR_ANAME | PAGE_ITEM | P212002_PC_PORT_CNTRCTR_ANAME | 212002 | – | MAPPED |  |
-| 606 | ITEM | VSSL_BLS.BL_STG_CD | PAGE_ITEM | P212002_BL_STG_CD | 212002 | – | MAPPED |  |
-| 607 | ITEM | VSSL_BLS.BL_STA_CD | PAGE_ITEM | P212002_BL_STA_CD | 212002 | – | MAPPED |  |
-| 608 | ITEM | VSSL_BLS.APP_NBR | PAGE_ITEM | P212002_APP_NBR | 212002 | – | MAPPED |  |
-| 609 | ITEM | VSSL_BLS.APP_DT | PAGE_ITEM | P212002_APP_DT | 212002 | – | MAPPED |  |
-| 610 | ITEM | VSSL_BLS.EDI_STA_CD2 | PAGE_ITEM | P212002_EDI_STA_CD2 | 212002 | – | MAPPED |  |
-| 611 | ITEM | VSSL_BLS.BUYER_NBR | PAGE_ITEM | P212002_BUYER_NBR | 212002 | – | MAPPED |  |
-| 612 | ITEM | VSSL_BLS.BUYER_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 613 | ITEM | VSSL_BLS.BUYER_ARBC_NAME | PAGE_ITEM | P212002_BUYER_ARBC_NAME | 212002 | – | MAPPED |  |
-| 614 | ITEM | VSSL_BLS.BUYER_ENG_NAME | PAGE_ITEM | P212002_BUYER_ENG_NAME | 212002 | – | MAPPED |  |
-| 615 | ITEM | VSSL_BLS.TONS_QTY | PAGE_ITEM | P212002_TONS_QTY | 212002 | – | MAPPED |  |
-| 616 | ITEM | VSSL_BLS.CONS_ARBC_NAME | PAGE_ITEM | P212002_CONS_ARBC_NAME | 212002 | – | MAPPED |  |
-| 617 | ITEM | VSSL_BLS.BARRELS_QTY | PAGE_ITEM | P212002_BARRELS_QTY | 212002 | – | MAPPED |  |
-| 618 | ITEM | VSSL_BLS.CONS_ENG_NAME | PAGE_ITEM | P212002_CONS_ENG_NAME | 212002 | – | MAPPED |  |
-| 619 | ITEM | VSSL_BLS.CNCNTRTN_LVL | PAGE_ITEM | P212002_CNCNTRTN_LVL | 212002 | – | MAPPED |  |
-| 620 | ITEM | VSSL_BLS.PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 621 | ITEM | VSSL_BLS.MFST_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 622 | ITEM | VSSL_BLS.MFST_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 623 | ITEM | VSSL_BLS.FRGN_PORT_TYPE_CD | PAGE_ITEM | P212002_FRGN_PORT_TYPE_CD | 212002 | – | MAPPED |  |
-| 624 | ITEM | VSSL_BLS.MFST_TYPE | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 625 | ITEM | VSSL_BLS.DEST_PORT_CD | PAGE_ITEM | P212002_DEST_PORT_CD | 212002 | – | MAPPED |  |
-| 626 | ITEM | VSSL_BLS.OPERATION_YARD_OUT | PAGE_ITEM | P212002_OPERATION_YARD_OUT | 212002 | – | MAPPED |  |
-| 627 | ITEM | VSSL_BLS.SUSP_GOV_FLAG | PAGE_ITEM | P212002_SUSP_GOV_FLAG | 212002 | – | MAPPED |  |
-| 628 | ITEM | VSSL_BLS.BILL_TYPE | PAGE_ITEM | P212002_BILL_TYPE | 212002 | – | MAPPED |  |
-| 629 | ITEM | VSSL_CNTNRS.INSPCT_REASONS_CD | PAGE_ITEM | P212003_INSPCT_REASONS_CD | 212003 | – | MAPPED |  |
-| 630 | ITEM | VSSL_CNTNRS.INSPCT_REASONS | PAGE_ITEM | P212003_INSPCT_REASONS | 212003 | – | MAPPED |  |
-| 631 | ITEM | VSSL_CNTNRS.XRAY_RESULT | PAGE_ITEM | P212003_XRAY_RESULT | 212003 | – | MAPPED |  |
-| 632 | ITEM | VSSL_CNTNRS.DSP_RES_ID | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 633 | ITEM | VSSL_CNTNRS.DLVY_EDI_PENDING | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 634 | ITEM | VSSL_CNTNRS.BL_EDI_PENDING | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 635 | ITEM | VSSL_CNTNRS.CHOSEN_FUN | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 636 | ITEM | VSSL_CNTNRS.CNTNR_SEQ | PAGE_ITEM | P2120_CNTNR_SEQ | 2120 | – | MAPPED |  |
-| 637 | ITEM | VSSL_CNTNRS.CNTNR_LOV_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
-| 638 | ITEM | VSSL_CNTNRS.SHPG_AGNT_NBR | PAGE_ITEM | P212003_SHPG_AGNT_NBR | 212003 | – | MAPPED |  |
-| 639 | ITEM | VSSL_CNTNRS.SHPG_AGNT_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 640 | ITEM | VSSL_CNTNRS.AGNT_ARBC_NAME | PAGE_ITEM | P212003_AGNT_ARBC_NAME | 212003 | – | MAPPED |  |
-| 641 | ITEM | VSSL_CNTNRS.SHPMT_TYPE_CD | PAGE_ITEM | P212003_SHPMT_TYPE_CD | 212003 | – | MAPPED |  |
-| 642 | ITEM | VSSL_CNTNRS.TABALE_STA_CD | PAGE_ITEM | P212003_TABALE_STA_CD | 212003 | – | MAPPED |  |
-| 643 | ITEM | VSSL_CNTNRS.CNTNR_MRK | PAGE_ITEM | P212003_CNTNR_MRK | 212003 | – | MAPPED |  |
-| 644 | ITEM | VSSL_CNTNRS.CNTNR_TYPE_CD | PAGE_ITEM | P212003_CNTNR_TYPE_CD | 212003 | – | MAPPED |  |
-| 645 | ITEM | VSSL_CNTNRS.CNTNR_TYPE_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 646 | ITEM | VSSL_CNTNRS.CNTNR_TYPE | PAGE_ITEM | P212003_CNTNR_TYPE | 212003 | – | MAPPED |  |
-| 647 | ITEM | VSSL_CNTNRS.ACTL_TARE_WT | PAGE_ITEM | P212003_ACTL_TARE_WT | 212003 | – | MAPPED |  |
-| 648 | ITEM | VSSL_CNTNRS.STRG_LOC_CD | PAGE_ITEM | P212003_STRG_LOC_CD | 212003 | – | MAPPED |  |
-| 649 | ITEM | VSSL_CNTNRS.GOODS_WT | PAGE_ITEM | P212003_GOODS_WT | 212003 | – | MAPPED |  |
-| 650 | ITEM | VSSL_CNTNRS.PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 651 | ITEM | VSSL_CNTNRS.MFST_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 652 | ITEM | VSSL_CNTNRS.MFST_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 653 | ITEM | VSSL_CNTNRS.CNTNR_RMRKS | PAGE_ITEM | P212003_CNTNR_RMRKS | 212003 | – | MAPPED |  |
-| 654 | ITEM | VSSL_CNTNRS.EMPTY_BL_SEQ | PAGE_ITEM | P212003_EMPTY_BL_SEQ | 212003 | – | MAPPED |  |
-| 655 | ITEM | VSSL_CNTNRS.EMPTY_BL_NBR | PAGE_ITEM | P212003_EMPTY_BL_NBR | 212003 | – | MAPPED |  |
-| 656 | ITEM | VSSL_CNTNRS.FIXED_FLAG | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 657 | ITEM | VSSL_CNTNRS.INSPCT_RMRKS | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 658 | ITEM | VSSL_CNTNRS.MFST_TYPE | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 659 | ITEM | VSSL_CNTNRS.DEST_PORT_CD | PAGE_ITEM | P212003_DEST_PORT_CD | 212003 | – | MAPPED |  |
-| 660 | ITEM | VSSL_CNTNRS.CNTNR_STA_CD | PAGE_ITEM | P212003_CNTNR_STA_CD | 212003 | – | MAPPED |  |
-| 661 | ITEM | VSSL_CNTNRS.CNTNR_STA_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 662 | ITEM | VSSL_CNTNRS.OPERATION_YARD_IN | PAGE_ITEM | P212003_OPERATION_YARD_IN | 212003 | – | MAPPED |  |
-| 663 | ITEM | VSSL_CNTNRS.OPERATION_YARD_OUT | PAGE_ITEM | P212003_OPERATION_YARD_OUT | 212003 | – | MAPPED |  |
-| 664 | ITEM | VSSL_BL_ITEMS.CHOSEN_FUN | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 665 | ITEM | VSSL_BL_ITEMS.L_VC_SHPG_AGNT_NBR | PAGE_ITEM | P212004_L_VC_SHPG_AGNT_NBR | 212004 | – | MAPPED |  |
-| 666 | ITEM | VSSL_BL_ITEMS.ITEM_BL_SEQ | PAGE_ITEM | P212004_ITEM_BL_SEQ | 212004 | – | MAPPED |  |
-| 667 | ITEM | VSSL_BL_ITEMS.ITEM_BL_NO | PAGE_ITEM | P212004_ITEM_BL_NO | 212004 | – | MAPPED |  |
-| 668 | ITEM | VSSL_BL_ITEMS.BL_SEQ | PAGE_ITEM | P212004_BL_SEQ | 212004 | – | MAPPED |  |
-| 669 | ITEM | VSSL_BL_ITEMS.ITEM_SEQ | PAGE_ITEM | P2120_ITEM_SEQ | 2120 | – | MAPPED |  |
-| 670 | ITEM | VSSL_BL_ITEMS.BL_ITEMS_LOV_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
-| 671 | ITEM | VSSL_BL_ITEMS.GDS_TYPE_CD | PAGE_ITEM | P212004_GDS_TYPE_CD | 212004 | – | MAPPED |  |
-| 672 | ITEM | VSSL_BL_ITEMS.GDS_TYPE_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 673 | ITEM | VSSL_BL_ITEMS.GDS_TYPE_DESC | PAGE_ITEM | P212004_GDS_TYPE_DESC | 212004 | – | MAPPED |  |
-| 674 | ITEM | VSSL_BL_ITEMS.ITEM_GDS_DESC | PAGE_ITEM | P212004_ITEM_GDS_DESC | 212004 | – | MAPPED |  |
-| 675 | ITEM | VSSL_BL_ITEMS.CHASAH | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 676 | ITEM | VSSL_BL_ITEMS.PKG_TYPE_CD | PAGE_ITEM | P212004_PKG_TYPE_CD | 212004 | – | MAPPED |  |
-| 677 | ITEM | VSSL_BL_ITEMS.PKG_TYPE_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 678 | ITEM | VSSL_BL_ITEMS.PKG_TYPE_DESC | PAGE_ITEM | P212004_PKG_TYPE_DESC | 212004 | – | MAPPED |  |
-| 679 | ITEM | VSSL_BL_ITEMS.OPERATION_YARD_IN | PAGE_ITEM | P212004_OPERATION_YARD_IN | 212004 | – | MAPPED |  |
-| 680 | ITEM | VSSL_BL_ITEMS.ITEM_MARK | PAGE_ITEM | P212004_ITEM_MARK | 212004 | – | MAPPED |  |
-| 681 | ITEM | VSSL_BL_ITEMS.SH_COUNT | PAGE_ITEM | P212004_SH_COUNT | 212004 | – | MAPPED |  |
-| 682 | ITEM | VSSL_BL_ITEMS.OPERATION_YARD_OUT | PAGE_ITEM | P212004_OPERATION_YARD_OUT | 212004 | – | MAPPED |  |
-| 683 | ITEM | VSSL_BL_ITEMS.CNTNR_SEQ | PAGE_ITEM | P212004_CNTNR_SEQ | 212004 | – | MAPPED |  |
-| 684 | ITEM | VSSL_BL_ITEMS.CNTNR_SEQ2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 685 | ITEM | VSSL_BL_ITEMS.L_VC_CNTNR_MRK | PAGE_ITEM | P212004_L_VC_CNTNR_MRK | 212004 | – | MAPPED |  |
-| 686 | ITEM | VSSL_BL_ITEMS.L_VC_CNTNR_TYPE_CD | PAGE_ITEM | P212004_L_VC_CNTNR_TYPE_CD | 212004 | – | MAPPED |  |
-| 687 | ITEM | VSSL_BL_ITEMS.L_CNTT_CNTNR_TYPE | PAGE_ITEM | P212004_L_CNTT_CNTNR_TYPE | 212004 | – | MAPPED |  |
-| 688 | ITEM | VSSL_BL_ITEMS.REGSTRD_QTY | PAGE_ITEM | P212004_REGSTRD_QTY | 212004 | – | MAPPED |  |
-| 689 | ITEM | VSSL_BL_ITEMS.ACTL_QTY | PAGE_ITEM | P212004_ACTL_QTY | 212004 | – | MAPPED |  |
-| 690 | ITEM | VSSL_BL_ITEMS.REGSTRD_WT | PAGE_ITEM | P212004_REGSTRD_WT | 212004 | – | MAPPED |  |
-| 691 | ITEM | VSSL_BL_ITEMS.ACTL_WGT | PAGE_ITEM | P212004_ACTL_WGT | 212004 | – | MAPPED |  |
-| 692 | ITEM | VSSL_BL_ITEMS.STRG_LOC_CD | PAGE_ITEM | P212004_STRG_LOC_CD | 212004 | – | MAPPED |  |
-| 693 | ITEM | VSSL_BL_ITEMS.DANGER_STA_CD | PAGE_ITEM | P212004_DANGER_STA_CD | 212004 | – | MAPPED |  |
-| 694 | ITEM | VSSL_BL_ITEMS.ITEM_STA_CD | PAGE_ITEM | P212004_ITEM_STA_CD | 212004 | – | MAPPED |  |
-| 695 | ITEM | VSSL_BL_ITEMS.EDI_STA_CD | PAGE_ITEM | P212004_EDI_STA_CD | 212004 | – | MAPPED |  |
-| 696 | ITEM | VSSL_BL_ITEMS.QTY_BALC | PAGE_ITEM | P212004_QTY_BALC | 212004 | – | MAPPED |  |
-| 697 | ITEM | VSSL_BL_ITEMS.WT_BALC | PAGE_ITEM | P212004_WT_BALC | 212004 | – | MAPPED |  |
-| 698 | ITEM | VSSL_BL_ITEMS.PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 699 | ITEM | VSSL_BL_ITEMS.MFST_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 700 | ITEM | VSSL_BL_ITEMS.MFST_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 701 | ITEM | VSSL_BL_ITEMS.MFST_TYPE | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 702 | ITEM | VSSL_BL_ITEMS.DEST_PORT_CD | PAGE_ITEM | P212004_DEST_PORT_CD | 212004 | – | MAPPED |  |
-| 703 | ITEM | VSSL_BL_ITEMS.VARIANCE_QTY | PAGE_ITEM | P212004_VARIANCE_QTY | 212004 | – | MAPPED |  |
-| 704 | ITEM | VSSL_BL_ITEMS.VARIANCE_WT | PAGE_ITEM | P212004_VARIANCE_WT | 212004 | – | MAPPED |  |
-| 705 | ITEM | VSSL_BL_ITEMS.VARIANCE_STA_CD | PAGE_ITEM | P212004_VARIANCE_STA_CD | 212004 | – | MAPPED |  |
-| 706 | ITEM | VSSL_BL_ITEMS.VARIANCE_STA_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 707 | ITEM | BL_OWNER.BL_EDI_PENDING | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 708 | ITEM | BL_OWNER.PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 709 | ITEM | BL_OWNER.MFST_TYPE | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 710 | ITEM | BL_OWNER.MFST_TYPE2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 711 | ITEM | BL_OWNER.MFST_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 712 | ITEM | BL_OWNER.MFST_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 713 | ITEM | BL_OWNER.OWNER_NBR | PAGE_ITEM | P2120_OWNER_NBR | 2120 | – | MAPPED |  |
-| 714 | ITEM | BL_OWNER.OWNER_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 715 | ITEM | BL_OWNER.OWNER_NAME | PAGE_ITEM | P212005_OWNER_NAME | 212005 | – | MAPPED |  |
-| 716 | ITEM | BL_OWNER.OWNER_ENG_NAME | PAGE_ITEM | P212005_OWNER_ENG_NAME | 212005 | – | MAPPED |  |
-| 717 | ITEM | BL_OWNER.OWNER_ADRS | PAGE_ITEM | P212005_OWNER_ADRS | 212005 | – | MAPPED |  |
-| 718 | ITEM | BL_OWNER.IMPR_NBR | PAGE_ITEM | P212005_IMPR_NBR | 212005 | – | MAPPED |  |
-| 719 | ITEM | BL_OWNER.IMPR_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 720 | ITEM | BL_OWNER.ARBC_IMPR_NAME | PAGE_ITEM | P212005_ARBC_IMPR_NAME | 212005 | – | MAPPED |  |
-| 721 | ITEM | BL_OWNER.FP_CTRY_CD | PAGE_ITEM | P212005_FP_CTRY_CD | 212005 | – | MAPPED |  |
-| 722 | ITEM | BL_OWNER.FP_CTRY_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 723 | ITEM | BL_OWNER.CRTY_ARBC_NAME | PAGE_ITEM | P212005_CRTY_ARBC_NAME | 212005 | – | MAPPED |  |
-| 724 | ITEM | BL_OWNER.FP_PORT_CD | PAGE_ITEM | P212005_FP_PORT_CD | 212005 | – | MAPPED |  |
-| 725 | ITEM | BL_OWNER.FP_PORT_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 726 | ITEM | BL_OWNER.FP_PORT_ENG_NAME | PAGE_ITEM | P212005_FP_PORT_ENG_NAME | 212005 | – | MAPPED |  |
-| 727 | ITEM | BL_OWNER.CTRY_CD | PAGE_ITEM | P212005_CTRY_CD | 212005 | – | MAPPED |  |
-| 728 | ITEM | BL_OWNER.CITY_CTRY_ARBC_NAME | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 729 | ITEM | BL_OWNER.CITY_CD | PAGE_ITEM | P212005_CITY_CD | 212005 | – | MAPPED |  |
-| 730 | ITEM | BL_OWNER.CITY_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 731 | ITEM | BL_OWNER.CITY_ARB_NAME | PAGE_ITEM | P212005_CITY_ARB_NAME | 212005 | – | MAPPED |  |
-| 732 | ITEM | BL_OWNER.OWNER_STD_NAME | PAGE_ITEM | P212005_OWNER_STD_NAME | 212005 | – | MAPPED |  |
-| 733 | ITEM | BL_OWNER.FP_PORT_TYPE_CD | PAGE_ITEM | P212005_FP_PORT_TYPE_CD | 212005 | – | MAPPED |  |
-| 734 | ITEM | BL_OWNER.FP_PORT_ARBC_NAME | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
-| 735 | ITEM | BL_OWNER.TEL_NBR | PAGE_ITEM | P212005_TEL_NBR | 212005 | – | MAPPED |  |
-| 736 | ITEM | BL_OWNER.FAX_NBR | PAGE_ITEM | P212005_FAX_NBR | 212005 | – | MAPPED |  |
-| 737 | ITEM | BL_OWNER.POB_NBR | PAGE_ITEM | P212005_POB_NBR | 212005 | – | MAPPED |  |
-| 738 | ITEM | BL_OWNER.PSTL_NBR | PAGE_ITEM | P212005_PSTL_NBR | 212005 | – | MAPPED |  |
-| 739 | ITEM | BL_OWNER.DEST_PORT_CD | PAGE_ITEM | P212005_DEST_PORT_CD | 212005 | – | MAPPED |  |
-| 740 | ITEM | BL_OWNER.EMAIL_ADDRESS | PAGE_ITEM | P212005_EMAIL_ADDRESS | 212005 | – | MAPPED |  |
-| 741 | PROGRAM_UNIT | KEY_CONTROL | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 742 | PROGRAM_UNIT | KEY_CONTROL | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 743 | PROGRAM_UNIT | CHECK_TIMEOUT | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 744 | PROGRAM_UNIT | MOUSE_CLICK | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 745 | PROGRAM_UNIT | TOGGEL_WND | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 746 | PROGRAM_UNIT | PRINT_REPORT | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 747 | PROGRAM_UNIT | EXECUTE_FUNCTION | PROCESS | EXECUTE-FUNCTION | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 748 | PROGRAM_UNIT | TERMINATE_FUN | PACKAGE | FORMS_APX.FORM_TRIGGER_FAILURE in the function members (APEX rolls back) | – | – | MAPPED | declarative APEX |
-| 749 | PROGRAM_UNIT | CHECK_EDI_MSG_LOV | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 750 | PROGRAM_UNIT | CHECK_EDI_MSG_TIMER | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 751 | PROGRAM_UNIT | CHECK_EDI_ROLE_ID | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 752 | PROGRAM_UNIT | EDI_MSG_LOV | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 753 | PROGRAM_UNIT | FOR_EDI_MSG | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 754 | PROGRAM_UNIT | RETURN_MSG | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 755 | PROGRAM_UNIT | TURN_MSG | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 756 | PROGRAM_UNIT | WHEN_TIMER_EXPIRED_MSG | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 757 | PROGRAM_UNIT | CG$WHEN_NEW_FORM_INSTANCE | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 758 | PROGRAM_UNIT | CGDV$POPULATE_DYNAMIC_LISTS | LOV | REFERENCE_CODES LOVs (spec 6) | – | – | MAPPED | declarative APEX |
-| 759 | PROGRAM_UNIT | CGFK$QRY_VSSL_MFSTS_VM_SHP_FK | PAGE_ITEM | P2120_L_SHP_VSSL_ARBC_NAME | 2120 | SPSS2120.VSSL_MFSTS | MAPPED |  |
-| 760 | PROGRAM_UNIT | CGFK$CHK_VSSL_MFSTS_VM_SHP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 761 | PROGRAM_UNIT | CGFK$QRY_VSSL_MFSTS_VM_SHAG_FK | PAGE_ITEM | P2120_AGNT_ARBC_NAME | 2120 | SPSS2120.VSSL_MFSTS | MAPPED |  |
-| 762 | PROGRAM_UNIT | CGFK$CHK_VSSL_MFSTS_VM_SHAG_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 763 | PROGRAM_UNIT | CGFK$CHK_VSSL_MFSTS_VM_SDP_FK2 | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 764 | PROGRAM_UNIT | CGFK$QRY_VSSL_MFSTS_VM_SDP_FK | PAGE_ITEM | P2120_PORT_NAME | 2120 | SPSS2120.VSSL_MFSTS | MAPPED |  |
-| 765 | PROGRAM_UNIT | CGFK$CHK_VSSL_MFSTS_VM_SDP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 766 | PROGRAM_UNIT | CGUV$CHK_VM_UK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 767 | PROGRAM_UNIT | CGUV$CHK_VM_ARVL_UK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 768 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_VM_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 769 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_SHAG_FK | PAGE_ITEM | P212002_AGNT_ARBC_NAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 770 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_SHAG_FK | PACKAGE | SPSS2120.BLS_SHPG_AGNT_NBR_VALIDATION | – | SPSS2120.BLS_SHPG_AGNT_NBR_VALIDATION | MAPPED |  |
-| 771 | PROGRAM_UNIT | CG$SPSS2120_QA_GLOBALS | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 772 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_SDP_FK | PAGE_ITEM | P212002_PORT_NAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 773 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_SDP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 774 | PROGRAM_UNIT | CGSF$CLRLU_VSSL_BLS_VB_SDP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 775 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_PC_FK | PAGE_ITEM | P212002_PC_PORT_CNTRCTR_ANAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 776 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_PC_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 777 | PROGRAM_UNIT | CGSF$CLRLU_VSSL_BLS_VB_PC_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 778 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_OBYR_FK | PAGE_ITEM | P212002_BUYER_ARBC_NAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 779 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_OBYR_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 780 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_FP_FK | PAGE_ITEM | P212002_CRTY_ARBC_NAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 781 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_FP_FK | PACKAGE | SPSS2120.FRGN_PORT_CD_VALIDATION | – | SPSS2120.FRGN_PORT_CD_VALIDATION | MAPPED |  |
-| 782 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_BO_FK | PACKAGE | SPSS2120.OWNER_NBR_VALIDATION | – | SPSS2120.OWNER_NBR_VALIDATION | MAPPED |  |
-| 783 | PROGRAM_UNIT | CGUV$CHK_VB_BL_NBR_UK | PACKAGE | SPSS2120.BL_NBR_VALIDATION | – | SPSS2120.BL_NBR_VALIDATION | MAPPED |  |
-| 784 | PROGRAM_UNIT | CGFK$CHK_VSSL_CNTNRS_VC_VM_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 785 | PROGRAM_UNIT | CGFK$QRY_VSSL_CNTNRS_VC_SHAG_F | PAGE_ITEM | P212003_AGNT_ARBC_NAME | 212003 | SPSS2120.VSSL_CNTNRS | MAPPED |  |
-| 786 | PROGRAM_UNIT | CGFK$CHK_VSSL_CNTNRS_VC_SHAG_F | PACKAGE | SPSS2120.CNTNRS_AGNT_NBR_VALIDATION | – | SPSS2120.CNTNRS_AGNT_NBR_VALIDATION | MAPPED |  |
-| 787 | PROGRAM_UNIT | CGFK$QRY_VSSL_CNTNRS_VC_CT_FK | PAGE_ITEM | P212003_CNTNR_TYPE | 212003 | SPSS2120.VSSL_CNTNRS | MAPPED |  |
-| 788 | PROGRAM_UNIT | CGFK$CHK_VSSL_CNTNRS_VC_CT_FK | PACKAGE | SPSS2120.CNTNR_TYPE_CD_VALIDATION | – | SPSS2120.CNTNR_TYPE_CD_VALIDATION | MAPPED |  |
-| 789 | PROGRAM_UNIT | CGUV$CHK_SVCNTNR_UK | PACKAGE | SPSS2120.CNTNR_MRK_VALIDATION | – | SPSS2120.CNTNR_MRK_VALIDATION | MAPPED |  |
-| 790 | PROGRAM_UNIT | CGFK$QRY_VSSL_BL_ITEMS_VBI_VC_ | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 791 | PROGRAM_UNIT | CGFK$CHK_VSSL_BL_ITEMS_VBI_VC_ | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 792 | PROGRAM_UNIT | CGFK$CHK_VSSL_BL_ITEMS_VBI_VB_ | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 793 | PROGRAM_UNIT | CGFK$QRY_VSSL_BL_ITEMS_VBI_SGT | PAGE_ITEM | P212004_GDS_TYPE_DESC | 212004 | SPSS2120.VSSL_BL_ITEMS | MAPPED |  |
-| 794 | PROGRAM_UNIT | CGFK$CHK_VSSL_BL_ITEMS_VBI_SGT | PACKAGE | SPSS2120.GDS_TYPE_CD_VALIDATION | – | SPSS2120.GDS_TYPE_CD_VALIDATION | MAPPED |  |
-| 795 | PROGRAM_UNIT | CGFK$QRY_VSSL_BL_ITEMS_VBI_PT_ | PAGE_ITEM | P212004_PKG_TYPE_DESC | 212004 | SPSS2120.VSSL_BL_ITEMS | MAPPED |  |
-| 796 | PROGRAM_UNIT | CGFK$CHK_VSSL_BL_ITEMS_VBI_PT_ | PACKAGE | SPSS2120.PKG_TYPE_CD_VALIDATION | – | SPSS2120.PKG_TYPE_CD_VALIDATION | MAPPED |  |
-| 797 | PROGRAM_UNIT | CGFK$QRY_BL_OWNER_BO_IMP_FK | PAGE_ITEM | P212005_ARBC_IMPR_NAME | 212005 | SPSS2120.BL_OWNER | MAPPED |  |
-| 798 | PROGRAM_UNIT | CGFK$CHK_BL_OWNER_BO_IMP_FK | DA | BL_OWNER IMPR_NBR WHEN-VALIDATE-ITEM | 212005 | SPSS2120.BL_OWNER | MAPPED |  |
-| 799 | PROGRAM_UNIT | CGFK$QRY_BL_OWNER_BO_FP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 800 | PROGRAM_UNIT | CGFK$CHK_BL_OWNER_BO_FP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 801 | PROGRAM_UNIT | CGSF$CLRLU_BL_OWNER_BO_FP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 802 | PROGRAM_UNIT | CGFK$QRY_BL_OWNER_BO_CT_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 803 | PROGRAM_UNIT | CGFK$CHK_BL_OWNER_BO_CT_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 804 | PROGRAM_UNIT | CGSF$CLRLU_BL_OWNER_BO_CT_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 805 | PROGRAM_UNIT | CGRI$CHK_VSSL_BLS | PROCESS | VSSL_BLS PRE-DELETE | 212002 | SPSS2120.VSSL_BLS_PRE_DELETE | MAPPED |  |
-| 806 | PROGRAM_UNIT | CGRI$CHK_VSSL_CNTNRS | PROCESS | VSSL_CNTNRS PRE-DELETE | 212003 | SPSS2120.VSSL_CNTNRS_PRE_DELETE | MAPPED |  |
-| 807 | PROGRAM_UNIT | CGRI$CHK_VSSL_BL_ITEMS | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 808 | PROGRAM_UNIT | CGRI$CHK_BL_OWNERS | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
-| 809 | PROGRAM_UNIT | CGTE$CHECK_CONSTRAINT_VIO | MESSAGE | Text Messages of the constraints (spec 11) | – | – | MAPPED | declarative APEX |
-| 810 | PROGRAM_UNIT | CGLY$DISPLAY_CANVASES | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 811 | PROGRAM_UNIT | CGLY$GET_RELATED_CANVASES | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 812 | PROGRAM_UNIT | CGLY$RAISE_CANVAS | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 813 | PROGRAM_UNIT | CGLY$CANVAS_MANAGEMENT | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 814 | PROGRAM_UNIT | CGBS$TOGGLE | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 815 | PROGRAM_UNIT | CGBS$SET_QUERY_MODE | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 816 | PROGRAM_UNIT | CGBS$MESSAGE_QUERY_MODE | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
-| 817 | PROGRAM_UNIT | VALIDATE_HAWKMA | PAGE_ITEM | P212002_SUSP_GOV_FLAG | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 818 | PROGRAM_UNIT | TRNFR_BL_TO_ANTHR_MFST | PROCESS | TARGET MANIFEST | 212002 | SPSS2120.CALL_VSSL_MNFST_LOV | MAPPED |  |
-| 819 | PROGRAM_UNIT | SUBMIT_BL | DA | SUBMIT_BL EXECUTE-FUNCTION | 2120 | SPSS2120.TMPLT | MAPPED |  |
-| 820 | PROGRAM_UNIT | START_SUPPORT | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 821 | PROGRAM_UNIT | SET_BLOCK_ITEMS | PAGE_ITEM | Read Only conditions (WHEN-NEW-RECORD-INSTANCE flags) | – | – | MAPPED | declarative APEX |
-| 822 | PROGRAM_UNIT | SEA_SHPMT_CALL_AGNTS_LOV | PAGE_ITEM | P212002_SHPG_AGNT_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 823 | PROGRAM_UNIT | RESET_ITEMS | PAGE_ITEM | flags recomputed on every dialog load | – | – | MAPPED | declarative APEX |
-| 824 | PROGRAM_UNIT | RESET_BLOCKS | PAGE_ITEM | idem | – | – | MAPPED | declarative APEX |
-| 825 | PROGRAM_UNIT | RE_EXPORT_BILL | PROCESS | TARGET MANIFEST | 212002 | SPSS2120.CALL_VSSL_MNFST_LOV | MAPPED |  |
-| 826 | PROGRAM_UNIT | INSERT_GROUP_CHECK | PACKAGE | SPSS2120.BL_ITEMS_GROUP_INSERT | – | SPSS2120.BL_ITEMS_GROUP_INSERT | MAPPED |  |
-| 827 | PROGRAM_UNIT | INSERT_CHASIH_GROUP | BUTTON | CD55_INSRT_CHASIH_GRP | 212004 | – | MAPPED |  |
-| 828 | PROGRAM_UNIT | INIT_FORM | PROCESS | WHEN-NEW-FORM-INSTANCE | 2120 | SPSS2120.WHEN_NEW_FORM_INSTANCE | MAPPED |  |
-| 829 | PROGRAM_UNIT | GET_EXCEED_BL | PACKAGE | SPSS2120.BLS_AGNT_WHEN_VALIDATE_ITEM | – | SPSS2120.BLS_AGNT_WHEN_VALIDATE_ITEM | MAPPED |  |
-| 830 | PROGRAM_UNIT | GET_ENTRD_WT | PACKAGE | SPSS2120 private item_entries | – | – | MAPPED |  |
-| 831 | PROGRAM_UNIT | GET_ENTRD_QTY | PACKAGE | SPSS2120 private item_entries | – | – | MAPPED |  |
-| 832 | PROGRAM_UNIT | GET_CNTNR_COUNT | PACKAGE | SPSS2120.BL_ITEMS_GROUP_INSERT (count of the chosen containers) | – | – | MAPPED | declarative APEX |
-| 833 | PROGRAM_UNIT | EXEC_FUNS | PROCESS | EXECUTE-FUNCTION | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 834 | PROGRAM_UNIT | EXEC_FUN_CD_04453 | PROCESS | BLS FUNCTION | 212002 | SPSS2120.BLS_FUNCTION | MAPPED |  |
-| 835 | PROGRAM_UNIT | EXEC_FUN_CD_04451 | PACKAGE | SPSS2120 private cancel_xray | – | – | MAPPED |  |
-| 836 | PROGRAM_UNIT | EDIT_CNTNR_MRK | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 837 | PROGRAM_UNIT | DSP_OWNER_CNTNRS | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 838 | PROGRAM_UNIT | DSP_OWNER_BLS | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 839 | PROGRAM_UNIT | DSP_CNTNR_BLS | PAGE_ITEM | P9006_P_PORT_CD | 9006 | – | MAPPED |  |
-| 840 | PROGRAM_UNIT | DSP_BL_CNTNRS | PAGE_ITEM | P9007_P_PORT_CD | 9007 | – | MAPPED |  |
-| 841 | PROGRAM_UNIT | DO_SET_2_COLS | PAGE_ITEM | P212002_XRAY_PLC_TRANSFER | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 842 | PROGRAM_UNIT | DISABLE_PTROL | REGION | CG$TAB_PAGE_1 (مينـاء الشحن) | 212002 | – | MAPPED |  |
-| 843 | PROGRAM_UNIT | DISABLE_IMP | REGION | CG$TAB_PAGE_1 (مينـاء الشحن) | 212002 | – | MAPPED |  |
-| 844 | PROGRAM_UNIT | CLEAR_CNTNR_WITH_CASE | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 845 | PROGRAM_UNIT | CHNG_MFST_STG | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 846 | PROGRAM_UNIT | CHK_UNLD_DT_UPDT | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 847 | PROGRAM_UNIT | CHK_NUMERIC | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 848 | PROGRAM_UNIT | CHK_EXPORT_CNTNR_OPEN | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 849 | PROGRAM_UNIT | CHK_CRCT_ITEM_WT | PACKAGE | SPSS2120 private check_item_correction | – | – | MAPPED |  |
-| 850 | PROGRAM_UNIT | CHK_CRCT_ITEM_QTY | PACKAGE | SPSS2120 private check_item_correction | – | – | MAPPED |  |
-| 851 | PROGRAM_UNIT | CHK_BL_CNTNRS | PACKAGE | SPSS2120 private bl_containers_error | – | – | MAPPED |  |
-| 852 | PROGRAM_UNIT | CHECK_PENALITIES_VSS_BILLS | PACKAGE | SPSS2120.VSSL_BLS_PRE_DELETE | – | SPSS2120.VSSL_BLS_PRE_DELETE | MAPPED |  |
-| 853 | PROGRAM_UNIT | CHECK_OP | PACKAGE | SPSS2120 private chassis_pattern_valid | – | – | MAPPED |  |
-| 854 | PROGRAM_UNIT | CHECK_ITEM_VALIDTY | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 855 | PROGRAM_UNIT | CHECK_ITEMS_SHACIH | PACKAGE | SPSS2120.BL_ITEMS_GROUP_INSERT | – | SPSS2120.BL_ITEMS_GROUP_INSERT | MAPPED |  |
-| 856 | PROGRAM_UNIT | CHECK_ITEMS_DATA | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 857 | PROGRAM_UNIT | CHECK_DCLTN | PACKAGE | SPSS2120.CHECK_FUNCTION | – | SPSS2120.CHECK_FUNCTION | MAPPED |  |
-| 858 | PROGRAM_UNIT | CHECK_CAN_CANCEL_XRAY | PACKAGE | SPSS2120 private cancel_xray | – | – | MAPPED |  |
-| 859 | PROGRAM_UNIT | CHECK_BL_FEES | PACKAGE | SPSS2120 private bl_fees_paid | – | – | MAPPED |  |
-| 860 | PROGRAM_UNIT | CHANGE_BLOCK_ITEMS_PROPS | PROCESS | FUNCTION MODE | 212002 | SPSS2120.FUNCTION_MODE | MAPPED |  |
-| 861 | PROGRAM_UNIT | CANCEL_CNTNR_XRAY | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 862 | PROGRAM_UNIT | CALL_VSSL_MNFST_LOV | PROCESS | TARGET MANIFEST | 212002 | SPSS2120.CALL_VSSL_MNFST_LOV | MAPPED |  |
-| 863 | PROGRAM_UNIT | CALL_MULTI_CNTNR_LOV | PAGE_ITEM | P212004_SELECTED_CNTNRS | 212004 | SPSS2120.PU | MAPPED |  |
-| 864 | PROGRAM_UNIT | CALL_MULTI_BL_ITEMS_LOV | PROCESS | DECOMP NEXT | 212002 | SPSS2120.DECOMP_NEXT | MAPPED |  |
-| 865 | PROGRAM_UNIT | CALL_FRGN_PORTS_LOV | PAGE_ITEM | P212002_FRGN_PORT_CD | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 866 | PROGRAM_UNIT | CALL_CTRY_LOV | PAGE_ITEM | P212002_CTRY_CD | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 867 | PROGRAM_UNIT | CALL_CANCEL_BL | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 868 | PROGRAM_UNIT | CALL_BL_INSTS | PAGE_ITEM | P9008_P_PORT_CD | 9008 | – | MAPPED |  |
-| 869 | PROGRAM_UNIT | CALL_AGNTS_LOV | PAGE_ITEM | P212002_SHPG_AGNT_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 870 | PROGRAM_UNIT | BLS_IN_CRRCT | PACKAGE | SPSS2120 private bls_in_correction | – | – | MAPPED |  |
-| 871 | PROGRAM_UNIT | BL_PARTATIONS | PROCESS | DECOMP START | 212002 | SPSS2120.DECOMP_START | MAPPED |  |
-| 872 | PROGRAM_UNIT | BL_DEL_ALL_ITEMS | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 873 | PROGRAM_UNIT | ADJ_FUNS | PROCESS | ADJ_FUNS | 2120 | SPSS2120.ADJ_FUNS | MAPPED |  |
-| 874 | PROGRAM_UNIT | ADJ_1_COL | PROCESS | VSSL_CNTNRS WHEN-NEW-RECORD-INSTANCE | 212003 | SPSS2120.CNTNRS_NEW_RECORD_INSTANCE | MAPPED |  |
-| 875 | PROGRAM_UNIT | ADD_CNTNS_GRP_ITEMS | BUTTON | CD50_INSRT_CNTNRS_GRP | 212004 | – | MAPPED |  |
-| 876 | PROGRAM_UNIT | ACTION_CRCT_ITEM_WT | PACKAGE | SPSS2120.VSSL_BL_ITEMS_PRE_UPDATE | – | SPSS2120.VSSL_BL_ITEMS_PRE_UPDATE | MAPPED |  |
-| 877 | PROGRAM_UNIT | ACTION_CRCT_ITEM_QTY | PROCESS | VSSL_BL_ITEMS PRE-UPDATE | 212004 | SPSS2120.VSSL_BL_ITEMS_PRE_UPDATE | MAPPED |  |
-| 878 | PROGRAM_UNIT | ACCEPT_BL | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 879 | PROGRAM_UNIT | SETUP_MNSFT_TYPE | PROCESS | LABELS | 212002 | SPSS2120.SETUP_MNSFT_TYPE | MAPPED |  |
-| 880 | PROGRAM_UNIT | INIT_REC | PROCESS | WHEN-CREATE-RECORD | 2120 | SPSS2120.WHEN_CREATE_RECORD | MAPPED |  |
-| 881 | PROGRAM_UNIT | CHECK_MFST_CNTNRS | PROCESS | POST-QUERY | 2120 | SPSS2120.POST_QUERY | MAPPED |  |
-| 882 | PROGRAM_UNIT | SHOW_VSSL_MNFST_LOV | PAGE | SPSS2120_SEARCH (212001) | – | – | MAPPED | declarative APEX |
-| 883 | PROGRAM_UNIT | SHOW_MFST_LOV | DA | MFST_NBR WHEN-VALIDATE-ITEM | 2120 | SPSS2120.VSSL_MFSTS | MAPPED |  |
-| 884 | PROGRAM_UNIT | MNFST_LOV | PAGE | SPSS2120_SEARCH (212001) | – | – | MAPPED | declarative APEX |
-| 885 | PROGRAM_UNIT | SHOW_DCLTN | PAGE_ITEM | P212002_DCLTN_STAT_TYPE | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 886 | PROGRAM_UNIT | GET_OWNER_DLV | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 887 | PROGRAM_UNIT | GET_BL_DCLTN_STATS | PACKAGE | SPSS2120 private delivery_declaration | – | – | MAPPED |  |
-| 888 | PROGRAM_UNIT | GET_BL_DCLTN | PACKAGE | SPSS2120 private delivery_declaration | – | – | MAPPED |  |
-| 889 | PROGRAM_UNIT | FILL_VYG | PAGE_ITEM | P212002_APP_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 890 | PROGRAM_UNIT | FILL_STRG_REQ | PAGE_ITEM | P212002_APP_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 891 | PROGRAM_UNIT | FILL_LOAD_PERMIT | PAGE_ITEM | P212002_APP_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 892 | PROGRAM_UNIT | FILL_DLVY_ORDER | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 893 | PROGRAM_UNIT | CHECK_BL_AGNT | VALIDATION | BL_SEQ VALIDATION | 212002 | SPSS2120.BL_SEQ_VALIDATION | MAPPED |  |
-| 894 | PROGRAM_UNIT | GET_CNT_DCLTN | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
-| 895 | PROGRAM_UNIT | CHECK_CNTNR_BL_STATE | PACKAGE | SPSS2120 private container_bl_state | – | – | MAPPED |  |
-| 896 | PROGRAM_UNIT | CHECK_CNTNR_BL_STAGE | PACKAGE | SPSS2120 private container_bl_stage | – | – | MAPPED |  |
-| 897 | PROGRAM_UNIT | CHECK_CNTNR_AGNT | VALIDATION | CNTNR_SEQ VALIDATION | 212003 | SPSS2120.CNTNR_SEQ_VALIDATION | MAPPED |  |
-| 898 | PROGRAM_UNIT | CHK_BL_STRG | VALIDATION | VSSL_BL_ITEMS STRG_LOC_CD VALIDATION | 212004 | SPSS2120.ITEMS_STRG_LOC_CD_VALIDATION | MAPPED |  |
-| 899 | PROGRAM_UNIT | SHOW_BL_OWNERS | DA | OWNER_NBR WHEN-VALIDATE-ITEM | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
-| 900 | PROGRAM_UNIT | CHECK_OWNER_BL_STATE | PACKAGE | SPSS2120.BL_OWNER_NEW_RECORD_INSTANCE | – | SPSS2120.BL_OWNER_NEW_RECORD_INSTANCE | MAPPED |  |
-| 901 | RELATION | CGFK$VB_VM_FK | REGION | VSSL_BLS grid SQL (manifest keys) | 2120 | – | MAPPED | dialogs: MANIFEST CONTEXT / CURRENT BL processes |
-| 902 | RELATION | CGFK$VC_VM_FK | REGION | VSSL_CNTNRS grid SQL (manifest keys) | 2120 | – | MAPPED | dialogs: MANIFEST CONTEXT / CURRENT BL processes |
-| 903 | RELATION | CGFK$VBI_VB_FK | REGION | VSSL_BL_ITEMS grid SQL (BL_SEQ = selected BL, P2120_BL_SEQ) | 2120 | – | MAPPED | dialogs: MANIFEST CONTEXT / CURRENT BL processes |
-| 904 | LOV | CGDV$BL_OWNER_MFST_TYPE | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 905 | LOV | CGFK$BL_OWNER_CITY_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 906 | LOV | CGFK$BL_OWNER_IMPR_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 907 | LOV | CGFK$VSSL_BL_ITEMS_PKG_TYPE_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 908 | LOV | CGFK$VSSL_BL_ITEMS_GDS_TYPE_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 909 | LOV | CGFK$VSSL_BL_ITEMS_CNTNR_SEQ | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 910 | LOV | CGFK$VSSL_CNTNRS_CNTNR_TYPE_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 911 | LOV | CGFK$VSSL_CNTNRS_SHPG_AGNT_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 912 | LOV | CGFK$VSSL_BLS_OWNER_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 913 | LOV | CGFK$VSSL_BLS_FRGN_PORT_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 914 | LOV | CGFK$VSSL_BLS_BUYER_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 915 | LOV | CGFK$VSSL_BLS_PORT_CNTRCTR_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 916 | LOV | CGFK$VSSL_BLS_DLVRY_PORT_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 917 | LOV | CGFK$VSSL_BLS_SHPG_AGNT_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 918 | LOV | CGDV$VSSL_BL_ITEMS_VARIANCE_ST | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 919 | LOV | CGDV$VSSL_CNTNRS_CNTNR_STA_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 920 | LOV | CGDV$VSSL_BLS_EDI_STA_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 921 | LOV | CGDV$VSSL_MFSTS_EDI_STA_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
-| 922 | RECORD_GROUP | CGDV$MFST_TYPES | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 923 | RECORD_GROUP | CGLT$CVS_DATA | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 924 | RECORD_GROUP | CGFK$BL_OWNER_CITY_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 925 | RECORD_GROUP | CGFK$BL_OWNER_IMPR_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 926 | RECORD_GROUP | CGFK$VSSL_BL_ITEMS_PKG_TYPE_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 927 | RECORD_GROUP | CGFK$VSSL_BL_ITEMS_GDS_TYPE_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 928 | RECORD_GROUP | CGFK$VSSL_BL_ITEMS_CNTNR_SEQ | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 929 | RECORD_GROUP | CGFK$VSSL_CNTNRS_CNTNR_TYPE_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 930 | RECORD_GROUP | CGFK$VSSL_CNTNRS_SHPG_AGNT_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 931 | RECORD_GROUP | CGFK$VSSL_BLS_OWNER_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 932 | RECORD_GROUP | CGFK$VSSL_BLS_FRGN_PORT_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 933 | RECORD_GROUP | CGFK$VSSL_BLS_BUYER_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 934 | RECORD_GROUP | CGFK$VSSL_BLS_PORT_CNTRCTR_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 935 | RECORD_GROUP | CGFK$VSSL_BLS_DLVRY_PORT_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 936 | RECORD_GROUP | CGFK$VSSL_BLS_SHPG_AGNT_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 937 | RECORD_GROUP | CGDV$BL_ITEM_VARIANCE_STATUS | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 938 | RECORD_GROUP | CGDV$CNTNR_STATUS | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 939 | RECORD_GROUP | CGDV$EDI_STAUS_CODES | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
-| 940 | LOV_FORM | LOV_CNTNR_BLS | PAGE | LOV_CNTNR_BLS (9006, read-only dialog) | 9006 | SPSS2120.CALL_FUNCTION | MAPPED | display list of a function (CD10 / CD30 / SHOW_BL_INSTS) |
-| 941 | LOV_FORM | LOV_BL_CNTNRS | PAGE | LOV_BL_CNTNRS (9007, read-only dialog) | 9007 | SPSS2120.CALL_FUNCTION | MAPPED | display list of a function (CD10 / CD30 / SHOW_BL_INSTS) |
-| 942 | LOV_FORM | LOV_BL_INSTS | PAGE | LOV_BL_INSTS (9008, read-only dialog) | 9008 | SPSS2120.CALL_FUNCTION | MAPPED | display list of a function (CD10 / CD30 / SHOW_BL_INSTS) |
-| 943 | LOV_FORM | LOV_MULTI_CNTNRS | LOV | LOV_MULTI_CNTNRS (Checkbox Group P212004_SELECTED_CNTNRS) | – | SPSS2120.CALL_FUNCTION | MAPPED | called by a function (phase 2) |
-| 944 | LOV_FORM | LOV_MULTI_BL_ITEMS | LOV | LOV_MULTI_BL_ITEMS (Checkbox Group P212002_DECOMP_ITEMS) | – | SPSS2120.CALL_FUNCTION | MAPPED | called by a function (phase 2) |
-| 945 | LOV_FORM | SUPPORT_ENTRY | LOV | SUPPORT_ENTRY (9001, dialog) | – | SPSS2120.CALL_FUNCTION | MAPPED | called by a function (phase 2) |
-| 946 | LOV_FORM | LOV_FRAME_AGNTS | LOV | LOV_FRAME_AGNTS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 947 | LOV_FORM | LOV_BL_OWNERS | LOV | LOV_BL_OWNERS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 948 | LOV_FORM | LOV_VSSL_CNTNRS | LOV | LOV_VSSL_CNTNRS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 949 | LOV_FORM | LOV_OIL_BUYERS | LOV | LOV_OIL_BUYERS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 950 | LOV_FORM | LOV_CNTNR_TYPES | LOV | LOV_CNTNR_TYPES | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 951 | LOV_FORM | LOV_SEA_FRGN_PORTS | LOV | LOV_BL_FRGN_PORTS / LOV_OWNER_FRGN_PORTS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 952 | LOV_FORM | LOV_IMPR | LOV | LOV_IMPR | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 953 | LOV_FORM | LOV_VSSL_MFSTS | LOV | SPSS2120_SEARCH (212001) / LOV_OPEN_MANIFESTS (functions) | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 954 | LOV_FORM | LOV_VSSL_BLS | LOV | VSSL_BLS grid of page 2120 / page 9003 (DSP_OWNER_BLS) | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
-| 955 | ALERT | CG$ASK_COMMIT | – | – | – | – | DROPPED | OLB alert (ask commit / system error): APEX saves on submit |
-| 956 | ALERT | CFG_ASK_COMMIT | – | – | – | – | DROPPED | OLB alert (ask commit / system error): APEX saves on submit |
-| 957 | ALERT | CFG_SYSTEM_ERROR | – | – | – | – | DROPPED | OLB alert (ask commit / system error): APEX saves on submit |
-| 958 | ALERT | CFG_ERROR | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
-| 959 | ALERT | CFG_INFORMATION | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
-| 960 | ALERT | CFG_WARNING_A | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
-| 961 | ALERT | USR_WARNING_B | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
-| 962 | ALERT | USR_WARNING_C | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
-| 963 | ALERT | USR_CONFIRM | DA | NATIVE_CONFIRM (DELETE / SAVE of the dialogs) | – | – | MAPPED | 18-283, container X-ray question |
-| 964 | ALERT | USR_CONFIRM_B | DA | NATIVE_CONFIRM (DELETE / SAVE of the dialogs) | – | – | MAPPED | 18-283, container X-ray question |
-| 965 | PARAMETER | P_SHPG_AGNT_NBR | APP_ITEM | P_SHPG_AGNT_NBR (SPSS2110) | – | – | MAPPED | spec 13 |
-| 966 | PARAMETER | P_CTRL_LAST_EXEC_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 967 | PARAMETER | P_BANK_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 968 | PARAMETER | P_BANK_BRNCH_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 969 | PARAMETER | P_BRKR_PORT_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 970 | PARAMETER | P_LIC_TYPE | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 971 | PARAMETER | P_BRKR_NBR | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 972 | PARAMETER | P_CLASS_CD | APP_ITEM | P_CLASS_CD | – | – | MAPPED | spec 13 |
-| 973 | PARAMETER | P_JOB_ID | APP_ITEM | P_JOB_ID (SPSS2110) | – | – | MAPPED | spec 13 |
-| 974 | PARAMETER | P_CURRENT_ITEM | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 975 | PARAMETER | P_GROUP_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 976 | PARAMETER | P_USER_TYPE | APP_ITEM | V_USR_TYPE | – | – | MAPPED | spec 13 |
-| 977 | PARAMETER | P_PORT_TYPE | APP_ITEM | P_PORT_TYPE | – | – | MAPPED | spec 13 |
-| 978 | PARAMETER | P_CURR_PORT_CD | APP_ITEM | P_CURR_PORT_CD | – | – | MAPPED | spec 13 |
-| 979 | PARAMETER | P_MODULE_ID | PAGE_ITEM | P2120_MODULE_ID | 2120 | – | MAPPED | spec 13 |
-| 980 | PARAMETER | P_MODULE_NAME | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 981 | PARAMETER | P_APPLICATION_NAME | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 982 | PARAMETER | P_USER_ID | APP_ITEM | SSO_APP_USER | – | – | MAPPED | spec 13 |
-| 983 | PARAMETER | P_WS_ID | APP_ITEM | P_GLOBAL_V_WS_ID | – | – | MAPPED | spec 13 |
-| 984 | PARAMETER | P_USER_NAME | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 985 | PARAMETER | CG$STARTUP_MODE | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
-| 986 | PARAMETER | DUP_CNTNR_MRK_ALLOW | PAGE_ITEM | P212003_CHOSEN_FUN = FORCE_SAVE_CNTNR | 212003 | SPSS2120.VSSL_CNTNRS_PRE_UPDATE | MAPPED | set to 1 only by FORCE_SAVE_CNTNR |
-| 987 | PARAMETER | MFST_DT_CHK_DAYS | PACKAGE | SPSS2120 private mfst_dt_chk_days | – | – | MAPPED | spec 13 |
-| 988 | PARAMETER | RESET_BLOCKS | PAGE_ITEM | dialog flags | – | – | MAPPED | spec 13 |
-| 989 | PARAMETER | RESET_ITEMS | PAGE_ITEM | dialog flags | – | – | MAPPED | spec 13 |
-| 990 | PARAMETER | P_MFST_PORT_CD | APP_ITEM | P_MFST_PORT_CD (new) | – | – | MAPPED | spec 13 |
-| 991 | PARAMETER | P_MFST_TYPE | APP_ITEM | P_MFST_TYPE (SPSS2110) | – | – | MAPPED | spec 13 |
-| 992 | PARAMETER | P_MFST_NBR | APP_ITEM | P_MFST_NBR (new) | – | – | MAPPED | spec 13 |
-| 993 | PARAMETER | P_MFST_DT | APP_ITEM | P_MFST_DT (new) | – | – | MAPPED | spec 13 |
-| 994 | PARAMETER | P_MFST_STAT | APP_ITEM | P_MFST_STAT (new) | – | – | MAPPED | spec 13 |
-| 995 | PARAMETER | P_BL_SEQ | PAGE_ITEM | P2120_BL_SEQ | 2120 | – | MAPPED | spec 13 |
-| 996 | PARAMETER | P_CRCT_UNLD_PORT | – | – | – | – | DROPPED | not read by the form code (CRCT_UNLD_PORT opens CTRY_CD / FRGN_PORT_CD) |
-| 997 | PARAMETER | P_MOSAFANEH | APP_ITEM | P_MOSAFANEH (new) | – | – | MAPPED | spec 13 |
-| 998 | CANVAS | LSIDE | – | – | – | – | DROPPED | OLB frame canvas |
-| 999 | CANVAS | EDI_MSG | – | – | – | – | DROPPED | OLB frame canvas |
-| 1000 | CANVAS | TITLE | – | – | – | – | DROPPED | OLB frame canvas |
-| 1001 | CANVAS | TOOLBAR | – | – | – | – | DROPPED | OLB frame canvas |
-| 1002 | CANVAS | CG$PAGE_1 | REGION | VSSL_MFSTS + CG$M_TAB_1 (page 2120) | 2120 | – | MAPPED | tab pages -> sub-regions |
-| 1003 | CANVAS | CG$M_TAB_1 | REGION | CG$M_TAB_1 (Tabs Container) | 2120 | – | MAPPED | tab pages -> sub-regions |
-| 1004 | CANVAS | CG$TAB_1 | REGION | CG$TAB_1 (Tabs Container of dialog 212002) | 212002 | – | MAPPED | tab pages -> sub-regions |
-| 1005 | WINDOW | CGSO$WINDOW_1 | PAGE | SPSS2120 (+ dialogs 212002 - 212005) | 2120 | – | MAPPED |  |
-| 1006 | LIBRARY | OFGTEL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1007 | LIBRARY | OFGMES | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1008 | LIBRARY | OFGHPL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1009 | LIBRARY | CIC_AMSG | MESSAGE | FORMS_APX.ARABIC_MESSAGE / constants / Text Messages | – | – | MAPPED | texts |
-| 1010 | LIBRARY | SEC_LIB | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1011 | LIBRARY | CAPTION | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1012 | LIBRARY | OFGBSL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1013 | LIBRARY | CIC_LIB | PACKAGE | FORMS_APX / ACTIVITY_DB / HIJDATE_DB | – | – | MAPPED | STR, ACTIVITY, HIJDATE |
-| 1014 | LIBRARY | D2KWUTIL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1015 | LIBRARY | CUSTOMDLL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1016 | LIBRARY | D2KWUTIL_PDF | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1017 | LIBRARY | GETCOMP | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1018 | LIBRARY | OFGTAB | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1019 | LIBRARY | PICKLIST | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1020 | LIBRARY | POS | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1021 | LIBRARY | SCDLL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1022 | LIBRARY | VCDLL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
-| 1023 | EXTERNAL | SPSS2110 CD20_OPEN_DTLS_FRM -> SPSS2120 | APP_ITEM | P_MFST_PORT_CD / P_MFST_NBR / P_MFST_DT / P_MFST_STAT | – | SPSS2110.CALL_FUNCTION | MAPPED | SPSS2110 003 open_module sets the application items (stage <= 1: 18-810 on 2110) |
-| 1024 | EXTERNAL | report module of ISSUE_SHORT_CERTFY / PRINT_SHORT_CERTFY (FUN_MODULE) | PACKAGE | <REPORT>_ARD | – | SPSS2120.CALL_FUNCTION | TODO | the RDF of the shortage certificate is not in the repository: ARD package to convert |
-| 1025 | EXTERNAL | menu entry with P_MOSAFANEH | APP_ITEM | P_MOSAFANEH | – | – | TODO | navigation menu link of 203530 |
-| 1026 | EXTERNAL | SEA_SHPMT / ACTIVITY_DB / HIJDATE_DB signatures | PACKAGE | SPSS2120 calls | – | – | TODO | confirm with the DBA before compiling (inventory 15) |
+| 581 | ITEM | VSSL_BLS.CTRY_CD | PAGE_ITEM | P212002_CTRY_CD | 212002 | – | MAPPED |  |
+| 582 | ITEM | VSSL_BLS.CTRY_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 583 | ITEM | VSSL_BLS.CRTY_ARBC_NAME | PAGE_ITEM | P212002_CRTY_ARBC_NAME | 212002 | – | MAPPED |  |
+| 584 | ITEM | VSSL_BLS.FRGN_PORT_CD | PAGE_ITEM | P212002_FRGN_PORT_CD | 212002 | – | MAPPED |  |
+| 585 | ITEM | VSSL_BLS.FPORT_BTN | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
+| 586 | ITEM | VSSL_BLS.PORT_ENG_NAME | PAGE_ITEM | P212002_PORT_ENG_NAME | 212002 | – | MAPPED |  |
+| 587 | ITEM | VSSL_BLS.OIL_UNLD_PORT_STA | PAGE_ITEM | P212002_OIL_UNLD_PORT_STA | 212002 | – | MAPPED |  |
+| 588 | ITEM | VSSL_BLS.DLVRY_PORT_CD | PAGE_ITEM | P212002_DLVRY_PORT_CD | 212002 | – | MAPPED |  |
+| 589 | ITEM | VSSL_BLS.DLVRY_PORT_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 590 | ITEM | VSSL_BLS.PORT_NAME | PAGE_ITEM | P212002_PORT_NAME | 212002 | – | MAPPED |  |
+| 591 | ITEM | VSSL_BLS.PORT_CNTRCTR_CD | PAGE_ITEM | P212002_PORT_CNTRCTR_CD | 212002 | – | MAPPED |  |
+| 592 | ITEM | VSSL_BLS.PORT_CNTRCTR_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 593 | ITEM | VSSL_BLS.PC_PORT_CNTRCTR_ANAME | PAGE_ITEM | P212002_PC_PORT_CNTRCTR_ANAME | 212002 | – | MAPPED |  |
+| 594 | ITEM | VSSL_BLS.BL_TOT_KG_WGT | PAGE_ITEM | P212002_BL_TOT_KG_WGT | 212002 | – | MAPPED |  |
+| 595 | ITEM | VSSL_BLS.BL_TOT_ITEMS | PAGE_ITEM | P212002_BL_TOT_ITEMS | 212002 | – | MAPPED |  |
+| 596 | ITEM | VSSL_BLS.BL_CNTNRS_QTY | PAGE_ITEM | P212002_BL_CNTNRS_QTY | 212002 | – | MAPPED |  |
+| 597 | ITEM | VSSL_BLS.BL_UNLD_DT | PAGE_ITEM | P212002_BL_UNLD_DT | 212002 | – | MAPPED |  |
+| 598 | ITEM | VSSL_BLS.STRG_LOC_CD | PAGE_ITEM | P212002_STRG_LOC_CD | 212002 | – | MAPPED |  |
+| 599 | ITEM | VSSL_BLS.BL_RMRKS | PAGE_ITEM | P212002_BL_RMRKS | 212002 | – | MAPPED |  |
+| 600 | ITEM | VSSL_BLS.PNLTY_STA | PAGE_ITEM | P212002_PNLTY_STA | 212002 | – | MAPPED |  |
+| 601 | ITEM | VSSL_BLS.BL_STG_CD | PAGE_ITEM | P212002_BL_STG_CD | 212002 | – | MAPPED |  |
+| 602 | ITEM | VSSL_BLS.BL_STA_CD | PAGE_ITEM | P212002_BL_STA_CD | 212002 | – | MAPPED |  |
+| 603 | ITEM | VSSL_BLS.APP_NBR | PAGE_ITEM | P212002_APP_NBR | 212002 | – | MAPPED |  |
+| 604 | ITEM | VSSL_BLS.APP_DT | PAGE_ITEM | P212002_APP_DT | 212002 | – | MAPPED |  |
+| 605 | ITEM | VSSL_BLS.EDI_STA_CD2 | PAGE_ITEM | P212002_EDI_STA_CD2 | 212002 | – | MAPPED |  |
+| 606 | ITEM | VSSL_BLS.BUYER_NBR | PAGE_ITEM | P212002_BUYER_NBR | 212002 | – | MAPPED |  |
+| 607 | ITEM | VSSL_BLS.BUYER_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 608 | ITEM | VSSL_BLS.BUYER_ARBC_NAME | PAGE_ITEM | P212002_BUYER_ARBC_NAME | 212002 | – | MAPPED |  |
+| 609 | ITEM | VSSL_BLS.BUYER_ENG_NAME | PAGE_ITEM | P212002_BUYER_ENG_NAME | 212002 | – | MAPPED |  |
+| 610 | ITEM | VSSL_BLS.TONS_QTY | PAGE_ITEM | P212002_TONS_QTY | 212002 | – | MAPPED |  |
+| 611 | ITEM | VSSL_BLS.CONS_ARBC_NAME | PAGE_ITEM | P212002_CONS_ARBC_NAME | 212002 | – | MAPPED |  |
+| 612 | ITEM | VSSL_BLS.BARRELS_QTY | PAGE_ITEM | P212002_BARRELS_QTY | 212002 | – | MAPPED |  |
+| 613 | ITEM | VSSL_BLS.CONS_ENG_NAME | PAGE_ITEM | P212002_CONS_ENG_NAME | 212002 | – | MAPPED |  |
+| 614 | ITEM | VSSL_BLS.CNCNTRTN_LVL | PAGE_ITEM | P212002_CNCNTRTN_LVL | 212002 | – | MAPPED |  |
+| 615 | ITEM | VSSL_BLS.DCLTN_STAT_TYPE | PAGE_ITEM | P212002_DCLTN_STAT_TYPE | 212002 | – | MAPPED |  |
+| 616 | ITEM | VSSL_BLS.L_DCLTN_ST_DCLTN_STA_DESC | PAGE_ITEM | P212002_DCLTN_STA_DESC | 212002 | – | MAPPED |  |
+| 617 | ITEM | VSSL_BLS.DCLTN_TYPE_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 618 | ITEM | VSSL_BLS.DCLTN_ISN | PAGE_ITEM | P212002_DCLTN_ISN | 212002 | – | MAPPED |  |
+| 619 | ITEM | VSSL_BLS.DCLTN_NBR | PAGE_ITEM | P212002_DCLTN_NBR | 212002 | – | MAPPED |  |
+| 620 | ITEM | VSSL_BLS.DCLTN_DT | PAGE_ITEM | P212002_DCLTN_DT | 212002 | – | MAPPED |  |
+| 621 | ITEM | VSSL_BLS.DCLTN_STA_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 622 | ITEM | VSSL_BLS.DO_NO | PAGE_ITEM | P212002_DO_NO | 212002 | – | MAPPED |  |
+| 623 | ITEM | VSSL_BLS.DO_DATE | PAGE_ITEM | P212002_DO_DATE | 212002 | – | MAPPED |  |
+| 624 | ITEM | VSSL_BLS.STATS_DCLTN_ISN | PAGE_ITEM | P212002_STATS_DCLTN_ISN | 212002 | – | MAPPED |  |
+| 625 | ITEM | VSSL_BLS.PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 626 | ITEM | VSSL_BLS.MFST_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 627 | ITEM | VSSL_BLS.MFST_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 628 | ITEM | VSSL_BLS.FRGN_PORT_TYPE_CD | PAGE_ITEM | P212002_FRGN_PORT_TYPE_CD | 212002 | – | MAPPED |  |
+| 629 | ITEM | VSSL_BLS.MFST_TYPE | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 630 | ITEM | VSSL_BLS.DEST_PORT_CD | PAGE_ITEM | P212002_DEST_PORT_CD | 212002 | – | MAPPED |  |
+| 631 | ITEM | VSSL_BLS.OPERATION_YARD_OUT | PAGE_ITEM | P212002_OPERATION_YARD_OUT | 212002 | – | MAPPED |  |
+| 632 | ITEM | VSSL_BLS.SUSP_GOV_FLAG | PAGE_ITEM | P212002_SUSP_GOV_FLAG | 212002 | – | MAPPED |  |
+| 633 | ITEM | VSSL_BLS.BILL_TYPE | PAGE_ITEM | P212002_BILL_TYPE | 212002 | – | MAPPED |  |
+| 634 | ITEM | VSSL_CNTNRS.INSPCT_REASONS_CD | PAGE_ITEM | P212003_INSPCT_REASONS_CD | 212003 | – | MAPPED |  |
+| 635 | ITEM | VSSL_CNTNRS.INSPCT_REASONS | PAGE_ITEM | P212003_INSPCT_REASONS | 212003 | – | MAPPED |  |
+| 636 | ITEM | VSSL_CNTNRS.XRAY_RESULT | PAGE_ITEM | P212003_XRAY_RESULT | 212003 | – | MAPPED |  |
+| 637 | ITEM | VSSL_CNTNRS.DSP_RES_ID | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 638 | ITEM | VSSL_CNTNRS.DLVY_EDI_PENDING | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 639 | ITEM | VSSL_CNTNRS.BL_EDI_PENDING | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 640 | ITEM | VSSL_CNTNRS.CHOSEN_FUN | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 641 | ITEM | VSSL_CNTNRS.CNTNR_SEQ | PAGE_ITEM | P2120_CNTNR_SEQ | 2120 | – | MAPPED |  |
+| 642 | ITEM | VSSL_CNTNRS.CNTNR_LOV_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
+| 643 | ITEM | VSSL_CNTNRS.SHPG_AGNT_NBR | PAGE_ITEM | P212003_SHPG_AGNT_NBR | 212003 | – | MAPPED |  |
+| 644 | ITEM | VSSL_CNTNRS.SHPG_AGNT_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 645 | ITEM | VSSL_CNTNRS.AGNT_ARBC_NAME | PAGE_ITEM | P212003_AGNT_ARBC_NAME | 212003 | – | MAPPED |  |
+| 646 | ITEM | VSSL_CNTNRS.SHPMT_TYPE_CD | PAGE_ITEM | P212003_SHPMT_TYPE_CD | 212003 | – | MAPPED |  |
+| 647 | ITEM | VSSL_CNTNRS.TABALE_STA_CD | PAGE_ITEM | P212003_TABALE_STA_CD | 212003 | – | MAPPED |  |
+| 648 | ITEM | VSSL_CNTNRS.CNTNR_MRK | PAGE_ITEM | P212003_CNTNR_MRK | 212003 | – | MAPPED |  |
+| 649 | ITEM | VSSL_CNTNRS.CNTNR_TYPE_CD | PAGE_ITEM | P212003_CNTNR_TYPE_CD | 212003 | – | MAPPED |  |
+| 650 | ITEM | VSSL_CNTNRS.CNTNR_TYPE_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 651 | ITEM | VSSL_CNTNRS.CNTNR_TYPE | PAGE_ITEM | P212003_CNTNR_TYPE | 212003 | – | MAPPED |  |
+| 652 | ITEM | VSSL_CNTNRS.ACTL_TARE_WT | PAGE_ITEM | P212003_ACTL_TARE_WT | 212003 | – | MAPPED |  |
+| 653 | ITEM | VSSL_CNTNRS.STRG_LOC_CD | PAGE_ITEM | P212003_STRG_LOC_CD | 212003 | – | MAPPED |  |
+| 654 | ITEM | VSSL_CNTNRS.GOODS_WT | PAGE_ITEM | P212003_GOODS_WT | 212003 | – | MAPPED |  |
+| 655 | ITEM | VSSL_CNTNRS.PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 656 | ITEM | VSSL_CNTNRS.MFST_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 657 | ITEM | VSSL_CNTNRS.MFST_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 658 | ITEM | VSSL_CNTNRS.CNTNR_RMRKS | PAGE_ITEM | P212003_CNTNR_RMRKS | 212003 | – | MAPPED |  |
+| 659 | ITEM | VSSL_CNTNRS.EMPTY_BL_SEQ | PAGE_ITEM | P212003_EMPTY_BL_SEQ | 212003 | – | MAPPED |  |
+| 660 | ITEM | VSSL_CNTNRS.EMPTY_BL_NBR | PAGE_ITEM | P212003_EMPTY_BL_NBR | 212003 | – | MAPPED |  |
+| 661 | ITEM | VSSL_CNTNRS.FIXED_FLAG | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 662 | ITEM | VSSL_CNTNRS.INSPCT_RMRKS | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 663 | ITEM | VSSL_CNTNRS.MFST_TYPE | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 664 | ITEM | VSSL_CNTNRS.DEST_PORT_CD | PAGE_ITEM | P212003_DEST_PORT_CD | 212003 | – | MAPPED |  |
+| 665 | ITEM | VSSL_CNTNRS.CNTNR_STA_CD | PAGE_ITEM | P212003_CNTNR_STA_CD | 212003 | – | MAPPED |  |
+| 666 | ITEM | VSSL_CNTNRS.CNTNR_STA_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 667 | ITEM | VSSL_CNTNRS.OPERATION_YARD_IN | PAGE_ITEM | P212003_OPERATION_YARD_IN | 212003 | – | MAPPED |  |
+| 668 | ITEM | VSSL_CNTNRS.OPERATION_YARD_OUT | PAGE_ITEM | P212003_OPERATION_YARD_OUT | 212003 | – | MAPPED |  |
+| 669 | ITEM | VSSL_BL_ITEMS.CHOSEN_FUN | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 670 | ITEM | VSSL_BL_ITEMS.L_VC_SHPG_AGNT_NBR | PAGE_ITEM | P212004_L_VC_SHPG_AGNT_NBR | 212004 | – | MAPPED |  |
+| 671 | ITEM | VSSL_BL_ITEMS.ITEM_BL_SEQ | PAGE_ITEM | P212004_ITEM_BL_SEQ | 212004 | – | MAPPED |  |
+| 672 | ITEM | VSSL_BL_ITEMS.ITEM_BL_NO | PAGE_ITEM | P212004_ITEM_BL_NO | 212004 | – | MAPPED |  |
+| 673 | ITEM | VSSL_BL_ITEMS.BL_SEQ | PAGE_ITEM | P212004_BL_SEQ | 212004 | – | MAPPED |  |
+| 674 | ITEM | VSSL_BL_ITEMS.ITEM_SEQ | PAGE_ITEM | P2120_ITEM_SEQ | 2120 | – | MAPPED |  |
+| 675 | ITEM | VSSL_BL_ITEMS.BL_ITEMS_LOV_BUT | – | – | – | – | DROPPED | LOV / function button: Popup LOV of the item, or a phase 2 function |
+| 676 | ITEM | VSSL_BL_ITEMS.GDS_TYPE_CD | PAGE_ITEM | P212004_GDS_TYPE_CD | 212004 | – | MAPPED |  |
+| 677 | ITEM | VSSL_BL_ITEMS.GDS_TYPE_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 678 | ITEM | VSSL_BL_ITEMS.GDS_TYPE_DESC | PAGE_ITEM | P212004_GDS_TYPE_DESC | 212004 | – | MAPPED |  |
+| 679 | ITEM | VSSL_BL_ITEMS.ITEM_GDS_DESC | PAGE_ITEM | P212004_ITEM_GDS_DESC | 212004 | – | MAPPED |  |
+| 680 | ITEM | VSSL_BL_ITEMS.CHASAH | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 681 | ITEM | VSSL_BL_ITEMS.PKG_TYPE_CD | PAGE_ITEM | P212004_PKG_TYPE_CD | 212004 | – | MAPPED |  |
+| 682 | ITEM | VSSL_BL_ITEMS.PKG_TYPE_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 683 | ITEM | VSSL_BL_ITEMS.PKG_TYPE_DESC | PAGE_ITEM | P212004_PKG_TYPE_DESC | 212004 | – | MAPPED |  |
+| 684 | ITEM | VSSL_BL_ITEMS.OPERATION_YARD_IN | PAGE_ITEM | P212004_OPERATION_YARD_IN | 212004 | – | MAPPED |  |
+| 685 | ITEM | VSSL_BL_ITEMS.ITEM_MARK | PAGE_ITEM | P212004_ITEM_MARK | 212004 | – | MAPPED |  |
+| 686 | ITEM | VSSL_BL_ITEMS.SH_COUNT | PAGE_ITEM | P212004_SH_COUNT | 212004 | – | MAPPED |  |
+| 687 | ITEM | VSSL_BL_ITEMS.OPERATION_YARD_OUT | PAGE_ITEM | P212004_OPERATION_YARD_OUT | 212004 | – | MAPPED |  |
+| 688 | ITEM | VSSL_BL_ITEMS.CNTNR_SEQ | PAGE_ITEM | P212004_CNTNR_SEQ | 212004 | – | MAPPED |  |
+| 689 | ITEM | VSSL_BL_ITEMS.CNTNR_SEQ2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 690 | ITEM | VSSL_BL_ITEMS.L_VC_CNTNR_MRK | PAGE_ITEM | P212004_L_VC_CNTNR_MRK | 212004 | – | MAPPED |  |
+| 691 | ITEM | VSSL_BL_ITEMS.L_VC_CNTNR_TYPE_CD | PAGE_ITEM | P212004_L_VC_CNTNR_TYPE_CD | 212004 | – | MAPPED |  |
+| 692 | ITEM | VSSL_BL_ITEMS.L_CNTT_CNTNR_TYPE | PAGE_ITEM | P212004_L_CNTT_CNTNR_TYPE | 212004 | – | MAPPED |  |
+| 693 | ITEM | VSSL_BL_ITEMS.REGSTRD_QTY | PAGE_ITEM | P212004_REGSTRD_QTY | 212004 | – | MAPPED |  |
+| 694 | ITEM | VSSL_BL_ITEMS.ACTL_QTY | PAGE_ITEM | P212004_ACTL_QTY | 212004 | – | MAPPED |  |
+| 695 | ITEM | VSSL_BL_ITEMS.REGSTRD_WT | PAGE_ITEM | P212004_REGSTRD_WT | 212004 | – | MAPPED |  |
+| 696 | ITEM | VSSL_BL_ITEMS.ACTL_WGT | PAGE_ITEM | P212004_ACTL_WGT | 212004 | – | MAPPED |  |
+| 697 | ITEM | VSSL_BL_ITEMS.STRG_LOC_CD | PAGE_ITEM | P212004_STRG_LOC_CD | 212004 | – | MAPPED |  |
+| 698 | ITEM | VSSL_BL_ITEMS.DANGER_STA_CD | PAGE_ITEM | P212004_DANGER_STA_CD | 212004 | – | MAPPED |  |
+| 699 | ITEM | VSSL_BL_ITEMS.ITEM_STA_CD | PAGE_ITEM | P212004_ITEM_STA_CD | 212004 | – | MAPPED |  |
+| 700 | ITEM | VSSL_BL_ITEMS.EDI_STA_CD | PAGE_ITEM | P212004_EDI_STA_CD | 212004 | – | MAPPED |  |
+| 701 | ITEM | VSSL_BL_ITEMS.QTY_BALC | PAGE_ITEM | P212004_QTY_BALC | 212004 | – | MAPPED |  |
+| 702 | ITEM | VSSL_BL_ITEMS.WT_BALC | PAGE_ITEM | P212004_WT_BALC | 212004 | – | MAPPED |  |
+| 703 | ITEM | VSSL_BL_ITEMS.PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 704 | ITEM | VSSL_BL_ITEMS.MFST_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 705 | ITEM | VSSL_BL_ITEMS.MFST_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 706 | ITEM | VSSL_BL_ITEMS.MFST_TYPE | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 707 | ITEM | VSSL_BL_ITEMS.DEST_PORT_CD | PAGE_ITEM | P212004_DEST_PORT_CD | 212004 | – | MAPPED |  |
+| 708 | ITEM | VSSL_BL_ITEMS.VARIANCE_QTY | PAGE_ITEM | P212004_VARIANCE_QTY | 212004 | – | MAPPED |  |
+| 709 | ITEM | VSSL_BL_ITEMS.VARIANCE_WT | PAGE_ITEM | P212004_VARIANCE_WT | 212004 | – | MAPPED |  |
+| 710 | ITEM | VSSL_BL_ITEMS.VARIANCE_STA_CD | PAGE_ITEM | P212004_VARIANCE_STA_CD | 212004 | – | MAPPED |  |
+| 711 | ITEM | VSSL_BL_ITEMS.VARIANCE_STA_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 712 | ITEM | BL_OWNER.BL_EDI_PENDING | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 713 | ITEM | BL_OWNER.PORT_CD | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 714 | ITEM | BL_OWNER.MFST_TYPE | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 715 | ITEM | BL_OWNER.MFST_TYPE2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 716 | ITEM | BL_OWNER.MFST_NBR | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 717 | ITEM | BL_OWNER.MFST_DT | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 718 | ITEM | BL_OWNER.OWNER_NBR | PAGE_ITEM | P2120_OWNER_NBR | 2120 | – | MAPPED |  |
+| 719 | ITEM | BL_OWNER.OWNER_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 720 | ITEM | BL_OWNER.OWNER_NAME | PAGE_ITEM | P212005_OWNER_NAME | 212005 | – | MAPPED |  |
+| 721 | ITEM | BL_OWNER.OWNER_ENG_NAME | PAGE_ITEM | P212005_OWNER_ENG_NAME | 212005 | – | MAPPED |  |
+| 722 | ITEM | BL_OWNER.OWNER_ADRS | PAGE_ITEM | P212005_OWNER_ADRS | 212005 | – | MAPPED |  |
+| 723 | ITEM | BL_OWNER.IMPR_NBR | PAGE_ITEM | P212005_IMPR_NBR | 212005 | – | MAPPED |  |
+| 724 | ITEM | BL_OWNER.IMPR_NBR2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 725 | ITEM | BL_OWNER.ARBC_IMPR_NAME | PAGE_ITEM | P212005_ARBC_IMPR_NAME | 212005 | – | MAPPED |  |
+| 726 | ITEM | BL_OWNER.FP_CTRY_CD | PAGE_ITEM | P212005_FP_CTRY_CD | 212005 | – | MAPPED |  |
+| 727 | ITEM | BL_OWNER.FP_CTRY_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 728 | ITEM | BL_OWNER.CRTY_ARBC_NAME | PAGE_ITEM | P212005_CRTY_ARBC_NAME | 212005 | – | MAPPED |  |
+| 729 | ITEM | BL_OWNER.FP_PORT_CD | PAGE_ITEM | P212005_FP_PORT_CD | 212005 | – | MAPPED |  |
+| 730 | ITEM | BL_OWNER.FP_PORT_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 731 | ITEM | BL_OWNER.FP_PORT_ENG_NAME | PAGE_ITEM | P212005_FP_PORT_ENG_NAME | 212005 | – | MAPPED |  |
+| 732 | ITEM | BL_OWNER.CTRY_CD | PAGE_ITEM | P212005_CTRY_CD | 212005 | – | MAPPED |  |
+| 733 | ITEM | BL_OWNER.CITY_CTRY_ARBC_NAME | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 734 | ITEM | BL_OWNER.CITY_CD | PAGE_ITEM | P212005_CITY_CD | 212005 | – | MAPPED |  |
+| 735 | ITEM | BL_OWNER.CITY_CD2 | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 736 | ITEM | BL_OWNER.CITY_ARB_NAME | PAGE_ITEM | P212005_CITY_ARB_NAME | 212005 | – | MAPPED |  |
+| 737 | ITEM | BL_OWNER.OWNER_STD_NAME | PAGE_ITEM | P212005_OWNER_STD_NAME | 212005 | – | MAPPED |  |
+| 738 | ITEM | BL_OWNER.FP_PORT_TYPE_CD | PAGE_ITEM | P212005_FP_PORT_TYPE_CD | 212005 | – | MAPPED |  |
+| 739 | ITEM | BL_OWNER.FP_PORT_ARBC_NAME | – | – | – | – | DROPPED | not displayed / Designer helper item (CG$ / control) |
+| 740 | ITEM | BL_OWNER.TEL_NBR | PAGE_ITEM | P212005_TEL_NBR | 212005 | – | MAPPED |  |
+| 741 | ITEM | BL_OWNER.FAX_NBR | PAGE_ITEM | P212005_FAX_NBR | 212005 | – | MAPPED |  |
+| 742 | ITEM | BL_OWNER.POB_NBR | PAGE_ITEM | P212005_POB_NBR | 212005 | – | MAPPED |  |
+| 743 | ITEM | BL_OWNER.PSTL_NBR | PAGE_ITEM | P212005_PSTL_NBR | 212005 | – | MAPPED |  |
+| 744 | ITEM | BL_OWNER.DEST_PORT_CD | PAGE_ITEM | P212005_DEST_PORT_CD | 212005 | – | MAPPED |  |
+| 745 | ITEM | BL_OWNER.EMAIL_ADDRESS | PAGE_ITEM | P212005_EMAIL_ADDRESS | 212005 | – | MAPPED |  |
+| 746 | ITEM | MFST_ROUTES.PORT_CD | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 747 | ITEM | MFST_ROUTES.PORT_CD2 | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 748 | ITEM | MFST_ROUTES.ROUTE_ISN | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 749 | ITEM | MFST_ROUTES.MFST_TYPE | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 750 | ITEM | MFST_ROUTES.MFST_NBR | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 751 | ITEM | MFST_ROUTES.MFST_DT | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 752 | ITEM | MFST_ROUTES.ORDER_SEQ | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 753 | ITEM | MFST_ROUTES.CTRY_CD | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 754 | ITEM | MFST_ROUTES.CTRY_CD2 | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 755 | ITEM | MFST_ROUTES.FRGN_PORT_CD | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 756 | ITEM | MFST_ROUTES.FRGN_PORT_RMRKS | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 757 | ITEM | MFST_ROUTES.PORT_TYPE_CD | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 758 | ITEM | MFST_ROUTES.PORT_TYPE_CD2 | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 759 | ITEM | MFST_ROUTES.SRCE_SITE | – | – | – | – | DROPPED | Forms v19 block MFST_ROUTES (query-only, canvas CG$PAGE_2 of the Designer window WINDOW): no relation, no GO_BLOCK / button reaches it - not converted (spec D table, open with the user 2026-12-23) |
+| 760 | PROGRAM_UNIT | KEY_CONTROL | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 761 | PROGRAM_UNIT | KEY_CONTROL | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 762 | PROGRAM_UNIT | CHECK_TIMEOUT | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 763 | PROGRAM_UNIT | MOUSE_CLICK | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 764 | PROGRAM_UNIT | TOGGEL_WND | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 765 | PROGRAM_UNIT | PRINT_REPORT | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 766 | PROGRAM_UNIT | EXECUTE_FUNCTION | PROCESS | EXECUTE-FUNCTION | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 767 | PROGRAM_UNIT | TERMINATE_FUN | PACKAGE | FORMS_APX.FORM_TRIGGER_FAILURE in the function members (APEX rolls back) | – | – | MAPPED | declarative APEX |
+| 768 | PROGRAM_UNIT | CHECK_EDI_MSG_LOV | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 769 | PROGRAM_UNIT | CHECK_EDI_MSG_TIMER | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 770 | PROGRAM_UNIT | CHECK_EDI_ROLE_ID | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 771 | PROGRAM_UNIT | EDI_MSG_LOV | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 772 | PROGRAM_UNIT | FOR_EDI_MSG | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 773 | PROGRAM_UNIT | RETURN_MSG | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 774 | PROGRAM_UNIT | TURN_MSG | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 775 | PROGRAM_UNIT | WHEN_TIMER_EXPIRED_MSG | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 776 | PROGRAM_UNIT | CG$WHEN_NEW_FORM_INSTANCE | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 777 | PROGRAM_UNIT | CGDV$POPULATE_DYNAMIC_LISTS | LOV | REFERENCE_CODES LOVs (spec 6) | – | – | MAPPED | declarative APEX |
+| 778 | PROGRAM_UNIT | CGFK$QRY_VSSL_MFSTS_VM_SHP_FK | PAGE_ITEM | P2120_L_SHP_VSSL_ARBC_NAME | 2120 | SPSS2120.VSSL_MFSTS | MAPPED |  |
+| 779 | PROGRAM_UNIT | CGFK$CHK_VSSL_MFSTS_VM_SHP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 780 | PROGRAM_UNIT | CGFK$QRY_VSSL_MFSTS_VM_SHAG_FK | PAGE_ITEM | P2120_AGNT_ARBC_NAME | 2120 | SPSS2120.VSSL_MFSTS | MAPPED |  |
+| 781 | PROGRAM_UNIT | CGFK$CHK_VSSL_MFSTS_VM_SHAG_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 782 | PROGRAM_UNIT | CGFK$CHK_VSSL_MFSTS_VM_SDP_FK2 | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 783 | PROGRAM_UNIT | CGFK$QRY_VSSL_MFSTS_VM_SDP_FK | PAGE_ITEM | P2120_PORT_NAME | 2120 | SPSS2120.VSSL_MFSTS | MAPPED |  |
+| 784 | PROGRAM_UNIT | CGFK$CHK_VSSL_MFSTS_VM_SDP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 785 | PROGRAM_UNIT | CGUV$CHK_VM_UK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 786 | PROGRAM_UNIT | CGUV$CHK_VM_ARVL_UK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 787 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_VM_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 788 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_SHAG_FK | PAGE_ITEM | P212002_AGNT_ARBC_NAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 789 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_SHAG_FK | PACKAGE | SPSS2120.BLS_SHPG_AGNT_NBR_VALIDATION | – | SPSS2120.BLS_SHPG_AGNT_NBR_VALIDATION | MAPPED |  |
+| 790 | PROGRAM_UNIT | CG$SPSS2120_PROD_GLOBALS | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 791 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_SDP_FK | PAGE_ITEM | P212002_PORT_NAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 792 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_SDP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 793 | PROGRAM_UNIT | CGSF$CLRLU_VSSL_BLS_VB_SDP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 794 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_PC_FK | PAGE_ITEM | P212002_PC_PORT_CNTRCTR_ANAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 795 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_PC_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 796 | PROGRAM_UNIT | CGSF$CLRLU_VSSL_BLS_VB_PC_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 797 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_OBYR_FK | PAGE_ITEM | P212002_BUYER_ARBC_NAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 798 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_OBYR_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 799 | PROGRAM_UNIT | CGFK$QRY_VSSL_BLS_VB_FP_FK | PAGE_ITEM | P212002_CRTY_ARBC_NAME | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 800 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_FP_FK | PACKAGE | SPSS2120.FRGN_PORT_CD_VALIDATION | – | SPSS2120.FRGN_PORT_CD_VALIDATION | MAPPED |  |
+| 801 | PROGRAM_UNIT | CGFK$CHK_VSSL_BLS_VB_BO_FK | PACKAGE | SPSS2120.OWNER_NBR_VALIDATION | – | SPSS2120.OWNER_NBR_VALIDATION | MAPPED |  |
+| 802 | PROGRAM_UNIT | CGUV$CHK_VB_BL_NBR_UK | PACKAGE | SPSS2120.BL_NBR_VALIDATION | – | SPSS2120.BL_NBR_VALIDATION | MAPPED |  |
+| 803 | PROGRAM_UNIT | CGFK$CHK_VSSL_CNTNRS_VC_VM_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 804 | PROGRAM_UNIT | CGFK$QRY_VSSL_CNTNRS_VC_SHAG_F | PAGE_ITEM | P212003_AGNT_ARBC_NAME | 212003 | SPSS2120.VSSL_CNTNRS | MAPPED |  |
+| 805 | PROGRAM_UNIT | CGFK$CHK_VSSL_CNTNRS_VC_SHAG_F | PACKAGE | SPSS2120.CNTNRS_AGNT_NBR_VALIDATION | – | SPSS2120.CNTNRS_AGNT_NBR_VALIDATION | MAPPED |  |
+| 806 | PROGRAM_UNIT | CGFK$QRY_VSSL_CNTNRS_VC_CT_FK | PAGE_ITEM | P212003_CNTNR_TYPE | 212003 | SPSS2120.VSSL_CNTNRS | MAPPED |  |
+| 807 | PROGRAM_UNIT | CGFK$CHK_VSSL_CNTNRS_VC_CT_FK | PACKAGE | SPSS2120.CNTNR_TYPE_CD_VALIDATION | – | SPSS2120.CNTNR_TYPE_CD_VALIDATION | MAPPED |  |
+| 808 | PROGRAM_UNIT | CGUV$CHK_SVCNTNR_UK | PACKAGE | SPSS2120.CNTNR_MRK_VALIDATION | – | SPSS2120.CNTNR_MRK_VALIDATION | MAPPED |  |
+| 809 | PROGRAM_UNIT | CGFK$QRY_VSSL_BL_ITEMS_VBI_VC_ | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 810 | PROGRAM_UNIT | CGFK$CHK_VSSL_BL_ITEMS_VBI_VC_ | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 811 | PROGRAM_UNIT | CGFK$CHK_VSSL_BL_ITEMS_VBI_VB_ | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 812 | PROGRAM_UNIT | CGFK$QRY_VSSL_BL_ITEMS_VBI_SGT | PAGE_ITEM | P212004_GDS_TYPE_DESC | 212004 | SPSS2120.VSSL_BL_ITEMS | MAPPED |  |
+| 813 | PROGRAM_UNIT | CGFK$CHK_VSSL_BL_ITEMS_VBI_SGT | PACKAGE | SPSS2120.GDS_TYPE_CD_VALIDATION | – | SPSS2120.GDS_TYPE_CD_VALIDATION | MAPPED |  |
+| 814 | PROGRAM_UNIT | CGFK$QRY_VSSL_BL_ITEMS_VBI_PT_ | PAGE_ITEM | P212004_PKG_TYPE_DESC | 212004 | SPSS2120.VSSL_BL_ITEMS | MAPPED |  |
+| 815 | PROGRAM_UNIT | CGFK$CHK_VSSL_BL_ITEMS_VBI_PT_ | PACKAGE | SPSS2120.PKG_TYPE_CD_VALIDATION | – | SPSS2120.PKG_TYPE_CD_VALIDATION | MAPPED |  |
+| 816 | PROGRAM_UNIT | CGFK$QRY_BL_OWNER_BO_IMP_FK | PAGE_ITEM | P212005_ARBC_IMPR_NAME | 212005 | SPSS2120.BL_OWNER | MAPPED |  |
+| 817 | PROGRAM_UNIT | CGFK$CHK_BL_OWNER_BO_IMP_FK | DA | BL_OWNER IMPR_NBR WHEN-VALIDATE-ITEM | 212005 | SPSS2120.BL_OWNER | MAPPED |  |
+| 818 | PROGRAM_UNIT | CGFK$QRY_BL_OWNER_BO_FP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 819 | PROGRAM_UNIT | CGFK$CHK_BL_OWNER_BO_FP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 820 | PROGRAM_UNIT | CGSF$CLRLU_BL_OWNER_BO_FP_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 821 | PROGRAM_UNIT | CGFK$QRY_BL_OWNER_BO_CT_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 822 | PROGRAM_UNIT | CGFK$CHK_BL_OWNER_BO_CT_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 823 | PROGRAM_UNIT | CGSF$CLRLU_BL_OWNER_BO_CT_FK | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 824 | PROGRAM_UNIT | CGRI$CHK_VSSL_BLS | PROCESS | VSSL_BLS PRE-DELETE | 212002 | SPSS2120.VSSL_BLS_PRE_DELETE | MAPPED |  |
+| 825 | PROGRAM_UNIT | CGRI$CHK_VSSL_CNTNRS | PROCESS | VSSL_CNTNRS PRE-DELETE | 212003 | SPSS2120.VSSL_CNTNRS_PRE_DELETE | MAPPED |  |
+| 826 | PROGRAM_UNIT | CGRI$CHK_VSSL_BL_ITEMS | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 827 | PROGRAM_UNIT | CGRI$CHK_BL_OWNERS | PACKAGE | SPSS2120 look-up / key / restrict members | – | – | MAPPED | Designer look-up / unique key / delete-restrict unit (folded into the members that use it) |
+| 828 | PROGRAM_UNIT | CGTE$CHECK_CONSTRAINT_VIO | MESSAGE | Text Messages of the constraints (spec 11) | – | – | MAPPED | declarative APEX |
+| 829 | PROGRAM_UNIT | CGLY$DISPLAY_CANVASES | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 830 | PROGRAM_UNIT | CGLY$GET_RELATED_CANVASES | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 831 | PROGRAM_UNIT | CGLY$RAISE_CANVAS | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 832 | PROGRAM_UNIT | CGLY$CANVAS_MANAGEMENT | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 833 | PROGRAM_UNIT | CGBS$TOGGLE | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 834 | PROGRAM_UNIT | CGBS$SET_QUERY_MODE | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 835 | PROGRAM_UNIT | CGBS$MESSAGE_QUERY_MODE | – | – | – | – | DROPPED | Designer / OLB frame unit (canvases, query mode, EDI messages, timers, TMPLT, KEY_CONTROL) |
+| 836 | PROGRAM_UNIT | TRNFR_BL_TO_ANTHR_MFST | PROCESS | TARGET MANIFEST | 212002 | SPSS2120.CALL_VSSL_MNFST_LOV | MAPPED |  |
+| 837 | PROGRAM_UNIT | SUBMIT_BL | DA | SUBMIT_BL EXECUTE-FUNCTION | 2120 | SPSS2120.TMPLT | MAPPED |  |
+| 838 | PROGRAM_UNIT | START_SUPPORT | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 839 | PROGRAM_UNIT | SET_BLOCK_ITEMS | PAGE_ITEM | Read Only conditions (WHEN-NEW-RECORD-INSTANCE flags) | – | – | MAPPED | declarative APEX |
+| 840 | PROGRAM_UNIT | SEA_SHPMT_CALL_AGNTS_LOV | PAGE_ITEM | P212002_SHPG_AGNT_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 841 | PROGRAM_UNIT | RESET_ITEMS | PAGE_ITEM | flags recomputed on every dialog load | – | – | MAPPED | declarative APEX |
+| 842 | PROGRAM_UNIT | RESET_BLOCKS | PAGE_ITEM | idem | – | – | MAPPED | declarative APEX |
+| 843 | PROGRAM_UNIT | RE_EXPORT_BILL | PROCESS | TARGET MANIFEST | 212002 | SPSS2120.CALL_VSSL_MNFST_LOV | MAPPED |  |
+| 844 | PROGRAM_UNIT | INSERT_GROUP_CHECK | PACKAGE | SPSS2120.BL_ITEMS_GROUP_INSERT | – | SPSS2120.BL_ITEMS_GROUP_INSERT | MAPPED |  |
+| 845 | PROGRAM_UNIT | INSERT_CHASIH_GROUP | BUTTON | CD55_INSRT_CHASIH_GRP | 212004 | – | MAPPED |  |
+| 846 | PROGRAM_UNIT | INIT_FORM | PROCESS | WHEN-NEW-FORM-INSTANCE | 2120 | SPSS2120.WHEN_NEW_FORM_INSTANCE | MAPPED |  |
+| 847 | PROGRAM_UNIT | GET_EXCEED_BL | PACKAGE | SPSS2120.BLS_AGNT_WHEN_VALIDATE_ITEM | – | SPSS2120.BLS_AGNT_WHEN_VALIDATE_ITEM | MAPPED |  |
+| 848 | PROGRAM_UNIT | GET_ENTRD_WT | PACKAGE | SPSS2120 private item_entries | – | – | MAPPED |  |
+| 849 | PROGRAM_UNIT | GET_ENTRD_QTY | PACKAGE | SPSS2120 private item_entries | – | – | MAPPED |  |
+| 850 | PROGRAM_UNIT | GET_CNTNR_COUNT | PACKAGE | SPSS2120.BL_ITEMS_GROUP_INSERT (count of the chosen containers) | – | – | MAPPED | declarative APEX |
+| 851 | PROGRAM_UNIT | EXEC_FUNS | PROCESS | EXECUTE-FUNCTION | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 852 | PROGRAM_UNIT | EXEC_FUN_CD_04453 | PROCESS | BLS FUNCTION | 212002 | SPSS2120.BLS_FUNCTION | MAPPED |  |
+| 853 | PROGRAM_UNIT | EXEC_FUN_CD_04451 | PACKAGE | SPSS2120 private cancel_xray | – | – | MAPPED |  |
+| 854 | PROGRAM_UNIT | EDIT_CNTNR_MRK | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 855 | PROGRAM_UNIT | DSP_OWNER_CNTNRS | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 856 | PROGRAM_UNIT | DSP_OWNER_BLS | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 857 | PROGRAM_UNIT | DSP_CNTNR_BLS | PAGE_ITEM | P9006_P_PORT_CD | 9006 | – | MAPPED |  |
+| 858 | PROGRAM_UNIT | DSP_BL_CNTNRS | PAGE_ITEM | P9007_P_PORT_CD | 9007 | – | MAPPED |  |
+| 859 | PROGRAM_UNIT | DO_SET_2_COLS | PAGE_ITEM | P212002_XRAY_PLC_TRANSFER | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 860 | PROGRAM_UNIT | DISABLE_PTROL | REGION | CG_TAB_PAGE_1 (بلد الشحن) | 212002 | – | MAPPED |  |
+| 861 | PROGRAM_UNIT | DISABLE_IMP | REGION | CG_TAB_PAGE_1 (بلد الشحن) | 212002 | – | MAPPED |  |
+| 862 | PROGRAM_UNIT | CLEAR_CNTNR_WITH_CASE | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 863 | PROGRAM_UNIT | CHNG_MFST_STG | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 864 | PROGRAM_UNIT | CHK_UNLD_DT_UPDT | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 865 | PROGRAM_UNIT | CHK_NUMERIC | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 866 | PROGRAM_UNIT | CHK_EXPORT_CNTNR_OPEN | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 867 | PROGRAM_UNIT | CHK_CRCT_ITEM_WT | PACKAGE | SPSS2120 private check_item_correction | – | – | MAPPED |  |
+| 868 | PROGRAM_UNIT | CHK_CRCT_ITEM_QTY | PACKAGE | SPSS2120 private check_item_correction | – | – | MAPPED |  |
+| 869 | PROGRAM_UNIT | CHK_BL_CNTNRS | PACKAGE | SPSS2120 private bl_containers_error | – | – | MAPPED |  |
+| 870 | PROGRAM_UNIT | CHECK_PENALITIES_VSS_BILLS | PACKAGE | SPSS2120.VSSL_BLS_PRE_DELETE | – | SPSS2120.VSSL_BLS_PRE_DELETE | MAPPED |  |
+| 871 | PROGRAM_UNIT | CHECK_OP | PACKAGE | SPSS2120 private chassis_pattern_valid | – | – | MAPPED |  |
+| 872 | PROGRAM_UNIT | CHECK_ITEM_VALIDTY | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 873 | PROGRAM_UNIT | CHECK_ITEMS_SHACIH | PACKAGE | SPSS2120.BL_ITEMS_GROUP_INSERT | – | SPSS2120.BL_ITEMS_GROUP_INSERT | MAPPED |  |
+| 874 | PROGRAM_UNIT | CHECK_ITEMS_DATA | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 875 | PROGRAM_UNIT | CHECK_DCLTN | PACKAGE | SPSS2120.CHECK_FUNCTION | – | SPSS2120.CHECK_FUNCTION | MAPPED |  |
+| 876 | PROGRAM_UNIT | CHECK_CAN_CANCEL_XRAY | PACKAGE | SPSS2120 private cancel_xray | – | – | MAPPED |  |
+| 877 | PROGRAM_UNIT | CHECK_BL_FEES | PACKAGE | SPSS2120 private bl_fees_paid | – | – | MAPPED |  |
+| 878 | PROGRAM_UNIT | CHANGE_BLOCK_ITEMS_PROPS | PROCESS | FUNCTION MODE | 212002 | SPSS2120.FUNCTION_MODE | MAPPED |  |
+| 879 | PROGRAM_UNIT | CANCEL_CNTNR_XRAY | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 880 | PROGRAM_UNIT | CALL_VSSL_MNFST_LOV | PROCESS | TARGET MANIFEST | 212002 | SPSS2120.CALL_VSSL_MNFST_LOV | MAPPED |  |
+| 881 | PROGRAM_UNIT | CALL_MULTI_CNTNR_LOV | PAGE_ITEM | P212004_SELECTED_CNTNRS | 212004 | SPSS2120.PU | MAPPED |  |
+| 882 | PROGRAM_UNIT | CALL_MULTI_BL_ITEMS_LOV | PROCESS | DECOMP NEXT | 212002 | SPSS2120.DECOMP_NEXT | MAPPED |  |
+| 883 | PROGRAM_UNIT | CALL_FRGN_PORTS_LOV | PAGE_ITEM | P212002_FRGN_PORT_CD | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 884 | PROGRAM_UNIT | CALL_CTRY_LOV | PAGE_ITEM | P212002_CTRY_CD | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 885 | PROGRAM_UNIT | CALL_CANCEL_BL | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 886 | PROGRAM_UNIT | CALL_BL_INSTS | PAGE_ITEM | P9008_P_PORT_CD | 9008 | – | MAPPED |  |
+| 887 | PROGRAM_UNIT | CALL_AGNTS_LOV | PAGE_ITEM | P212002_SHPG_AGNT_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 888 | PROGRAM_UNIT | BLS_IN_CRRCT | PACKAGE | SPSS2120 private bls_in_correction | – | – | MAPPED |  |
+| 889 | PROGRAM_UNIT | BL_PARTATIONS | PROCESS | DECOMP START | 212002 | SPSS2120.DECOMP_START | MAPPED |  |
+| 890 | PROGRAM_UNIT | BL_DEL_ALL_ITEMS | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 891 | PROGRAM_UNIT | ADJ_FUNS | DA | VSSL_BLS CURSOR | 2120 | – | MAPPED |  |
+| 892 | PROGRAM_UNIT | ADJ_1_COL | PROCESS | VSSL_CNTNRS WHEN-NEW-RECORD-INSTANCE | 212003 | SPSS2120.CNTNRS_NEW_RECORD_INSTANCE | MAPPED |  |
+| 893 | PROGRAM_UNIT | ADD_CNTNS_GRP_ITEMS | BUTTON | CD50_INSRT_CNTNRS_GRP | 212004 | – | MAPPED |  |
+| 894 | PROGRAM_UNIT | ACTION_CRCT_ITEM_WT | PACKAGE | SPSS2120.VSSL_BL_ITEMS_PRE_UPDATE | – | SPSS2120.VSSL_BL_ITEMS_PRE_UPDATE | MAPPED |  |
+| 895 | PROGRAM_UNIT | ACTION_CRCT_ITEM_QTY | PROCESS | VSSL_BL_ITEMS PRE-UPDATE | 212004 | SPSS2120.VSSL_BL_ITEMS_PRE_UPDATE | MAPPED |  |
+| 896 | PROGRAM_UNIT | ACCEPT_BL | PACKAGE | SPSS2120.EXEC_FUNS | – | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 897 | PROGRAM_UNIT | SETUP_MNSFT_TYPE | PROCESS | LABELS | 212002 | SPSS2120.SETUP_MNSFT_TYPE | MAPPED |  |
+| 898 | PROGRAM_UNIT | INIT_REC | PROCESS | WHEN-CREATE-RECORD | 2120 | SPSS2120.WHEN_CREATE_RECORD | MAPPED |  |
+| 899 | PROGRAM_UNIT | CHECK_MFST_CNTNRS | PROCESS | POST-QUERY | 2120 | SPSS2120.POST_QUERY | MAPPED |  |
+| 900 | PROGRAM_UNIT | SHOW_VSSL_MNFST_LOV | PAGE | SPSS2120_SEARCH (212001) | – | – | MAPPED | declarative APEX |
+| 901 | PROGRAM_UNIT | SHOW_MFST_LOV | DA | MFST_NBR WHEN-VALIDATE-ITEM | 2120 | SPSS2120.VSSL_MFSTS | MAPPED |  |
+| 902 | PROGRAM_UNIT | MNFST_LOV | PAGE | SPSS2120_SEARCH (212001) | – | – | MAPPED | declarative APEX |
+| 903 | PROGRAM_UNIT | SHOW_DCLTN | PAGE_ITEM | P212002_DCLTN_STAT_TYPE | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 904 | PROGRAM_UNIT | GET_OWNER_DLV | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 905 | PROGRAM_UNIT | GET_BL_DCLTN_STATS | PACKAGE | SPSS2120 private delivery_declaration | – | – | MAPPED |  |
+| 906 | PROGRAM_UNIT | GET_BL_DCLTN | PACKAGE | SPSS2120 private delivery_declaration | – | – | MAPPED |  |
+| 907 | PROGRAM_UNIT | FILL_VYG | PAGE_ITEM | P212002_APP_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 908 | PROGRAM_UNIT | FILL_STRG_REQ | PAGE_ITEM | P212002_APP_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 909 | PROGRAM_UNIT | FILL_LOAD_PERMIT | PAGE_ITEM | P212002_APP_NBR | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 910 | PROGRAM_UNIT | FILL_DLVY_ORDER | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 911 | PROGRAM_UNIT | CHECK_BL_AGNT | VALIDATION | BL_SEQ VALIDATION | 212002 | SPSS2120.BL_SEQ_VALIDATION | MAPPED |  |
+| 912 | PROGRAM_UNIT | GET_CNT_DCLTN | PROCESS | EXECUTE-FUNCTION / FUNCTION CONFIRMED (functions drawer) | 2120 | SPSS2120.EXEC_FUNS | MAPPED |  |
+| 913 | PROGRAM_UNIT | CHECK_CNTNR_BL_STATE | PACKAGE | SPSS2120 private container_bl_state | – | – | MAPPED |  |
+| 914 | PROGRAM_UNIT | CHECK_CNTNR_BL_STAGE | PACKAGE | SPSS2120 private container_bl_stage | – | – | MAPPED |  |
+| 915 | PROGRAM_UNIT | CHECK_CNTNR_AGNT | VALIDATION | CNTNR_SEQ VALIDATION | 212003 | SPSS2120.CNTNR_SEQ_VALIDATION | MAPPED |  |
+| 916 | PROGRAM_UNIT | CHK_BL_STRG | VALIDATION | VSSL_BL_ITEMS STRG_LOC_CD VALIDATION | 212004 | SPSS2120.ITEMS_STRG_LOC_CD_VALIDATION | MAPPED |  |
+| 917 | PROGRAM_UNIT | SHOW_BL_OWNERS | DA | OWNER_NBR WHEN-VALIDATE-ITEM | 212002 | SPSS2120.VSSL_BLS | MAPPED |  |
+| 918 | PROGRAM_UNIT | CHECK_OWNER_BL_STATE | PACKAGE | SPSS2120.BL_OWNER_NEW_RECORD_INSTANCE | – | SPSS2120.BL_OWNER_NEW_RECORD_INSTANCE | MAPPED |  |
+| 919 | RELATION | CGFK$VB_VM_FK | REGION | VSSL_BLS grid SQL (manifest keys) | 2120 | – | MAPPED | dialogs: MANIFEST CONTEXT / CURRENT BL processes |
+| 920 | RELATION | CGFK$VC_VM_FK | REGION | VSSL_CNTNRS grid SQL (manifest keys) | 2120 | – | MAPPED | dialogs: MANIFEST CONTEXT / CURRENT BL processes |
+| 921 | RELATION | CGFK$VBI_VB_FK | REGION | VSSL_BL_ITEMS grid SQL (BL_SEQ = selected BL, P2120_BL_SEQ) | 2120 | – | MAPPED | dialogs: MANIFEST CONTEXT / CURRENT BL processes |
+| 922 | LOV | CGDV$MFST_ROUTES_PORT_TYPE_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 923 | LOV | CGFK$MFST_ROUTES_CTRY_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 924 | LOV | CGFK$MFST_ROUTES_PORT_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 925 | LOV | CGFK$BL_OWNER_CITY_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 926 | LOV | CGFK$BL_OWNER_IMPR_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 927 | LOV | CGFK$VSSL_BL_ITEMS_PKG_TYPE_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 928 | LOV | CGFK$VSSL_BL_ITEMS_GDS_TYPE_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 929 | LOV | CGFK$VSSL_BL_ITEMS_CNTNR_SEQ | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 930 | LOV | CGFK$VSSL_CNTNRS_CNTNR_TYPE_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 931 | LOV | CGFK$VSSL_CNTNRS_SHPG_AGNT_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 932 | LOV | CGFK$VSSL_BLS_OWNER_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 933 | LOV | CGFK$VSSL_BLS_CTRY_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 934 | LOV | CGFK$VSSL_BLS_BUYER_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 935 | LOV | CGFK$VSSL_BLS_PORT_CNTRCTR_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 936 | LOV | CGFK$VSSL_BLS_DLVRY_PORT_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 937 | LOV | CGFK$VSSL_BLS_SHPG_AGNT_NBR | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 938 | LOV | CGDV$BL_OWNER_MFST_TYPE | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 939 | LOV | CGDV$VSSL_BL_ITEMS_VARIANCE_ST | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 940 | LOV | CGDV$VSSL_CNTNRS_CNTNR_STA_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 941 | LOV | CGDV$VSSL_BLS_EDI_STA_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 942 | LOV | CGDV$VSSL_MFSTS_EDI_STA_CD | – | – | – | – | DROPPED | Designer LOV; replaced by the shared LOVs of spec 6 |
+| 943 | RECORD_GROUP | CGDV$PORT_TYPE_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 944 | RECORD_GROUP | CGLT$CVS_DATA | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 945 | RECORD_GROUP | CGFK$MFST_ROUTES_CTRY_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 946 | RECORD_GROUP | CGFK$MFST_ROUTES_PORT_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 947 | RECORD_GROUP | CGFK$BL_OWNER_CITY_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 948 | RECORD_GROUP | CGFK$BL_OWNER_IMPR_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 949 | RECORD_GROUP | CGFK$VSSL_BL_ITEMS_PKG_TYPE_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 950 | RECORD_GROUP | CGFK$VSSL_BL_ITEMS_GDS_TYPE_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 951 | RECORD_GROUP | CGFK$VSSL_BL_ITEMS_CNTNR_SEQ | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 952 | RECORD_GROUP | CGFK$VSSL_CNTNRS_CNTNR_TYPE_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 953 | RECORD_GROUP | CGFK$VSSL_CNTNRS_SHPG_AGNT_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 954 | RECORD_GROUP | CGFK$VSSL_BLS_OWNER_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 955 | RECORD_GROUP | CGFK$VSSL_BLS_CTRY_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 956 | RECORD_GROUP | CGFK$VSSL_BLS_BUYER_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 957 | RECORD_GROUP | CGFK$VSSL_BLS_PORT_CNTRCTR_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 958 | RECORD_GROUP | CGFK$VSSL_BLS_DLVRY_PORT_CD | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 959 | RECORD_GROUP | CGFK$VSSL_BLS_SHPG_AGNT_NBR | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 960 | RECORD_GROUP | CGDV$MFST_TYPES | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 961 | RECORD_GROUP | CGDV$BL_ITEM_VARIANCE_STATUS | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 962 | RECORD_GROUP | CGDV$CNTNR_STATUS | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 963 | RECORD_GROUP | CGDV$EDI_STAUS_CODES | – | – | – | – | DROPPED | record group of a Designer LOV / dynamic list (REFERENCE_CODES LOVs) |
+| 964 | LOV_FORM | LOV_CNTNR_BLS | PAGE | LOV_CNTNR_BLS (9006, read-only dialog) | 9006 | SPSS2120.CALL_FUNCTION | MAPPED | display list of a function (CD10 / CD30 / SHOW_BL_INSTS) |
+| 965 | LOV_FORM | LOV_BL_CNTNRS | PAGE | LOV_BL_CNTNRS (9007, read-only dialog) | 9007 | SPSS2120.CALL_FUNCTION | MAPPED | display list of a function (CD10 / CD30 / SHOW_BL_INSTS) |
+| 966 | LOV_FORM | LOV_BL_INSTS | PAGE | LOV_BL_INSTS (9008, read-only dialog) | 9008 | SPSS2120.CALL_FUNCTION | MAPPED | display list of a function (CD10 / CD30 / SHOW_BL_INSTS) |
+| 967 | LOV_FORM | LOV_MULTI_CNTNRS | LOV | LOV_MULTI_CNTNRS (Checkbox Group P212004_SELECTED_CNTNRS) | – | SPSS2120.CALL_FUNCTION | MAPPED | called by a function (phase 2) |
+| 968 | LOV_FORM | LOV_MULTI_BL_ITEMS | LOV | LOV_MULTI_BL_ITEMS (Checkbox Group P212002_DECOMP_ITEMS) | – | SPSS2120.CALL_FUNCTION | MAPPED | called by a function (phase 2) |
+| 969 | LOV_FORM | SUPPORT_ENTRY | LOV | SUPPORT_ENTRY (9001, dialog) | – | SPSS2120.CALL_FUNCTION | MAPPED | called by a function (phase 2) |
+| 970 | LOV_FORM | LOV_FRAME_AGNTS | LOV | LOV_FRAME_AGNTS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 971 | LOV_FORM | LOV_BL_OWNERS | LOV | LOV_BL_OWNERS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 972 | LOV_FORM | LOV_VSSL_CNTNRS | LOV | LOV_VSSL_CNTNRS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 973 | LOV_FORM | LOV_OIL_BUYERS | LOV | LOV_OIL_BUYERS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 974 | LOV_FORM | LOV_CNTNR_TYPES | LOV | LOV_CNTNR_TYPES | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 975 | LOV_FORM | LOV_SEA_FRGN_PORTS | LOV | LOV_BL_FRGN_PORTS / LOV_OWNER_FRGN_PORTS | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 976 | LOV_FORM | LOV_IMPR | LOV | LOV_IMPR | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 977 | LOV_FORM | LOV_VSSL_MFSTS | LOV | SPSS2120_SEARCH (212001) / LOV_OPEN_MANIFESTS (functions) | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 978 | LOV_FORM | LOV_VSSL_BLS | LOV | VSSL_BLS grid of page 2120 / page 9003 (DSP_OWNER_BLS) | – | – | MAPPED | called LOV form -> shared LOV (LOV_APX 009) |
+| 979 | ALERT | CG$ASK_COMMIT | – | – | – | – | DROPPED | OLB alert (ask commit / system error): APEX saves on submit |
+| 980 | ALERT | CFG_ASK_COMMIT | – | – | – | – | DROPPED | OLB alert (ask commit / system error): APEX saves on submit |
+| 981 | ALERT | CFG_SYSTEM_ERROR | – | – | – | – | DROPPED | OLB alert (ask commit / system error): APEX saves on submit |
+| 982 | ALERT | CFG_ERROR | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
+| 983 | ALERT | CFG_INFORMATION | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
+| 984 | ALERT | CFG_WARNING_A | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
+| 985 | ALERT | USR_WARNING_B | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
+| 986 | ALERT | USR_WARNING_C | MESSAGE | validation texts / page messages (FORMS_APX) | – | – | MAPPED | STR.DispAlert / DispArbMsg |
+| 987 | ALERT | USR_CONFIRM | DA | NATIVE_CONFIRM (DELETE / SAVE of the dialogs) | – | – | MAPPED | 18-283, container X-ray question |
+| 988 | ALERT | USR_CONFIRM_B | DA | NATIVE_CONFIRM (DELETE / SAVE of the dialogs) | – | – | MAPPED | 18-283, container X-ray question |
+| 989 | PARAMETER | P_SHPG_AGNT_NBR | APP_ITEM | P_SHPG_AGNT_NBR (SPSS2110) | – | – | MAPPED | spec 13 |
+| 990 | PARAMETER | P_CTRL_LAST_EXEC_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 991 | PARAMETER | P_BANK_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 992 | PARAMETER | P_BANK_BRNCH_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 993 | PARAMETER | P_BRKR_PORT_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 994 | PARAMETER | P_LIC_TYPE | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 995 | PARAMETER | P_BRKR_NBR | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 996 | PARAMETER | P_CLASS_CD | APP_ITEM | P_CLASS_CD | – | – | MAPPED | spec 13 |
+| 997 | PARAMETER | P_JOB_ID | APP_ITEM | P_JOB_ID (SPSS2110) | – | – | MAPPED | spec 13 |
+| 998 | PARAMETER | P_CURRENT_ITEM | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 999 | PARAMETER | P_GROUP_CD | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 1000 | PARAMETER | P_USER_TYPE | APP_ITEM | V_USR_TYPE | – | – | MAPPED | spec 13 |
+| 1001 | PARAMETER | P_PORT_TYPE | APP_ITEM | P_PORT_TYPE | – | – | MAPPED | spec 13 |
+| 1002 | PARAMETER | P_CURR_PORT_CD | APP_ITEM | P_CURR_PORT_CD | – | – | MAPPED | spec 13 |
+| 1003 | PARAMETER | P_MODULE_ID | PAGE_ITEM | P2120_MODULE_ID | 2120 | – | MAPPED | spec 13 |
+| 1004 | PARAMETER | P_MODULE_NAME | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 1005 | PARAMETER | P_APPLICATION_NAME | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 1006 | PARAMETER | P_USER_ID | APP_ITEM | SSO_APP_USER | – | – | MAPPED | spec 13 |
+| 1007 | PARAMETER | P_WS_ID | APP_ITEM | P_GLOBAL_V_WS_ID | – | – | MAPPED | spec 13 |
+| 1008 | PARAMETER | P_USER_NAME | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 1009 | PARAMETER | CG$STARTUP_MODE | – | – | – | – | DROPPED | used only by the OLB frame (EXECUTE_FUNCTION parameter list, print, EDI, timers) |
+| 1010 | PARAMETER | DUP_CNTNR_MRK_ALLOW | PAGE_ITEM | P212003_CHOSEN_FUN = FORCE_SAVE_CNTNR | 212003 | SPSS2120.VSSL_CNTNRS_PRE_UPDATE | MAPPED | set to 1 only by FORCE_SAVE_CNTNR |
+| 1011 | PARAMETER | MFST_DT_CHK_DAYS | PACKAGE | SPSS2120 private mfst_dt_chk_days | – | – | MAPPED | spec 13 |
+| 1012 | PARAMETER | RESET_BLOCKS | PAGE_ITEM | dialog flags | – | – | MAPPED | spec 13 |
+| 1013 | PARAMETER | RESET_ITEMS | PAGE_ITEM | dialog flags | – | – | MAPPED | spec 13 |
+| 1014 | PARAMETER | P_MFST_PORT_CD | APP_ITEM | P_MFST_PORT_CD (new) | – | – | MAPPED | spec 13 |
+| 1015 | PARAMETER | P_MFST_TYPE | APP_ITEM | P_MFST_TYPE (SPSS2110) | – | – | MAPPED | spec 13 |
+| 1016 | PARAMETER | P_MFST_NBR | APP_ITEM | P_MFST_NBR (new) | – | – | MAPPED | spec 13 |
+| 1017 | PARAMETER | P_MFST_DT | APP_ITEM | P_MFST_DT (new) | – | – | MAPPED | spec 13 |
+| 1018 | PARAMETER | P_MFST_STAT | APP_ITEM | P_MFST_STAT (new) | – | – | MAPPED | spec 13 |
+| 1019 | PARAMETER | P_BL_SEQ | PAGE_ITEM | P2120_BL_SEQ | 2120 | – | MAPPED | spec 13 |
+| 1020 | PARAMETER | P_CRCT_UNLD_PORT | – | – | – | – | DROPPED | not read by the form code (CRCT_UNLD_PORT opens CTRY_CD / FRGN_PORT_CD) |
+| 1021 | PARAMETER | P_MOSAFANEH | APP_ITEM | P_MOSAFANEH (new) | – | – | MAPPED | spec 13 |
+| 1022 | CANVAS | LSIDE | – | – | – | – | DROPPED | OLB frame canvas |
+| 1023 | CANVAS | EDI_MSG | – | – | – | – | DROPPED | OLB frame canvas |
+| 1024 | CANVAS | TITLE | – | – | – | – | DROPPED | OLB frame canvas |
+| 1025 | CANVAS | TOOLBAR | – | – | – | – | DROPPED | OLB frame canvas |
+| 1026 | CANVAS | CG$PAGE_1 | REGION | VSSL_MFSTS + CG$M_TAB_1 (page 2120) | 2120 | – | MAPPED | tab pages -> sub-regions |
+| 1027 | CANVAS | CG$M_TAB_1 | REGION | CG$M_TAB_1 (Tabs Container) | 2120 | – | MAPPED | tab pages -> sub-regions |
+| 1028 | CANVAS | CG$PAGE_2 | – | – | – | – | DROPPED | OLB frame canvas |
+| 1029 | CANVAS | CG$TAB_1 | REGION | CG$TAB_1 (Tabs Container of dialog 212002) | 212002 | – | MAPPED | tab pages -> sub-regions |
+| 1030 | WINDOW | CGSO$WINDOW_1 | PAGE | SPSS2120 (+ dialogs 212002 - 212005) | 2120 | – | MAPPED |  |
+| 1031 | WINDOW | WINDOW | PAGE | SPSS2120 (+ dialogs 212002 - 212005) | 2120 | – | MAPPED |  |
+| 1032 | LIBRARY | OFGTEL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1033 | LIBRARY | OFGMES | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1034 | LIBRARY | OFGHPL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1035 | LIBRARY | CIC_AMSG | MESSAGE | FORMS_APX.ARABIC_MESSAGE / constants / Text Messages | – | – | MAPPED | texts |
+| 1036 | LIBRARY | SEC_LIB | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1037 | LIBRARY | CAPTION | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1038 | LIBRARY | OFGBSL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1039 | LIBRARY | CIC_LIB | PACKAGE | FORMS_APX / ACTIVITY_DB / HIJDATE_DB | – | – | MAPPED | STR, ACTIVITY, HIJDATE |
+| 1040 | LIBRARY | D2KWUTIL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1041 | LIBRARY | CUSTOMDLL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1042 | LIBRARY | D2KWUTIL_PDF | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1043 | LIBRARY | GETCOMP | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1044 | LIBRARY | OFGTAB | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1045 | LIBRARY | PICKLIST | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1046 | LIBRARY | POS | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1047 | LIBRARY | SCDLL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1048 | LIBRARY | VCDLL | – | – | – | – | DROPPED | frame / client library (windows, timers, help, DLLs, TMPLT) |
+| 1049 | EXTERNAL | SPSS2110 CD20_OPEN_DTLS_FRM -> SPSS2120 | APP_ITEM | P_MFST_PORT_CD / P_MFST_NBR / P_MFST_DT / P_MFST_STAT | – | SPSS2110.CALL_FUNCTION | MAPPED | SPSS2110 003 open_module sets the application items (stage <= 1: 18-810 on 2110) |
+| 1050 | EXTERNAL | report module of ISSUE_SHORT_CERTFY / PRINT_SHORT_CERTFY (FUN_MODULE) | PACKAGE | <REPORT>_ARD | – | SPSS2120.CALL_FUNCTION | TODO | the RDF of the shortage certificate is not in the repository: ARD package to convert |
+| 1051 | EXTERNAL | menu entry with P_MOSAFANEH | APP_ITEM | P_MOSAFANEH | – | – | TODO | navigation menu link of 203530 |
+| 1052 | EXTERNAL | SEA_SHPMT / ACTIVITY_DB / HIJDATE_DB signatures | PACKAGE | SPSS2120 calls | – | – | TODO | confirm with the DBA before compiling (inventory 15) |
 
 
 ## 15. Functions of the side menu (phase 2)

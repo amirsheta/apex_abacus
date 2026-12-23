@@ -27,7 +27,7 @@ from functions_drawer import q
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Forms version given by the user where the XML has none live
 OVERRIDES = {
-    'SPSS2120': '6',   # user 2026-12-03: every :global.current_ver line of PRE-FORM is commented in the XML (6 ... 18)
+    # SPSS2120 '6' removed 2026-12-23: the updated XML has a live ':global.current_ver := 19' in PRE-FORM
 }
 REGION_ID = '900001000991'
 EVENT_ID = '900008000030'

@@ -22,6 +22,9 @@
    --     over the BL's containers (POST-QUERY SUSP_GOV_FLAG / BILL_TYPE: 3 / 5 = مسافنة; PRE-INSERT, PRE-UPDATE (new
    --     P_STRG_LOC_CD) and EXEC_FUNS refuse 'لا يمكن إتمام الخدمة البوليصة تحت الإجراء الجمركي'; no more
    --     HAWKMA.ADD_HAWKMA_BLS_CNTNRS). 006 in rollback/SPSS2120/v006/
+   -- 008 2026-12-23 Claude Code: P0_PAGE_PK_CHECK checks the chosen VSSL_MFSTS row itself (PRE_QUERY has no date:
+   --     a manifest number on several dates, picked on search page 212001, came back as an empty page 2120).
+   --     007 in rollback/SPSS2120/v007/
 --               literal mask); V_PKG_VERSION / _QC / _DEV aligned. 004 in rollback/SPSS2120/v004/
 -- Purpose     : Business logic of the form, organised like the form itself:
 --               VERSION -> f345 HELPERS -> FORM LEVEL -> BLOCK VSSL_MFSTS -> BLOCK VSSL_BLS -> BLOCK VSSL_CNTNRS
@@ -70,9 +73,9 @@
 SET DEFINE OFF
 
 CREATE OR REPLACE PACKAGE LIB_APX_USR.SPSS2120 AS
-   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
-   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
-   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '007';
+   V_PKG_VERSION       VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
+   V_PKG_VERSION_QC    VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
+   V_PKG_VERSION_DEV   VARCHAR2 (100) := 'VERSION NO. IS:' || '008';
 
    FUNCTION PKG_VERSION
       RETURN VARCHAR2;

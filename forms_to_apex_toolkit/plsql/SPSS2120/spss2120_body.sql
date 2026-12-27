@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Package body: SPSS2120   (matches spss2120_spec.sql - f345 standard)
--- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 007 (Forms v19 2026-12-23; phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID; 005: review 2026-12-10)
+-- Source form : SPSS2120.fmb   Target: APEX 21.2 / DB 12.1.0.2   Version: 008 (P0_PAGE_PK_CHECK by row 2026-12-23; 007 Forms v19; phase 2; 003: no BOOLEAN in SQL - ORA-00920; 004: SYS_INVALID_ROWID; 005: review 2026-12-10)
 -- Author      : Claude Code     Created: 2026-11-30   (see the spec history)
 -- Rules: no Forms built-ins (FORMS_APX instead), no COMMIT / ROLLBACK (APEX commits the page),
 --        parameters named after their binds without I_ / IO_ / O_; page items P<page>_X -> P_X;
@@ -585,15 +585,24 @@ AS
                                 P_MOSAFANEH     IN     NUMBER,
                                 V_USR_TYPE      IN     NUMBER)
     IS
-        v_row vssl_mfsts%ROWTYPE;
+        v_row  vssl_mfsts%ROWTYPE;
+        v_yard NUMBER := 1;
     BEGIN
         IF P_PAGE_PK IS NULL THEN
             RETURN;
         END IF;
         P_PAGE_PK := FORMS_APX.ROWID_FROM_URL(P_PAGE_PK);   -- URL-safe ROWID of page 212001 -> ROWID
         SELECT * INTO v_row FROM vssl_mfsts vm WHERE vm.ROWID = CHARTOROWID(P0_PAGE_PK_CHECK.P_PAGE_PK);
-        IF PRE_QUERY(v_row.port_cd, NVL(APP_P_MFST_TYPE, v_row.mfst_type), v_row.mfst_nbr, P_MOSAFANEH, V_USR_TYPE) IS NULL
-           OR v_row.mfst_type <> NVL(APP_P_MFST_TYPE, v_row.mfst_type) THEN
+        -- the rules of PRE_QUERY on the chosen row itself (2026-12-23): PRE_QUERY looks the manifest up by port, type and
+        -- number without the date, so a number used on several dates - the case that opens the search page 212001 -
+        -- gave TOO_MANY_ROWS and an empty page 2120 after the choice
+        IF NVL(P_MOSAFANEH, 0) = 1 THEN                    -- block WHERE P_MOSAFANEH (as written; EXISTS only in SQL - PLS-00204)
+            SELECT COUNT(*) INTO v_yard FROM vssl_bls vb WHERE vb.strg_loc_cd = 3 AND ROWNUM = 1;
+        END IF;
+        IF v_row.mfst_type <> NVL(APP_P_MFST_TYPE, v_row.mfst_type)
+           OR v_row.mfst_stg_cd = 1                                                   -- block WHERE MFST_STG_CD <> 1
+           OR v_yard = 0
+           OR (V_USR_TYPE = 3 AND v_row.mfst_stg_cd IN (4, 6)) THEN                  -- SHOW_MFST_LOV VALIDE_REC
             P_PAGE_PK := NULL;
         END IF;
     EXCEPTION
